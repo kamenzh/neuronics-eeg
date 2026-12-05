@@ -16,6 +16,7 @@ _autosave-*
 .history/
 # Generated caches and private experiment assets
 __pycache__/
+docs/reviews/independent-577aad8-2026-11-17/*
 *.pyc
 .venv/
 .pio/
@@ -31,3 +32,4 @@ data/*
 *.onnx
 hardware/validation/measurements/*
 !hardware/validation/measurements/README.md
+docs/sheets/pcb_parts_shoping_cart_DgiKey.xlsx
