@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
 | Acquired | 2026-12-06T22:05Z |
-| Heartbeat | 2026-12-06T22:05Z |
+| Heartbeat | 2026-12-06T22:17Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -48,8 +48,8 @@ from the worktree root). Otherwise exit without writing anything.
 
 | # | Milestone | State |
 | --- | --- | --- |
-| 0 | Setup: worktree, run plan, baseline hashes, A0.6 layout | done (this commit) |
-| 1 | Architecture decision record and independent architecture reviews | in progress |
+| 0 | Setup: worktree, run plan, baseline hashes, A0.6 layout | done (`1dd7297`) |
+| 1 | Architecture decision record and independent architecture reviews | draft committed (`a15266b`); three reviews running |
 | 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | pending |
 | 3 | Placement and outline, previews | pending |
 | 4 | Routing, zone fill, DRC, JLCPCB check | pending |
@@ -66,13 +66,26 @@ from the worktree root). Otherwise exit without writing anything.
 | onsemi NCV8730 / NCP730 datasheets | scratchpad `ds/` | `6d113cbc…` / `1c37ef3d…` |
 | DigiKey datasheet set (16 PDFs) and Markdown copies | owner checkout `docs/sheets/pcb_parts_datasheets_DgiKey`, `data/datasheet-review` (read-only) | see INDEX.md there |
 
+## Independent architecture reviews (Milestone 1)
+
+All three review commit `a15266bb1a94e4dac9835adbe952fd498df40de7`, read-only.
+
+| Review | Scope | Delegate (model) | State |
+| --- | --- | --- | --- |
+| (a) | ADC synchronization, clocking, reset, SPI and frame; firmware start-up | GPT-6.1 Terra (xhigh) | running |
+| (b) | Analog inputs, reference, bias, power, injection model, marker analog side | Sonnet 5.5 (xhigh) | running |
+| (c) | Connectors, J11/P4 interface, harness compatibility, jack column, J17 | GitHub Copilot Auto | running |
+
 ## Open findings
 
-None recorded yet.
+None dispositioned yet. Findings from the three reviews go into the
+"Review dispositions" section of `A0_6_ARCHITECTURE.md`.
 
 ## Exact next action
 
-Write `docs/A0_6_ARCHITECTURE.md` (Milestone 1) from the datasheet facts gathered
-so far, integrate the two running lookup delegates (P4 GPIO verification on GPT-6
-Luna; oscillator, Schmitt buffer, 2×7 header and JST XH-3 sourcing on Haiku 5.5),
-then commission the three independent architecture reviews.
+While the reviews run, draft `hardware-a0.6/tools/generate_a06.py` (derived from
+`tools/generate_hardware.py`, which stays untouched) and the A0.6 custom
+footprints. Do not finalize the schematic until every review finding has a
+disposition in `A0_6_ARCHITECTURE.md`. If a resumed run finds no review results
+in this file, re-commission the three reviews against the latest architecture
+commit (new `delegate_task` each).
