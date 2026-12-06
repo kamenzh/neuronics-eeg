@@ -1,56 +1,84 @@
-# ESP32-P4 acquisition firmware specification for A0.5
+# ESP32-P4 acquisition firmware, A0.5
 
-Target the Waveshare ESP32-P4-WIFI6-DB. Implementation and hardware testing are pending. Keep ADS1299 acquisition on the P4 and send queued frames through the C5. Pin compatible ESP-Hosted and C5 firmware versions along with the toolchain. Select native P4 GPIOs against the [EEG-side J11 contract](../docs/CONTROLLER_AND_ELECTRODES.md). The existing Nano GPIO assignments in `hardware/interface.json` do not apply to the P4.
+Milestone 1 is a **bench-only** ESP-IDF application for the Waveshare
+ESP32-P4-WIFI6-DB and TI ADS1299. It starts with IF_EN and all J11 outputs low,
+does not start conversions automatically, and never enables bias drive or
+lead-off. **Do not connect a person.** The current assembly has no galvanic
+isolation and is not qualified for body connection.
 
-## First implementation milestone
+## Source layout
 
-1. Boot with IF_EN LOW and all six host outputs LOW. Provide an explicit bench
-   wake/configure command; conversions must not start automatically on reset.
-2. After supply checks, enable buffers, release PWDN and verify the power-on
-   interval and VCAP1 >1.1 V. Firmware cannot measure VCAP1 on this hardware.
-   Use the bench procedure; a fixed delay is not proof of a valid startup.
-3. Reset, issue SDATAC before register access, dump ID and registers, write the
-   intended configuration and read it back. Allow reference settling. Check ID
-   with `(id & 0x1f) == 0x1e`; revision bits are not a fixed 0x3E contract.
-4. Acquire using SPI mode 1, MSB first, initially 1 MHz: 27 bytes per frame
-   (3 status + 8 × 3 channel bytes). Validate the status prefix, sign-extend
-   24-bit samples, and preserve unmodified frames/channel order.
-5. Timestamp and count DRDY events at acquisition. Keep ISR work short, use a
-   bounded queue, and count missed events, reads crossing a new DRDY and full
-   queues. Report timing gaps as well: an ISR count cannot prove all physical
-   edges were serviced. Move Wi-Fi/transmission to a separate task.
-6. Add a Python recorder preserving raw codes, gain/reference metadata, device
-   timestamps, arrival timestamps and loss/duplicate/reorder/session counts.
-   Record raw data before any filtering; never silently interpolate it.
-7. Build the pinned toolchain, test protocol corruption/sign boundaries/counter
-   wrap, then measure acquisition with radio off/on. No build or physical test
-   is claimed by A0.3.
+- `neuronic_p4/components/neuronic_core/`: portable C packet codec/decoder, CRC,
+  frame handling, 24-bit sign extension, SPSC ring, register profiles/masks and
+  command parser. It has no ESP-IDF headers.
+- `neuronic_p4/components/ads1299/`: ESP-IDF GPIO/SPI driver. SPI is mode 1,
+  MSB-first, manual CS and polling; default 1 MHz, configurable up to 4 MHz.
+- `neuronic_p4/main/`: UART protocol, acquisition, transmit and stats tasks,
+  command state machine, and optional Wi-Fi TCP server.
+- `neuronic_p4/test_host/`: strict MinGW host tests and byte-exact golden
+  packets. Run from that directory with `mingw32-make test` or compile using
+  the shown gcc command in the task report.
+- `PROTOCOL.md`: protocol v1 byte layout and command contract shared with the
+  PC recorder.
 
-## Initial register intent
+The 512-frame SPSC queue stores just over two seconds at 250 SPS; DATA defaults
+to batches of 10. DRDY timestamps/indexes are recorded in the ISR, raw bytes are
+preserved, and late reads, status errors, SPI errors and full-queue drops are
+counted. DATA and TEXT/HELLO/STATS/REGDUMP all use the same CRC-framed protocol.
 
-These are design targets to implement and verify against TI's current tables,
-not an already-running configuration. All channels use gain 12, SRB2 off;
-MISC1.SRB1 stays off because the PCB directly joins the negative inputs.
+## Toolchain and pinned wireless components
 
-| Register / mode | Target |
-| --- | --- |
-| CONFIG1 | 0x96: 250 SPS nominal |
-| CONFIG2, internal test | 0xD0 |
-| CONFIG2, short/external bench | 0xC0 |
-| CONFIG3 | 0xE8: reference on, internal bias-reference selected, bias amplifier off |
-| CH1SET–CH8SET, internal test | 0x55 |
-| CH1SET–CH8SET, internal input short | 0x51 |
-| CH1SET–CH8SET, external bench source | 0x50 |
-| BIAS_SENSP/N, LOFF_SENSP/N, LOFF_FLIP | 0x00 |
-| GPIO | 0x0F, inputs |
-| MISC1, MISC2, CONFIG4 | 0x00 |
+| Item | Pin | Evidence |
+| --- | --- | --- |
+| ESP-IDF | `v5.5.6` | Waveshare's [ESP32-P4-WIFI6-DB README](https://github.com/waveshareteam/ESP32-P4-WIFI6-DB) lists v5.5.6 and v6.1.0 for its ESP-IDF examples. The `esp_hosted` 3.1.0 manifest requires IDF >=5.5. |
+| ESP-Hosted host component | `espressif/esp_hosted 3.1.0` | [Component Registry release](https://components.espressif.com/components/espressif/esp_hosted/versions/3.1.0), whose supported coprocessors include ESP32-C5 and whose host examples include ESP32-P4. |
+| Remote Wi-Fi API | `espressif/esp_wifi_remote 1.6.5` | [Component Registry release](https://components.espressif.com/components/espressif/esp_wifi_remote/versions/1.6.5); its manifest requires `esp_hosted >=2.11`, and this project pins the compatible 3.1.0 release. |
+| Reference board example | Waveshare `06_wifi` | [ESP32-P4/C5 ESP-Hosted example](https://github.com/waveshareteam/ESP32-P4-WIFI6-DB/tree/main/examples/esp-idf/06_wifi), whose defaults select the C5 target and hosted Wi-Fi library. |
+| ADS1299 | TI SBAS499C | [TI datasheet](https://www.ti.com/lit/ds/symlink/ads1299.pdf), §§9.4–9.6 and pp. 12, 62, 70. |
 
-**Gain 12 is field 101, not 110 (gain 24).** Verify reserved/read-only bits with
-appropriate masks during readback, and satisfy multi-byte command decode timing.
-Bias and lead-off remain disabled for the first milestone. External test inputs
-need a valid common-mode voltage; neither a person nor an input grounded outside
-the PGA's common-mode range is the initial test source.
+`idf_component.yml` pins exact versions. The C5/hosted symbols in
+`sdkconfig.defaults` match the Waveshare example; ESP-Hosted 3.1.0's
+`sdkconfig.rename` confirms its host-side Kconfig aliases. The Waveshare board
+repository also ships a prebuilt C5 image, but its exact ESP-Hosted component
+compatibility is not recorded there; its example README requires matching slave
+firmware. Verify the C5 image on the purchased board before enabling Wi-Fi.
+ESP-IDF is not installed here, so no target build is claimed.
 
-Primary reference: [TI ADS1299 datasheet](https://www.ti.com/lit/ds/symlink/ads1299.pdf),
-register map, serial timing and startup sequence. The firmware will also need
-pinned Espressif/Waveshare board settings and tested packet-format documentation.
+The mode bytes are checked against SBAS499C's register maps: CONFIG1 `0x96`
+(250 SPS), CONFIG2 `0xD0` for internal test and `0xC0` otherwise, CONFIG3
+`0xE8`, gain-12 channel values `0x55/0x51/0x50`, and MVDD `0x03` (gain 1,
+MUX=011). CONFIG3 `0xE8` enables the reference buffer, selects internal
+BIASREF, and powers down the bias buffer (`PD_BIAS=0`); bias/lead-off masks stay
+zero. The datasheet's bias-drive prose says BIASREF_INT is in CONFIG2, but its
+register map (Table 15) places it at CONFIG3 bit 3; implementation follows the
+register map and the explicit `0xE8` target. No target register value was
+changed.
+
+The reset wait defaults to 3000 ms, greater than the 128 ms tPOR, to account for
+the board's 100 µF VCAP1 capacitor and review-estimated 2–2.7 s to exceed 1.1 V.
+This delay is a conservative startup assumption, not a measured VCAP1 check.
+Reference settling after CONFIG3 is at least 150 ms. Datasheet timing also
+requires at least 4 tCLK (about 1.96 µs) between multi-byte commands and at
+least 4 tCLK before releasing CS; the driver inserts 2 µs.
+
+## Build and host tests
+
+From `firmware\neuronic_p4` in the ESP-IDF 5.5.6 environment:
+
+```powershell
+idf.py set-target esp32p4
+idf.py build
+idf.py flash monitor
+```
+
+Default transport is the board's USB-UART at 921600 baud. Wi-Fi TCP on port
+5299 is Kconfig-disabled by default; enable it in `menuconfig` and set SSID and
+password there. Credentials live in ignored local `sdkconfig`, never in tracked
+files. ESP logs are routed as TEXT packets after UART protocol startup.
+
+The host-only portable core is compiled with MinGW gcc using C11, strict
+warnings, and no ESP-IDF dependency. Hardware startup, SPI timing, GPIO mapping,
+the ESP-IDF target build, the actual C5 firmware, RF streaming and all physical
+measurements remain pending. Use the electrode-disconnected procedure in
+[`BENCH_TEST_PLAN.md`](../docs/BENCH_TEST_PLAN.md); USB and electrodes must never
+be attached to a person.

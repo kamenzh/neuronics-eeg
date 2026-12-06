@@ -1,0 +1,79 @@
+menu "Neuronic A0.5 bench acquisition"
+
+config NEURONIC_GPIO_SCLK
+    int "J11 SCLK GPIO"
+    range 0 54
+    default 20
+
+config NEURONIC_GPIO_MOSI
+    int "J11 MOSI GPIO"
+    range 0 54
+    default 21
+
+config NEURONIC_GPIO_MISO
+    int "J11 MISO GPIO"
+    range 0 54
+    default 22
+
+config NEURONIC_GPIO_CS_N
+    int "J11 CS_N GPIO"
+    range 0 54
+    default 23
+
+config NEURONIC_GPIO_DRDY_N
+    int "J11 DRDY_N GPIO"
+    range 0 54
+    default 28
+
+config NEURONIC_GPIO_RESET_N
+    int "J11 RESET_N GPIO"
+    range 0 54
+    default 29
+
+config NEURONIC_GPIO_START
+    int "J11 START GPIO"
+    range 0 54
+    default 30
+
+config NEURONIC_GPIO_PWDN_N
+    int "J11 PWDN_N GPIO"
+    range 0 54
+    default 31
+
+config NEURONIC_GPIO_IF_EN
+    int "J11 IF_EN GPIO"
+    range 0 54
+    default 32
+
+config NEURONIC_VCAP1_WAIT_MS
+    int "Minimum PWDN-to-reset wait (milliseconds)"
+    range 3000 10000
+    default 3000
+    help
+        VCAP1 must exceed 1.1 V before reset. Firmware uses at least this delay.
+
+config NEURONIC_WIFI_TCP
+    bool "Enable Wi-Fi TCP transport (ESP-Hosted, port 5299)"
+    default n
+    help
+        Requires a compatible ESP32-C5 ESP-Hosted coprocessor image.
+
+config NEURONIC_WIFI_SSID
+    string "Wi-Fi SSID (stored in local sdkconfig)"
+    depends on NEURONIC_WIFI_TCP
+    default ""
+
+config NEURONIC_WIFI_PASSWORD
+    string "Wi-Fi password (stored in local sdkconfig)"
+    depends on NEURONIC_WIFI_TCP
+    default ""
+
+config NEURONIC_FW_VERSION
+    string "Firmware version"
+    default "0.1.0"
+
+config NEURONIC_GIT_SHA
+    string "Git revision embedded in HELLO"
+    default "unknown"
+
+endmenu

@@ -30,6 +30,10 @@ data/*
 *.pt
 *.pth
 *.onnx
+firmware/**/build/
+sdkconfig
+sdkconfig.old
+managed_components/
 hardware/validation/measurements/*
 !hardware/validation/measurements/README.md
 docs/sheets/pcb_parts_shoping_cart_DgiKey.xlsx
