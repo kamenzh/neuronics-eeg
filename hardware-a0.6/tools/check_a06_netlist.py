@@ -179,7 +179,7 @@ def main():
     # 8. Catalog reconciliation
     cat = json.loads((A06 / 'parts-a06.json').read_text(encoding='utf-8'))
     by_ref = {r: g for g in cat['groups'] for r in g['references']}
-    refs = {r for r in comps if not r.startswith('FLG')}
+    refs = {r for r in comps if not r.lstrip('#').startswith('FLG')}
     check('catalog references equal netlist components', set(by_ref) == refs, f'missing {sorted(refs - set(by_ref))}, extra {sorted(set(by_ref) - refs)}')
     for r in sorted(refs & set(by_ref)):
         g = by_ref[r]; c = comps[r]

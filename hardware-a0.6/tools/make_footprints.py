@@ -72,8 +72,10 @@ def header_2x7():
 
 
 def jst_xh_3():
-    # JST XH drawing eXH.pdf p.2 top-entry PC board layout: 2.50 mm pitch,
-    # 1.00 +0.05/-0 mm holes (as recorded for J12 in CONNECTOR_VERIFICATION_A0_3.md).
+    # JST XH drawing eXH.pdf, top-entry PC board layout (p.1 of the copy read by the
+    # second-agent check, 2026-12-07): 2.50 mm pitch; holes 0.9 +0.1/-0 mm for three
+    # or more circuits (1.0 +0.1/-0 for two). 0.95 mm sits mid-tolerance and equals
+    # the KiCad library B3B footprint.
     # Body outline follows the A0.5 B2B footprint (KiCad generator), widened by one pitch.
     body = [text('Reference', 'REF**', 2.5, -3.55, 'F.SilkS'),
             text('Value', 'JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical', 2.5, 4.6, 'F.Fab')]
@@ -85,10 +87,10 @@ def jst_xh_3():
     body.append(text('user', '${REFERENCE}', 2.5, 2.7, 'F.Fab'))
     for i in range(3):
         shape = 'roundrect (roundrect_rratio 0.147)' if i == 0 else 'oval'
-        body.append(f'\t(pad "{i + 1}" thru_hole {shape} (at {2.5 * i:g} 0) (size 1.7 2) (drill 1) '
+        body.append(f'\t(pad "{i + 1}" thru_hole {shape} (at {2.5 * i:g} 0) (size 1.7 2) (drill 0.95) '
                     f'(layers "*.Cu" "*.Mask") (remove_unused_layers no))')
     return footprint('JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical',
-                     'JST XH B3B-XH-A, 3 circuits, top entry, 1.00 mm holes per eXH.pdf p.2',
+                     'JST XH B3B-XH-A, 3 circuits, top entry, 0.95 mm holes (JST 0.9 +0.1/-0 for 3 or more circuits)',
                      'Neuronic A0.6 J17 JST XH vertical', 'through_hole', body)
 
 

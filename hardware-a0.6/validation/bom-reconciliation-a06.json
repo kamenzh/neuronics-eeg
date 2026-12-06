@@ -1,0 +1,61 @@
+{
+  "references": 189,
+  "board_only": [
+    "H1",
+    "H2",
+    "H3",
+    "H4"
+  ],
+  "checks": 1138,
+  "failures": [],
+  "fitted_positions": 182,
+  "distinct_fitted_mpns": 35,
+  "dnp": [
+    "R72"
+  ],
+  "no_part": [
+    "TP1",
+    "TP2",
+    "TP3",
+    "TP4",
+    "TP5",
+    "TP6"
+  ],
+  "fitted_quantity_by_mpn": {
+    "61300211121": 1,
+    "61301421121": 1,
+    "8R003661901F": 14,
+    "ADS1299-6PAG": 2,
+    "B2B-XH-A(LF)(SN)": 1,
+    "B3B-XH-A(LF)(SN)": 1,
+    "BAT54,215": 1,
+    "BAV199,215": 14,
+    "C0805C100D5GACTU": 1,
+    "C0805C104K5RACTU": 16,
+    "C0805C105K3RACTU": 22,
+    "C0805C106K3PACTU": 2,
+    "C0805C152J5GACTU": 1,
+    "C0805C241F5GACTU": 1,
+    "C0805C471F5GACTU": 12,
+    "C0805C475K3RACTU": 4,
+    "C1210C226K3RACTU": 4,
+    "MF-MSMF014-2": 1,
+    "RC0805FR-07100KL": 5,
+    "RC0805FR-0710KL": 16,
+    "RC0805FR-071KL": 6,
+    "RC0805FR-071ML": 1,
+    "RC0805FR-0733RL": 11,
+    "RC0805FR-0747KL": 2,
+    "RC0805FR-07499KL": 2,
+    "RC0805FR-07499RL": 3,
+    "RC0805JR-070RL": 1,
+    "RT0805BRD07100KL": 26,
+    "SIT8008BI-33-33E-2.048000": 1,
+    "SN74LVC1G17DBVR": 1,
+    "SS14-E3/61T": 1,
+    "T491B107M006AT": 2,
+    "TPS7A2433DBVR": 1,
+    "TPS7A2450DBVR": 1,
+    "TXU0304PWR": 3
+  }
+}

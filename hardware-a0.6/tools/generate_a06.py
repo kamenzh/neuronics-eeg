@@ -400,8 +400,8 @@ def make_design():
     rc(power, 'R52', 'AVDD_5V', 'GND', 345, 76)
     rc(power, 'R53', 'AVDD_5V', 'GND', 370, 76)
     rc(power, 'R51', 'DVDD_3V3', 'GND', 395, 76)
-    power.part('FLG1', 'power:PWR_FLAG', 330, 48, {'1': 'VBAT'}, power_symbol=True)
-    power.part('FLG2', 'power:PWR_FLAG', 365, 48, {'1': 'GND'}, power_symbol=True)
+    power.part('#FLG01', 'power:PWR_FLAG', 330, 48, {'1': 'VBAT'}, power_symbol=True)
+    power.part('#FLG02', 'power:PWR_FLAG', 365, 48, {'1': 'GND'}, power_symbol=True)
     bypass = [('C20', 'VBAT'), ('C21', 'AVDD_5V'), ('C22', 'VBAT'), ('C23', 'DVDD_3V3')]
     for dev, s, off in [(1, '', 0), (2, '_U6', 100)]:
         c = lambda k: f'C{k + off}'
@@ -448,7 +448,7 @@ def make_design():
     for j, (ref, net) in enumerate([('C43', 'HOST_3V3'), ('C44', 'HOST_3V3'), ('C47', 'HOST_3V3'),
                                     ('C45', 'DVDD_3V3'), ('C46', 'DVDD_3V3'), ('C48', 'DVDD_3V3')]):
         rc(io, ref, net, 'GND', 40 + 60 * j, 240, kind='C')
-    io.part('FLG3', 'power:PWR_FLAG', 30, 70, {'1': 'HOST_3V3'}, power_symbol=True)
+    io.part('#FLG03', 'power:PWR_FLAG', 30, 70, {'1': 'HOST_3V3'}, power_symbol=True)
     io.text('U7 A2/A3 unused inputs tied to GND; B2Y/B3Y unused outputs open.', 18, 265)
     io.text('No USB or grounded instruments during any body-connected use. No body use approved for this prototype.', 18, 275)
 
@@ -551,7 +551,7 @@ def placement():
                   'R44': (114, 102.3, 0), 'R45': (114, 100.1, 0), 'R46': (114, 97.9, 0),
                   'R47': (126.7, 87.35, 0), 'R48': (126.7, 102.35, 0), 'R49': (127, 108, 0),
                   'R141': (114, 118.3, 0), 'R147': (126.7, 118.35, 0),
-                  'R56': (130.5, 112.5, 0), 'R57': (130.5, 115.0, 0), 'J11': (133, 88, 0)})
+                  'R56': (131.0, 115.5, 0), 'R57': (131.0, 118.0, 0), 'J11': (133, 88, 0)})
     # clock between the ADCs
     fixed.update({'Y1': (112.0, 133.0, 0), 'C70': (112.0, 129.0, 0), 'R70': (117.5, 134.0, 90),
                   'R71': (120.5, 134.0, 90)})
@@ -659,17 +659,26 @@ def board():
         if not p['in_bom']: attrs |= k.FP_EXCLUDE_FROM_BOM | k.FP_EXCLUDE_FROM_POS_FILES
         fp.SetAttributes(attrs)
         fp.SetField('Candidate_MPN', p['mpn'])
+        field = fp.GetField('Candidate_MPN')
+        if field: field.SetVisible(False)
         b.Add(fp)
         fp.Reference().SetTextSize(k.VECTOR2I(k.FromMM(0.8), k.FromMM(0.8)))
         fp.Reference().SetTextThickness(k.FromMM(0.12))
         fp.Value().SetVisible(False)
+        # As on A0.5: small passive references live on F.Fab (assembly drawing);
+        # ICs, connectors, the oscillator and test points keep silkscreen references.
+        if re.match(r'^(R|C|D)\d', p['ref']) and p['ref'] != 'D10':
+            fp.Reference().SetLayer(k.F_Fab)
+        if p['ref'] in REF_TEXT:
+            fp.Reference().SetPosition(k.VECTOR2I(k.FromMM(REF_TEXT[p['ref']][0]), k.FromMM(REF_TEXT[p['ref']][1])))
     x0, y0, x1, y1 = OUTLINE
     for a, c in [((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))]:
         s = k.PCB_SHAPE(); s.SetShape(k.SHAPE_T_SEGMENT); s.SetLayer(k.Edge_Cuts); s.SetWidth(k.FromMM(0.05))
         s.SetStart(k.VECTOR2I(k.FromMM(a[0]), k.FromMM(a[1]))); s.SetEnd(k.VECTOR2I(k.FromMM(c[0]), k.FromMM(c[1]))); b.Add(s)
     labels = [('NEURONIC A0.6 / BENCH ONLY', (114, 186), 1.2), ('NO BODY CONNECTION', (114, 189.5), 1.0),
-              ('12CH + REF + BIAS', (114, 183), 0.9), ('J11 KEY 2', (133, 84.6), 0.8),
-              ('J12 1+ 2-', (127.2, 59.3), 0.8), ('J17 MARKER BENCH ONLY', (131, 145.4), 0.8)]
+              ('12CH + REF + BIAS', (114, 184.4), 0.9), ('J11 KEY 2', (133, 84.6), 0.8),
+              ('J12 1+ 2-', (127.2, 59.3), 0.8), ('J17 MARKER', (133.5, 155.2), 0.8),
+              ('BENCH ONLY', (133.5, 156.5), 0.8)]
     for label in JACK_ORDER:
         labels.append((label, (73.0, jack_y(label) - 2.4), 0.8))
     for txt, xy, size in labels:
@@ -680,10 +689,37 @@ def board():
         fp.SetFPID(k.LIB_ID('Neuronic', 'MountingHole_2.7mm_M2.5')); fp.SetPosition(k.VECTOR2I(k.FromMM(xy[0]), k.FromMM(xy[1])))
         fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
         fp.SetAttributes(k.FP_BOARD_ONLY | k.FP_EXCLUDE_FROM_BOM | k.FP_EXCLUDE_FROM_POS_FILES); b.Add(fp)
+    # In1.Cu: solid GND plane, never signal tracks (AGENTS.md). Marked as a power
+    # layer so the Specctra export keeps the autorouter off it. Pours start at
+    # x = 69 mm, behind the raw contact terminals, as on A0.5.
+    b.SetLayerType(k.In1_Cu, k.LT_POWER)
+    add_zone(k, b, nets['GND'], k.In1_Cu, priority=0)
+    # In2.Cu carries signals (as on A0.5) with a GND pour filling the rest.
+    add_zone(k, b, nets['GND'], k.In2_Cu, priority=0)
     b.BuildConnectivity()
     k.SaveBoard(str(OUT / f'{PROJECT}.kicad_pcb'), b)
     k.LoadBoard(str(OUT / f'{PROJECT}.kicad_pcb'))
     print(f'PCB saved and reloaded by KiCad {k.GetBuildVersion()}: unrouted placement checkpoint.')
+
+
+POUR = (69.0, 51.6, 139.4, 192.4)
+# Reference text moved off neighbouring copper and silkscreen (absolute board mm).
+REF_TEXT = {'U3': (124.0, 74.0), 'Y1': (112.0, 136.6)}
+
+
+def add_zone(k, b, net, layer, priority=0):
+    z = k.ZONE(b)
+    z.SetLayer(layer); z.SetNet(net); z.SetAssignedPriority(priority)
+    x0, y0, x1, y1 = POUR
+    outline = z.Outline(); outline.NewOutline()
+    for x, y in [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]:
+        outline.Append(k.FromMM(x), k.FromMM(y))
+    z.SetLocalClearance(k.FromMM(0.25)); z.SetMinThickness(k.FromMM(0.2))
+    z.SetPadConnection(k.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(k.FromMM(0.5)); z.SetThermalReliefSpokeWidth(k.FromMM(0.5))
+    z.SetIslandRemovalMode(k.ISLAND_REMOVAL_MODE_ALWAYS)
+    b.Add(z)
+    return z
 
 
 def main():

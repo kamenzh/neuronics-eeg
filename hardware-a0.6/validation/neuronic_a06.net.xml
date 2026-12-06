@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\MSI\.t3\worktrees\neuronics-eeg\a06-dual-ads1299-6\hardware-a0.6\kicad\neuronic_a06.kicad_sch</source>
-    <date>2026-12-07T00:37:12</date>
+    <date>2026-12-07T00:47:38</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.6</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -3810,54 +3810,6 @@
         </unit>
       </units>
     </comp>
-    <comp ref="FLG1">
-      <value>PWR_FLAG</value>
-      <fields>
-        <field name="Candidate_MPN"/>
-        <field name="Footprint"/>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="power" part="PWR_FLAG" description="Special symbol for telling ERC where power comes from"/>
-      <property name="Candidate_MPN" value=""/>
-      <property name="Sheetname" value="Power / decoupling / bias"/>
-      <property name="Sheetfile" value="power.kicad_sch"/>
-      <property name="exclude_from_bom"/>
-      <property name="ki_keywords" value="flag power"/>
-      <sheetpath names="/Power / decoupling / bias/" tstamps="/6357a62e-8c2f-58fe-9f95-4b0f6a216e86/"/>
-      <tstamps>cf433e84-54a1-5352-a32e-f573f72c5796</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
-    <comp ref="FLG2">
-      <value>PWR_FLAG</value>
-      <fields>
-        <field name="Candidate_MPN"/>
-        <field name="Footprint"/>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="power" part="PWR_FLAG" description="Special symbol for telling ERC where power comes from"/>
-      <property name="Candidate_MPN" value=""/>
-      <property name="Sheetname" value="Power / decoupling / bias"/>
-      <property name="Sheetfile" value="power.kicad_sch"/>
-      <property name="exclude_from_bom"/>
-      <property name="ki_keywords" value="flag power"/>
-      <sheetpath names="/Power / decoupling / bias/" tstamps="/6357a62e-8c2f-58fe-9f95-4b0f6a216e86/"/>
-      <tstamps>c1a1b3f1-0b2c-5c09-8c4f-4513700946b2</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
     <comp ref="J10">
       <value>TOUCHPROOF</value>
       <footprint>Neuronic:P1_36619_Touchproof_RA</footprint>
@@ -4348,30 +4300,6 @@
           <pins>
             <pin num="1"/>
             <pin num="2"/>
-          </pins>
-        </unit>
-      </units>
-    </comp>
-    <comp ref="FLG3">
-      <value>PWR_FLAG</value>
-      <fields>
-        <field name="Candidate_MPN"/>
-        <field name="Footprint"/>
-        <field name="Datasheet"/>
-        <field name="Description"/>
-      </fields>
-      <libsource lib="power" part="PWR_FLAG" description="Special symbol for telling ERC where power comes from"/>
-      <property name="Candidate_MPN" value=""/>
-      <property name="Sheetname" value="Host interface buffers"/>
-      <property name="Sheetfile" value="interface.kicad_sch"/>
-      <property name="exclude_from_bom"/>
-      <property name="ki_keywords" value="flag power"/>
-      <sheetpath names="/Host interface buffers/" tstamps="/2a3c347a-49ec-58e9-805c-5e710d76a245/"/>
-      <tstamps>889068f2-f52b-52b7-9b3d-8fbf77521ede</tstamps>
-      <units>
-        <unit name="A">
-          <pins>
-            <pin num="1"/>
           </pins>
         </unit>
       </units>
@@ -5628,19 +5556,6 @@
         <pin num="2" name="B" type="passive"/>
       </pins>
     </libpart>
-    <libpart lib="power" part="PWR_FLAG">
-      <description>Special symbol for telling ERC where power comes from</description>
-      <fields>
-        <field name="Reference">#FLG</field>
-        <field name="Value">PWR_FLAG</field>
-        <field name="Footprint"/>
-        <field name="Datasheet"/>
-        <field name="Description">Special symbol for telling ERC where power comes from</field>
-      </fields>
-      <pins>
-        <pin num="1" name="" type="power_out"/>
-      </pins>
-    </libpart>
   </libparts>
   <libraries>
     <library logical="Connector">
@@ -5657,9 +5572,6 @@
     </library>
     <library logical="Switch">
       <uri>${KIPRJMOD}/Switch.kicad_sym</uri>
-    </library>
-    <library logical="power">
-      <uri>${KIPRJMOD}/power.kicad_sym</uri>
     </library>
   </libraries>
   <nets>
@@ -6079,7 +5991,6 @@
       <node ref="D7" pin="1" pinfunction="A1_1" pintype="passive"/>
       <node ref="D8" pin="1" pinfunction="A1_1" pintype="passive"/>
       <node ref="D9" pin="1" pinfunction="A1_1" pintype="passive"/>
-      <node ref="FLG2" pin="1" pintype="power_out"/>
       <node ref="J11" pin="1" pinfunction="Pin_1_1" pintype="passive"/>
       <node ref="J12" pin="2" pinfunction="Pin_2_2" pintype="passive"/>
       <node ref="J17" pin="3" pinfunction="Pin_3_3" pintype="passive"/>
@@ -6184,7 +6095,6 @@
       <node ref="C43" pin="1" pintype="passive"/>
       <node ref="C44" pin="1" pintype="passive"/>
       <node ref="C47" pin="1" pintype="passive"/>
-      <node ref="FLG3" pin="1" pintype="power_out"/>
       <node ref="J11" pin="11" pinfunction="Pin_11_11" pintype="passive"/>
       <node ref="R56" pin="2" pintype="passive"/>
       <node ref="R57" pin="2" pintype="passive"/>
@@ -6354,7 +6264,6 @@
     <net code="98" name="VBAT" class="Power">
       <node ref="C20" pin="1" pintype="passive"/>
       <node ref="C22" pin="1" pintype="passive"/>
-      <node ref="FLG1" pin="1" pintype="power_out"/>
       <node ref="SW1" pin="2" pinfunction="B_2" pintype="passive"/>
       <node ref="U2" pin="1" pinfunction="IN_1" pintype="power_in"/>
       <node ref="U2" pin="3" pinfunction="EN_3" pintype="input"/>

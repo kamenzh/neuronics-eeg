@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
 | Acquired | 2026-12-06T22:05Z |
-| Heartbeat | 2026-12-06T22:41Z |
+| Heartbeat | 2026-12-06T22:58Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -50,8 +50,8 @@ from the worktree root). Otherwise exit without writing anything.
 | --- | --- | --- |
 | 0 | Setup: worktree, run plan, baseline hashes, A0.6 layout | done (`1dd7297`) |
 | 1 | Architecture decision record and independent architecture reviews | done: 3 reviews, 30 findings, all dispositioned (this commit) |
-| 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | in progress: ERC 0/0, netlist 503/503, second-agent pin/pad check running |
-| 3 | Placement and outline, previews | pending |
+| 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | done: ERC 0, netlist 503/503, second-agent check 128/128 pins (`docs/reviews/a0.6-m2-pin-padmap-2f52e2b/`), J17 drill fixed, BOM reconciliation 1138/1138 |
+| 3 | Placement and outline, previews | done: 90 x 142 mm, DRC 0 violations, parity 0, 421 unrouted (expected), `validation/pcb-placement.png` |
 | 4 | Routing, zone fill, DRC, JLCPCB check | pending |
 | 5 | Fabrication outputs and Gerber re-read | pending |
 | 6 | Final independent review and fixes | pending |
@@ -82,4 +82,4 @@ All 30 architecture findings are dispositioned in `A0_6_ARCHITECTURE.md` ("Revie
 
 ## Exact next action
 
-Milestone 2 finish: wait for the second-agent ADC pin and pad-map check (Sonnet 5.5, commit `2f52e2b`); fold its findings in. Then Milestone 3: run `hardware-a0.6/tools/generate_a06.py --overwrite --board` with KiCad's Python to create the unrouted placement board, fix courtyard overlaps, render previews. Then Milestone 4 routing (Freerouting v2.1.0, hash-checked) with In1 as a GND plane.
+Milestone 4: download Freerouting v2.1.0 into its own scratch directory and verify SHA-256 `2c07d58f75dac03782664081e7a58b41c25400d871a9fcf166a2ea6fe60d5def`; write `hardware-a0.6/tools/route_a06.py` (guarded export/import adapted from `tools/route_hardware.py`, In1 as a power plane kept out of the router); route; import the session into a copy, fill zones, run parity DRC to 0 violations and 0 unconnected; check no In1 tracks; then choose C15 from the routed trace capacitance.
