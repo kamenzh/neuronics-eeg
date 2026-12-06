@@ -50,6 +50,11 @@ def via(net, at):
     return [('V', net, at)]
 
 
+def remove(net, layer, a, b):
+    """Delete one existing track (a declared rip-up of router copper)."""
+    return [('R', net, layer, a, b)]
+
+
 def shift(pts, dy):
     return [(x, round(y + dy, 4)) for x, y in pts]
 
@@ -67,7 +72,31 @@ ROUTES = {
                        (89.8, 76.25), (92.088, 76.25)) +
                    via('BIASINV_U6', (92.088, 76.25)) +
                    seg('BIASINV_U6', 'F.Cu', 0.2, (92.088, 76.25), (92.088, 75.0))),
+    # Move the lower 6 mm of the router's ADS_START In2 trunk 0.3 mm right so CLKSEL_U6 (pin 52) can escape
+    # to a via beside the pin; the trunk keeps its ends and layer.
+    'ads_start_trunk_shift': (
+        remove('ADS_START', 'In2.Cu', (102.8513, 94.1742), (102.8513, 155.5587)) +
+        remove('ADS_START', 'In2.Cu', (102.8513, 155.5587), (104.6591, 157.3665)) +
+        seg('ADS_START', 'In2.Cu', 0.2, (102.8513, 94.1742), (102.8513, 150.0), (103.15, 150.2987),
+            (103.15, 155.8574), (104.6591, 157.3665))),
 }
+
+
+def json_routes():
+    """Routes proposed by maze_a06.py and stored in handroutes-a06.json."""
+    store = Path(__file__).resolve().parent / 'handroutes-a06.json'
+    out = {}
+    if store.exists():
+        import json
+        for name, r in json.loads(store.read_text(encoding='utf-8')).items():
+            items = []
+            for it in r['items']:
+                if it[0] == 'V':
+                    items += via(r['net'], (it[1], it[2]))
+                else:
+                    items += seg(r['net'], it[1], r['width'], (it[2], it[3]), (it[4], it[5]))
+            out[name] = items
+    return out
 
 
 # B.Cu GND pour under the In2 run of BIASINV_U6 (architecture C3, review b F-05): at least
@@ -120,7 +149,18 @@ def add_items(b, items):
         net = b.FindNet(item[1])
         if net is None:
             raise SystemExit(f'Unknown net {item[1]}')
-        if item[0] == 'V':
+        if item[0] == 'R':
+            def close(p, q):  # declared ends are rounded to 1 um in the source
+                return abs(p.x - q.x) <= 1000 and abs(p.y - q.y) <= 1000
+            a, e = pt(item[3]), pt(item[4])
+            hits = [t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA) and t.GetNetname() == item[1]
+                    and b.GetLayerName(t.GetLayer()) == item[2]
+                    and ((close(t.GetStart(), a) and close(t.GetEnd(), e)) or
+                         (close(t.GetStart(), e) and close(t.GetEnd(), a)))]
+            if len(hits) != 1:
+                raise SystemExit(f'Declared removal not found exactly once: {item}')
+            b.Remove(hits[0])
+        elif item[0] == 'V':
             v = k.PCB_VIA(b)
             v.SetPosition(pt(item[2])); v.SetWidth(mm(VIA[0])); v.SetDrill(mm(VIA[1]))
             v.SetLayerPair(k.F_Cu, k.B_Cu); v.SetNet(net); v.SetLocked(True); b.Add(v)
@@ -180,7 +220,7 @@ def main():
         guarded_write(add_guard_zone, 'guard-zone')
         return
     if sys.argv[1] == 'list':
-        for name, items in ROUTES.items():
+        for name, items in {**ROUTES, **json_routes()}.items():
             print(name, len(items), 'items')
         return
     if sys.argv[1] == 'lock':
@@ -193,15 +233,16 @@ def main():
         guarded_write(edit, 'lock')
         return
     names = sys.argv[2:]
-    unknown = [n for n in names if n not in ROUTES]
+    routes = {**ROUTES, **json_routes()}
+    unknown = [n for n in names if n not in routes]
     if not names or unknown:
-        raise SystemExit(f'Name routes to add from {sorted(ROUTES)}; unknown {unknown}')
+        raise SystemExit(f'Name routes to add from {sorted(routes)}; unknown {unknown}')
 
     def edit(b):
         for n in names:
-            if any(present(b, item) for item in ROUTES[n]):
+            if any(present(b, item) for item in routes[n] if item[0] != 'R'):
                 raise SystemExit(f'Route {n} (or part of it) is already on the board')
-            add_items(b, ROUTES[n])
+            add_items(b, routes[n])
     guarded_write(edit, 'add ' + ' '.join(names))
 
 
