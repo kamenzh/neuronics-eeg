@@ -16,7 +16,7 @@ Two manual actions are available from the project actions menu. **Check patch wh
 
 ## Conversation handoff
 
-For the December 6 transfer, Kamen chose one dedicated T3 chat and a private local transcript of the current Codex conversation. Its opening message identifies the transcript location on the original machine. The transcript includes the available user messages, assistant replies and progress updates through that choice, with the supplied spreadsheets and screenshots beside it. The [purchasing handoff](PROCUREMENT.md) preserves the engineering decisions for other machines and new worktrees.
+For the December 6 transfer, Kamen chose one dedicated T3 chat and a private local transcript of the current Codex conversation. The dedicated chat starts from the committed project records. The delivery message in the original Codex chat links to the transcript on the original machine. It contains the available user messages, assistant replies and progress updates through the transfer choice, with the supplied spreadsheets and screenshots beside it. The [purchasing handoff](PROCUREMENT.md) preserves the engineering decisions for other machines and new worktrees.
 
 For a **project-wide** history import, T3 offers **Settings → Projects → Import projects and their threads**. Review the selection before importing. T3 documents a best-effort import of recent visible messages, up to 200 per conversation, omitting attachments and tool activity. Switching providers also transfers a bounded conversation history. Use the repository records and the private transcript for details beyond those limits. [T3 import behavior](https://t3.codes/docs/welcome-page) · [Provider handoffs](https://t3.codes/docs/portable-handoffs)
 
