@@ -16,28 +16,39 @@ from .protocol import (
     TYPE_TEXT,
     Packet,
     PacketParser,
+    parse_data,
     parse_json_payload,
     parse_regdump,
     parse_stats,
 )
-from .session import SessionWriter, build_report, utc_now
+from .session import DEFAULT_SESSIONS_DIR, SessionWriter, build_report, utc_now
 from .transport import ReceivedChunk, Transport
 
+DEFAULT_COMMAND_TIMEOUT_S = 3.0
+# STOP waits for the device to drain its acquisition and transmit queues.
+COMMAND_TIMEOUTS_S = {"STOP": 12.0, "SLEEP": 12.0}
+# WAKE replies only after the VCAP1 wait (firmware default 3000 ms), the reset
+# pulse and a register dump.
+DEFAULT_VCAP1_WAIT_MS = 3000
+WAKE_MARGIN_S = 4.0
+FIRST_DATA_TIMEOUT_S = 3.0
 
-def _session_from_packet(packet: Packet) -> int | None:
-    if packet.packet_type == TYPE_DATA:
-        from .protocol import parse_data
 
-        return parse_data(packet.payload)[0]
-    if packet.packet_type == TYPE_STATS:
-        return parse_stats(packet.payload).session_id
-    if packet.packet_type == TYPE_REGDUMP:
-        return parse_regdump(packet.payload)[0]
-    return None
+def classify_text_reply(command_name: str, text: str) -> str:
+    """Return "ok", "error" or "log" for a TEXT packet received while waiting for a reply.
+
+    The firmware sends ESP-IDF log lines as TEXT packets too, so only `OK <CMD>`,
+    `ERR <CMD>` or a bare `ERR` count as the reply to `command_name`.
+    """
+    if text == "ERR" or text == f"ERR {command_name}" or text.startswith(f"ERR {command_name} "):
+        return "error"
+    if text == f"OK {command_name}" or text.startswith(f"OK {command_name} "):
+        return "ok"
+    return "log"
 
 
 class RecorderClient:
-    def __init__(self, transport: Transport, out_root: Path = Path("data/sessions")) -> None:
+    def __init__(self, transport: Transport, out_root: Path = DEFAULT_SESSIONS_DIR) -> None:
         self.transport = transport
         self.out_root = Path(out_root)
         self.parser = PacketParser()
@@ -48,7 +59,23 @@ class RecorderClient:
         self.mode: str | None = None
         self.regdumps: list[dict[str, Any]] = []
         self.command_log: list[dict[str, Any]] = []
+        self.device_text_log: list[dict[str, Any]] = []
+        # Session IDs seen in STATS/REGDUMP before START. The firmware creates a new
+        # session ID at START, so DATA carrying one of these IDs is a leftover from
+        # an earlier session and must not open the recording.
+        self.pre_start_session_ids: set[int] = set()
+        self.awaiting_data = False
         self.recording_enabled = False
+
+    def timeout_for(self, command: str) -> float:
+        name = command.split()[0].upper()
+        if name == "WAKE":
+            wait_ms = DEFAULT_VCAP1_WAIT_MS
+            advertised = (self.hello or {}).get("vcap1_wait_ms")
+            if isinstance(advertised, (int, float)) and not isinstance(advertised, bool):
+                wait_ms = max(wait_ms, int(advertised))
+            return wait_ms / 1000.0 + WAKE_MARGIN_S
+        return COMMAND_TIMEOUTS_S.get(name, DEFAULT_COMMAND_TIMEOUT_S)
 
     def _receive_packet(self, timeout: float = 2.0) -> tuple[Packet, ReceivedChunk]:
         while not self._packets:
@@ -60,66 +87,96 @@ class RecorderClient:
             self._packets.extend((packet, chunk) for packet in self.parser.feed(chunk.data))
         return self._packets.popleft()
 
-    def _ensure_session(self, session_id: int) -> None:
-        if self.session is not None:
-            if self.session.session_id != session_id:
-                raise ValueError(f"device session changed from {self.session.session_id:#x} to {session_id:#x}")
-            return
+    def _open_session(self, session_id: int) -> None:
         self.out_root.mkdir(parents=True, exist_ok=True)
         self.session = SessionWriter(
             self.out_root, session_id, self.hello, self.mode, self.regdumps, self.command_log
         )
+        self.session.metadata["device_text_log"] = self.device_text_log
+        self.session.metadata["pre_start_session_ids"] = sorted(self.pre_start_session_ids)
         self.session.write_raw(bytes(self._unwritten))
         self._unwritten.clear()
+        self.session.write_metadata()
 
     def _consume(self, packet: Packet, chunk: ReceivedChunk) -> None:
         if packet.packet_type == TYPE_HELLO:
             self.hello = parse_json_payload(packet.payload)
-        if packet.packet_type == TYPE_REGDUMP:
-            _, registers = parse_regdump(packet.payload)
-            dump = {"captured_at_utc": chunk.wall_time_utc, "registers_hex": registers.hex()}
-            self.regdumps.append(dump)
-        session_id = _session_from_packet(packet)
-        if session_id is not None and self.recording_enabled:
-            self._ensure_session(session_id)
+        elif packet.packet_type == TYPE_TEXT:
+            self.device_text_log.append(
+                {"received_at_utc": chunk.wall_time_utc, "text": packet.payload.decode("utf-8", errors="replace")}
+            )
+        elif packet.packet_type == TYPE_REGDUMP:
+            session_id, registers = parse_regdump(packet.payload)
+            self.regdumps.append(
+                {"captured_at_utc": chunk.wall_time_utc, "session_id": session_id, "registers_hex": registers.hex()}
+            )
+            if self.session is None and not self.awaiting_data:
+                self.pre_start_session_ids.add(session_id)
+        elif packet.packet_type == TYPE_STATS:
+            # Once START is sent, periodic STATS may carry the new ID before the first DATA.
+            if self.session is None and not self.awaiting_data:
+                self.pre_start_session_ids.add(parse_stats(packet.payload).session_id)
+        elif packet.packet_type == TYPE_DATA and self.session is None:
+            session_id = parse_data(packet.payload)[0]
+            if self.recording_enabled and self.awaiting_data and session_id not in self.pre_start_session_ids:
+                self._open_session(session_id)
         if self.session:
             self.session.write_packet(packet.packet_type, packet.payload, chunk.monotonic_ns)
 
-    def command(self, command: str, expected_type: int, timeout: float = 3.0) -> Packet:
+    def command(self, command: str, expected_type: int, timeout: float | None = None) -> Packet:
         if "\n" in command or "\r" in command:
             raise ValueError("commands must be one ASCII line")
         command = command.strip()
-        started = utc_now()
-        entry: dict[str, Any] = {"command": command, "sent_at_utc": started}
+        name = command.split()[0]
+        if timeout is None:
+            timeout = self.timeout_for(command)
+        entry: dict[str, Any] = {"command": command, "sent_at_utc": utc_now()}
         self.command_log.append(entry)
         self.transport.send(command.encode("ascii") + b"\n")
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            packet, chunk = self._receive_packet(max(0.01, deadline - time.monotonic()))
+            try:
+                packet, chunk = self._receive_packet(max(0.01, deadline - time.monotonic()))
+            except TimeoutError:
+                break
             self._consume(packet, chunk)
-            if packet.packet_type == expected_type:
+            if packet.packet_type == TYPE_TEXT:
+                reply = packet.payload.decode("utf-8", errors="replace")
+                kind = classify_text_reply(name, reply)
+                if kind == "log":
+                    continue
+                entry["reply"] = reply
+                entry["received_at_utc"] = chunk.wall_time_utc
+                if kind == "error":
+                    raise RuntimeError(f"device rejected {command}: {reply}")
                 if expected_type == TYPE_TEXT:
-                    reply = packet.payload.decode("utf-8")
-                    entry["reply"] = reply
-                    entry["received_at_utc"] = chunk.wall_time_utc
-                    if reply.startswith("ERR "):
-                        raise RuntimeError(f"device rejected {command}: {reply}")
-                    if not reply.startswith(f"OK {command.split()[0]}"):
-                        raise RuntimeError(f"unexpected reply to {command}: {reply}")
-                elif expected_type == TYPE_HELLO:
-                    entry["reply"] = "HELLO"
-                    entry["received_at_utc"] = chunk.wall_time_utc
-                elif expected_type == TYPE_REGDUMP:
-                    entry["reply"] = "REGDUMP"
-                    entry["received_at_utc"] = chunk.wall_time_utc
-                elif expected_type == TYPE_STATS:
-                    entry["reply"] = "STATS"
-                    entry["received_at_utc"] = chunk.wall_time_utc
-                if self.session:
-                    self.session.metadata["command_log"] = self.command_log
-                    self.session.write_metadata()
+                    self._save_command_log()
+                    return packet
+                continue
+            if packet.packet_type == expected_type and expected_type != TYPE_TEXT:
+                entry["reply"] = {TYPE_HELLO: "HELLO", TYPE_REGDUMP: "REGDUMP", TYPE_STATS: "STATS"}.get(
+                    expected_type, f"type 0x{expected_type:02x}"
+                )
+                entry["received_at_utc"] = chunk.wall_time_utc
+                self._save_command_log()
                 return packet
-        raise TimeoutError(f"timed out waiting for response to {command}")
+        raise TimeoutError(f"timed out after {timeout:.1f} s waiting for the reply to {command}")
+
+    def _save_command_log(self) -> None:
+        if self.session:
+            self.session.metadata["command_log"] = self.command_log
+            self.session.write_metadata()
+
+    def _wait_for_first_data(self) -> None:
+        deadline = time.monotonic() + FIRST_DATA_TIMEOUT_S
+        while self.session is None and time.monotonic() < deadline:
+            try:
+                packet, chunk = self._receive_packet(min(0.2, max(0.01, deadline - time.monotonic())))
+            except TimeoutError:
+                continue
+            self._consume(packet, chunk)
+        if self.session is None:
+            raise RuntimeError(f"no DATA with a new session ID arrived within {FIRST_DATA_TIMEOUT_S:.0f} s of START")
 
     def run_recording(self, mode: str, duration: float) -> Path:
         if duration <= 0:
@@ -130,29 +187,45 @@ class RecorderClient:
 
         self.recording_enabled = True
         self.command("HELLO", TYPE_HELLO)
+        # SLEEP first: the firmware refuses WAKE while already awake, and a fresh
+        # power-down/reset gives every recording the same starting state.
+        self.command("SLEEP", TYPE_TEXT)
         self.command("WAKE", TYPE_TEXT)
         self.command(f"MODE {mode}", TYPE_TEXT)
         self.mode = mode
         self.command("REGDUMP", TYPE_REGDUMP)
         self.command("STATS", TYPE_STATS)
+        self.awaiting_data = True
         self.command("START", TYPE_TEXT)
-        if self.session is None:
-            raise RuntimeError("device did not provide a session id in REGDUMP or STATS")
-        self.session.metadata["mode"] = mode
-        self.session.metadata["started_at_utc"] = utc_now()
-        self.session.write_metadata()
+        try:
+            self._wait_for_first_data()
+            assert self.session is not None
+            self.session.metadata["mode"] = mode
+            self.session.metadata["started_at_utc"] = utc_now()
+            self.session.write_metadata()
 
-        deadline = time.monotonic() + duration
-        while time.monotonic() < deadline:
+            deadline = time.monotonic() + duration
+            while time.monotonic() < deadline:
+                try:
+                    packet, chunk = self._receive_packet(min(0.2, max(0.01, deadline - time.monotonic())))
+                except TimeoutError:
+                    continue
+                self._consume(packet, chunk)
+        except BaseException:
             try:
-                packet, chunk = self._receive_packet(min(0.2, deadline - time.monotonic()))
-            except TimeoutError:
-                continue
-            self._consume(packet, chunk)
+                self.command("STOP", TYPE_TEXT)
+            except (OSError, RuntimeError, TimeoutError, ValueError):
+                pass
+            raise
 
-        self.command("STOP", TYPE_TEXT, timeout=5.0)
+        self.command("STOP", TYPE_TEXT)
         self.command("STATS", TYPE_STATS)
         self.session.metadata["stopped_at_utc"] = utc_now()
+        try:
+            # Leave the board in its boot state: IF_EN low and every J11 output low.
+            self.command("SLEEP", TYPE_TEXT)
+        except (OSError, RuntimeError, TimeoutError) as exc:
+            self.session.metadata["final_sleep_error"] = str(exc)
         self.session.close()
         build_report(self.session.path)
         return self.session.path

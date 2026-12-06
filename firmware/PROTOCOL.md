@@ -24,7 +24,7 @@ reflection and xorout `0`; `"123456789"` produces `0x29B1`.
 **DATA (`0x01`)** has payload `u32 session_id`, `u8 frame_count` (1–25),
 `u8 reserved` (zero), followed by `frame_count` 40-byte frames.
 
-**STATS (`0x02`)** is exactly 56 bytes:
+**STATS (`0x02`)** is exactly 52 bytes:
 
 | Offset | Type | Field |
 | ---: | --- | --- |
@@ -43,11 +43,14 @@ reflection and xorout `0`; `"123456789"` produces `0x29B1`.
 | 48 | i32 | battery_mv (`-1` means not measured) |
 
 **REGDUMP (`0x03`)** has `u32 session_id`, `u8 count` (=24), and the 24 bytes
-for register addresses `0x00..0x17`, inclusive.
+for register addresses `0x00..0x17`, inclusive. `REGDUMP` is refused with
+`ERR REGDUMP BUSY` while running, because RREG is invalid in RDATAC mode.
 
 **TEXT (`0x04`)** is UTF-8 without a terminator. Replies are `OK <CMD>` or
 `ERR <CMD> <reason>`; unknown or malformed commands receive `ERR`. ESP-IDF log
-messages are encoded as TEXT packets while the protocol is active.
+messages are encoded as TEXT packets while the protocol is active, so a host
+must treat TEXT as the reply to its command only when it is exactly `ERR` or
+starts with `OK <CMD>` or `ERR <CMD>`. Any other TEXT is a log line.
 
 **HELLO (`0x05`)** is UTF-8 JSON. It reports protocol and firmware versions,
 build revision, target and board, J11 GPIO mapping, SCLK, minimum VCAP1 startup
@@ -63,6 +66,8 @@ packet at boot.
 | 12 | 1 | Flags: bit 0 LATE, bit 1 STATUS_BAD, bit 2 QUEUE_RECOVERED |
 | 13 | 27 | Unmodified ADS1299 bytes: 3 status, then CH1–CH8 × 3 bytes |
 
+LATE means at least one newer DRDY occurred between the triggering DRDY and the end of the read, either as a queue backlog or during the transfer. The raw bytes may then belong to a later conversion than `drdy_index`.
+
 The ADS1299 status prefix is checked with `(raw[0] & 0xF0) == 0xC0`; raw bytes
 are never changed. Channel samples are 24-bit two's-complement, MSB first.
 The portable helper sign-extends samples for local use without changing wire
@@ -73,7 +78,9 @@ data.
 Commands are case-sensitive ASCII lines: `HELLO`, `WAKE`,
 `MODE TEST|SHORT|NORMAL|MVDD`, `START`, `STOP`, `SLEEP`, `REGDUMP`, `STATS`,
 and `SCLK <hz>` (1–4,000,000). There is deliberately no command to enable bias
-drive or lead-off. `MODE` requires WAKE and a stopped converter. `START`
+drive or lead-off. `MODE` requires WAKE and a stopped converter; `SCLK` and
+`REGDUMP` also require a stopped converter. `WAKE` replies only after the
+VCAP1 wait (`vcap1_wait_ms` in HELLO, default 3000 ms) and its REGDUMP. `START`
 requires a selected mode. A wrong-state command responds with `ERR <CMD> BUSY`.
 
 On `START`, the device creates a fresh session ID and zeros per-session
@@ -84,6 +91,13 @@ are queued for a separate transmitter; the default batch is 10. The bounded
 START, disables the interrupt, sends SDATAC, drains queued frames and sends
 STATS. STATS is also sent once per second while running.
 
+Packets sent before the first START carry session ID 0. STATS and REGDUMP
+sent after STOP keep the previous session ID until the next START, so a host
+opens a recording on the first DATA packet with the new ID. Frames left in the
+ring by a failed STOP are still sent under the session ID they were captured
+with; one DATA packet never mixes sessions.
+
 The `test_host/golden/` directory contains byte-exact packet fixtures in
 whitespace-separated hexadecimal. Host unit tests regenerate and compare all
-three fixtures.
+four fixtures. `stats_sample.hex` was generated independently by the Python
+recorder's encoder, so the C and Python STATS layouts are cross-checked.

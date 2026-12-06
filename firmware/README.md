@@ -59,7 +59,9 @@ the board's 100 µF VCAP1 capacitor and review-estimated 2–2.7 s to exceed 1.1
 This delay is a conservative startup assumption, not a measured VCAP1 check.
 Reference settling after CONFIG3 is at least 150 ms. Datasheet timing also
 requires at least 4 tCLK (about 1.96 µs) between multi-byte commands and at
-least 4 tCLK before releasing CS; the driver inserts 2 µs.
+least 4 tCLK before releasing CS. That is 2.003 µs if the internal oscillator
+runs 2.5 % slow, so the driver inserts 3 µs and holds CS high for 2 µs
+(tCSH = 2 tCLK) between transactions. SPI runs in CPU mode without DMA.
 
 ## Build and host tests
 
@@ -74,7 +76,14 @@ idf.py flash monitor
 Default transport is the board's USB-UART at 921600 baud. Wi-Fi TCP on port
 5299 is Kconfig-disabled by default; enable it in `menuconfig` and set SSID and
 password there. Credentials live in ignored local `sdkconfig`, never in tracked
-files. ESP logs are routed as TEXT packets after UART protocol startup.
+files. Do not run `idf.py save-defconfig` with credentials set, because it
+would copy them into tracked `sdkconfig.defaults`. ESP logs are routed as
+TEXT packets after UART protocol startup; raw `printf` output from other
+components is not, and appears as bytes the recorder discards while it
+resynchronises. `sdkconfig.defaults` sets a 1000 Hz FreeRTOS tick.
+
+The review of the Copilot draft and the fixes applied are recorded in
+[`docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md`](../docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md).
 
 The host-only portable core is compiled with MinGW gcc using C11, strict
 warnings, and no ESP-IDF dependency. Hardware startup, SPI timing, GPIO mapping,

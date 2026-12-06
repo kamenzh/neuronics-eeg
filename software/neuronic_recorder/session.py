@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import platform
@@ -32,6 +33,13 @@ NOMINAL_SPS = 250.0
 NOMINAL_PERIOD_US = 1_000_000.0 / NOMINAL_SPS
 ADC_FULL_SCALE = 1 << 23
 ASSUMED_ADC_FCLK_HZ = 2_048_000.0
+# Recordings go to the repository's ignored data/ folder whatever the working
+# directory is. data/* in .gitignore is anchored at the repository root.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_SESSIONS_DIR = REPO_ROOT / "data" / "sessions"
+# MVDD (MUX = 011, gain 1): channels 1, 2, 5-8 read (AVDD + AVSS) / 2 and channels
+# 3-4 read DVDD / 4 (SBAS499C). Nominal rails: AVDD 5.0 V, AVSS 0 V, DVDD 3.3 V.
+MVDD_EXPECTED_V = (2.5, 2.5, 0.825, 0.825, 2.5, 2.5, 2.5, 2.5)
 
 
 def utc_now() -> str:
@@ -121,6 +129,7 @@ class SessionWriter:
             "started_at_utc": None,
             "stopped_at_utc": None,
             "command_log": command_log,
+            "other_session_data_packets": 0,
             "bench_only": True,
         }
         self.write_metadata()
@@ -137,16 +146,18 @@ class SessionWriter:
         if packet_type == TYPE_DATA:
             packet_session_id, frames = parse_data(payload)
             if packet_session_id != self.session_id:
-                raise ValueError(f"DATA session id changed from {self.session_id:#x} to {packet_session_id:#x}")
+                # Kept verbatim in stream.bin and counted, but not mixed into frames.csv.
+                self.metadata["other_session_data_packets"] += 1
+                return
             for frame in frames:
                 self.frames.writerow(
                     [frame.drdy_index, frame.device_t_us, host_arrival_ns, frame.flags, frame.status.hex()]
                     + list(frame.codes)
                 )
         elif packet_type == TYPE_STATS:
+            # STATS before START carries ID 0 or the previous session's ID; stats.csv
+            # keeps the session_id column, so every packet is written.
             stats = parse_stats(payload)
-            if stats.session_id != self.session_id:
-                raise ValueError(f"STATS session id changed from {self.session_id:#x} to {stats.session_id:#x}")
             self.stats.writerow(
                 [
                     stats.session_id, stats.uptime_us, stats.drdy_isr_count, stats.frames_read,
@@ -156,9 +167,7 @@ class SessionWriter:
                 ]
             )
         elif packet_type == TYPE_REGDUMP:
-            packet_session_id, registers = parse_regdump(payload)
-            if packet_session_id != self.session_id:
-                raise ValueError(f"REGDUMP session id changed from {self.session_id:#x} to {packet_session_id:#x}")
+            _, registers = parse_regdump(payload)
             self.metadata["gain_per_channel"] = gains_from_registers(registers)
             self.metadata["lsb_v_per_code_per_channel"] = [
                 None if gain is None else (2 * VREF_V / gain) / (1 << 24)
@@ -233,31 +242,54 @@ def build_report(session_dir: Path) -> dict[str, Any]:
     stream = (session_dir / "stream.bin").read_bytes()
     parser = PacketParser()
     packets = parser.feed(stream)
-    frames: list[tuple[int, Any]] = []
-    stats_queue_drops: list[int] = []
-    session_id: int | None = None
-    stream_registers: bytes | None = None
-    for packet in packets:
+    data_packets: list[tuple[int, int, list[Any]]] = []
+    all_stats: list[Any] = []
+    regdumps: list[tuple[int, bytes]] = []
+    for position, packet in enumerate(packets):
         if packet.packet_type == TYPE_DATA:
             packet_session_id, packet_frames = parse_data(packet.payload)
-            if session_id is not None and packet_session_id != session_id:
-                raise ValueError("stream contains more than one session_id")
-            session_id = packet_session_id
-            frames.extend((packet_session_id, frame) for frame in packet_frames)
+            data_packets.append((position, packet_session_id, packet_frames))
         elif packet.packet_type == TYPE_STATS:
-            stats_queue_drops.append(parse_stats(packet.payload).queue_drops)
+            all_stats.append(parse_stats(packet.payload))
         elif packet.packet_type == TYPE_REGDUMP:
-            packet_session_id, stream_registers = parse_regdump(packet.payload)
-            if session_id is not None and packet_session_id != session_id:
-                raise ValueError("stream contains more than one session_id")
-            session_id = packet_session_id
+            regdumps.append((position, parse_regdump(packet.payload)[1]))
+
+    # The firmware creates a new session ID at START and its frame queue is FIFO, so
+    # the recorded session is the one in the last DATA packet. STATS and REGDUMP sent
+    # before START carry ID 0 or the previous session's ID.
+    session_id: int | None = data_packets[-1][1] if data_packets else None
+    frames: list[tuple[int, Any]] = [
+        (packet_session_id, frame)
+        for _, packet_session_id, packet_frames in data_packets
+        if packet_session_id == session_id
+        for frame in packet_frames
+    ]
+    other_session_frames = sum(
+        len(packet_frames) for _, packet_session_id, packet_frames in data_packets if packet_session_id != session_id
+    )
+    first_data_position = next(
+        (position for position, packet_session_id, _ in data_packets if packet_session_id == session_id), None
+    )
+    # The configuration is the last register dump before the session's first DATA.
+    dumps_before_data = [
+        registers for position, registers in regdumps if first_data_position is None or position < first_data_position
+    ]
+    stream_registers: bytes | None = (
+        dumps_before_data[-1] if dumps_before_data else (regdumps[-1][1] if regdumps else None)
+    )
+    session_stats = [stats for stats in all_stats if stats.session_id == session_id]
+    stats_queue_drops = [stats.queue_drops for stats in session_stats]
 
     rows = _read_frames_csv(session_dir)
     counters = [frame.drdy_index for _, frame in frames]
     offsets: list[int] = []
     if counters:
-        origin = counters[0]
-        offsets = [(counter - origin) & 0xFFFFFFFF for counter in counters]
+        # Signed u32 distance from the first arrival, so u32 wrap and a reordered
+        # first frame both resolve to the earliest DRDY index received.
+        deltas = [((counter - counters[0] + 0x80000000) & 0xFFFFFFFF) - 0x80000000 for counter in counters]
+        base = min(deltas)
+        offsets = [delta - base for delta in deltas]
+        origin = (counters[0] + base) & 0xFFFFFFFF
         unique_offsets = set(offsets)
         expected = max(unique_offsets) + 1
         gap_ranges = _ranges(unique_offsets, origin)
@@ -273,7 +305,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
             previous_max = max(previous_max, offset)
         loss = {
             "first_drdy_index": origin,
-            "last_drdy_index": counters[-1],
+            "last_drdy_index": (origin + expected - 1) & 0xFFFFFFFF,
             "expected": expected,
             "received": len(counters),
             "missing": expected - len(unique_offsets),
@@ -284,6 +316,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
             "status_bad": sum(bool(frame.flags & FLAG_STATUS_BAD) for _, frame in frames),
             "queue_recovered": sum(bool(frame.flags & FLAG_QUEUE_RECOVERED) for _, frame in frames),
             "device_queue_drops": max(stats_queue_drops, default=None),
+            "other_session_data_frames": other_session_frames,
         }
     else:
         loss = {
@@ -291,6 +324,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
             "missing": 0, "duplicates": 0, "out_of_order": 0, "gap_ranges": [],
             "late": 0, "status_bad": 0, "queue_recovered": 0,
             "device_queue_drops": max(stats_queue_drops, default=None),
+            "other_session_data_frames": other_session_frames,
         }
 
     ordered_frames = [
@@ -313,6 +347,11 @@ def build_report(session_dir: Path) -> dict[str, Any]:
             float(np.mean(outside)) if len(dt_us) else None
         ),
     }
+    # At 250 SPS (CONFIG1 DR = 110) one output period is 8192 ADC clock cycles, so the
+    # device timestamps give an estimate of the internal oscillator frequency.
+    in_band = dt_us[np.logical_not(outside)] if len(dt_us) else np.array([])
+    timing["estimated_adc_fclk_hz"] = float(8192 * 1_000_000.0 / np.median(in_band)) if len(in_band) else None
+    timing["estimated_adc_fclk_note"] = "8192 / median in-band device period; assumes 250 SPS and P4 timer accuracy"
 
     arrivals: list[int] = []
     if len(rows) == len(frames):
@@ -343,7 +382,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
     )
     signal: list[dict[str, Any]] = []
     for channel in range(8):
-        codes = np.asarray([frame.codes[channel] for _, frame in frames], dtype=float)
+        codes = np.asarray([frame.codes[channel] for frame in distinct], dtype=float)
         gain = gains[channel] if channel < len(gains) else None
         entry: dict[str, Any] = {"channel": channel + 1, "gain": gain, "sample_count": len(codes)}
         if gain and len(codes):
@@ -353,9 +392,14 @@ def build_report(session_dir: Path) -> dict[str, Any]:
                 {
                     "clipping_count": int(np.count_nonzero(np.abs(codes) >= ADC_FULL_SCALE - 16)),
                     "dc_mean_uv": float(np.mean(volts) * 1_000_000),
-                    "rms_noise_uv": float(np.sqrt(np.mean(centered**2)) * 1_000_000),
+                    "rms_ac_uv": float(np.sqrt(np.mean(centered**2)) * 1_000_000),
+                    # In TEST mode the AC content is the square wave, not noise.
+                    "rms_noise_uv": None if mode == "TEST" else float(np.sqrt(np.mean(centered**2)) * 1_000_000),
                 }
             )
+            if mode == "MVDD":
+                entry["mvdd_expected_v"] = MVDD_EXPECTED_V[channel]
+                entry["mvdd_measured_v"] = float(np.mean(volts))
             if mode == "TEST":
                 expected_amplitude_v = VREF_V / 2400.0
                 entry["test_signal_peak_amplitude_mv"] = float(
@@ -374,7 +418,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
                 entry["test_signal_assumed_fclk_hz"] = ASSUMED_ADC_FCLK_HZ
                 entry["test_signal_expected_frequency_hz"] = ASSUMED_ADC_FCLK_HZ / (1 << 21)
         else:
-            entry.update({"clipping_count": 0, "dc_mean_uv": None, "rms_noise_uv": None})
+            entry.update({"clipping_count": 0, "dc_mean_uv": None, "rms_ac_uv": None, "rms_noise_uv": None})
         signal.append(entry)
 
     report: dict[str, Any] = {
@@ -387,6 +431,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
             "unknown_types": parser.counters.unknown_types,
         },
         "loss": loss,
+        "device_last_stats": asdict(session_stats[-1]) if session_stats else None,
         "timing": timing,
         "signal_summary": signal,
     }

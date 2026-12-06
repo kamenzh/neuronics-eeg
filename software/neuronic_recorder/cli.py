@@ -11,7 +11,7 @@ import threading
 
 from .client import RecorderClient, control_command, packet_as_text
 from .protocol import TYPE_HELLO, TYPE_REGDUMP, TYPE_STATS, TYPE_TEXT
-from .session import build_report
+from .session import DEFAULT_SESSIONS_DIR, REPO_ROOT, build_report
 from .simulator import FakeDevice, FaultInjection
 from .transport import SerialTransport, TcpTransport
 
@@ -29,6 +29,16 @@ def _transport(args: argparse.Namespace):
     if not separator or not host:
         raise ValueError("--tcp must be HOST:PORT")
     return TcpTransport(host.strip("[]"), int(port))
+
+
+def _checked_out_dir(path: Path) -> Path:
+    """Refuse output folders inside the repository but outside its ignored data/ folder."""
+    resolved = path.resolve()
+    if resolved.is_relative_to(REPO_ROOT) and not resolved.is_relative_to(REPO_ROOT / "data"):
+        raise ValueError(
+            f"--out {path} is inside the repository but outside data/; recordings must stay out of Git"
+        )
+    return resolved
 
 
 def _faults(args: argparse.Namespace) -> FaultInjection:
@@ -102,7 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     record = commands.add_parser("record")
     record.add_argument("--mode", default="TEST", choices=("TEST", "SHORT", "NORMAL", "MVDD"))
     record.add_argument("--duration", type=float, default=60.0)
-    record.add_argument("--out", type=Path, default=Path("data/sessions"))
+    record.add_argument("--out", type=Path, default=DEFAULT_SESSIONS_DIR)
     _connection_options(record)
 
     report = commands.add_parser("report")
@@ -115,7 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_mode.add_argument("--tcp-listen", type=int, metavar="PORT")
     run_mode.add_argument("--loopback", action="store_true")
     simulate.add_argument("--duration", type=float, default=2.0, help="loopback recording duration")
-    simulate.add_argument("--out", type=Path, default=Path("data/sessions"))
+    simulate.add_argument("--out", type=Path, default=DEFAULT_SESSIONS_DIR)
     for flag in (
         "drop_every", "duplicate_every", "reorder_every", "crc_every", "garbage_every",
         "late_every", "status_bad_every", "queue_recovered_every",
@@ -141,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.loopback:
                 with FakeDevice(port=0, faults=faults) as device:
                     transport = TcpTransport("127.0.0.1", device.port)
-                    client = RecorderClient(transport, args.out)
+                    client = RecorderClient(transport, _checked_out_dir(args.out))
                     try:
                         session_path = client.run_recording("TEST", args.duration)
                         print(f"Session saved to {session_path.resolve()}")
@@ -165,9 +175,11 @@ def main(argv: list[str] | None = None) -> int:
                 device.close()
             return 0
 
+        if args.action == "record":
+            out_dir = _checked_out_dir(args.out)
         transport = _transport(args)
         if args.action == "record":
-            client = RecorderClient(transport, args.out)
+            client = RecorderClient(transport, out_dir)
             try:
                 path = client.run_recording(args.mode, args.duration)
                 print(f"Session saved to {path.resolve()}")

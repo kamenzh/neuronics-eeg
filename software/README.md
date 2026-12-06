@@ -16,16 +16,19 @@ software\.venv\Scripts\python.exe -m pip install -r software\requirements.txt
 software\.venv\Scripts\python.exe -m pip install matplotlib  # optional, for plot
 ```
 
-Run commands from the repository root so the default `data\sessions` path is
-the repository's ignored private data directory:
+Run the commands from `software`, where the package lives. Recordings always
+go to the repository's ignored `data\sessions` folder, whatever the working
+directory, and `--out` refuses a folder inside the repository but outside
+`data\`, which Git would track:
 
 ```powershell
-software\.venv\Scripts\python.exe -m neuronic_recorder hello --port COM4
-software\.venv\Scripts\python.exe -m neuronic_recorder record --mode TEST --duration 60 --port COM4
-software\.venv\Scripts\python.exe -m neuronic_recorder record --mode TEST --duration 60 --tcp 192.0.2.10:5299
-software\.venv\Scripts\python.exe -m neuronic_recorder report data\sessions\<session-folder>
-software\.venv\Scripts\python.exe -m neuronic_recorder plot data\sessions\<session-folder>
-software\.venv\Scripts\python.exe -m neuronic_recorder simulate --loopback --duration 2
+cd software
+.\.venv\Scripts\python.exe -m neuronic_recorder hello --port COM4
+.\.venv\Scripts\python.exe -m neuronic_recorder record --mode TEST --duration 60 --port COM4
+.\.venv\Scripts\python.exe -m neuronic_recorder record --mode TEST --duration 60 --tcp 192.0.2.10:5299
+.\.venv\Scripts\python.exe -m neuronic_recorder report ..\data\sessions\<session-folder>
+.\.venv\Scripts\python.exe -m neuronic_recorder plot ..\data\sessions\<session-folder>
+.\.venv\Scripts\python.exe -m neuronic_recorder simulate --loopback --duration 2
 ```
 
 The serial rate is 921600 baud. `hello`, `wake`, `mode`, `regdump`, `stats`,
@@ -35,6 +38,25 @@ device as a TCP server, use
 options include `--drop-every`, `--duplicate-every`, `--reorder-every`,
 `--crc-every`, `--garbage-every`, `--late-every`, `--status-bad-every`,
 `--queue-recovered-every`, and `--initial-drdy-index`.
+
+## Command sequence and device semantics
+
+`record` sends HELLO, SLEEP, WAKE, MODE, REGDUMP, STATS and START, records,
+then sends STOP, STATS and SLEEP. The first SLEEP gives every recording a fresh
+power-down and reset, because the firmware refuses WAKE while awake. The final
+SLEEP leaves IF_EN and every J11 output low. WAKE may take the device's
+`vcap1_wait_ms` (at least 3000 ms) plus a 4 s margin. STOP and SLEEP may take
+up to 12 s.
+
+The firmware also sends its ESP-IDF log lines as TEXT packets. Only `OK <CMD>`,
+`ERR <CMD> ...` or a bare `ERR` counts as a reply. Every other TEXT packet is
+kept in `session.json` as `device_text_log`.
+
+The firmware creates the session ID at START. STATS and REGDUMP sent earlier
+carry ID 0 or the previous session's ID. The recording therefore opens on the
+first DATA packet whose ID was not seen before START. The serial transport
+opens the port with DTR and RTS deasserted, so opening it does not reset the
+board.
 
 ## Session contents and interpretation
 
@@ -58,6 +80,11 @@ The host arrival metric is offset-free (host elapsed time minus device elapsed
 time) because the wire format has no synchronized clock; it is a relative
 arrival-delay/drift metric, not absolute one-way network latency.
 
+`report.json` follows the session in the last DATA packet of `stream.bin`.
+Frames from any other session are counted as `other_session_data_frames` but
+not analysed. Device counters come from that session's last STATS
+(`device_last_stats`).
+
 The report recomputes packet, signal, loss and device-timing values from
 `stream.bin`. Host arrival timestamps are not encoded in that stream, so their
 metric is reconstructed from `frames.csv`. This is a protocol limitation, not
@@ -69,6 +96,11 @@ about 0.977 Hz respectively, per [TI ADS1299 datasheet SBAS499C (Rev. C)](https:
 The protocol's HELLO fields include `sclk_hz`, not the ADS1299 master `fCLK`;
 the expected-frequency value therefore records the nominal 2.048 MHz `fCLK`
 assumption and needs confirmation from the firmware/device configuration.
+In TEST mode the AC content is the test square wave, so `rms_noise_uv` is null
+and `rms_ac_uv` gives the AC RMS. In MVDD mode each channel reports
+`mvdd_measured_v` against `mvdd_expected_v`. The expected values are 2.5 V for
+channels 1, 2 and 5–8, which read (AVDD + AVSS)/2, and 0.825 V for channels
+3–4, which read DVDD/4. Both assume nominal 5.0 V and 3.3 V rails.
 
 Run tests from `software`:
 

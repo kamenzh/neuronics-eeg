@@ -107,7 +107,16 @@ class SerialTransport(_ReaderTransport):
             import serial
         except ImportError as exc:
             raise RuntimeError("pyserial is required for serial transport; install software/requirements.txt") from exc
-        self._serial = serial.Serial(port=port, baudrate=baudrate, timeout=0.1, write_timeout=2.0)
+        self._serial = serial.Serial()
+        self._serial.port = port
+        self._serial.baudrate = baudrate
+        self._serial.timeout = 0.1
+        self._serial.write_timeout = 2.0
+        # Deassert DTR and RTS before opening so the board's USB-UART auto-reset /
+        # boot-strap transistors are not pulsed when the port opens.
+        self._serial.dtr = False
+        self._serial.rts = False
+        self._serial.open()
         self._reader.start()
 
     def _read_bytes(self) -> bytes:

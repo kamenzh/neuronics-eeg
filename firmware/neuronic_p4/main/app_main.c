@@ -2,6 +2,7 @@
 #include "neuronic_core.h"
 
 #include "driver/uart.h"
+#include "esp_attr.h"
 #include "esp_check.h"
 #include "esp_event.h"
 #include "esp_log.h"
@@ -32,6 +33,9 @@
 #define UART_LINE_MAX 96
 #define DRDY_EVENT_QUEUE_LENGTH 512
 #define TX_BATCH_FRAMES 10
+/* Never 0 ticks: vTaskDelay(0) only yields to equal priority and starves IDLE. */
+#define TX_IDLE_TICKS (pdMS_TO_TICKS(1) > 0 ? pdMS_TO_TICKS(1) : 1)
+#define LOG_TEXT_MAX 256
 #define TCP_PORT 5299
 #define WIFI_CONNECTED_BIT BIT0
 
@@ -123,6 +127,7 @@ static uint32_t s_sclk_hz = 1000000u;
 static int64_t s_boot_time_us;
 static int s_tcp_client = -1;
 static uint8_t s_registers[24];
+static uint8_t s_tx_packet[NEURONIC_PACKET_MAX_SIZE]; /* guarded by s_tx_mutex */
 
 static bool send_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len);
 static void process_command_line(const char *line);
@@ -152,36 +157,37 @@ static void reply_text(const char *text)
 
 static bool send_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len)
 {
-    uint8_t packet[NEURONIC_PACKET_MAX_SIZE];
+    if (s_tx_mutex == NULL ||
+        xSemaphoreTake(s_tx_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
+        return false;
+    }
+    /* Encode into one static buffer under the mutex. A 1 KB packet buffer on the
+     * stack of every task that logs would overflow small system-task stacks. */
     const size_t packet_len = neuronic_packet_encode(type,
                                                       payload,
                                                       payload_len,
-                                                      packet,
-                                                      sizeof(packet));
-    if (packet_len == 0u || s_tx_mutex == NULL) {
-        return false;
-    }
-
+                                                      s_tx_packet,
+                                                      sizeof(s_tx_packet));
     bool sent = false;
-    if (xSemaphoreTake(s_tx_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
-        return false;
-    }
-    const int uart_result = uart_write_bytes(UART_PORT, packet, packet_len);
-    sent = uart_result == (int)packet_len;
+    if (packet_len != 0u) {
+        const int uart_result = uart_write_bytes(UART_PORT, s_tx_packet, packet_len);
+        sent = uart_result == (int)packet_len;
 #if CONFIG_NEURONIC_WIFI_TCP
-    if (s_tcp_client >= 0) {
-        if (!tcp_send_packet(s_tcp_client, packet, packet_len)) {
+        if (s_tcp_client >= 0 && !tcp_send_packet(s_tcp_client, s_tx_packet, packet_len)) {
             sent = false;
         }
-    }
 #endif
+    }
     xSemaphoreGive(s_tx_mutex);
     return sent;
 }
 
 static int packet_log_vprintf(const char *format, va_list args)
 {
-    char text[512];
+    if (xPortInIsrContext()) {
+        return 0; /* the TX mutex cannot be taken from an interrupt */
+    }
+    char text[LOG_TEXT_MAX]; /* longer log lines are truncated */
     const int written = vsnprintf(text, sizeof(text), format, args);
     if (written <= 0) {
         return written;
@@ -246,20 +252,8 @@ static neuronic_stats_t snapshot_stats(void)
 static void send_stats(void)
 {
     const neuronic_stats_t stats = snapshot_stats();
-    uint8_t payload[56];
-    neuronic_write_u32_le(payload, stats.session_id);
-    neuronic_write_u64_le(payload + 4, stats.uptime_us);
-    neuronic_write_u32_le(payload + 12, stats.drdy_isr_count);
-    neuronic_write_u32_le(payload + 16, stats.frames_read);
-    neuronic_write_u32_le(payload + 20, stats.frames_sent);
-    neuronic_write_u32_le(payload + 24, stats.queue_drops);
-    neuronic_write_u32_le(payload + 28, stats.late_reads);
-    neuronic_write_u32_le(payload + 32, stats.status_errors);
-    neuronic_write_u32_le(payload + 36, stats.spi_errors);
-    neuronic_write_u32_le(payload + 40, stats.tx_errors);
-    neuronic_write_u16_le(payload + 44, stats.queue_depth);
-    neuronic_write_u16_le(payload + 46, stats.queue_capacity);
-    neuronic_write_u32_le(payload + 48, (uint32_t)stats.battery_mv);
+    uint8_t payload[NEURONIC_STATS_PAYLOAD_SIZE];
+    neuronic_stats_encode(&stats, payload);
     (void)send_packet(NEURONIC_TYPE_STATS, payload, sizeof(payload));
 }
 
@@ -268,14 +262,12 @@ static bool read_register_dump(uint8_t registers[24])
     if (ads1299_read_registers(0x00, registers, 24) != ESP_OK) {
         return false;
     }
-    uint8_t payload[29];
-    neuronic_write_u32_le(payload, atomic_load(&s_session_id));
-    payload[4] = 24u;
-    memcpy(payload + 5, registers, 24u);
+    uint8_t payload[NEURONIC_REGDUMP_PAYLOAD_SIZE];
+    neuronic_regdump_encode(atomic_load(&s_session_id), registers, payload);
     return send_packet(NEURONIC_TYPE_REGDUMP, payload, sizeof(payload));
 }
 
-static void drdy_isr(void *argument)
+static void IRAM_ATTR drdy_isr(void *argument)
 {
     (void)argument;
     const uint64_t timestamp_us = (uint64_t)esp_timer_get_time();
@@ -313,12 +305,11 @@ static void acquisition_task(void *argument)
         if (!atomic_load(&s_running)) {
             continue;
         }
-        const uint32_t before = atomic_load_explicit(&s_counters.drdy_isr_count,
-                                                      memory_order_relaxed);
         neuronic_frame_t frame = {
             .drdy_index = event.index,
             .t_us = event.timestamp_us,
-            .flags = 0u
+            .flags = 0u,
+            .session_id = atomic_load(&s_session_id)
         };
         if (atomic_exchange_explicit(&s_drdy_queue_recovery, false, memory_order_relaxed)) {
             frame.flags |= NEURONIC_FLAG_QUEUE_RECOVERED;
@@ -327,12 +318,18 @@ static void acquisition_task(void *argument)
         const uint32_t after = atomic_load_explicit(&s_counters.drdy_isr_count,
                                                      memory_order_relaxed);
         if (error != ESP_OK) {
-            atomic_fetch_add(&s_counters.spi_errors, 1u);
-            ESP_LOGE(APP_TAG, "ADS1299 frame read failed (%d)", error);
+            /* Log only the first failure per session: logging waits for the TX
+             * mutex and this task must keep up with DRDY. STATS has the count. */
+            if (atomic_fetch_add(&s_counters.spi_errors, 1u) == 0u) {
+                ESP_LOGE(APP_TAG, "ADS1299 frame read failed (%d)", error);
+            }
             continue;
         }
         atomic_fetch_add(&s_counters.frames_read, 1u);
-        if (after != before) {
+        /* The ADS1299 output register always holds the newest conversion. If any
+         * DRDY arrived after the one that queued this event (a backlog or a DRDY
+         * during the read), the bytes may belong to a later conversion. */
+        if (after != event.index) {
             frame.flags |= NEURONIC_FLAG_LATE;
             atomic_fetch_add(&s_counters.late_reads, 1u);
         }
@@ -352,7 +349,7 @@ static bool send_data_batch(const neuronic_frame_t *frames, uint8_t count)
         return false;
     }
     uint8_t payload[6u + NEURONIC_DATA_MAX_FRAMES * NEURONIC_FRAME_WIRE_SIZE];
-    neuronic_write_u32_le(payload, atomic_load(&s_session_id));
+    neuronic_write_u32_le(payload, frames[0].session_id);
     payload[4] = count;
     payload[5] = 0u;
     for (uint8_t i = 0; i < count; ++i) {
@@ -377,6 +374,11 @@ static void transmit_task(void *argument)
     for (;;) {
         neuronic_frame_t frame;
         if (neuronic_ring_pop(&s_frames, &frame)) {
+            if (count != 0u && frame.session_id != batch[0].session_id) {
+                (void)send_data_batch(batch, count);
+                count = 0u;
+                last_send = xTaskGetTickCount();
+            }
             batch[count++] = frame;
             if (count == TX_BATCH_FRAMES) {
                 (void)send_data_batch(batch, count);
@@ -396,7 +398,7 @@ static void transmit_task(void *argument)
                 neuronic_ring_depth(&s_frames) == 0u) {
                 xSemaphoreGive(s_transmit_drained);
             }
-            vTaskDelay(pdMS_TO_TICKS(1));
+            vTaskDelay(TX_IDLE_TICKS);
         }
     }
 }
@@ -428,7 +430,8 @@ static void reset_session_counters(void)
     (void)xSemaphoreTake(s_acquisition_drained, 0);
     (void)xSemaphoreTake(s_transmit_drained, 0);
     (void)xQueueReset(s_drdy_queue);
-    neuronic_ring_init(&s_frames);
+    /* Do not re-initialise the ring here: the transmit task may be inside
+     * neuronic_ring_pop(). Frames left by a failed STOP keep their session_id. */
 }
 
 static bool apply_mode(neuronic_mode_t mode)
@@ -471,14 +474,16 @@ static bool start_acquisition(void)
         return false;
     }
     reset_session_counters();
+    /* Mark running before the first DRDY can fire so no early event is discarded. */
+    atomic_store(&s_running, true);
     if (ads1299_send_command(0x10) != ESP_OK ||
         ads1299_enable_drdy_isr(drdy_isr, NULL) != ESP_OK ||
         gpio_set_level(CONFIG_NEURONIC_GPIO_START, 1) != ESP_OK) {
         (void)ads1299_disable_drdy_isr();
         (void)gpio_set_level(CONFIG_NEURONIC_GPIO_START, 0);
+        atomic_store(&s_running, false);
         return false;
     }
-    atomic_store(&s_running, true);
     return true;
 }
 
@@ -602,7 +607,8 @@ static void process_command_line(const char *line)
         }
         break;
     case NEURONIC_CMD_REGDUMP:
-        if (!atomic_load(&s_awake)) {
+        /* RREG is invalid in RDATAC mode and would collide with frame reads. */
+        if (!atomic_load(&s_awake) || atomic_load(&s_running)) {
             (void)snprintf(response, sizeof(response), "ERR REGDUMP BUSY");
         } else if (!read_register_dump(s_registers)) {
             (void)snprintf(response, sizeof(response), "ERR REGDUMP SPI");
@@ -843,7 +849,7 @@ void app_main(void)
     };
     ESP_ERROR_CHECK(uart_driver_install(UART_PORT, UART_RX_BUFFER, UART_TX_BUFFER, 0, NULL, 0));
     ESP_ERROR_CHECK(uart_param_config(UART_PORT, &uart_config));
-    ESP_ERROR_CHECK(uart_set_pin(UART_PORT, 38, 37, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+    ESP_ERROR_CHECK(uart_set_pin(UART_PORT, 37 /* U0TXD */, 38 /* U0RXD */, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
     esp_log_set_vprintf(packet_log_vprintf);
 
     ESP_LOGI(APP_TAG, "NEURONIC A0.5 BENCH ONLY - NO BODY CONNECTION");

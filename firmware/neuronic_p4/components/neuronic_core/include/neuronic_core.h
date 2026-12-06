@@ -18,6 +18,9 @@
 #define NEURONIC_FRAME_WIRE_SIZE 40u
 #define NEURONIC_DATA_MAX_FRAMES 25u
 #define NEURONIC_RING_CAPACITY 512u
+#define NEURONIC_REGISTER_COUNT 24u
+#define NEURONIC_STATS_PAYLOAD_SIZE 52u
+#define NEURONIC_REGDUMP_PAYLOAD_SIZE (5u + NEURONIC_REGISTER_COUNT)
 
 #define NEURONIC_FLAG_LATE 0x01u
 #define NEURONIC_FLAG_STATUS_BAD 0x02u
@@ -36,6 +39,9 @@ typedef struct {
     uint64_t t_us;
     uint8_t flags;
     uint8_t raw[NEURONIC_FRAME_RAW_SIZE];
+    /* Session that captured the frame. It is not part of the 40-byte FRAME; the
+     * DATA header carries it, so one DATA packet never mixes two sessions. */
+    uint32_t session_id;
 } neuronic_frame_t;
 
 typedef void (*neuronic_packet_callback_t)(uint8_t type,
@@ -114,6 +120,11 @@ void neuronic_decoder_feed(neuronic_decoder_t *decoder,
                            neuronic_packet_callback_t callback,
                            void *context);
 
+void neuronic_stats_encode(const neuronic_stats_t *stats,
+                           uint8_t output[NEURONIC_STATS_PAYLOAD_SIZE]);
+void neuronic_regdump_encode(uint32_t session_id,
+                             const uint8_t registers[NEURONIC_REGISTER_COUNT],
+                             uint8_t output[NEURONIC_REGDUMP_PAYLOAD_SIZE]);
 void neuronic_frame_encode(const neuronic_frame_t *frame, uint8_t output[NEURONIC_FRAME_WIRE_SIZE]);
 bool neuronic_frame_decode(const uint8_t input[NEURONIC_FRAME_WIRE_SIZE], neuronic_frame_t *frame);
 int32_t neuronic_sign_extend_24(const uint8_t bytes[3]);

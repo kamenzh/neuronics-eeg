@@ -71,3 +71,35 @@ int32_t neuronic_sign_extend_24(const uint8_t bytes[3])
                            (uint32_t)bytes[2];
     return (value & 0x800000u) != 0u ? (int32_t)(value - 0x1000000u) : (int32_t)value;
 }
+
+_Static_assert(NEURONIC_STATS_PAYLOAD_SIZE == 48u + 4u,
+               "STATS ends with the i32 battery_mv at offset 48");
+
+void neuronic_stats_encode(const neuronic_stats_t *stats,
+                           uint8_t output[NEURONIC_STATS_PAYLOAD_SIZE])
+{
+    neuronic_write_u32_le(output, stats->session_id);
+    neuronic_write_u64_le(output + 4, stats->uptime_us);
+    neuronic_write_u32_le(output + 12, stats->drdy_isr_count);
+    neuronic_write_u32_le(output + 16, stats->frames_read);
+    neuronic_write_u32_le(output + 20, stats->frames_sent);
+    neuronic_write_u32_le(output + 24, stats->queue_drops);
+    neuronic_write_u32_le(output + 28, stats->late_reads);
+    neuronic_write_u32_le(output + 32, stats->status_errors);
+    neuronic_write_u32_le(output + 36, stats->spi_errors);
+    neuronic_write_u32_le(output + 40, stats->tx_errors);
+    neuronic_write_u16_le(output + 44, stats->queue_depth);
+    neuronic_write_u16_le(output + 46, stats->queue_capacity);
+    neuronic_write_u32_le(output + 48, (uint32_t)stats->battery_mv);
+}
+
+void neuronic_regdump_encode(uint32_t session_id,
+                             const uint8_t registers[NEURONIC_REGISTER_COUNT],
+                             uint8_t output[NEURONIC_REGDUMP_PAYLOAD_SIZE])
+{
+    neuronic_write_u32_le(output, session_id);
+    output[4] = (uint8_t)NEURONIC_REGISTER_COUNT;
+    for (size_t i = 0; i < NEURONIC_REGISTER_COUNT; ++i) {
+        output[5u + i] = registers[i];
+    }
+}

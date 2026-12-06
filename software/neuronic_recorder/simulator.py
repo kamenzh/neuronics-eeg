@@ -31,6 +31,8 @@ DEFAULT_SESSION_ID = 0x4E455552
 DEVICE_CLOCK_HZ = 2_048_000
 TEST_PEAK_V = 4.5 / 2400.0
 DEVICE_SPS = 250
+# MVDD levels for nominal rails (AVDD 5.0 V, AVSS 0 V, DVDD 3.3 V); see session.MVDD_EXPECTED_V.
+MVDD_LEVELS_V = (2.5, 2.5, 0.825, 0.825, 2.5, 2.5, 2.5, 2.5)
 
 
 @dataclass
@@ -53,11 +55,17 @@ class FakeDevice:
         port: int = 5299,
         faults: FaultInjection | None = None,
         session_id: int = DEFAULT_SESSION_ID,
+        wake_delay_s: float = 0.2,
     ) -> None:
         self.host = host
         self.requested_port = port
         self.faults = faults or FaultInjection()
-        self.session_id = session_id
+        # Like the firmware: session ID 0 until the first START, then a new ID per START.
+        self.session_id = 0
+        self.next_session_id = session_id
+        self.wake_delay_s = wake_delay_s
+        self.awake = False
+        self.data_packets_sent = 0
         self.server: socket.socket | None = None
         self.thread: threading.Thread | None = None
         self.stop_event = threading.Event()
@@ -106,10 +114,15 @@ class FakeDevice:
 
     def _send_packet(self, client: socket.socket, packet_type: int, payload: bytes, packet_number: int) -> None:
         encoded = bytearray(encode_packet(packet_type, payload))
-        if self.faults.crc_every and packet_number % self.faults.crc_every == 0:
-            encoded[-1] ^= 0x80
-        if packet_type == TYPE_DATA and self.faults.garbage_every and packet_number % self.faults.garbage_every == 0:
-            self._send(client, b"\x00\xFFgarbage\xA5")
+        # Faults are counted per DATA packet and never touch command replies, so the
+        # command flow stays deterministic. packet_number is kept for callers.
+        if packet_type == TYPE_DATA:
+            self.data_packets_sent += 1
+            count = self.data_packets_sent
+            if self.faults.crc_every and count % self.faults.crc_every == 0:
+                encoded[-1] ^= 0x80
+            if self.faults.garbage_every and count % self.faults.garbage_every == 0:
+                self._send(client, b"\x00\xFFgarbage\xA5")
         self._send(client, bytes(encoded))
 
     def _hello(self) -> bytes:
@@ -123,7 +136,7 @@ class FakeDevice:
                 "afe": "ADS1299 (simulated)",
                 "pins": {},
                 "sclk_hz": self.sclk_hz,
-                "vcap1_wait_ms": 100,
+                "vcap1_wait_ms": int(round(self.wake_delay_s * 1000)),
                 "bench_only": True,
             },
             separators=(",", ":"),
@@ -165,12 +178,13 @@ class FakeDevice:
         elif self.mode == "SHORT":
             voltage, gain = 0.0, 12
         elif self.mode == "MVDD":
-            voltage, gain = 0.25, 1
+            voltage, gain = None, 1
         else:
             voltage, gain = 0.00001 * math.sin(2 * math.pi * 10 * uptime_us / 1_000_000), 12
         lsb = (2 * 4.5 / gain) / (1 << 24)
         rng = random.Random(index ^ 0x5EED)
-        codes = tuple(int(round(voltage / lsb)) + rng.randint(-12, 12) for _ in range(8))
+        levels = MVDD_LEVELS_V if voltage is None else (voltage,) * 8
+        codes = tuple(int(round(level / lsb)) + rng.randint(-12, 12) for level in levels)
         status = b"\xC0\x00\x00"
         if flags & FLAG_STATUS_BAD:
             status = b"\x00\x00\x00"
@@ -236,36 +250,79 @@ class FakeDevice:
         parts = command.strip().split()
         if not parts:
             return
-        name = parts[0].upper()
-        if name == "HELLO":
-            self._send_packet(client, TYPE_HELLO, self._hello(), packet_num)
-        elif name == "WAKE":
-            self._send_packet(client, TYPE_TEXT, b"OK WAKE", packet_num)
-        elif name == "MODE" and len(parts) == 2 and parts[1].upper() in {"TEST", "SHORT", "NORMAL", "MVDD"}:
-            self.mode = parts[1].upper()
-            self._set_mode_registers()
-            self._send_packet(client, TYPE_TEXT, f"OK MODE {self.mode}".encode(), packet_num)
-        elif name == "START":
-            self.started = True
-            self._send_packet(client, TYPE_TEXT, b"OK START", packet_num)
-        elif name == "STOP":
-            self.started = False
-            self._send_packet(client, TYPE_TEXT, b"OK STOP", packet_num)
-        elif name in {"SLEEP"}:
-            self.started = False
-            self._send_packet(client, TYPE_TEXT, b"OK SLEEP", packet_num)
-        elif name == "REGDUMP":
+        name = parts[0]
+
+        def reply(text: str) -> None:
+            self._send_packet(client, TYPE_TEXT, text.encode("utf-8"), packet_num)
+
+        def send_stats() -> None:
+            uptime_us = int((time.monotonic() - started_at) * 1_000_000)
+            self._send_packet(client, TYPE_STATS, self._stats(uptime_us), packet_num)
+
+        def send_regdump() -> None:
             payload = struct.pack("<IB", self.session_id, 24) + bytes(self._registers)
             self._send_packet(client, TYPE_REGDUMP, payload, packet_num)
-        elif name == "STATS":
-            self._send_packet(
-                client, TYPE_STATS, self._stats(int((time.monotonic() - started_at) * 1_000_000)), packet_num
-            )
-        elif name == "SCLK" and len(parts) == 2 and parts[1].isdigit():
+
+        # Replies, ordering and state rules follow firmware/PROTOCOL.md.
+        if name == "HELLO" and len(parts) == 1:
+            self._send_packet(client, TYPE_HELLO, self._hello(), packet_num)
+            reply("OK HELLO")
+        elif name == "WAKE" and len(parts) == 1:
+            if self.awake:
+                reply("ERR WAKE BUSY")
+                return
+            reply("I (1000) neuronic: simulated ESP-IDF log line during WAKE")
+            time.sleep(self.wake_delay_s)
+            self.awake = True
+            send_regdump()
+            reply("OK WAKE")
+        elif name == "MODE" and len(parts) == 2 and parts[1] in {"TEST", "SHORT", "NORMAL", "MVDD"}:
+            if not self.awake or self.started:
+                reply("ERR MODE BUSY")
+                return
+            self.mode = parts[1]
+            self._set_mode_registers()
+            reply("OK MODE")
+        elif name == "START" and len(parts) == 1:
+            if not self.awake or self.started:
+                reply("ERR START BUSY")
+                return
+            self.session_id = self.next_session_id & 0xFFFFFFFF
+            self.next_session_id = (self.next_session_id + 1) & 0xFFFFFFFF
+            self.frames_read = self.frames_sent = self.queue_drops = 0
+            self.late_reads = self.status_errors = 0
+            self.started = True
+            reply("OK START")
+        elif name == "STOP" and len(parts) == 1:
+            if not self.started:
+                reply("ERR STOP BUSY")
+                return
+            self.started = False
+            send_stats()
+            reply("OK STOP")
+        elif name == "SLEEP" and len(parts) == 1:
+            if self.started:
+                self.started = False
+                send_stats()
+            self.awake = False
+            reply("OK SLEEP")
+        elif name == "REGDUMP" and len(parts) == 1:
+            if not self.awake or self.started:
+                reply("ERR REGDUMP BUSY")
+                return
+            send_regdump()
+            reply("OK REGDUMP")
+        elif name == "STATS" and len(parts) == 1:
+            send_stats()
+            reply("OK STATS")
+        elif name == "SCLK" and len(parts) == 2 and parts[1].isdigit() and 0 < int(parts[1]) <= 4_000_000:
+            if self.started:
+                reply("ERR SCLK BUSY")
+                return
             self.sclk_hz = int(parts[1])
-            self._send_packet(client, TYPE_TEXT, b"OK SCLK", packet_num)
+            reply("OK SCLK")
         else:
-            self._send_packet(client, TYPE_TEXT, f"ERR {name} unsupported".encode(), packet_num)
+            reply("ERR")
 
     def _serve_client(self, client: socket.socket) -> None:
         client.settimeout(0.02)
@@ -275,6 +332,7 @@ class FakeDevice:
         next_batch = time.monotonic()
         packet_number = 1
         try:
+            self._send_packet(client, TYPE_HELLO, self._hello(), 0)  # the firmware greets on connect
             while not self.stop_event.is_set():
                 try:
                     incoming = client.recv(4096)

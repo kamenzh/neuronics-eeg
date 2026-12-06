@@ -9,8 +9,10 @@
 #include <string.h>
 
 #define ADS_SPI_HOST SPI2_HOST
-#define ADS_TCLK_DECODE_US 2u
+/* tSDECODE and tSCCS are 4 tCLK: 2.003 us with the internal clock 2.5 % slow. */
+#define ADS_TCLK_DECODE_US 3u
 #define ADS_CS_SETUP_US 2u
+#define ADS_CS_HIGH_US 2u /* tCSH is 2 tCLK */
 
 static spi_device_handle_t s_spi;
 static bool s_isr_service_installed;
@@ -43,6 +45,7 @@ static esp_err_t end_transaction(esp_err_t error)
 {
     esp_rom_delay_us(ADS_TCLK_DECODE_US);
     const esp_err_t cs_error = set_gpio(CONFIG_NEURONIC_GPIO_CS_N, 1);
+    esp_rom_delay_us(ADS_CS_HIGH_US);
     return error == ESP_OK ? cs_error : error;
 }
 
@@ -101,7 +104,9 @@ esp_err_t ads1299_init(uint32_t sclk_hz)
         .data7_io_num = -1,
         .max_transfer_sz = NEURONIC_FRAME_RAW_SIZE
     };
-    esp_err_t error = spi_bus_initialize(ADS_SPI_HOST, &bus, SPI_DMA_CH_AUTO);
+    /* A 27-byte frame fits the 64-byte SPI FIFO. CPU mode avoids per-transfer DMA
+     * bounce buffers and accepts the flash-resident zero TX buffer. */
+    esp_err_t error = spi_bus_initialize(ADS_SPI_HOST, &bus, SPI_DMA_DISABLED);
     if (error != ESP_OK && error != ESP_ERR_INVALID_STATE) {
         return error;
     }
@@ -233,8 +238,11 @@ esp_err_t ads1299_read_frame(uint8_t raw[NEURONIC_FRAME_RAW_SIZE])
         return ESP_ERR_INVALID_ARG;
     }
     ESP_RETURN_ON_ERROR(begin_transaction(), "ads1299", "CS assert failed");
+    /* Hold DIN low while clocking out data in RDATAC mode. */
+    static const uint8_t zeros[NEURONIC_FRAME_RAW_SIZE] = {0};
     spi_transaction_t transaction = {
         .length = NEURONIC_FRAME_RAW_SIZE * 8u,
+        .tx_buffer = zeros,
         .rx_buffer = raw
     };
     const esp_err_t error = spi_device_polling_transmit(s_spi, &transaction);
