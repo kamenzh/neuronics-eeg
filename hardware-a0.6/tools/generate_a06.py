@@ -160,6 +160,10 @@ def initialize():
         ('1', 'OE', 'input', -10.16, -2.54, 0), ('2', 'GND', 'power_in', 0, -7.62, 90),
         ('3', 'OUT', 'output', 10.16, -2.54, 180), ('4', 'VDD', 'power_in', 0, 7.62, 270)], 7.62, 5.08,
         'SiTime SiT8008 rev 1.11 p.2: 1 OE (low = output high impedance), 2 GND, 3 OUT, 4 VDD', ref='Y')
+    LIB['Neuronic:BAT54_SOT23'] = custom_symbol('BAT54_SOT23', [
+        ('1', 'A', 'passive', -7.62, 0, 0), ('2', 'NC', 'no_connect', 0, -7.62, 90),
+        ('3', 'K', 'passive', 7.62, 0, 180)], 5.08, 5.08,
+        'Nexperia BAT54 single Schottky, SOT-23: 1 anode, 2 not connected, 3 cathode', ref='D')
 
 
 def symbol_pins(s):
@@ -376,7 +380,9 @@ def make_design():
     spec1 = [(f'CH{ch} (U1 IN{ch})', channel_refs(ch), f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}', '470pF') for ch in range(1, 7)]
     spec1.append(('REFERENCE (all 12 INxN)', REF_REFS, 'CONTACT_REF', 'INPUT_RMID_REF', 'REF_FILTERED', '240pF'))
     input_rows(inp, spec1)
-    inp.text('C9 = 240 pF: 240 + 12 x 20 pF ADC input capacitance = 480 pF vs 470 + 20 = 490 pF per channel (SBAS499C p.8).', 18, 272)
+    inp.text('C9 240 pF + C15 trim (10 pF fitted): 250 + 12 x 20 pF = 490 pF = 470 + 20 pF per channel (SBAS499C p.9).', 18, 262)
+    inp.text('Final C15 value from the routed REF and EEG trace capacitance, then bench-null common-mode (review b F-01).', 18, 267)
+    rc(inp, 'C15', 'REF_FILTERED', 'GND', 290, 240, kind='C')
     spec2 = [(f'CH{ch} (U6 IN{ch - 6})', channel_refs(ch), f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}', '470pF') for ch in range(7, 13)]
     input_rows(inp2, spec2)
     inp2.text('Designators: CH7-CH8 keep A0.5 J7/J8, R13-R16, C7/C8, D7/D8. CH9-CH12 use J13-J16, R101-R108, C11-C14, D11-D14.', 18, 230)
@@ -451,9 +457,12 @@ def make_design():
     mark.text('Shared EEG ground, not isolated: never connect J17 while electrodes are on a person (review A06-R7).', 18, 26)
     mark.text('U8 output reaches GPIO1 of both ADCs; the level appears in each 24-bit status word (SBAS499C 9.4.4).', 18, 33)
     mark.part('J17', 'Connector_Generic:Conn_01x03', 40, 70, {'1': 'MARK_3V3', '2': 'MARK_IN', '3': 'GND'})
-    rc(mark, 'R73', 'DVDD_3V3', 'MARK_3V3', 100, 60)
+    rc(mark, 'R73', 'DVDD_3V3', 'MARK_R', 100, 60)
+    mark.part('D15', 'Neuronic:BAT54_SOT23', 140, 50, {'1': 'MARK_R', '2': None, '3': 'MARK_3V3'})
     rc(mark, 'R74', 'MARK_IN', 'GND', 100, 90)
     rc(mark, 'R75', 'MARK_IN', 'MARK_SCHMITT', 150, 75)
+    mark.part('D16', 'Neuronic:BAV199', 180, 110, {'1': 'GND', '2': 'DVDD_3V3', '3': 'MARK_SCHMITT'})
+    mark.text('D15 blocks back-feed into DVDD from J17.1; R75 47k + D16 bound J17.2 faults (review b F-03).', 18, 135)
     mark.part('U8', 'Neuronic:SN74LVC1G17_DBV', 215, 75, {'1': None, '2': 'MARK_SCHMITT', '3': 'GND', '4': 'MARK_OUT', '5': 'DVDD_3V3'})
     rc(mark, 'C71', 'DVDD_3V3', 'GND', 215, 115, kind='C')
     rc(mark, 'R76', 'MARK_OUT', 'GPIO1_U1', 290, 65)
@@ -513,7 +522,7 @@ def placement():
         fixed[refs['d']] = (83.5, dcy, 0); fixed[refs['c']] = (89.0, dcy, 0)
     yr = jack_y('REF')
     fixed['J9'] = (JACK_X, yr, 0); fixed['R17'] = (71.0, yr, 0); fixed['R18'] = (75.0, yr, 0)
-    fixed['D9'] = (83.5, yr, 0); fixed['C9'] = (89.0, yr, 0)
+    fixed['D9'] = (83.5, yr, 0); fixed['C9'] = (89.0, yr, 0); fixed['C15'] = (89.0, yr + 2.6, 0)
     yb = jack_y('BIAS')
     fixed['J10'] = (JACK_X, yb, 0); fixed['R22'] = (71.0, yb, 0); fixed['R21'] = (75.0, yb, 0)
     fixed['R20'] = (93.0, 81.0, 0); fixed['C10'] = (93.0, 78.0, 0); fixed['R58'] = (93.0, 75.0, 0)
@@ -547,8 +556,9 @@ def placement():
     fixed.update({'Y1': (112.0, 133.0, 0), 'C70': (112.0, 129.0, 0), 'R70': (117.5, 134.0, 90),
                   'R71': (120.5, 134.0, 90)})
     # marker on the right edge between the clusters
-    fixed.update({'J17': (130.0, 150.0, 0), 'R73': (124.5, 146.0, 0), 'R74': (124.5, 153.5, 0),
-                  'R75': (124.5, 156.0, 0), 'U8': (119.0, 150.0, 0), 'C71': (119.0, 146.0, 0),
+    fixed.update({'J17': (130.0, 150.0, 0), 'R73': (124.5, 144.5, 0), 'D15': (129.5, 144.5, 0),
+                  'R74': (124.5, 153.5, 0), 'R75': (124.5, 156.0, 0), 'D16': (119.5, 156.0, 0),
+                  'U8': (119.0, 150.0, 0), 'C71': (119.0, 146.0, 0),
                   'R76': (113.5, 147.0, 0), 'R77': (113.5, 153.0, 0)})
     for i in range(6):
         fixed[f'TP{i + 1}'] = (136.0, 122.0 + 4.0 * i, 0)

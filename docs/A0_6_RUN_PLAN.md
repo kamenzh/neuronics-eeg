@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
 | Acquired | 2026-12-06T22:05Z |
-| Heartbeat | 2026-12-06T22:33Z |
+| Heartbeat | 2026-12-06T22:41Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -49,8 +49,8 @@ from the worktree root). Otherwise exit without writing anything.
 | # | Milestone | State |
 | --- | --- | --- |
 | 0 | Setup: worktree, run plan, baseline hashes, A0.6 layout | done (`1dd7297`) |
-| 1 | Architecture decision record and independent architecture reviews | draft committed (`a15266b`); three reviews running |
-| 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | pending |
+| 1 | Architecture decision record and independent architecture reviews | done: 3 reviews, 30 findings, all dispositioned (this commit) |
+| 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | in progress: ERC 0/0, netlist 503/503, second-agent pin/pad check running |
 | 3 | Placement and outline, previews | pending |
 | 4 | Routing, zone fill, DRC, JLCPCB check | pending |
 | 5 | Fabrication outputs and Gerber re-read | pending |
@@ -72,20 +72,14 @@ All three review commit `a15266bb1a94e4dac9835adbe952fd498df40de7`, read-only.
 
 | Review | Scope | Delegate (model) | State |
 | --- | --- | --- | --- |
-| (a) | ADC synchronization, clocking, reset, SPI and frame; firmware start-up | GPT-6.1 Terra (xhigh) | running |
-| (b) | Analog inputs, reference, bias, power, injection model, marker analog side | Sonnet 5.5 (xhigh) | running |
-| (c) | Connectors, J11/P4 interface, harness compatibility, jack column, J17 | GitHub Copilot Auto | running |
+| (a) | ADC synchronization, clocking, reset, SPI and frame; firmware start-up | GPT-6.1 Terra (xhigh) | done, 9 findings |
+| (b) | Analog inputs, reference, bias, power, injection model, marker analog side | Sonnet 5.5 (xhigh) | done, 12 findings |
+| (c) | Connectors, J11/P4 interface, harness compatibility, jack column, J17 | GitHub Copilot Auto | done, 8 findings |
 
 ## Open findings
 
-None dispositioned yet. Findings from the three reviews go into the
-"Review dispositions" section of `A0_6_ARCHITECTURE.md`.
+All 30 architecture findings are dispositioned in `A0_6_ARCHITECTURE.md` ("Review dispositions"); none rejected. Items marked "accepted, open" go to the bench plan or the "Before I order" list.
 
 ## Exact next action
 
-While the reviews run, draft `hardware-a0.6/tools/generate_a06.py` (derived from
-`tools/generate_hardware.py`, which stays untouched) and the A0.6 custom
-footprints. Do not finalize the schematic until every review finding has a
-disposition in `A0_6_ARCHITECTURE.md`. If a resumed run finds no review results
-in this file, re-commission the three reviews against the latest architecture
-commit (new `delegate_task` each).
+Milestone 2 finish: wait for the second-agent ADC pin and pad-map check (Sonnet 5.5, commit `2f52e2b`); fold its findings in. Then Milestone 3: run `hardware-a0.6/tools/generate_a06.py --overwrite --board` with KiCad's Python to create the unrouted placement board, fix courtyard overlaps, render previews. Then Milestone 4 routing (Freerouting v2.1.0, hash-checked) with In1 as a GND plane.

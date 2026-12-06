@@ -116,8 +116,8 @@ def main():
         'R50': ('AVDD_5V', 'GND', '499R'), 'R52': ('AVDD_5V', 'GND', '499R'), 'R53': ('AVDD_5V', 'GND', '499R'),
         'R51': ('DVDD_3V3', 'GND', '1k'), 'R20': ('BIASOUT', 'BIASINV', '1M'), 'C10': ('BIASOUT', 'BIASINV', '1.5nF C0G'),
         'R21': ('BIASOUT', 'BIAS_LIMIT_MID', '499k'), 'R22': ('BIAS_LIMIT_MID', 'CONTACT_BIAS', '499k'),
-        'R58': ('BIASINV_U6', 'BIASINV', '0R'), 'R73': ('DVDD_3V3', 'MARK_3V3', '1k'), 'R74': ('MARK_IN', 'GND', '47k'),
-        'R75': ('MARK_IN', 'MARK_SCHMITT', '10k'), 'R76': ('MARK_OUT', 'GPIO1_U1', '1k'), 'R77': ('MARK_OUT', 'GPIO1_U6', '1k'),
+        'R58': ('BIASINV_U6', 'BIASINV', '0R'), 'R73': ('DVDD_3V3', 'MARK_R', '1k'), 'R74': ('MARK_IN', 'GND', '47k'),
+        'R75': ('MARK_IN', 'MARK_SCHMITT', '47k'), 'C15': ('REF_FILTERED', 'GND', '10pF C0G'), 'R76': ('MARK_OUT', 'GPIO1_U1', '1k'), 'R77': ('MARK_OUT', 'GPIO1_U6', '1k'),
         'C70': ('DVDD_3V3', 'GND', '100nF 50V'), 'C71': ('DVDD_3V3', 'GND', '100nF 50V'),
     }
     for ref, (a, b, v) in two.items():
@@ -127,6 +127,8 @@ def main():
     for ref, m in {'Y1': {'1': 'ADS_PWDN_N', '2': 'GND', '3': 'Y1_OUT', '4': 'DVDD_3V3'},
                    'U8': {'1': None, '2': 'MARK_SCHMITT', '3': 'GND', '4': 'MARK_OUT', '5': 'DVDD_3V3'},
                    'J17': {'1': 'MARK_3V3', '2': 'MARK_IN', '3': 'GND'},
+                   'D15': {'1': 'MARK_R', '2': None, '3': 'MARK_3V3'},
+                   'D16': {'1': 'GND', '2': 'DVDD_3V3', '3': 'MARK_SCHMITT'},
                    'U2': {'1': 'VBAT', '2': 'GND', '3': 'VBAT', '4': 'GND', '5': 'AVDD_5V'},
                    'U3': {'1': 'VBAT', '2': 'GND', '3': 'VBAT', '4': 'GND', '5': 'DVDD_3V3'},
                    'J12': {'1': 'VBAT_RAW', '2': 'GND'}, 'J10': {'1': 'CONTACT_BIAS'}}.items():
@@ -146,8 +148,8 @@ def main():
               and comps[ra]['value'] == comps[rb]['value'] == '100k' and comps[c]['value'] == '470pF C0G'
               and pin[c, '2'] == 'GND' and pin[d, '1'] == 'GND' and pin[d, '2'] == 'AVDD_5V', ch)
     ref_members = members['REF_FILTERED']
-    want = {('R18', '2'), ('C9', '1'), ('D9', '3')} | {(u, str(p)) for u in ('U1', 'U6') for p in (5, 7, 9, 11, 13, 15)}
-    check('REF_FILTERED drives 12 INxN plus R18, C9, D9', ref_members == want, str(sorted(ref_members - want)) + str(sorted(want - ref_members)))
+    want = {('R18', '2'), ('C9', '1'), ('C15', '1'), ('D9', '3')} | {(u, str(p)) for u in ('U1', 'U6') for p in (5, 7, 9, 11, 13, 15)}
+    check('REF_FILTERED drives 12 INxN plus R18, C9, C15, D9', ref_members == want, str(sorted(ref_members - want)) + str(sorted(want - ref_members)))
     check('C9 is 240 pF C0G', comps['C9']['value'] == '240pF C0G')
     check('J9 REF chain', pin['J9', '1'] == 'CONTACT_REF' == pin['R17', '1'] and pin['R17', '2'] == 'INPUT_RMID_REF' == pin['R18', '1'])
 
@@ -187,7 +189,7 @@ def main():
     check('catalog has no duplicate references', len(dup) == len(set(dup)))
 
     # 9. No accidental single-node nets
-    allowed = {('J11', '2'), ('U8', '1')} | {(u, p) for u in ('U1', 'U6') for p in ('17', '18', '27', '29', '60', '64')} | \
+    allowed = {('J11', '2'), ('U8', '1'), ('D15', '2')} | {(u, p) for u in ('U1', 'U6') for p in ('17', '18', '27', '29', '60', '64')} | \
               {('U6', '63')} | {(u, p) for u in ('U4', 'U5', 'U7') for p in ('6', '9')} | {('U7', '11'), ('U7', '12')}
     singles = {next(iter(m)) for net, m in members.items() if len(m) == 1}
     check('single-node nets are exactly the intended no-connects', singles == allowed, f'unexpected {sorted(singles - allowed)}, missing {sorted(allowed - singles)}')

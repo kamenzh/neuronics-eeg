@@ -13,6 +13,7 @@ C11,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input f
 C12,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
 C13,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
 C14,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C15,10pF C0G,Neuronic:C_0805_2012Metric,C0805C100D5GACTU,no,yes,Reference-node trim in parallel with C9 (review b F-01). Fitted value set after routing from trace capacitance; bench-null common-mode. MPN availability unverified.
 C20,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
 C21,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
 C22,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
@@ -77,6 +78,8 @@ D11,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-max
 D12,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
 D13,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
 D14,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D15,BAT54,Neuronic:SOT-23,"BAT54,215",no,yes,Blocks back-feed from J17 pin 1 into DVDD (review b F-03).
+D16,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
 F1,140mA_HOLD,Neuronic:Fuse_1812_4532Metric,MF-MSMF014-2,no,yes,AFE branch only.
 J1,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
 J2,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
@@ -149,8 +152,8 @@ R70,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a 
 R71,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
 R72,10k DNP,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,yes,yes,"Internal-clock fallback only: fit R72, remove R36, omit Y1 and R70."
 R73,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
-R74,47k,Neuronic:R_0805_2012Metric,RC0805FR-0747KL,no,yes,Marker input pull-down.
-R75,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R74,47k,Neuronic:R_0805_2012Metric,RC0805FR-0747KL,no,yes,"R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03)."
+R75,47k,Neuronic:R_0805_2012Metric,RC0805FR-0747KL,no,yes,"R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03)."
 R76,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
 R77,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
 R101,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.

@@ -1442,6 +1442,27 @@
       "rot": 0
     },
     {
+      "ref": "C15",
+      "lib": "Device:C",
+      "value": "10pF C0G",
+      "nets": {
+        "1": "REF_FILTERED",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C100D5GACTU",
+      "note": "Reference-node trim in parallel with C9 (review b F-01). Fitted value set after routing from trace capacitance; bench-null common-mode. MPN availability unverified.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "9eb8713b-b187-5b35-bea1-9bfe8538a274",
+      "xy": [
+        89.0,
+        129.6
+      ],
+      "rot": 0
+    },
+    {
       "ref": "J7",
       "lib": "Connector_Generic:Conn_01x01",
       "value": "TOUCHPROOF",
@@ -3820,7 +3841,7 @@
       "value": "1k",
       "nets": {
         "1": "DVDD_3V3",
-        "2": "MARK_3V3"
+        "2": "MARK_R"
       },
       "fp": "Neuronic:R_0805_2012Metric",
       "mpn": "RC0805FR-071KL",
@@ -3831,7 +3852,29 @@
       "uuid": "60c5c782-40dd-534f-9785-e669a2532e36",
       "xy": [
         124.5,
-        146.0
+        144.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D15",
+      "lib": "Neuronic:BAT54_SOT23",
+      "value": "BAT54",
+      "nets": {
+        "1": "MARK_R",
+        "2": null,
+        "3": "MARK_3V3"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAT54,215",
+      "note": "Blocks back-feed from J17 pin 1 into DVDD (review b F-03).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "78d9a439-a023-56c9-b975-a9e726e5bc9c",
+      "xy": [
+        129.5,
+        144.5
       ],
       "rot": 0
     },
@@ -3845,7 +3888,7 @@
       },
       "fp": "Neuronic:R_0805_2012Metric",
       "mpn": "RC0805FR-0747KL",
-      "note": "Marker input pull-down.",
+      "note": "R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03).",
       "dnp": false,
       "in_bom": true,
       "sheet": "marker",
@@ -3859,20 +3902,42 @@
     {
       "ref": "R75",
       "lib": "Device:R",
-      "value": "10k",
+      "value": "47k",
       "nets": {
         "1": "MARK_IN",
         "2": "MARK_SCHMITT"
       },
       "fp": "Neuronic:R_0805_2012Metric",
-      "mpn": "RC0805FR-0710KL",
-      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "mpn": "RC0805FR-0747KL",
+      "note": "R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03).",
       "dnp": false,
       "in_bom": true,
       "sheet": "marker",
       "uuid": "4a5b9fd8-e691-5d82-9672-606788a1747e",
       "xy": [
         124.5,
+        156.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D16",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "DVDD_3V3",
+        "3": "MARK_SCHMITT"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "82ec622a-d659-53ed-b291-8c0d0994fd7c",
+      "xy": [
+        119.5,
         156.0
       ],
       "rot": 0

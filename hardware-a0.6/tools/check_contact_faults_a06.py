@@ -4,8 +4,8 @@ Adapted from tools/check_contact_faults.py (A0.5, unchanged). Same model: steady
 positive DC drives contacts relative to PCB GND with the battery input held at
 0 V; ideal zero-drop clamps feed AVDD (BAV199 to AVDD on every filtered node, and
 a conservative path from BIASOUT); the only AVDD loads are the 499 ohm bleeds.
-Resistors take independent -2 % (series) and +2 % (bleed) envelopes; one listed
-resistor fault at a time. Pass limit: AVDD < 0.3 V (TPS7A24 VOUT <= VIN + 0.3 V).
+Resistors take independent -2 % (series) and +2 % (bleed) envelopes; single
+faults, plus the double fault of one series short with one open bleed (review b F-09). Pass limit: AVDD < 0.3 V (TPS7A24 VOUT <= VIN + 0.3 V).
 A0.6 has 12 channel paths + REF + BIAS and three bleeds R50, R52, R53.
 """
 import json
@@ -56,12 +56,17 @@ def analyze(netlist):
             cases[f'{names[i]}_series_{j + 1}_short'] = ((i, j), None)
     for i in range(len(bleeds)):
         cases[f'bleed_{i + 1}_open'] = (None, i)
+    # Review (b) F-09: also the double fault of one series short plus one open bleed.
+    for i in range(len(paths)):
+        for j in (0, 1):
+            for k in range(len(bleeds)):
+                cases[f'{names[i]}_series_{j + 1}_short+bleed_{k + 1}_open'] = ((i, j), k)
     results = []
     for name, (short, opened) in cases.items():
         resistances = [sum(r * .98 for j, r in enumerate(pair) if (i, j) != short) for i, pair in enumerate(paths)]
         sink = sum(1 / (r * 1.02) for i, r in enumerate(bleeds) if i != opened)
         order = sorted(range(len(paths)), key=lambda i: resistances[i])   # lowest-resistance contacts first
-        for count in [1, 13, 14]:
+        for count in [1, 7, 13, 14]:
             chosen = order[:count]
             for source in [5.1, 10.2]:
                 drive = sum(1 / resistances[i] for i in chosen)
@@ -71,8 +76,24 @@ def analyze(netlist):
     worst = max(results, key=lambda row: row['avdd_v'])
     if worst['avdd_v'] >= .3:
         raise ValueError(f'DC envelope crosses the LDO stress limit: {worst}')
-    return dict(revision='A0.6', description=__doc__.strip(), worst=worst,
-                exclusions=['Stored charge and fast transients', 'open common copper/ground', 'loss of two or more bleeds',
+    single = max((r for r in results if '+' not in r['fault']), key=lambda row: row['avdd_v'])
+    # J17 marker pins against DVDD (TPS7A2433 has the same VOUT <= VIN + 0.3 V limit).
+    # Pin 1 reaches DVDD only through BAT54 D15 in reverse (leakage neglected); pin 2
+    # reaches DVDD through R75 and the D16 upper diode; the only DVDD load counted is R51.
+    r75 = resistor('R75', '47k', ['MARK_IN', 'MARK_SCHMITT'])
+    r51 = resistor('R51', '1k', ['DVDD_3V3', 'GND'])
+    assert nets['D16', '2'] == 'DVDD_3V3' and nets['D16', '3'] == 'MARK_SCHMITT' and nets['J17', '2'] == 'MARK_IN'
+    assert nets['D15', '3'] == 'MARK_3V3' == nets['J17', '1'] and nets['D15', '1'] == nets['R73', '2']
+    marker = []
+    for source in [5.1, 10.2]:
+        v = source * (r51 * 1.02) / (r51 * 1.02 + r75 * .98)
+        marker.append(dict(fault='J17 pin 2 driven, D16 to DVDD', source_v=source, dvdd_v=v))
+    marker_worst = max(marker, key=lambda row: row['dvdd_v'])
+    if marker_worst['dvdd_v'] >= .3:
+        raise ValueError(f'J17 marker path crosses the DVDD limit: {marker_worst}')
+    return dict(revision='A0.6', description=__doc__.strip(), worst=worst, worst_single_fault=single,
+                marker_dvdd=marker, marker_worst=marker_worst,
+                exclusions=['Stored charge and fast transients', 'open common copper/ground', 'loss of two or more bleeds, or any triple fault',
                             'fault ahead of series resistors', 'negative injection, ESD and external mains',
                             'USB or instrument ground leakage', 'digital-input and J17 marker paths (see A0_6_ARCHITECTURE.md D3)',
                             'person safety'],
@@ -84,3 +105,5 @@ if __name__ == '__main__':
     (VAL / 'contact-faults-a06.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     w = result['worst']
     print(f"{len(result['cases'])} DC cases. Worst AVDD {w['avdd_v']:.4f} V ({w['fault']}, {w['driven_contacts']} contacts, {w['source_v']} V).")
+    s1 = result['worst_single_fault']
+    print(f"Worst single fault {s1['avdd_v']:.4f} V ({s1['fault']}). J17 pin 2 to DVDD worst {result['marker_worst']['dvdd_v']:.4f} V.")

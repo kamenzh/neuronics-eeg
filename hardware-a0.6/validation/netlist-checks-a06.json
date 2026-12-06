@@ -1,7 +1,7 @@
 {
  "revision": "A0.6",
  "netlist": "hardware-a0.6\\validation\\neuronic_a06.net.xml",
- "checks": 493,
+ "checks": 503,
  "failures": [],
  "results": [
   {
@@ -1125,9 +1125,9 @@
    "detail": "('BIASINV_U6', 'BIASINV') 0R"
   },
   {
-   "check": "R73 1k DVDD_3V3-MARK_3V3",
+   "check": "R73 1k DVDD_3V3-MARK_R",
    "ok": true,
-   "detail": "('DVDD_3V3', 'MARK_3V3') 1k"
+   "detail": "('DVDD_3V3', 'MARK_R') 1k"
   },
   {
    "check": "R74 47k MARK_IN-GND",
@@ -1135,9 +1135,14 @@
    "detail": "('MARK_IN', 'GND') 47k"
   },
   {
-   "check": "R75 10k MARK_IN-MARK_SCHMITT",
+   "check": "R75 47k MARK_IN-MARK_SCHMITT",
    "ok": true,
-   "detail": "('MARK_IN', 'MARK_SCHMITT') 10k"
+   "detail": "('MARK_IN', 'MARK_SCHMITT') 47k"
+  },
+  {
+   "check": "C15 10pF C0G REF_FILTERED-GND",
+   "ok": true,
+   "detail": "('REF_FILTERED', 'GND') 10pF C0G"
   },
   {
    "check": "R76 1k MARK_OUT-GPIO1_U1",
@@ -1223,6 +1228,36 @@
    "check": "J17 pin 3",
    "ok": true,
    "detail": "GND vs GND"
+  },
+  {
+   "check": "D15 pin 1",
+   "ok": true,
+   "detail": "MARK_R vs MARK_R"
+  },
+  {
+   "check": "D15 pin 2",
+   "ok": true,
+   "detail": "None vs None"
+  },
+  {
+   "check": "D15 pin 3",
+   "ok": true,
+   "detail": "MARK_3V3 vs MARK_3V3"
+  },
+  {
+   "check": "D16 pin 1",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "D16 pin 2",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "D16 pin 3",
+   "ok": true,
+   "detail": "MARK_SCHMITT vs MARK_SCHMITT"
   },
   {
    "check": "U2 pin 1",
@@ -1410,7 +1445,7 @@
    "detail": 12
   },
   {
-   "check": "REF_FILTERED drives 12 INxN plus R18, C9, D9",
+   "check": "REF_FILTERED drives 12 INxN plus R18, C9, C15, D9",
    "ok": true,
    "detail": "[][]"
   },
@@ -1655,6 +1690,11 @@
    "detail": "22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU vs 22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU"
   },
   {
+   "check": "C15 catalog match",
+   "ok": true,
+   "detail": "10pF C0G|Neuronic:C_0805_2012Metric|C0805C100D5GACTU vs 10pF C0G|Neuronic:C_0805_2012Metric|C0805C100D5GACTU"
+  },
+  {
    "check": "C2 catalog match",
    "ok": true,
    "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
@@ -1876,6 +1916,16 @@
   },
   {
    "check": "D14 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D15 catalog match",
+   "ok": true,
+   "detail": "BAT54|Neuronic:SOT-23|BAT54,215 vs BAT54|Neuronic:SOT-23|BAT54,215"
+  },
+  {
+   "check": "D16 catalog match",
    "ok": true,
    "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
   },
@@ -2357,7 +2407,7 @@
   {
    "check": "R75 catalog match",
    "ok": true,
-   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+   "detail": "47k|Neuronic:R_0805_2012Metric|RC0805FR-0747KL vs 47k|Neuronic:R_0805_2012Metric|RC0805FR-0747KL"
   },
   {
    "check": "R76 catalog match",
