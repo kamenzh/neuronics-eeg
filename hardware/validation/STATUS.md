@@ -58,6 +58,38 @@ Only the stale BOM-prose finding is closed. Firmware, physical performance and
 person-use acceptance remain pending under the
 [working-system plan](../../docs/SYSTEM_ACCEPTANCE_PLAN.md).
 
+## Pre-order check against JLCPCB rules — 2026-12-06
+
+Run on a disposable `git archive` copy of commit `872c166` (board blob SHA-256
+`e3ac546e…f7b3fa`, after the silkscreen update) with KiCad 10.0.7. The saved board
+was not opened for writing. Limits are from JLCPCB's
+[PCB capabilities page](https://jlcpcb.com/capabilities/pcb-capabilities) as read
+on 2026-12-06.
+
+| Check | Result | JLCPCB limit |
+| --- | --- | --- |
+| ERC | 0 violations | — |
+| DRC with schematic parity | 0 violations, 0 unconnected. 113 parity warnings, all metadata: 3 PWR_FLAG symbols without footprints and 110 footprints lacking the `Candidate_MPN` field. No net or footprint mismatch. | — |
+| Order ZIP | `verify_cam.py` passes. All 12 entries and the ZIP match `manifest.json`. | — |
+| Outline and layers | 88 × 90 mm, 4 copper layers | — |
+| Tracks | 0.15 mm minimum width, 0.20 mm clearance rule | 0.09 / 0.09 mm multilayer |
+| Vias | 124 × 0.30 mm drill / 0.60–0.65 mm pad | 0.15 / 0.25 mm minimum, 0.2 mm preferred hole |
+| PTH annular ring | 0.30 mm minimum (J11) | 0.15 mm minimum, 0.20 mm recommended |
+| Plated slots | 20 × 4.20 × 2.10 mm, length exactly 2 × width | width ≥ 0.35–0.5 mm, length ≥ 2 × width |
+| Hole gaps (edge to edge) | pad–pad 1.02 mm, via–via 0.259 mm | 0.45 mm pad, 0.2 mm via |
+| Copper to board edge | 0.5 mm rule | ≥ 0.2 mm routed edge |
+| Inner GND plane to holes | 0.55 mm from plated holes, 0.40 mm from vias, **0.25 mm from the four 2.70 mm NPTH mounting holes** | 0.3 mm PTH, 0.2 mm via; NPTH not listed |
+| Mask webs | 0.20 mm minimum, between ADS1299 pins; mask expansion is 0 | 0.10 mm green, 0.13 mm black/white |
+| Front art and title | Lines 0.17–0.22 mm, ≥ 6.6 mm from the nearest pad | ≥ 0.15 mm line, 0.15 mm from pads |
+| Jack, J11, J12 and title labels | 0.8 mm text (title 1.0 mm) with 0.12–0.13 mm strokes | 1.0 mm text, 0.15 mm line |
+
+No item forces a copper change. Two items are below a published figure but are
+not order blockers. The mounting-hole plane clearance only risks exposing ground
+copper at the hole wall. The original labels use KiCad's default stroke and may
+print thin. Plug-to-jack fit (F-01 in the
+[independent review](../../docs/reviews/independent-d7856b6-2026-12-06/REPORT.md))
+remains the only respin-class unknown.
+
 ## Recheck the saved board
 
 ```bash
