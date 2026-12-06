@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
 | Acquired | 2026-12-06T22:05Z |
-| Heartbeat | 2026-12-06T23:18Z |
+| Heartbeat | 2026-12-06T23:35Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -82,4 +82,4 @@ All 30 architecture findings are dispositioned in `A0_6_ARCHITECTURE.md` ("Revie
 
 ## Exact next action
 
-Milestone 4: the working board is the **seeded, unrouted** checkpoint (`seed_a06.py` output). Re-export with `route_a06.py export --output-dir <scratch>` (the manifest binds the board hash), route with Freerouting v2.1.0 plus the patched `RouterSettings` class (`stop_pass_no = 25`, compiled from the v2.1.0 source; `-mp` and `--router.max_passes` are ignored by this release), then `route_a06.py import --allow-unconnected` for a partial pass, finish the remaining connections deliberately, and require full parity DRC 0/0 before Milestone 5. If the board must be rebuilt: `generate_a06.py --overwrite --board` (only while no copper exists), then `seed_a06.py`.
+Milestone 4, finishing. The working board carries the seeded copper, the first Freerouting pass (job 3 session SHA-256 `502bd446…2d1d2`, imported with `route_a06.py import --allow-unconnected`) and three declared hand routes from `handroute_a06.py` (`biasinv_u1`, `avdd_u6_pins`, `biasinv_u6`); all copper is locked (`handroute_a06.py lock`). DRC at that point: 0 errors, 8 via_dangling warnings, 13 unconnected, parity 0. Next: export a new job (`route_a06.py export --output-dir <scratch>/jobN`), run Freerouting v2.1.0 with the patched `RouterSettings` class (`stop_pass_no = 25`; `-mp` and `--router.max_passes` are ignored by this release) so it only adds copper around the fixed routes, import with `--allow-unconnected`, hand-route any remainder in `handroute_a06.py`, remove dangling vias, then `handroute_a06.py guard-zone` (B.Cu GND pour under the In2 run of `BIASINV_U6`) and require full parity DRC with 0 errors, 0 warnings and 0 unconnected before Milestone 5. Never regenerate the board: it now holds routed copper.
