@@ -1,0 +1,24 @@
+NEURONIC A0.6   ENGINEERING REVIEW COPY   2026-12-07
+Bare PCB for instrumented bench evaluation. NOT RELEASED FOR ORDER:
+hold purchase pending the owner's "Before I order" list and a supplier DFM review.
+
+Outline 90.00 x 142.00 mm on profile centreline. Thickness 1.60 mm nominal.
+4 copper layers, design proposal JLC04161H-7628 or equivalent: prepreg 0.21 mm
+L1-L2 and L3-L4, core 1.065 mm. 35 um outer copper; inner copper per stack.
+Physical stack TOP to BOTTOM: F_Cu / In1_Cu (solid ground plane, no tracks) /
+In2_Cu (routing + ground pour) / B_Cu. Top and bottom mask; top legend only.
+X2 plots and separate absolute metric PTH / NPTH Excellon share a common origin.
+No mirroring. Drill sizes are nominal FINISHED bores; shop compensates plating.
+
+P1 jacks (14): plated round 2.10 mm signal holes (minimum finished 2.00) and
+28 plated rounded slots, 4.20 long x 2.10 wide (minimum 4.10 x 2.00), isolated
+retention pads; preserve plating, oval shape and copper. Signal-to-slot position
+error assumed <= 0.15 mm per axis. Jack pitch 10.00 mm.
+J11 (2x7 box header) and SW1: 16 plated 1.10 mm (manufacturer 0.95-1.25 mm).
+J12: 2 plated 1.00 mm. J17: 3 plated 0.95 mm (JST XH 0.9 +0.1/-0 for 3+ circuits).
+Vias: plated 0.30 mm drill, 0.60 mm pad, tented. Mechanical: 4 nonplated 2.70 mm.
+Minimum track 0.15 mm; design clearance 0.20 mm; copper to edge 0.50 mm.
+Mask expansion 0; review mask webs at U1 and U6 (0.30 mm openings on 0.50 mm pitch).
+Lead-free HASL or ENIG to be agreed for hand assembly of the 0.50 mm pitch ADCs.
+Board exceeds 100 x 100 mm: obtain a quote before any order. Return deviations
+for design review. No submission has been made.

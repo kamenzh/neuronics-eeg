@@ -610,7 +610,7 @@ def save_project():
     ns = pro.setdefault('net_settings', {})
     classes = [c for c in ns.get('classes', []) if c.get('name') != 'Power']
     default = next(c for c in classes if c.get('name') == 'Default')
-    power = dict(default); power.update(name='Power', track_width=0.4, priority=0)
+    power = dict(default); power.update(name='Power', track_width=0.25, priority=0)
     ns['classes'] = classes + [power]
     ns['netclass_patterns'] = [{'netclass': 'Power', 'pattern': p} for p in
                                ['VBAT*', 'AVDD_5V', 'DVDD_3V3', 'HOST_3V3', 'GND']]
@@ -640,6 +640,9 @@ def board():
         pin_nets = {(node.attrib['ref'], node.attrib['pin']): net.attrib['name']
                     for net in ET.parse(netfile).findall('nets/net') for node in net.findall('node')}
     b = k.BOARD(); b.SetCopperLayerCount(4)
+    tb = b.GetTitleBlock(); tb.SetTitle('Neuronic A0.6: two ADS1299-6, 12 EEG channels')
+    tb.SetRevision(REVISION); tb.SetDate(DATE); tb.SetComment(0, 'Bench prototype. No body connection.')
+    b.SetTitleBlock(tb)
     nets = {}
     for name in sorted(set(pin_nets.values())):
         net = k.NETINFO_ITEM(b, name); b.Add(net); nets[name] = net
@@ -662,13 +665,16 @@ def board():
         field = fp.GetField('Candidate_MPN')
         if field: field.SetVisible(False)
         b.Add(fp)
-        fp.Reference().SetTextSize(k.VECTOR2I(k.FromMM(0.8), k.FromMM(0.8)))
-        fp.Reference().SetTextThickness(k.FromMM(0.12))
+        # Silkscreen text meets JLCPCB's 1.0 mm height / 0.15 mm stroke; F.Fab text stays 0.8 mm.
+        fp.Reference().SetTextSize(k.VECTOR2I(k.FromMM(1.0), k.FromMM(1.0)))
+        fp.Reference().SetTextThickness(k.FromMM(0.15))
         fp.Value().SetVisible(False)
         # As on A0.5: small passive references live on F.Fab (assembly drawing);
         # ICs, connectors, the oscillator and test points keep silkscreen references.
         if re.match(r'^(R|C|D)\d', p['ref']) and p['ref'] != 'D10':
             fp.Reference().SetLayer(k.F_Fab)
+            fp.Reference().SetTextSize(k.VECTOR2I(k.FromMM(0.8), k.FromMM(0.8)))
+            fp.Reference().SetTextThickness(k.FromMM(0.12))
         if p['ref'] in REF_TEXT:
             fp.Reference().SetPosition(k.VECTOR2I(k.FromMM(REF_TEXT[p['ref']][0]), k.FromMM(REF_TEXT[p['ref']][1])))
     x0, y0, x1, y1 = OUTLINE
@@ -677,17 +683,19 @@ def board():
         s.SetStart(k.VECTOR2I(k.FromMM(a[0]), k.FromMM(a[1]))); s.SetEnd(k.VECTOR2I(k.FromMM(c[0]), k.FromMM(c[1]))); b.Add(s)
     labels = [('NEURONIC A0.6 / BENCH ONLY', (114, 186), 1.2), ('NO BODY CONNECTION', (114, 189.5), 1.0),
               ('12CH + REF + BIAS', (114, 184.4), 0.9), ('J11 KEY 2', (133, 84.6), 0.8),
-              ('J12 1+ 2-', (127.2, 59.3), 0.8), ('J17 MARKER', (133.5, 155.2), 0.8),
+              ('J12 1+ 2-', (129.2, 59.3), 0.8), ('J17 MARKER', (133.5, 155.2), 0.8),
               ('BENCH ONLY', (133.5, 156.5), 0.8)]
     for label in JACK_ORDER:
         labels.append((label, (73.0, jack_y(label) - 2.4), 0.8))
     for txt, xy, size in labels:
         t = k.PCB_TEXT(b); t.SetText(txt); t.SetPosition(k.VECTOR2I(k.FromMM(xy[0]), k.FromMM(xy[1])))
+        size = max(size, 1.0)
         t.SetTextSize(k.VECTOR2I(k.FromMM(size), k.FromMM(size))); t.SetTextThickness(k.FromMM(0.15)); t.SetLayer(k.F_SilkS); b.Add(t)
     for num, xy in enumerate(HOLES):
         fp = k.FootprintLoad(str(OUT / 'Neuronic.pretty'), 'MountingHole_2.7mm_M2.5'); fp.SetReference(f'H{num + 1}'); fp.SetValue('M2.5')
         fp.SetFPID(k.LIB_ID('Neuronic', 'MountingHole_2.7mm_M2.5')); fp.SetPosition(k.VECTOR2I(k.FromMM(xy[0]), k.FromMM(xy[1])))
         fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
+        fp.SetLocalClearance(k.FromMM(0.5))  # keep plane copper 0.5 mm from the NPTH wall
         fp.SetAttributes(k.FP_BOARD_ONLY | k.FP_EXCLUDE_FROM_BOM | k.FP_EXCLUDE_FROM_POS_FILES); b.Add(fp)
     # In1.Cu: solid GND plane, never signal tracks (AGENTS.md). Marked as a power
     # layer so the Specctra export keeps the autorouter off it. Pours start at
