@@ -34,7 +34,15 @@ from the worktree root). Otherwise exit without writing anything.
 
 ## Resume schedule
 
-Not yet created. Recorded here once created and verified.
+| Field | Value |
+| --- | --- |
+| Name | Neuronic A0.6 hourly resume |
+| scheduledTaskId | `scheduled-task:c2b17d3e-1e43-40ea-b908-12d584afc28a` |
+| Trigger | Interval, every 3,600,000 ms (hourly), enabled, unbound thread with a fresh session per run, project `77ecabe7-5428-4805-8019-2b2906add02b` |
+| Created / verified | 2026-12-06T22:06Z; confirmed with `list_scheduled_tasks` (enabled, lastRunStatus `never`) |
+| First run | 2026-12-06T23:06:25Z (2026-12-07 01:06 Sofia) |
+| Overlap rule | The scheduled prompt exits without writing while this lock is HELD with a heartbeat under 150 minutes, or while any A0.6 file changed in the last 60 minutes |
+| Stop rule | The run that sets Run state COMPLETE deletes the schedule; a scheduled run that finds COMPLETE deletes it too |
 
 ## Milestones
 
