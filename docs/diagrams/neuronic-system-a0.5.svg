@@ -1,0 +1,703 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1660" viewBox="0 0 2400 1660">
+<rect x="0" y="0" width="2400" height="1660" fill="#ffffff"/>
+<text x="24" y="46" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" fill="#111827" text-anchor="start">Neuronic A0.5 — complete system, bench configuration</text>
+<text x="24" y="76" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="normal" fill="#4b5563" text-anchor="start">Solid = as designed in the saved A0.5 KiCad netlist (hardware 77c3dc5).  Dashed = selected or proposed, not yet built or verified.</text>
+<polyline points="24,101 58,101" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round"/>
+<text x="66" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">analog signal</text>
+<polyline points="196.2,101 230.2,101" fill="none" stroke="#047857" stroke-width="4" stroke-linejoin="round"/>
+<text x="238.2" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">digital / SPI</text>
+<polyline points="368.4,101 402.4,101" fill="none" stroke="#b91c1c" stroke-width="4" stroke-linejoin="round"/>
+<text x="410.4" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">power</text>
+<polyline points="481.4,101 515.4,101" fill="none" stroke="#374151" stroke-width="4" stroke-linejoin="round"/>
+<text x="523.4" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">ground</text>
+<polyline points="601.8,101 635.8,101" fill="none" stroke="#7c3aed" stroke-width="4" stroke-linejoin="round"/>
+<text x="643.8" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">host link</text>
+<line x1="744.4" y1="101.0" x2="752.4" y2="101.0" stroke="#111827" stroke-width="3"/>
+<line x1="757.4" y1="101.0" x2="765.4" y2="101.0" stroke="#111827" stroke-width="3"/>
+<line x1="770.4" y1="101.0" x2="778.4" y2="101.0" stroke="#111827" stroke-width="3"/>
+<text x="786.4" y="106" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">proposed / pending</text>
+<rect x="1880" y="18" width="500" height="74" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/>
+<text x="2130" y="48" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="bold" fill="#b91c1c" text-anchor="middle">BENCH ONLY — DO NOT CONNECT A PERSON</text>
+<text x="2130" y="74" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#b91c1c" text-anchor="middle">No galvanic isolation · bias drive and lead-off stay off</text>
+<rect x="20" y="130" width="290" height="880" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="36" y="160" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="start">Electrodes &amp; jacks</text>
+<text x="36" y="182" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">10 × P1 36619 touch-proof</text>
+<text x="36" y="201" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">(DIN 42802) right-angle jacks</text>
+<rect x="36" y="222" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="235" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="229" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J1  CH1</text>
+<polyline points="80,235 318,235" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="260" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="273" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="267" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J2  CH2</text>
+<polyline points="80,273 318,273" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="298" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="311" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="305" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J3  CH3</text>
+<polyline points="80,311 318,311" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="336" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="349" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="343" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J4  CH4</text>
+<polyline points="80,349 318,349" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="374" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="387" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="381" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J5  CH5</text>
+<polyline points="80,387 318,387" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="412" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="425" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="419" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J6  CH6</text>
+<polyline points="80,425 318,425" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="450" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="463" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="457" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J7  CH7</text>
+<polyline points="80,463 318,463" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<rect x="36" y="488" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="501" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="495" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J8  CH8</text>
+<polyline points="80,501 318,501" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="318,235 318,501" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="318,300 355,300" fill="none" stroke="#1d4ed8" stroke-width="5" stroke-linejoin="round"/>
+<polygon points="355.0,300.0 343.0,306.0 343.0,294.0" fill="#1d4ed8"/>
+<text x="146" y="556" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">CONTACT_1 … CONTACT_8</text>
+<text x="36" y="592" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">Jack pitch 8.20 mm: check that</text>
+<text x="36" y="609" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">neighbouring plugs fit (pending)</text>
+<rect x="36" y="677" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="690" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="684" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J9  REF</text>
+<text x="36" y="722" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">shared measurement reference</text>
+<polyline points="80,690 355,690" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="355.0,690.0 343.0,696.0 343.0,684.0" fill="#1d4ed8"/>
+<rect x="36" y="917" width="44" height="26" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<circle cx="58" cy="930" r="6" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+<text x="90" y="924" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">J10  BIAS</text>
+<text x="36" y="962" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">driven output (off in firmware)</text>
+<polyline points="355,930 80,930" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="80.0,930.0 92.0,924.0 92.0,936.0" fill="#1d4ed8"/>
+<text x="36" y="790" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">Leads: off-board electrode set.</text>
+<text x="36" y="809" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">Keep electrodes OFF people</text>
+<text x="36" y="828" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">on this assembly.</text>
+<rect x="20" y="1040" width="290" height="240" rx="10" fill="#fff7ed" stroke="#b91c1c" stroke-width="2"/>
+<text x="36" y="1070" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="start">Battery pack</text>
+<text x="36" y="1096" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">6 × AA alkaline</text>
+<text x="36" y="1116" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">9 V nominal</text>
+<text x="36" y="1136" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">7.2–10.2 V (design assumption)</text>
+<text x="36" y="1156" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">J12.1 = +, J12.2 = −</text>
+<text x="36" y="1196" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">No automatic undervoltage cutoff.</text>
+<text x="36" y="1213" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">7.2 V pack → ≈ 6.17 V at the LDO</text>
+<text x="36" y="1230" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">input with a warm PTC (calc.)</text>
+<polyline points="310,1130 375,1130" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="375.0,1130.0 363.0,1136.0 363.0,1124.0" fill="#b91c1c"/>
+<rect x="330" y="116" width="1170" height="1180" rx="16" fill="#fbfdff" stroke="#0f172a" stroke-width="3"/>
+<text x="350" y="146" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="start">Neuronic A0.5 EEG board — 88 × 90 mm, 4 layers (In1.Cu continuous GND), hand-assembled</text>
+<rect x="355" y="160" width="460" height="400" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="370" y="186" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="start">Input protection + filter — ×8 (CH n shown)</text>
+<polyline points="355,300 410,300" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="410" y="289" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="450.0" y="283" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R(2n−1)</text>
+<text x="450.0" y="328" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">100 kΩ</text>
+<polyline points="490,300 560,300" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="525" cy="300" r="4.5" fill="#1d4ed8"/>
+<text x="525" y="278" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">INPUT_RMID_n</text>
+<rect x="560" y="289" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600.0" y="283" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R(2n)</text>
+<text x="600.0" y="328" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">100 kΩ</text>
+<polyline points="640,300 850,300" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="850.0,300.0 838.0,306.0 838.0,294.0" fill="#1d4ed8"/>
+<circle cx="700" cy="300" r="4.5" fill="#1d4ed8"/>
+<text x="770" y="292" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">EEGn</text>
+<polyline points="700,300 700,252" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="638" y="212" width="124" height="40" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="700" y="229" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">D(n) BAV199</text>
+<text x="700" y="245" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">clamp to AVDD / GND</text>
+<polyline points="700,300 700,332" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="685" y1="332" x2="715" y2="332" stroke="#1d4ed8" stroke-width="3"/>
+<line x1="685" y1="340" x2="715" y2="340" stroke="#1d4ed8" stroke-width="3"/>
+<polyline points="700,340 700,364" fill="none" stroke="#374151" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="686" y1="364" x2="714" y2="364" stroke="#374151" stroke-width="2.2"/>
+<line x1="691" y1="369" x2="709" y2="369" stroke="#374151" stroke-width="2.2"/>
+<line x1="696" y1="374" x2="704" y2="374" stroke="#374151" stroke-width="2.2"/>
+<text x="722" y="334" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">C(n)</text>
+<text x="722" y="352" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">470 pF C0G</text>
+<text x="370" y="420" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">n = 1…8:  J(n) → R(2n−1) → R(2n) → EEGn → U1 INnP</text>
+<text x="370" y="439" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CH1: J1 → R1 → R2 → EEG1 → U1 pin 16</text>
+<text x="370" y="458" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CH8: J8 → R15 → R16 → EEG8 → U1 pin 2</text>
+<text x="370" y="477" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">Clamps sit at the ADC pin (EEGn). 200 kΩ series</text>
+<text x="370" y="496" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">limits fault current; with 470 pF ≈ 1.7 kHz pole (calc.)</text>
+<rect x="355" y="580" width="460" height="230" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="370" y="606" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="start">REF path — shared negative input</text>
+<polyline points="355,690 410,690" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="410" y="679" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="450.0" y="673" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R17</text>
+<text x="450.0" y="718" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">100 kΩ</text>
+<polyline points="490,690 560,690" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="525" cy="690" r="4.5" fill="#1d4ed8"/>
+<text x="525" y="668" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">INPUT_RMID_9</text>
+<rect x="560" y="679" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600.0" y="673" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R18</text>
+<text x="600.0" y="718" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">100 kΩ</text>
+<polyline points="640,690 850,690" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="850.0,690.0 838.0,696.0 838.0,684.0" fill="#1d4ed8"/>
+<circle cx="700" cy="690" r="4.5" fill="#1d4ed8"/>
+<text x="712" y="682" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">REF_FILTERED</text>
+<polyline points="700,690 700,668" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="638" y="628" width="124" height="40" rx="4" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="700" y="645" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">D9 BAV199</text>
+<text x="700" y="661" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">clamp to AVDD / GND</text>
+<polyline points="700,690 700,722" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="685" y1="722" x2="715" y2="722" stroke="#1d4ed8" stroke-width="3"/>
+<line x1="685" y1="730" x2="715" y2="730" stroke="#1d4ed8" stroke-width="3"/>
+<polyline points="700,730 700,754" fill="none" stroke="#374151" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="686" y1="754" x2="714" y2="754" stroke="#374151" stroke-width="2.2"/>
+<line x1="691" y1="759" x2="709" y2="759" stroke="#374151" stroke-width="2.2"/>
+<line x1="696" y1="764" x2="704" y2="764" stroke="#374151" stroke-width="2.2"/>
+<text x="722" y="724" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="start">C9</text>
+<text x="722" y="742" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">330 pF C0G</text>
+<text x="370" y="760" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">→ U1 IN1N…IN8N (pins 1, 3 … 15)</text>
+<text x="370" y="779" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">SRB1 / SRB2 not used</text>
+<rect x="355" y="830" width="460" height="180" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="370" y="856" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#111827" text-anchor="start">BIAS drive output (off in milestone-1 firmware)</text>
+<polyline points="850,930 780,930" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="700" y="919" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="740.0" y="913" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R21</text>
+<text x="740.0" y="958" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">499 kΩ</text>
+<polyline points="700,930 640,930" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="670" cy="930" r="4.5" fill="#1d4ed8"/>
+<text x="670" y="908" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">BIAS_LIMIT_MID</text>
+<rect x="560" y="919" width="80" height="22" rx="3" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="600.0" y="913" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">R22</text>
+<text x="600.0" y="958" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="middle">499 kΩ</text>
+<polyline points="560,930 355,930" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="372" y="920" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">CONTACT_BIAS</text>
+<text x="370" y="982" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">R20 1 MΩ ∥ C10 1.5 nF: BIASOUT (63) ↔ BIASINV (61)</text>
+<text x="370" y="999" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">BIASIN (62) = GND · BIASREF (60) not connected</text>
+<rect x="850" y="160" width="280" height="850" rx="10" fill="#eef2ff" stroke="#3730a3" stroke-width="2.5"/>
+<text x="866" y="192" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#111827" text-anchor="start">U1  ADS1299IPAG</text>
+<text x="866" y="216" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">8-ch 24-bit ΔΣ ADC + PGA</text>
+<text x="866" y="235" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">gain 12 · 250 SPS · TQFP-64</text>
+<text x="866" y="266" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Inputs</text>
+<text x="866" y="286" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">IN1P…IN8P ← EEG1…EEG8</text>
+<text x="866" y="305" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">   (pins 16, 14 … 2)</text>
+<text x="866" y="324" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">IN1N…IN8N ← REF_FILTERED</text>
+<text x="866" y="353" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Reference &amp; caps</text>
+<text x="866" y="373" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VREFP (24): internal 4.5 V</text>
+<text x="866" y="392" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">   C29 + C42 22 µF, C30 100 nF</text>
+<text x="866" y="411" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VREFN (25) = GND</text>
+<text x="866" y="430" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VCAP1 (28): C24 100 µF tant.</text>
+<text x="866" y="449" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">   → ≈ 3 s startup wait</text>
+<text x="866" y="468" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VCAP2 C25 1 µF · VCAP4 C28 1 µF</text>
+<text x="866" y="487" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VCAP3 C26 1 µF + C27 100 nF</text>
+<text x="866" y="516" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Clock</text>
+<text x="866" y="536" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CLKSEL (52) ↑ R36 10 kΩ:</text>
+<text x="866" y="555" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">   internal 2.048 MHz oscillator</text>
+<text x="866" y="584" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Supplies</text>
+<text x="866" y="604" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">AVDD ×6 = AVDD_5V · AVSS = GND</text>
+<text x="866" y="623" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DVDD (48, 50) = DVDD_3V3</text>
+<text x="866" y="652" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Digital (to U4/U5)</text>
+<text x="866" y="672" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DIN 34 · DOUT 43 · SCLK 40</text>
+<text x="866" y="691" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CS 39 · DRDY 47 · START 38</text>
+<text x="866" y="710" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">RESET 36 · PWDN 35</text>
+<text x="866" y="729" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">GPIO1–4: 10 kΩ pull-downs R37–R40</text>
+<text x="866" y="748" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DAISY_IN = GND</text>
+<text x="866" y="777" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">Output frame</text>
+<text x="866" y="797" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">3 status + 8 × 24-bit = 27 bytes</text>
+<text x="866" y="816" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">every DRDY (4 ms at 250 SPS)</text>
+<text x="866" y="845" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#3730a3" text-anchor="start">MODE command (CHnSET)</text>
+<text x="866" y="865" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">TEST 0x55 · SHORT 0x51 · NORMAL 0x50</text>
+<text x="866" y="884" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">(gain 12) · MVDD 0x03 (gain 1)</text>
+<text x="866" y="903" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CONFIG3 0xE8: bias buffer off</text>
+<text x="860" y="935" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8" text-anchor="start">BIASOUT (63)</text>
+<rect x="1170" y="160" width="255" height="570" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+<text x="1184" y="190" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#111827" text-anchor="start">U4 + U5  TXU0304 ×2</text>
+<text x="1184" y="212" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">3.3 V interface buffers,</text>
+<text x="1184" y="231" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">off by default</text>
+<text x="1184" y="254" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">(no galvanic isolation)</text>
+<rect x="1182" y="300" width="231" height="152" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<text x="1192" y="322" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="start">U4</text>
+<text x="1192" y="344" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">SCLK, MOSI, CS_N → ADC</text>
+<text x="1192" y="365" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">MISO → host</text>
+<text x="1192" y="386" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">33 Ω series: R41 R42 R43,</text>
+<text x="1192" y="407" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">R47 (MISO, host side)</text>
+<text x="1192" y="428" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">10 kΩ pull-downs: R34 R35 R30</text>
+<rect x="1182" y="462" width="231" height="152" rx="6" fill="#ffffff" stroke="#047857" stroke-width="1.5"/>
+<text x="1192" y="484" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="start">U5</text>
+<text x="1192" y="506" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">RESET_N, START, PWDN_N → ADC</text>
+<text x="1192" y="527" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">DRDY_N → host</text>
+<text x="1192" y="548" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">33 Ω series: R44 R45 R46,</text>
+<text x="1192" y="569" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">R48 (DRDY, host side)</text>
+<text x="1192" y="590" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">10 kΩ pull-downs: R31 R33 R32</text>
+<text x="1184" y="640" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">OE = IF_EN, R49 10 kΩ pull-down:</text>
+<text x="1184" y="657" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">outputs stay off until the host</text>
+<text x="1184" y="674" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">drives IF_EN high</text>
+<text x="1184" y="691" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">VCCA = HOST_3V3 (C43 C44 100 nF)</text>
+<text x="1184" y="708" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">VCCB = DVDD_3V3 (C45 C46 100 nF)</text>
+<polyline points="1170,340 1130,340" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1130.0,340.0 1142.0,334.0 1142.0,346.0" fill="#047857"/>
+<polyline points="1130,410 1170,410" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1170.0,410.0 1158.0,416.0 1158.0,404.0" fill="#047857"/>
+<polyline points="1170,505 1130,505" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1130.0,505.0 1142.0,499.0 1142.0,511.0" fill="#047857"/>
+<polyline points="1130,575 1170,575" fill="none" stroke="#047857" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1170.0,575.0 1158.0,581.0 1158.0,569.0" fill="#047857"/>
+<rect x="355" y="1040" width="1115" height="240" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+<text x="370" y="1068" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#111827" text-anchor="start">Power (EEG board only)</text>
+<rect x="375" y="1102" width="140" height="56" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="445.0" y="1125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">J12  JST-XH</text>
+<text x="445.0" y="1145" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">1 VBAT_RAW · 2 GND</text>
+<rect x="545" y="1102" width="120" height="56" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="605.0" y="1125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">F1  PTC</text>
+<text x="605.0" y="1145" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">140 mA hold</text>
+<rect x="695" y="1102" width="120" height="56" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="755.0" y="1125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">D10  SS14</text>
+<text x="755.0" y="1145" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">reverse polarity</text>
+<rect x="845" y="1102" width="120" height="56" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="905.0" y="1125" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">SW1  POWER</text>
+<text x="905.0" y="1145" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">off-board switch</text>
+<polyline points="515,1130 545,1130" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="545.0,1130.0 533.0,1136.0 533.0,1124.0" fill="#b91c1c"/>
+<polyline points="665,1130 695,1130" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="695.0,1130.0 683.0,1136.0 683.0,1124.0" fill="#b91c1c"/>
+<text x="680.0" y="1176" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">VBAT_FUSED</text>
+<polyline points="815,1130 845,1130" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="845.0,1130.0 833.0,1136.0 833.0,1124.0" fill="#b91c1c"/>
+<text x="830.0" y="1176" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#4b5563" text-anchor="middle">VBAT_DIODE</text>
+<polyline points="965,1130 1010,1130" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="1010" cy="1130" r="4.5" fill="#b91c1c"/>
+<text x="987" y="1122" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#111827" text-anchor="middle">VBAT</text>
+<polyline points="1010,1130 1010,1094 1060,1094" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="1010,1130 1010,1204 1060,1204" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<rect x="1060" y="1069" width="160" height="50" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="1140" y="1089" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">U2  TPS7A2450</text>
+<text x="1140" y="1109" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">LDO → AVDD_5V</text>
+<polyline points="1220,1094 1250,1094" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1250.0,1094.0 1238.0,1100.0 1238.0,1088.0" fill="#b91c1c"/>
+<rect x="1060" y="1179" width="160" height="50" rx="6" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="1140" y="1199" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#111827" text-anchor="middle">U3  TPS7A2433</text>
+<text x="1140" y="1219" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">LDO → DVDD_3V3</text>
+<polyline points="1220,1204 1250,1204" fill="none" stroke="#b91c1c" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1250.0,1204.0 1238.0,1210.0 1238.0,1198.0" fill="#b91c1c"/>
+<text x="1256" y="1086" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">AVDD_5V → U1 analog</text>
+<text x="1256" y="1103" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">C21 4.7 µF · C31–C36 1 µF</text>
+<text x="1256" y="1120" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">C37 10 µF · C38 100 nF</text>
+<text x="1256" y="1137" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">R50 + R52 499 Ω bleed</text>
+<text x="1256" y="1196" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">DVDD_3V3 → U1 digital, U4/U5</text>
+<text x="1256" y="1213" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">C23 4.7 µF · C39 C40 1 µF</text>
+<text x="1256" y="1230" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">C41 100 nF · R51 1 kΩ bleed</text>
+<text x="372" y="1206" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VBAT: C20 + C22 4.7 µF 25 V · U2/U3 EN tied to VBAT · SW1 is a 2-pin header</text>
+<text x="372" y="1236" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="start">The controller is NOT powered from this board:</text>
+<text x="372" y="1255" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="start">it needs its own protected branch (pending).</text>
+<polyline points="990,1040 990,1010" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="990.0,1010.0 996.0,1022.0 984.0,1022.0" fill="#b91c1c"/>
+<polyline points="1300,1040 1300,730" fill="none" stroke="#b91c1c" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1300.0,730.0 1306.0,742.0 1294.0,742.0" fill="#b91c1c"/>
+<text x="1308" y="900" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#b91c1c" text-anchor="start">DVDD_3V3</text>
+<text x="998" y="1032" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#b91c1c" text-anchor="start">AVDD / DVDD</text>
+<rect x="1460" y="160" width="140" height="570" rx="10" fill="#f1f5f9" stroke="#0f172a" stroke-width="2.5"/>
+<text x="1472" y="190" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="bold" fill="#111827" text-anchor="start">J11</text>
+<text x="1472" y="210" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">2×6, 2.54 mm</text>
+<text x="1472" y="226" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">3.3 V I/O only</text>
+<rect x="1470" y="240" width="20" height="20" rx="2" fill="#ffffff" stroke="#374151" stroke-width="2"/>
+<text x="1480" y="255" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">1</text>
+<text x="1498" y="255" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#374151" text-anchor="start">GND</text>
+<rect x="1470" y="278" width="20" height="20" rx="2" fill="#ffffff" stroke="#4b5563" stroke-width="2"/>
+<text x="1480" y="293" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">2</text>
+<text x="1498" y="293" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">KEY (no wire)</text>
+<rect x="1470" y="316" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="331" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">3</text>
+<text x="1498" y="331" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">SCLK</text>
+<rect x="1470" y="354" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="369" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">4</text>
+<text x="1498" y="369" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">MOSI</text>
+<rect x="1470" y="392" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="407" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">5</text>
+<text x="1498" y="407" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">MISO</text>
+<rect x="1470" y="430" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="445" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">6</text>
+<text x="1498" y="445" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">CS_N</text>
+<rect x="1470" y="468" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="483" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">7</text>
+<text x="1498" y="483" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">DRDY_N</text>
+<rect x="1470" y="506" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="521" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">8</text>
+<text x="1498" y="521" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">RESET_N</text>
+<rect x="1470" y="544" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="559" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">9</text>
+<text x="1498" y="559" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">START</text>
+<rect x="1470" y="582" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="597" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">10</text>
+<text x="1498" y="597" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">PWDN_N</text>
+<rect x="1470" y="620" width="20" height="20" rx="2" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+<text x="1480" y="635" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">11</text>
+<text x="1498" y="635" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="start">HOST_3V3</text>
+<rect x="1470" y="658" width="20" height="20" rx="2" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="1480" y="673" font-family="Helvetica, Arial, sans-serif" font-size="10" font-weight="bold" fill="#111827" text-anchor="middle">12</text>
+<text x="1498" y="673" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#047857" text-anchor="start">IF_EN</text>
+<polyline points="1468,326 1425,326" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,326.0 1437.0,320.0 1437.0,332.0" fill="#047857"/>
+<polyline points="1468,364 1425,364" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,364.0 1437.0,358.0 1437.0,370.0" fill="#047857"/>
+<polyline points="1425,402 1468,402" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1468.0,402.0 1456.0,408.0 1456.0,396.0" fill="#047857"/>
+<polyline points="1468,440 1425,440" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,440.0 1437.0,434.0 1437.0,446.0" fill="#047857"/>
+<polyline points="1425,478 1468,478" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1468.0,478.0 1456.0,484.0 1456.0,472.0" fill="#047857"/>
+<polyline points="1468,516 1425,516" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,516.0 1437.0,510.0 1437.0,522.0" fill="#047857"/>
+<polyline points="1468,554 1425,554" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,554.0 1437.0,548.0 1437.0,560.0" fill="#047857"/>
+<polyline points="1468,592 1425,592" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,592.0 1437.0,586.0 1437.0,598.0" fill="#047857"/>
+<polyline points="1468,668 1425,668" fill="none" stroke="#047857" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,668.0 1437.0,662.0 1437.0,674.0" fill="#047857"/>
+<polyline points="1468,630 1425,630" fill="none" stroke="#b91c1c" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1425.0,630.0 1437.0,624.0 1437.0,636.0" fill="#b91c1c"/>
+<text x="1650" y="226" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">12-way harness</text>
+<text x="1650" y="240" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">pin 2 keyed</text>
+<line x1="1600.0" y1="250.0" x2="1608.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1613.0" y1="250.0" x2="1621.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1626.0" y1="250.0" x2="1634.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1639.0" y1="250.0" x2="1647.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1652.0" y1="250.0" x2="1660.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1665.0" y1="250.0" x2="1673.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1678.0" y1="250.0" x2="1686.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1691.0" y1="250.0" x2="1699.0" y2="250.0" stroke="#374151" stroke-width="2"/>
+<line x1="1600.0" y1="326.0" x2="1608.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="326.0" x2="1621.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="326.0" x2="1634.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="326.0" x2="1647.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="326.0" x2="1660.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="326.0" x2="1673.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="326.0" x2="1686.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="326.0" x2="1699.0" y2="326.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="364.0" x2="1608.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="364.0" x2="1621.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="364.0" x2="1634.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="364.0" x2="1647.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="364.0" x2="1660.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="364.0" x2="1673.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="364.0" x2="1686.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="364.0" x2="1699.0" y2="364.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="402.0" x2="1608.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="402.0" x2="1621.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="402.0" x2="1634.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="402.0" x2="1647.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="402.0" x2="1660.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="402.0" x2="1673.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="402.0" x2="1686.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="402.0" x2="1699.0" y2="402.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="440.0" x2="1608.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="440.0" x2="1621.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="440.0" x2="1634.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="440.0" x2="1647.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="440.0" x2="1660.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="440.0" x2="1673.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="440.0" x2="1686.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="440.0" x2="1699.0" y2="440.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="478.0" x2="1608.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="478.0" x2="1621.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="478.0" x2="1634.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="478.0" x2="1647.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="478.0" x2="1660.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="478.0" x2="1673.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="478.0" x2="1686.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="478.0" x2="1699.0" y2="478.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="516.0" x2="1608.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="516.0" x2="1621.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="516.0" x2="1634.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="516.0" x2="1647.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="516.0" x2="1660.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="516.0" x2="1673.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="516.0" x2="1686.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="516.0" x2="1699.0" y2="516.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="554.0" x2="1608.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="554.0" x2="1621.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="554.0" x2="1634.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="554.0" x2="1647.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="554.0" x2="1660.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="554.0" x2="1673.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="554.0" x2="1686.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="554.0" x2="1699.0" y2="554.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="592.0" x2="1608.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="592.0" x2="1621.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="592.0" x2="1634.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="592.0" x2="1647.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="592.0" x2="1660.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="592.0" x2="1673.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="592.0" x2="1686.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="592.0" x2="1699.0" y2="592.0" stroke="#047857" stroke-width="2"/>
+<line x1="1600.0" y1="630.0" x2="1608.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1613.0" y1="630.0" x2="1621.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1626.0" y1="630.0" x2="1634.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1639.0" y1="630.0" x2="1647.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1652.0" y1="630.0" x2="1660.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1665.0" y1="630.0" x2="1673.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1678.0" y1="630.0" x2="1686.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1691.0" y1="630.0" x2="1699.0" y2="630.0" stroke="#b91c1c" stroke-width="2"/>
+<line x1="1600.0" y1="668.0" x2="1608.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1613.0" y1="668.0" x2="1621.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1626.0" y1="668.0" x2="1634.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1639.0" y1="668.0" x2="1647.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1652.0" y1="668.0" x2="1660.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1665.0" y1="668.0" x2="1673.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1678.0" y1="668.0" x2="1686.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<line x1="1691.0" y1="668.0" x2="1699.0" y2="668.0" stroke="#047857" stroke-width="2"/>
+<text x="1650" y="712" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">(pending)</text>
+<rect x="1700" y="120" width="380" height="890" fill="#faf5ff" stroke="none"/>
+<line x1="1700.0" y1="120.0" x2="1712.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1720.0" y1="120.0" x2="1732.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1740.0" y1="120.0" x2="1752.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1760.0" y1="120.0" x2="1772.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1780.0" y1="120.0" x2="1792.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1800.0" y1="120.0" x2="1812.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1820.0" y1="120.0" x2="1832.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1840.0" y1="120.0" x2="1852.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1860.0" y1="120.0" x2="1872.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1880.0" y1="120.0" x2="1892.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1900.0" y1="120.0" x2="1912.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1920.0" y1="120.0" x2="1932.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1940.0" y1="120.0" x2="1952.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1960.0" y1="120.0" x2="1972.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1980.0" y1="120.0" x2="1992.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2000.0" y1="120.0" x2="2012.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2020.0" y1="120.0" x2="2032.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2040.0" y1="120.0" x2="2052.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2060.0" y1="120.0" x2="2072.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="120.0" x2="2080.0" y2="132.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="140.0" x2="2080.0" y2="152.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="160.0" x2="2080.0" y2="172.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="180.0" x2="2080.0" y2="192.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="200.0" x2="2080.0" y2="212.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="220.0" x2="2080.0" y2="232.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="240.0" x2="2080.0" y2="252.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="260.0" x2="2080.0" y2="272.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="280.0" x2="2080.0" y2="292.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="300.0" x2="2080.0" y2="312.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="320.0" x2="2080.0" y2="332.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="340.0" x2="2080.0" y2="352.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="360.0" x2="2080.0" y2="372.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="380.0" x2="2080.0" y2="392.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="400.0" x2="2080.0" y2="412.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="420.0" x2="2080.0" y2="432.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="440.0" x2="2080.0" y2="452.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="460.0" x2="2080.0" y2="472.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="480.0" x2="2080.0" y2="492.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="500.0" x2="2080.0" y2="512.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="520.0" x2="2080.0" y2="532.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="540.0" x2="2080.0" y2="552.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="560.0" x2="2080.0" y2="572.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="580.0" x2="2080.0" y2="592.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="600.0" x2="2080.0" y2="612.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="620.0" x2="2080.0" y2="632.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="640.0" x2="2080.0" y2="652.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="660.0" x2="2080.0" y2="672.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="680.0" x2="2080.0" y2="692.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="700.0" x2="2080.0" y2="712.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="720.0" x2="2080.0" y2="732.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="740.0" x2="2080.0" y2="752.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="760.0" x2="2080.0" y2="772.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="780.0" x2="2080.0" y2="792.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="800.0" x2="2080.0" y2="812.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="820.0" x2="2080.0" y2="832.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="840.0" x2="2080.0" y2="852.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="860.0" x2="2080.0" y2="872.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="880.0" x2="2080.0" y2="892.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="900.0" x2="2080.0" y2="912.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="920.0" x2="2080.0" y2="932.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="940.0" x2="2080.0" y2="952.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="960.0" x2="2080.0" y2="972.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="980.0" x2="2080.0" y2="992.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="1000.0" x2="2080.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2080.0" y1="1010.0" x2="2068.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2060.0" y1="1010.0" x2="2048.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2040.0" y1="1010.0" x2="2028.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2020.0" y1="1010.0" x2="2008.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="2000.0" y1="1010.0" x2="1988.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1980.0" y1="1010.0" x2="1968.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1960.0" y1="1010.0" x2="1948.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1940.0" y1="1010.0" x2="1928.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1920.0" y1="1010.0" x2="1908.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1900.0" y1="1010.0" x2="1888.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1880.0" y1="1010.0" x2="1868.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1860.0" y1="1010.0" x2="1848.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1840.0" y1="1010.0" x2="1828.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1820.0" y1="1010.0" x2="1808.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1800.0" y1="1010.0" x2="1788.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1780.0" y1="1010.0" x2="1768.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1760.0" y1="1010.0" x2="1748.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1740.0" y1="1010.0" x2="1728.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1720.0" y1="1010.0" x2="1708.0" y2="1010.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="1010.0" x2="1700.0" y2="998.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="990.0" x2="1700.0" y2="978.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="970.0" x2="1700.0" y2="958.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="950.0" x2="1700.0" y2="938.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="930.0" x2="1700.0" y2="918.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="910.0" x2="1700.0" y2="898.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="890.0" x2="1700.0" y2="878.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="870.0" x2="1700.0" y2="858.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="850.0" x2="1700.0" y2="838.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="830.0" x2="1700.0" y2="818.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="810.0" x2="1700.0" y2="798.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="790.0" x2="1700.0" y2="778.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="770.0" x2="1700.0" y2="758.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="750.0" x2="1700.0" y2="738.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="730.0" x2="1700.0" y2="718.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="710.0" x2="1700.0" y2="698.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="690.0" x2="1700.0" y2="678.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="670.0" x2="1700.0" y2="658.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="650.0" x2="1700.0" y2="638.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="630.0" x2="1700.0" y2="618.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="610.0" x2="1700.0" y2="598.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="590.0" x2="1700.0" y2="578.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="570.0" x2="1700.0" y2="558.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="550.0" x2="1700.0" y2="538.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="530.0" x2="1700.0" y2="518.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="510.0" x2="1700.0" y2="498.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="490.0" x2="1700.0" y2="478.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="470.0" x2="1700.0" y2="458.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="450.0" x2="1700.0" y2="438.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="430.0" x2="1700.0" y2="418.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="410.0" x2="1700.0" y2="398.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="390.0" x2="1700.0" y2="378.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="370.0" x2="1700.0" y2="358.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="350.0" x2="1700.0" y2="338.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="330.0" x2="1700.0" y2="318.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="310.0" x2="1700.0" y2="298.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="290.0" x2="1700.0" y2="278.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="270.0" x2="1700.0" y2="258.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="250.0" x2="1700.0" y2="238.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="230.0" x2="1700.0" y2="218.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="210.0" x2="1700.0" y2="198.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="190.0" x2="1700.0" y2="178.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="170.0" x2="1700.0" y2="158.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="150.0" x2="1700.0" y2="138.0" stroke="#7c3aed" stroke-width="2.5"/>
+<line x1="1700.0" y1="130.0" x2="1700.0" y2="120.0" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1716" y="150" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="start">Waveshare ESP32-P4-WIFI6-DB</text>
+<text x="1716" y="172" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">selected 2026-12-06 · wiring proposed</text>
+<rect x="1712" y="196" width="356" height="494" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1724" y="220" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">J11 map = firmware Kconfig defaults</text>
+<text x="1724" y="255" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">GND</text>
+<text x="1724" y="293" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">—</text>
+<text x="1724" y="331" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO20</text>
+<text x="1786" y="331" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">SPI SCLK</text>
+<text x="1724" y="369" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO21</text>
+<text x="1786" y="369" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">SPI MOSI</text>
+<text x="1724" y="407" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO22</text>
+<text x="1786" y="407" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">SPI MISO</text>
+<text x="1724" y="445" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO23</text>
+<text x="1786" y="445" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CS_N (manual)</text>
+<text x="1724" y="483" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO28</text>
+<text x="1786" y="483" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DRDY_N (falling-edge ISR)</text>
+<text x="1724" y="521" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO29</text>
+<text x="1786" y="521" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">RESET_N</text>
+<text x="1724" y="559" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO30</text>
+<text x="1786" y="559" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">START</text>
+<text x="1724" y="597" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO31</text>
+<text x="1786" y="597" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">PWDN_N</text>
+<text x="1724" y="635" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">ESP_3V3 (header pin 36)</text>
+<text x="1724" y="673" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">GPIO32</text>
+<text x="1786" y="673" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">IF_EN (boot: low)</text>
+<text x="1716" y="724" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="start">ESP32-P4 — firmware/neuronic_p4</text>
+<text x="1716" y="746" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">ESP-IDF 5.5.6 · prints BENCH ONLY at boot</text>
+<text x="1716" y="766" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DRDY ISR: index + timestamp</text>
+<text x="1716" y="786" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">acquire task: 27-byte SPI read (mode 1)</text>
+<text x="1716" y="806" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">512-frame ring → DATA packets of 10</text>
+<text x="1716" y="836" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">UART0 TX 37 / RX 38 · 921600 baud</text>
+<text x="1716" y="870" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#111827" text-anchor="start">ESP32-C5 Wi-Fi 6 — ESP-Hosted</text>
+<text x="1716" y="890" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#7c3aed" text-anchor="start">SDIO GPIO14–19 · TCP :5299 (off by default)</text>
+<text x="1716" y="914" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">Board-used, avoid: 6 C5 wake · 54 C5 reset ·</text>
+<text x="1716" y="930" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">14–19 C5 SDIO · 7–8 I²C · 9–13 I²S · 24–27 USB ·</text>
+<text x="1716" y="946" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">34–38 strapping · 39–48 SD bank · 53 PA</text>
+<text x="1716" y="966" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="start">Power: own protected branch — pending</text>
+<text x="1716" y="984" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#b91c1c" text-anchor="start">(not from the EEG board)</text>
+<rect x="2120" y="120" width="260" height="890" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="2134" y="150" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold" fill="#111827" text-anchor="start">PC recorder</text>
+<text x="2134" y="172" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">software/neuronic_recorder</text>
+<text x="2134" y="191" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#4b5563" text-anchor="start">Python · testable with simulator</text>
+<text x="2134" y="226" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Commands</text>
+<text x="2134" y="246" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">record · report · plot</text>
+<text x="2134" y="265" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">simulate (fake device)</text>
+<text x="2134" y="300" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">record sequence</text>
+<text x="2134" y="320" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">HELLO → SLEEP → WAKE</text>
+<text x="2134" y="339" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">→ MODE → REGDUMP → STATS</text>
+<text x="2134" y="358" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">→ START … STOP → STATS</text>
+<text x="2134" y="377" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">→ SLEEP (boot state)</text>
+<text x="2134" y="420" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">Session folder</text>
+<text x="2134" y="440" font-family="Courier New, Courier, monospace" font-size="12" font-weight="normal" fill="#111827" text-anchor="start">data/sessions/&lt;UTC&gt;_&lt;id&gt;/</text>
+<text x="2134" y="462" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">stream.bin — every byte</text>
+<text x="2134" y="481" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">frames.csv — raw signed codes</text>
+<text x="2134" y="500" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">stats.csv — device counters</text>
+<text x="2134" y="519" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">session.json — config, logs</text>
+<text x="2134" y="538" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">report.json — loss/timing/signal</text>
+<text x="2134" y="580" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">data/ is git-ignored: recordings</text>
+<text x="2134" y="599" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#b91c1c" text-anchor="start">stay private, never in Git</text>
+<text x="2134" y="650" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">Never fills gaps: missing,</text>
+<text x="2134" y="669" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">duplicate and late frames</text>
+<text x="2134" y="688" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">are counted and listed.</text>
+<text x="2134" y="726" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#7c3aed" text-anchor="start">report.json checks</text>
+<text x="2134" y="746" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">missing · duplicate · late</text>
+<text x="2134" y="765" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CRC errors · resyncs</text>
+<text x="2134" y="784" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DRDY timing · est. ADC clock</text>
+<text x="2134" y="803" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">per-channel DC / RMS / MVDD</text>
+<text x="2134" y="855" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">programming / bench tests only</text>
+<text x="2134" y="909" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">future battery-only recording path,</text>
+<text x="2134" y="925" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">after the body-use review</text>
+<text x="2134" y="960" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">Run from software/:</text>
+<text x="2134" y="976" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">python -m neuronic_recorder</text>
+<text x="2134" y="992" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">record --mode TEST --port COM4</text>
+<text x="2134" y="836" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">USB-UART (COM port)</text>
+<text x="2134" y="890" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#7c3aed" text-anchor="start">Wi-Fi TCP :5299 (optional)</text>
+<line x1="2080.0" y1="830.0" x2="2090.0" y2="830.0" stroke="#7c3aed" stroke-width="3"/>
+<line x1="2097.0" y1="830.0" x2="2107.0" y2="830.0" stroke="#7c3aed" stroke-width="3"/>
+<line x1="2114.0" y1="830.0" x2="2120.0" y2="830.0" stroke="#7c3aed" stroke-width="3"/>
+<polygon points="2120.0,830.0 2108.0,836.0 2108.0,824.0" fill="#7c3aed"/>
+<polygon points="2080.0,830.0 2092.0,824.0 2092.0,836.0" fill="#7c3aed"/>
+<line x1="2080.0" y1="884.0" x2="2090.0" y2="884.0" stroke="#7c3aed" stroke-width="3"/>
+<line x1="2097.0" y1="884.0" x2="2107.0" y2="884.0" stroke="#7c3aed" stroke-width="3"/>
+<line x1="2114.0" y1="884.0" x2="2120.0" y2="884.0" stroke="#7c3aed" stroke-width="3"/>
+<polygon points="2120.0,884.0 2108.0,890.0 2108.0,878.0" fill="#7c3aed"/>
+<polygon points="2080.0,884.0 2092.0,878.0 2092.0,890.0" fill="#7c3aed"/>
+<rect x="20" y="1310" width="900" height="310" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="36" y="1340" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="start">Wire protocol v1 (firmware/PROTOCOL.md) — little-endian</text>
+<rect x="36" y="1356" width="110" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="91.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">A5 5A</text>
+<text x="91.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">sync</text>
+<rect x="152" y="1356" width="90" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="197.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">01</text>
+<text x="197.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">version</text>
+<rect x="248" y="1356" width="90" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="293.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">type</text>
+<text x="293.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">1 byte</text>
+<rect x="344" y="1356" width="90" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="389.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">len</text>
+<text x="389.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">u16</text>
+<rect x="440" y="1356" width="250" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="565.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">payload</text>
+<text x="565.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">≤ 1024 bytes</text>
+<rect x="696" y="1356" width="130" height="40" rx="3" fill="#ffffff" stroke="#047857" stroke-width="2"/>
+<text x="761.0" y="1382" font-family="Courier New, Courier, monospace" font-size="14" font-weight="bold" fill="#111827" text-anchor="middle">CRC-16</text>
+<text x="761.0" y="1414" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="middle">CCITT-FALSE</text>
+<text x="36" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DATA 0x01: session_id u32, count 1–25, then 40-byte frames</text>
+<text x="36" y="1465" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">frame: drdy_index u32 · t_us u64 · flags u8 · 27 raw ADC bytes, never altered</text>
+<text x="36" y="1484" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">flags: LATE · STATUS_BAD · QUEUE_RECOVERED;  new session_id at every START</text>
+<text x="36" y="1503" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">STATS 0x02 (52 B) · REGDUMP 0x03 (29 B) · TEXT 0x04 (replies + logs) · HELLO 0x05 (JSON)</text>
+<text x="36" y="1522" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">CRC covers version … payload;  commands are ASCII lines (HELLO, WAKE, MODE …)</text>
+<rect x="940" y="1310" width="440" height="310" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="956" y="1340" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#111827" text-anchor="start">Data rates (calculated)</text>
+<text x="956" y="1370" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">250 SPS × 27 B = 6,750 B/s raw ADC data</text>
+<text x="956" y="1391" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">DATA ×10 frames ≈ 41.4 B/frame ≈ 10.4 kB/s</text>
+<text x="956" y="1412" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">UART 921600 baud ≈ 92 kB/s → ≈ 11 % used</text>
+<text x="956" y="1433" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">Ring: 512 frames ≈ 2.05 s of buffering</text>
+<text x="956" y="1454" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">VCAP1 100 µF → WAKE waits 3 s (estimate)</text>
+<text x="956" y="1475" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#111827" text-anchor="start">ADC LSB at gain 12 ≈ 44.7 nV</text>
+<rect x="1400" y="1310" width="980" height="310" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="3"/>
+<text x="1416" y="1340" font-family="Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#b91c1c" text-anchor="start">Safety — bench only (AGENTS.md, docs/CONTROLLER_AND_ELECTRODES.md)</text>
+<text x="1416" y="1372" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• No galvanic isolation: the buffers share ground with the controller, its USB port and the PC.</text>
+<text x="1416" y="1400" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• Never connect a person to this unqualified assembly; test with electrodes disconnected.</text>
+<text x="1416" y="1428" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• Carrier rule: all controller power, ground and signals disconnect before USB can mate,</text>
+<text x="1416" y="1456" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">  and a connected USB plug must block docking.</text>
+<text x="1416" y="1484" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• Milestone-1 firmware keeps BIAS drive and lead-off disabled; no command enables them.</text>
+<text x="1416" y="1512" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• Start with IF_EN low (buffers off), then WAKE → reset → register readback.</text>
+<text x="1416" y="1540" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">• Pending: controller carrier and power branch, whole-system fault/leakage review,</text>
+<text x="1416" y="1568" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#111827" text-anchor="start">  bench measurements (noise, CMRR, startup, timing).</text>
+<text x="24" y="1648" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#4b5563" text-anchor="start">Sources: hardware/validation/neuronic.net.xml (A0.5, hardware 77c3dc5) · firmware/PROTOCOL.md · firmware Kconfig defaults · docs/CONTROLLER_AND_ELECTRODES.md · TI SBAS499C.  Generated 2026-12-06.</text>
+</svg>

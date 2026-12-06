@@ -6,9 +6,11 @@ Neuronic is an eight-channel, battery-powered wireless EEG project for TUES/VMKS
 
 Eight recording contacts and one shared REF feed protected inputs on a single TI ADS1299. All eight negative inputs join `REF_FILTERED`. REF is the measurement reference. BIAS, the tenth contact, is a driven output. The ADC supplies the gain and simultaneous conversion. The external controller receives digital frames.
 
-**Planned acquisition:** ADS1299 → buffered 3.3 V SPI → Waveshare ESP32-P4-WIFI6-DB → onboard ESP32-C5 Wi-Fi → raw PC recorder. Initial settings are gain 12 and 250 samples/s/channel. Each frame has three status bytes and eight signed 24-bit samples, totaling 6,750 bytes/s before metadata. Device firmware and PC recording software remain to be implemented. [Firmware register and timing contract](../firmware/README.md)
+**Planned acquisition:** ADS1299 → buffered 3.3 V SPI → Waveshare ESP32-P4-WIFI6-DB → onboard ESP32-C5 Wi-Fi → raw PC recorder. Initial settings are gain 12 and 250 samples/s/channel. Each frame has three status bytes and eight signed 24-bit samples, totaling 6,750 bytes/s before metadata. Milestone-1 drafts of the device firmware (`firmware/neuronic_p4`, ESP-IDF 5.5.6) and the PC recorder (`software/neuronic_recorder`) share the CRC-framed [protocol v1](../firmware/PROTOCOL.md). Neither has run on hardware. [Firmware register and timing contract](../firmware/README.md) · [Recorder](../software/README.md)
 
 **Power:** Six AA alkaline cells provide a nominal 9 V. J12 pin 1 is positive and pin 2 is the return. PCB regulators U2 and U3 supply 5 V analog and 3.3 V digital. The controller needs its own protected branch to avoid loading the analog supply with radio bursts. Its input voltage, regulator, fuses and cable remain open. The 7.2–10.2 V pack range is an engineering assumption for the AFE calculations. [Controller and power interfaces](CONTROLLER_AND_ELECTRODES.md)
+
+**Overview diagram:** The [whole-system diagram](diagrams/neuronic-system-a0.5.png) ([SVG](diagrams/neuronic-system-a0.5.svg)) labels the A0.5 parts and nets, the J11 pinout, the proposed P4 GPIOs, the protocol and the safety limits. `tools/render_system_diagram.py` draws it from values copied by hand from the netlist and firmware. The [netlist](../hardware/validation/neuronic.net.xml) and the [KiCad sheet exports](../hardware/validation/schematics/) remain authoritative.
 
 ## Where the engineering evidence lives
 
@@ -22,7 +24,7 @@ Eight recording contacts and one shared REF feed protected inputs on a single TI
 
 ## Experiments and provenance
 
-The earlier school discussion of software roles does not establish implementation credit. Attribute firmware and recorder work when commits or equivalent evidence exist. The PlatformIO/MQTT choices from Kamen's unrelated Vouch project do not set Neuronic's toolchain or transport.
+The earlier school discussion of software roles does not establish implementation credit. Attribute firmware and recorder work when commits or equivalent evidence exist. GitHub Copilot delegates drafted the milestone-1 firmware and recorder (commit `4dd38f7`), and the [code review](reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md) records the corrections. The PlatformIO/MQTT choices from Kamen's unrelated Vouch project do not set Neuronic's toolchain or transport.
 
 The first physiological milestone after complete-system qualification is repeatable eyes-open/closed alpha with artifact checks. SSVEP, motor imagery, P300 and later robotic control were discussed. No montage, classifier or control scheme is frozen. The [experiment plan](../experiments/README.md) and [ML evaluation plan](../ml/README.md) cover trial/session separation and held-out evaluation. Training is planned on the PC.
 
