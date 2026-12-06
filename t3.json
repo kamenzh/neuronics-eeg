@@ -1,0 +1,16 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "defaultThreadEnvMode": "worktree",
+  "scripts": [
+    {
+      "name": "Check patch whitespace",
+      "command": "git diff --check HEAD",
+      "icon": "lint"
+    },
+    {
+      "name": "Compare design with A0.5",
+      "command": "git diff --stat 77c3dc5cde632337d13722d3eafaf4a7848c5183 -- hardware/kicad hardware/interface.json hardware/parts.json hardware/design.json hardware/bom/bom-candidates.csv hardware/bom/bom-review.csv hardware/fabrication/A0.5",
+      "icon": "debug"
+    }
+  ]
+}

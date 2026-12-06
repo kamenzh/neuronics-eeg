@@ -52,12 +52,7 @@ The page lists **SGE117DN**, ten gold-plated cup electrode leadwires. Allocate
 eight measurement channels and one ADS1299. BIAS is an output, not protective
 earth; REF is the shared measurement reference, not the PCB ground connection.
 
-The user identifies the plugs as probably 1.5 mm touchproof DIN 42802. A0.3
-uses P1 Technologies 36619 / 8R003661901F right-angle PCB jacks at J1-J10.
-The old pin headers are gone. Confirm actual plug mating, the candidate drill
-pattern and enclosure access with a sample before fabrication; see the
-[A0.3 socket worksheet](REVIEW_FIXES_A0_3.md). Lead colors do not define
-scalp positions: label and verify each lead-to-channel assignment.
+Kamen identifies the instrument-end connector as a female 1.5 mm DIN 42802 touchproof socket. A0.5 specifies the P1 36619 / `8R003661901F` right-angle PCB jack at J1–J10. Check real shroud seating and neighboring plugs at the 8.20 mm pitch. The [procurement handoff](PROCUREMENT.md) records the red P1 and Sinelink alternatives and the evidence still needed. Label and verify each lead-to-channel assignment.
 
 The linked description says “cable diameter:1.9m”; that is ambiguous and is not
 used as a verified length, diameter or cable-capacitance value in calculations.

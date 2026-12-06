@@ -1,34 +1,14 @@
 # Neuronic
 
-An open development project for an affordable eight-channel EEG acquisition
-PCB, ESP32 wireless streaming and PC-based signal processing and classification.
+Neuronic is an eight-channel ADS1299 EEG instrument in development. The routed A0.5 PCB has fabrication and hand-assembly candidates. The selected Waveshare **ESP32-P4-WIFI6-DB** will acquire samples over SPI and stream them through its C5 radio to a PC. No board has been assembled or qualified for connection to a person.
 
-**Current revision A0.5** increases electrode series resistance, revises input filtering and rail discharge, updates the battery PTC and keys the controller harness. See the [protection review](docs/A0_5_PROTECTION.md) and [checked fabrication and hand-assembly files](hardware/fabrication/A0.5/). The Sino-k connector inquiry and assembled-system qualification are open.
-There is no manufactured or body-validated Neuronic board yet. This repository
-contains genuine KiCad source, not a manufacturing release.
-
-**The target is a working eight-channel EEG instrument.** Bench testing is a
-development phase; actual acquisition and person-use readiness still need
-implementation, measurements and qualified system review. See the
-[working-system acceptance plan](docs/SYSTEM_ACCEPTANCE_PLAN.md).
-
-**November 19 follow-up:** the [independent November 17 report](docs/reviews/independent-577aad8-2026-11-17/REPORT.md)
-is incorporated, the BOM prose is corrected, and a
-[connector drawing/CAD audit](docs/CONNECTOR_VERIFICATION_A0_3.md) records what is
-known and what still needs physical evidence. A0.5 fabrication data are available for review. Manufacturer selection and ordering are pending.
-
-**A0.3 implements the main A0.2 review fixes:** revised analog routing,
-stronger default logic pulls, two power-off tolerant interface buffers, extra
-reference capacitance and revised socket mounting slots. Read the
-[changes and remaining gates](docs/REVIEW_FIXES_A0_3.md). Historical
-[A0.2 findings](docs/INDEPENDENT_REVIEW_A0_2.md) remain available.
-
-**Selected controller:** Waveshare ESP32-P4-WIFI6-DB. J11 pin 1 is ground, pin 2 is keyed with no wire, pin 11 supplies the host-side buffers and pin 12 enables them. P4 wiring and power verification are pending.
-The Sino-k SGE117DN ten-lead set is recorded; P1 36619 touchproof sockets are selected; physical plug fit still needs verification. See [the wiring and power plan](docs/CONTROLLER_AND_ELECTRODES.md)
-and [the step-by-step roadmap](docs/NEXT_STEPS.md).
-
-**First time using KiCad? Read [START_HERE](docs/START_HERE.md).** Open
-[`hardware/kicad/neuronic.kicad_pro`](hardware/kicad/neuronic.kicad_pro) in KiCad.
+| Start here | Use it for |
+| --- | --- |
+| [Current status](docs/STATUS.md) | What exists, what was checked, and the next engineering work |
+| [T3 Code setup](docs/T3_CODE.md) | Continue a chat with Codex or Claude and use the shared project instructions |
+| [Context](docs/CONTEXT.md) and [decisions](docs/DECISIONS.md) | Architecture, revision history and evidence sources |
+| [Parts and sourcing](docs/PROCUREMENT.md) | The December cart, substitutions, electrode jacks and ADS1299 availability |
+| [KiCad on Windows](docs/START_HERE.md) and [hardware workflow](hardware/README.md) | Open the design, verify it and inspect the [A0.5 fabrication package](hardware/fabrication/A0.5/) |
 
 ## System
 
@@ -36,7 +16,7 @@ and [the step-by-step roadmap](docs/NEXT_STEPS.md).
 flowchart TD
     E["8 contacts + reference"] --> P["Input networks"]
     P --> A["ADS1299: PGAs and simultaneous ADCs"]
-    A -->|"3.3 V SPI"| M["External ESP32"]
+    A -->|"3.3 V SPI"| M["ESP32-P4 + C5 radio"]
     A --> B["Limited bias output: tenth contact"]
     M -->|"Wireless"| C["PC: recording and classification"]
     V["Battery and regulators"] --> A
@@ -110,7 +90,7 @@ See the [current protection review](docs/A0_5_PROTECTION.md) and [power and cabl
 - [x] Complete a separate AI review of the saved circuit and layout, with fresh checks and written findings.
 - [x] Implement the main circuit/layout fixes and update checks/harness documentation.
 - [ ] Verify physical fit and complete manufacturing-release review.
-- [x] Select exact candidate PCB MPNs and the owned controller.
+- [x] Select candidate PCB MPNs and the external controller.
 - [ ] Verify procurement details and compare delivered bare-board quotes.
 - [ ] Fabricate a small prototype batch and complete bench tests.
 - [ ] Implement and verify acquisition, raw recording and loss accounting.
@@ -133,8 +113,8 @@ with USB, chargers and mains-connected instruments disconnected.
 
 ## Sources and licensing
 
-See [design decisions and primary sources](docs/DESIGN_DECISIONS.md),
-[open blockers](docs/REVIEW_BLOCKERS.md) and [third-party notices](hardware/licenses/).
+See [current decisions](docs/DECISIONS.md),
+[open work](docs/STATUS.md) and [third-party notices](hardware/licenses/).
 The repository's existing MIT license is preserved for original work. Bundled
 KiCad library assets retain their own license and design-use exception. No
 third-party EEG hardware project has been silently relicensed or included.

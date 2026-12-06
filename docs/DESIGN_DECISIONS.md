@@ -1,14 +1,8 @@
-> **A0.3 update:** this decision history is supplemented by
+# Historical A0.2 design decisions, 2026-11-15
 
-**Controller update, 2026-12-06.** The selected host is the [Waveshare ESP32-P4-WIFI6-DB](CONTROLLER_AND_ELECTRODES.md). Nano wiring, GPIO numbers, VIN limits and branch calculations below refer to the earlier controller. The P4 requires its own power, cable and service-access verification.
-> [the review fixes](REVIEW_FIXES_A0_3.md) and [new harness/pinout](POWER_HARNESS_A0_3.md).
-> Where the original A0.2 text differs, those current records govern.
+The table below describes A0.2. For the selected P4 controller, A0.5 filter values, harness and later decisions, use the [current decision log](DECISIONS.md). The [A0.2 review](PROTECTION_POWER_REVIEW_A0_2.md) records the evidence available at the time.
 
-# Design decisions — A0.2, 2026-11-15
-
-See [the socket/protection/power review](PROTECTION_POWER_REVIEW_A0_2.md) for the current calculation limits and physical checks.
-
-| Decision | Current choice | Reason and limitation |
+| Decision | A0.2 choice | Reason and limitation |
 | --- | --- | --- |
 | Project name | Neuronic | Repository slug can stay `neuronics-eeg` |
 | Analog front end | ADS1299IPAG, eight channels | Integrated low-noise PGA and simultaneous ADCs; exact 64-pin contract documented |
