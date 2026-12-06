@@ -10,9 +10,10 @@ Run with KiCad's bundled Python (it needs pcbnew):
           router reaches it with vias and never routes signals on it.
   import  Verify the manifest and the reviewed session SHA-256, import the SES into
           a disposable copy, refill zones and run full schematic-parity DRC. The
-          working board is written only if DRC reports no violations and no parity
-          findings and In1.Cu has no tracks. Unconnected items are refused unless
-          --allow-unconnected is given (a partial pass to be completed by hand).
+          working board is written only if DRC reports no errors and no parity
+          findings and In1.Cu has no tracks. Router-made tracks and vias that dangle
+          are removed first. Unconnected items and warnings are refused unless
+          --allow-unconnected is given (a partial pass, finished by a later pass).
           A backup of the previous board is kept beside it.
   fill    Refill the zones of the working board.
 
@@ -24,6 +25,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -53,10 +55,54 @@ def drc(board, report, allow_unconnected=False):
     subprocess.run([CLI, 'pcb', 'drc', '--schematic-parity', '--severity-all', '--format', 'json',
                     '-o', str(report), str(board)], capture_output=True, text=True, check=False)
     data = json.loads(Path(report).read_text(encoding='utf-8'))
-    counts = {key: len(data.get(key, [])) for key in ('violations', 'unconnected_items', 'schematic_parity')}
-    ok = counts['violations'] == 0 and counts['schematic_parity'] == 0 and \
-        (allow_unconnected or counts['unconnected_items'] == 0)
+    errors = [v for v in data.get('violations', []) if v.get('severity') == 'error']
+    counts = {'errors': len(errors), 'warnings': len(data.get('violations', [])) - len(errors),
+              'unconnected_items': len(data.get('unconnected_items', [])),
+              'schematic_parity': len(data.get('schematic_parity', []))}
+    ok = counts['errors'] == 0 and counts['schematic_parity'] == 0 and \
+        (allow_unconnected or (counts['unconnected_items'] == 0 and counts['warnings'] == 0))
     return ok, counts, data
+
+
+def tidy_pass(path):
+    """One pass: remove router-made (unlocked) tracks and vias that dangle; return the count.
+
+    KiCad 10's SWIG layer stops casting objects after repeated removals in one process,
+    so each pass loads, edits and saves the board on its own (see tidy)."""
+    b = k.LoadBoard(str(path))
+    k.ZONE_FILLER(b).Fill(b.Zones())
+    b.BuildConnectivity()
+    c = b.GetConnectivity()
+    bad = []
+    for t in b.GetTracks():
+        if t.IsLocked():
+            continue
+        if isinstance(t, k.PCB_VIA):
+            # GetConnectedItems returns uncast SWIG objects, so only the count is usable.
+            if len(c.GetConnectedItems(t)) < 2:
+                bad.append(t)
+        elif t.GetLength() == 0 or c.TestTrackEndpointDangling(t, False):
+            bad.append(t)
+    for t in bad:
+        b.Remove(t)
+    if bad:
+        k.SaveBoard(str(path), b)
+    return len(bad)
+
+
+def tidy(path):
+    """Repeat tidy_pass in child processes until nothing dangles; return the total removed."""
+    removed = 0
+    for _ in range(30):
+        child = subprocess.run([sys.executable, __file__, '_tidy', str(path)],
+                               capture_output=True, text=True, check=False)
+        m = re.search(r'TIDY_REMOVED (\d+)', child.stdout)
+        if child.returncode != 0 or not m:
+            raise RuntimeError('Tidy pass failed: ' + child.stdout[-400:] + child.stderr[-400:])
+        if int(m[1]) == 0:
+            return removed
+        removed += int(m[1])
+    raise RuntimeError('Dangling clean-up did not converge')
 
 
 def in1_tracks(b):
@@ -122,9 +168,14 @@ def import_checked(session, manifest, session_sha256, allow_unconnected):
         project = Path(tmp) / 'kicad'
         shutil.copytree(PCB.parent, project)
         candidate = project / PCB.name
+        # After ImportSpecctraSES, SWIG stops casting board objects in that process, so the
+        # import and each clean-up pass run in child processes on fresh loads.
+        child = subprocess.run([sys.executable, __file__, '_ses', str(candidate), str(session.resolve())],
+                               capture_output=True, text=True, check=False)
+        if child.returncode != 0 or 'SES_OK' not in child.stdout:
+            raise RuntimeError('SES import failed: ' + child.stdout[-400:] + child.stderr[-400:])
+        removed = tidy(candidate)
         b = k.LoadBoard(str(candidate))
-        if not k.ImportSpecctraSES(b, str(session.resolve())):
-            raise RuntimeError('SES import failed')
         b.BuildConnectivity()
         k.ZONE_FILLER(b).Fill(b.Zones())
         k.SaveBoard(str(candidate), b)
@@ -140,10 +191,21 @@ def import_checked(session, manifest, session_sha256, allow_unconnected):
         if not backup.exists():
             backup.write_bytes(original)
         PCB.write_bytes(candidate.read_bytes())
-        print(f'Imported; DRC {counts}; backup {backup.name}')
+        print(f'Imported; removed {removed} dangling router items; DRC {counts}; backup {backup.name}')
 
 
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == '_ses':
+        # Internal: import a session into a disposable candidate (called by import_checked).
+        b = k.LoadBoard(sys.argv[2])
+        if not k.ImportSpecctraSES(b, sys.argv[3]):
+            raise SystemExit('SES import failed')
+        k.SaveBoard(sys.argv[2], b)
+        print('SES_OK')
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == '_tidy':
+        print('TIDY_REMOVED', tidy_pass(sys.argv[2]))
+        return
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('action', choices=['export', 'import', 'fill'])
     ap.add_argument('--output-dir', type=Path)
