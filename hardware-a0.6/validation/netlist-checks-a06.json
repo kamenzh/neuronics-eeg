@@ -1,0 +1,2473 @@
+{
+ "revision": "A0.6",
+ "netlist": "hardware-a0.6\\validation\\neuronic_a06.net.xml",
+ "checks": 493,
+ "failures": [],
+ "results": [
+  {
+   "check": "architecture pin table has 64 rows",
+   "ok": true,
+   "detail": "64 rows"
+  },
+  {
+   "check": "U1 pin 1 IN8N",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 1 IN8N",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 2 IN8P",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 2 IN8P",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 3 IN7N",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 3 IN7N",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 4 IN7P",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 4 IN7P",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 5 IN6N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 5 IN6N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 6 IN6P",
+   "ok": true,
+   "detail": "netlist EEG6, table EEG6"
+  },
+  {
+   "check": "U6 pin 6 IN6P",
+   "ok": true,
+   "detail": "netlist EEG12, table EEG12"
+  },
+  {
+   "check": "U1 pin 7 IN5N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 7 IN5N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 8 IN5P",
+   "ok": true,
+   "detail": "netlist EEG5, table EEG5"
+  },
+  {
+   "check": "U6 pin 8 IN5P",
+   "ok": true,
+   "detail": "netlist EEG11, table EEG11"
+  },
+  {
+   "check": "U1 pin 9 IN4N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 9 IN4N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 10 IN4P",
+   "ok": true,
+   "detail": "netlist EEG4, table EEG4"
+  },
+  {
+   "check": "U6 pin 10 IN4P",
+   "ok": true,
+   "detail": "netlist EEG10, table EEG10"
+  },
+  {
+   "check": "U1 pin 11 IN3N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 11 IN3N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 12 IN3P",
+   "ok": true,
+   "detail": "netlist EEG3, table EEG3"
+  },
+  {
+   "check": "U6 pin 12 IN3P",
+   "ok": true,
+   "detail": "netlist EEG9, table EEG9"
+  },
+  {
+   "check": "U1 pin 13 IN2N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 13 IN2N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 14 IN2P",
+   "ok": true,
+   "detail": "netlist EEG2, table EEG2"
+  },
+  {
+   "check": "U6 pin 14 IN2P",
+   "ok": true,
+   "detail": "netlist EEG8, table EEG8"
+  },
+  {
+   "check": "U1 pin 15 IN1N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U6 pin 15 IN1N",
+   "ok": true,
+   "detail": "netlist REF_FILTERED, table REF_FILTERED"
+  },
+  {
+   "check": "U1 pin 16 IN1P",
+   "ok": true,
+   "detail": "netlist EEG1, table EEG1"
+  },
+  {
+   "check": "U6 pin 16 IN1P",
+   "ok": true,
+   "detail": "netlist EEG7, table EEG7"
+  },
+  {
+   "check": "U1 pin 17 SRB1",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 17 SRB1",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 18 SRB2",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 18 SRB2",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 19 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 19 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 20 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 20 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 21 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 21 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 22 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 22 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 23 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 23 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 24 VREFP",
+   "ok": true,
+   "detail": "netlist VREFP, table VREFP"
+  },
+  {
+   "check": "U6 pin 24 VREFP",
+   "ok": true,
+   "detail": "netlist VREFP_U6, table VREFP_U6"
+  },
+  {
+   "check": "U1 pin 25 VREFN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 25 VREFN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 26 VCAP4",
+   "ok": true,
+   "detail": "netlist VCAP4, table VCAP4"
+  },
+  {
+   "check": "U6 pin 26 VCAP4",
+   "ok": true,
+   "detail": "netlist VCAP4_U6, table VCAP4_U6"
+  },
+  {
+   "check": "U1 pin 27 NC",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 27 NC",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 28 VCAP1",
+   "ok": true,
+   "detail": "netlist VCAP1, table VCAP1"
+  },
+  {
+   "check": "U6 pin 28 VCAP1",
+   "ok": true,
+   "detail": "netlist VCAP1_U6, table VCAP1_U6"
+  },
+  {
+   "check": "U1 pin 29 NC",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 29 NC",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 30 VCAP2",
+   "ok": true,
+   "detail": "netlist VCAP2, table VCAP2"
+  },
+  {
+   "check": "U6 pin 30 VCAP2",
+   "ok": true,
+   "detail": "netlist VCAP2_U6, table VCAP2_U6"
+  },
+  {
+   "check": "U1 pin 31 RESV1",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 31 RESV1",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 32 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 32 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 33 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 33 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 34 DIN",
+   "ok": true,
+   "detail": "netlist SPI_MOSI, table SPI_MOSI"
+  },
+  {
+   "check": "U6 pin 34 DIN",
+   "ok": true,
+   "detail": "netlist SPI_MOSI, table SPI_MOSI"
+  },
+  {
+   "check": "U1 pin 35 PWDN",
+   "ok": true,
+   "detail": "netlist ADS_PWDN_N, table ADS_PWDN_N"
+  },
+  {
+   "check": "U6 pin 35 PWDN",
+   "ok": true,
+   "detail": "netlist ADS_PWDN_N, table ADS_PWDN_N"
+  },
+  {
+   "check": "U1 pin 36 RESET",
+   "ok": true,
+   "detail": "netlist ADS_RESET_N, table ADS_RESET_N"
+  },
+  {
+   "check": "U6 pin 36 RESET",
+   "ok": true,
+   "detail": "netlist ADS_RESET_N, table ADS_RESET_N"
+  },
+  {
+   "check": "U1 pin 37 CLK",
+   "ok": true,
+   "detail": "netlist ADS_CLK, table ADS_CLK"
+  },
+  {
+   "check": "U6 pin 37 CLK",
+   "ok": true,
+   "detail": "netlist ADS_CLK, table ADS_CLK"
+  },
+  {
+   "check": "U1 pin 38 START",
+   "ok": true,
+   "detail": "netlist ADS_START, table ADS_START"
+  },
+  {
+   "check": "U6 pin 38 START",
+   "ok": true,
+   "detail": "netlist ADS_START, table ADS_START"
+  },
+  {
+   "check": "U1 pin 39 CS",
+   "ok": true,
+   "detail": "netlist ADS_CS1_N, table ADS_CS1_N"
+  },
+  {
+   "check": "U6 pin 39 CS",
+   "ok": true,
+   "detail": "netlist ADS_CS2_N, table ADS_CS2_N"
+  },
+  {
+   "check": "U1 pin 40 SCLK",
+   "ok": true,
+   "detail": "netlist SPI_SCLK, table SPI_SCLK"
+  },
+  {
+   "check": "U6 pin 40 SCLK",
+   "ok": true,
+   "detail": "netlist SPI_SCLK, table SPI_SCLK"
+  },
+  {
+   "check": "U1 pin 41 DAISY_IN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 41 DAISY_IN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 42 GPIO1",
+   "ok": true,
+   "detail": "netlist GPIO1_U1, table GPIO1_U1"
+  },
+  {
+   "check": "U6 pin 42 GPIO1",
+   "ok": true,
+   "detail": "netlist GPIO1_U6, table GPIO1_U6"
+  },
+  {
+   "check": "U1 pin 43 DOUT",
+   "ok": true,
+   "detail": "netlist ADS_DOUT1, table ADS_DOUT1"
+  },
+  {
+   "check": "U6 pin 43 DOUT",
+   "ok": true,
+   "detail": "netlist ADS_DOUT2, table ADS_DOUT2"
+  },
+  {
+   "check": "U1 pin 44 GPIO2",
+   "ok": true,
+   "detail": "netlist GPIO2_PD, table GPIO2_PD"
+  },
+  {
+   "check": "U6 pin 44 GPIO2",
+   "ok": true,
+   "detail": "netlist GPIO2_PD_U6, table GPIO2_PD_U6"
+  },
+  {
+   "check": "U1 pin 45 GPIO3",
+   "ok": true,
+   "detail": "netlist GPIO3_PD, table GPIO3_PD"
+  },
+  {
+   "check": "U6 pin 45 GPIO3",
+   "ok": true,
+   "detail": "netlist GPIO3_PD_U6, table GPIO3_PD_U6"
+  },
+  {
+   "check": "U1 pin 46 GPIO4",
+   "ok": true,
+   "detail": "netlist GPIO4_PD, table GPIO4_PD"
+  },
+  {
+   "check": "U6 pin 46 GPIO4",
+   "ok": true,
+   "detail": "netlist GPIO4_PD_U6, table GPIO4_PD_U6"
+  },
+  {
+   "check": "U1 pin 47 DRDY",
+   "ok": true,
+   "detail": "netlist ADS_DRDY1_N, table ADS_DRDY1_N"
+  },
+  {
+   "check": "U6 pin 47 DRDY",
+   "ok": true,
+   "detail": "netlist ADS_DRDY2_N, table ADS_DRDY2_N"
+  },
+  {
+   "check": "U1 pin 48 DVDD",
+   "ok": true,
+   "detail": "netlist DVDD_3V3, table DVDD_3V3"
+  },
+  {
+   "check": "U6 pin 48 DVDD",
+   "ok": true,
+   "detail": "netlist DVDD_3V3, table DVDD_3V3"
+  },
+  {
+   "check": "U1 pin 49 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 49 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 50 DVDD",
+   "ok": true,
+   "detail": "netlist DVDD_3V3, table DVDD_3V3"
+  },
+  {
+   "check": "U6 pin 50 DVDD",
+   "ok": true,
+   "detail": "netlist DVDD_3V3, table DVDD_3V3"
+  },
+  {
+   "check": "U1 pin 51 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 51 DGND",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 52 CLKSEL",
+   "ok": true,
+   "detail": "netlist CLKSEL_U1, table CLKSEL_U1"
+  },
+  {
+   "check": "U6 pin 52 CLKSEL",
+   "ok": true,
+   "detail": "netlist CLKSEL_U6, table CLKSEL_U6"
+  },
+  {
+   "check": "U1 pin 53 AVSS1",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 53 AVSS1",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 54 AVDD1",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 54 AVDD1",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 55 VCAP3",
+   "ok": true,
+   "detail": "netlist VCAP3, table VCAP3"
+  },
+  {
+   "check": "U6 pin 55 VCAP3",
+   "ok": true,
+   "detail": "netlist VCAP3_U6, table VCAP3_U6"
+  },
+  {
+   "check": "U1 pin 56 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 56 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 57 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 57 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 58 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 58 AVSS",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 59 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U6 pin 59 AVDD",
+   "ok": true,
+   "detail": "netlist AVDD_5V, table AVDD_5V"
+  },
+  {
+   "check": "U1 pin 60 BIASREF",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 60 BIASREF",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 61 BIASINV",
+   "ok": true,
+   "detail": "netlist BIASINV, table BIASINV"
+  },
+  {
+   "check": "U6 pin 61 BIASINV",
+   "ok": true,
+   "detail": "netlist BIASINV_U6, table BIASINV_U6"
+  },
+  {
+   "check": "U1 pin 62 BIASIN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U6 pin 62 BIASIN",
+   "ok": true,
+   "detail": "netlist GND, table GND"
+  },
+  {
+   "check": "U1 pin 63 BIASOUT",
+   "ok": true,
+   "detail": "netlist BIASOUT, table BIASOUT"
+  },
+  {
+   "check": "U6 pin 63 BIASOUT",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U1 pin 64 RESERVED",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "U6 pin 64 RESERVED",
+   "ok": true,
+   "detail": "netlist None, table None"
+  },
+  {
+   "check": "J11 pin 1",
+   "ok": true,
+   "detail": "netlist GND, contract GND"
+  },
+  {
+   "check": "J11 pin 2",
+   "ok": true,
+   "detail": "netlist None, contract None"
+  },
+  {
+   "check": "J11 pin 3",
+   "ok": true,
+   "detail": "netlist HOST_SPI_SCLK, contract HOST_SPI_SCLK"
+  },
+  {
+   "check": "J11 pin 4",
+   "ok": true,
+   "detail": "netlist HOST_SPI_MOSI, contract HOST_SPI_MOSI"
+  },
+  {
+   "check": "J11 pin 5",
+   "ok": true,
+   "detail": "netlist HOST_SPI_MISO, contract HOST_SPI_MISO"
+  },
+  {
+   "check": "J11 pin 6",
+   "ok": true,
+   "detail": "netlist HOST_ADS_CS1_N, contract HOST_ADS_CS1_N"
+  },
+  {
+   "check": "J11 pin 7",
+   "ok": true,
+   "detail": "netlist HOST_ADS_DRDY1_N, contract HOST_ADS_DRDY1_N"
+  },
+  {
+   "check": "J11 pin 8",
+   "ok": true,
+   "detail": "netlist HOST_ADS_RESET_N, contract HOST_ADS_RESET_N"
+  },
+  {
+   "check": "J11 pin 9",
+   "ok": true,
+   "detail": "netlist HOST_ADS_START, contract HOST_ADS_START"
+  },
+  {
+   "check": "J11 pin 10",
+   "ok": true,
+   "detail": "netlist HOST_ADS_PWDN_N, contract HOST_ADS_PWDN_N"
+  },
+  {
+   "check": "J11 pin 11",
+   "ok": true,
+   "detail": "netlist HOST_3V3, contract HOST_3V3"
+  },
+  {
+   "check": "J11 pin 12",
+   "ok": true,
+   "detail": "netlist IF_EN, contract IF_EN"
+  },
+  {
+   "check": "J11 pin 13",
+   "ok": true,
+   "detail": "netlist HOST_ADS_CS2_N, contract HOST_ADS_CS2_N"
+  },
+  {
+   "check": "J11 pin 14",
+   "ok": true,
+   "detail": "netlist HOST_ADS_DRDY2_N, contract HOST_ADS_DRDY2_N"
+  },
+  {
+   "check": "J11 host GPIOs unique and outside GPIO2-5 / GPIO39-48",
+   "ok": true,
+   "detail": "[20, 21, 22, 23, 28, 29, 30, 31, 32, 33, 49]"
+  },
+  {
+   "check": "U4 pin 1",
+   "ok": true,
+   "detail": "HOST_3V3 vs HOST_3V3"
+  },
+  {
+   "check": "U4 pin 2",
+   "ok": true,
+   "detail": "HOST_SPI_SCLK vs HOST_SPI_SCLK"
+  },
+  {
+   "check": "U4 pin 3",
+   "ok": true,
+   "detail": "HOST_SPI_MOSI vs HOST_SPI_MOSI"
+  },
+  {
+   "check": "U4 pin 4",
+   "ok": true,
+   "detail": "HOST_ADS_CS1_N vs HOST_ADS_CS1_N"
+  },
+  {
+   "check": "U4 pin 5",
+   "ok": true,
+   "detail": "BUF_HOST_SPI_MISO vs BUF_HOST_SPI_MISO"
+  },
+  {
+   "check": "U4 pin 7",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U4 pin 8",
+   "ok": true,
+   "detail": "IF_EN vs IF_EN"
+  },
+  {
+   "check": "U4 pin 10",
+   "ok": true,
+   "detail": "SPI_MISO vs SPI_MISO"
+  },
+  {
+   "check": "U4 pin 11",
+   "ok": true,
+   "detail": "BUF_ADS_CS1_N vs BUF_ADS_CS1_N"
+  },
+  {
+   "check": "U4 pin 12",
+   "ok": true,
+   "detail": "BUF_SPI_MOSI vs BUF_SPI_MOSI"
+  },
+  {
+   "check": "U4 pin 13",
+   "ok": true,
+   "detail": "BUF_SPI_SCLK vs BUF_SPI_SCLK"
+  },
+  {
+   "check": "U4 pin 14",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "U5 pin 1",
+   "ok": true,
+   "detail": "HOST_3V3 vs HOST_3V3"
+  },
+  {
+   "check": "U5 pin 2",
+   "ok": true,
+   "detail": "HOST_ADS_RESET_N vs HOST_ADS_RESET_N"
+  },
+  {
+   "check": "U5 pin 3",
+   "ok": true,
+   "detail": "HOST_ADS_START vs HOST_ADS_START"
+  },
+  {
+   "check": "U5 pin 4",
+   "ok": true,
+   "detail": "HOST_ADS_PWDN_N vs HOST_ADS_PWDN_N"
+  },
+  {
+   "check": "U5 pin 5",
+   "ok": true,
+   "detail": "BUF_HOST_ADS_DRDY1_N vs BUF_HOST_ADS_DRDY1_N"
+  },
+  {
+   "check": "U5 pin 7",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U5 pin 8",
+   "ok": true,
+   "detail": "IF_EN vs IF_EN"
+  },
+  {
+   "check": "U5 pin 10",
+   "ok": true,
+   "detail": "ADS_DRDY1_N vs ADS_DRDY1_N"
+  },
+  {
+   "check": "U5 pin 11",
+   "ok": true,
+   "detail": "BUF_ADS_PWDN_N vs BUF_ADS_PWDN_N"
+  },
+  {
+   "check": "U5 pin 12",
+   "ok": true,
+   "detail": "BUF_ADS_START vs BUF_ADS_START"
+  },
+  {
+   "check": "U5 pin 13",
+   "ok": true,
+   "detail": "BUF_ADS_RESET_N vs BUF_ADS_RESET_N"
+  },
+  {
+   "check": "U5 pin 14",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "U7 pin 1",
+   "ok": true,
+   "detail": "HOST_3V3 vs HOST_3V3"
+  },
+  {
+   "check": "U7 pin 2",
+   "ok": true,
+   "detail": "HOST_ADS_CS2_N vs HOST_ADS_CS2_N"
+  },
+  {
+   "check": "U7 pin 3",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U7 pin 4",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U7 pin 5",
+   "ok": true,
+   "detail": "BUF_HOST_ADS_DRDY2_N vs BUF_HOST_ADS_DRDY2_N"
+  },
+  {
+   "check": "U7 pin 7",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U7 pin 8",
+   "ok": true,
+   "detail": "IF_EN vs IF_EN"
+  },
+  {
+   "check": "U7 pin 10",
+   "ok": true,
+   "detail": "ADS_DRDY2_N vs ADS_DRDY2_N"
+  },
+  {
+   "check": "U7 pin 11",
+   "ok": true,
+   "detail": "None vs None"
+  },
+  {
+   "check": "U7 pin 12",
+   "ok": true,
+   "detail": "None vs None"
+  },
+  {
+   "check": "U7 pin 13",
+   "ok": true,
+   "detail": "BUF_ADS_CS2_N vs BUF_ADS_CS2_N"
+  },
+  {
+   "check": "U7 pin 14",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "R41 33R series",
+   "ok": true,
+   "detail": "('BUF_SPI_SCLK', 'SPI_SCLK') 33R"
+  },
+  {
+   "check": "R42 33R series",
+   "ok": true,
+   "detail": "('BUF_SPI_MOSI', 'SPI_MOSI') 33R"
+  },
+  {
+   "check": "R43 33R series",
+   "ok": true,
+   "detail": "('BUF_ADS_CS1_N', 'ADS_CS1_N') 33R"
+  },
+  {
+   "check": "R44 33R series",
+   "ok": true,
+   "detail": "('BUF_ADS_RESET_N', 'ADS_RESET_N') 33R"
+  },
+  {
+   "check": "R45 33R series",
+   "ok": true,
+   "detail": "('BUF_ADS_START', 'ADS_START') 33R"
+  },
+  {
+   "check": "R46 33R series",
+   "ok": true,
+   "detail": "('BUF_ADS_PWDN_N', 'ADS_PWDN_N') 33R"
+  },
+  {
+   "check": "R47 33R series",
+   "ok": true,
+   "detail": "('BUF_HOST_SPI_MISO', 'HOST_SPI_MISO') 33R"
+  },
+  {
+   "check": "R48 33R series",
+   "ok": true,
+   "detail": "('BUF_HOST_ADS_DRDY1_N', 'HOST_ADS_DRDY1_N') 33R"
+  },
+  {
+   "check": "R141 33R series",
+   "ok": true,
+   "detail": "('BUF_ADS_CS2_N', 'ADS_CS2_N') 33R"
+  },
+  {
+   "check": "R147 33R series",
+   "ok": true,
+   "detail": "('BUF_HOST_ADS_DRDY2_N', 'HOST_ADS_DRDY2_N') 33R"
+  },
+  {
+   "check": "R30 10k ADS_CS1_N-GND",
+   "ok": true,
+   "detail": "('ADS_CS1_N', 'GND') 10k"
+  },
+  {
+   "check": "R130 10k ADS_CS2_N-GND",
+   "ok": true,
+   "detail": "('ADS_CS2_N', 'GND') 10k"
+  },
+  {
+   "check": "R31 10k ADS_RESET_N-GND",
+   "ok": true,
+   "detail": "('ADS_RESET_N', 'GND') 10k"
+  },
+  {
+   "check": "R32 10k ADS_PWDN_N-GND",
+   "ok": true,
+   "detail": "('ADS_PWDN_N', 'GND') 10k"
+  },
+  {
+   "check": "R33 10k ADS_START-GND",
+   "ok": true,
+   "detail": "('ADS_START', 'GND') 10k"
+  },
+  {
+   "check": "R34 10k SPI_SCLK-GND",
+   "ok": true,
+   "detail": "('SPI_SCLK', 'GND') 10k"
+  },
+  {
+   "check": "R35 10k SPI_MOSI-GND",
+   "ok": true,
+   "detail": "('SPI_MOSI', 'GND') 10k"
+  },
+  {
+   "check": "R49 10k IF_EN-GND",
+   "ok": true,
+   "detail": "('IF_EN', 'GND') 10k"
+  },
+  {
+   "check": "R36 10k CLKSEL_U1-GND",
+   "ok": true,
+   "detail": "('CLKSEL_U1', 'GND') 10k"
+  },
+  {
+   "check": "R136 10k CLKSEL_U6-GND",
+   "ok": true,
+   "detail": "('CLKSEL_U6', 'GND') 10k"
+  },
+  {
+   "check": "R72 10k DNP CLKSEL_U1-DVDD_3V3",
+   "ok": true,
+   "detail": "('CLKSEL_U1', 'DVDD_3V3') 10k DNP"
+  },
+  {
+   "check": "R56 100k HOST_ADS_CS1_N-HOST_3V3",
+   "ok": true,
+   "detail": "('HOST_ADS_CS1_N', 'HOST_3V3') 100k"
+  },
+  {
+   "check": "R57 100k HOST_ADS_CS2_N-HOST_3V3",
+   "ok": true,
+   "detail": "('HOST_ADS_CS2_N', 'HOST_3V3') 100k"
+  },
+  {
+   "check": "R54 1k ADS_DOUT1-SPI_MISO",
+   "ok": true,
+   "detail": "('ADS_DOUT1', 'SPI_MISO') 1k"
+  },
+  {
+   "check": "R55 1k ADS_DOUT2-SPI_MISO",
+   "ok": true,
+   "detail": "('ADS_DOUT2', 'SPI_MISO') 1k"
+  },
+  {
+   "check": "R70 33R Y1_OUT-ADS_CLK",
+   "ok": true,
+   "detail": "('Y1_OUT', 'ADS_CLK') 33R"
+  },
+  {
+   "check": "R71 100k ADS_CLK-GND",
+   "ok": true,
+   "detail": "('ADS_CLK', 'GND') 100k"
+  },
+  {
+   "check": "R37 100k GPIO1_U1-GND",
+   "ok": true,
+   "detail": "('GPIO1_U1', 'GND') 100k"
+  },
+  {
+   "check": "R137 100k GPIO1_U6-GND",
+   "ok": true,
+   "detail": "('GPIO1_U6', 'GND') 100k"
+  },
+  {
+   "check": "R38 10k GPIO2_PD-GND",
+   "ok": true,
+   "detail": "('GPIO2_PD', 'GND') 10k"
+  },
+  {
+   "check": "R39 10k GPIO3_PD-GND",
+   "ok": true,
+   "detail": "('GPIO3_PD', 'GND') 10k"
+  },
+  {
+   "check": "R40 10k GPIO4_PD-GND",
+   "ok": true,
+   "detail": "('GPIO4_PD', 'GND') 10k"
+  },
+  {
+   "check": "R138 10k GPIO2_PD_U6-GND",
+   "ok": true,
+   "detail": "('GPIO2_PD_U6', 'GND') 10k"
+  },
+  {
+   "check": "R139 10k GPIO3_PD_U6-GND",
+   "ok": true,
+   "detail": "('GPIO3_PD_U6', 'GND') 10k"
+  },
+  {
+   "check": "R140 10k GPIO4_PD_U6-GND",
+   "ok": true,
+   "detail": "('GPIO4_PD_U6', 'GND') 10k"
+  },
+  {
+   "check": "R50 499R AVDD_5V-GND",
+   "ok": true,
+   "detail": "('AVDD_5V', 'GND') 499R"
+  },
+  {
+   "check": "R52 499R AVDD_5V-GND",
+   "ok": true,
+   "detail": "('AVDD_5V', 'GND') 499R"
+  },
+  {
+   "check": "R53 499R AVDD_5V-GND",
+   "ok": true,
+   "detail": "('AVDD_5V', 'GND') 499R"
+  },
+  {
+   "check": "R51 1k DVDD_3V3-GND",
+   "ok": true,
+   "detail": "('DVDD_3V3', 'GND') 1k"
+  },
+  {
+   "check": "R20 1M BIASOUT-BIASINV",
+   "ok": true,
+   "detail": "('BIASOUT', 'BIASINV') 1M"
+  },
+  {
+   "check": "C10 1.5nF C0G BIASOUT-BIASINV",
+   "ok": true,
+   "detail": "('BIASOUT', 'BIASINV') 1.5nF C0G"
+  },
+  {
+   "check": "R21 499k BIASOUT-BIAS_LIMIT_MID",
+   "ok": true,
+   "detail": "('BIASOUT', 'BIAS_LIMIT_MID') 499k"
+  },
+  {
+   "check": "R22 499k BIAS_LIMIT_MID-CONTACT_BIAS",
+   "ok": true,
+   "detail": "('BIAS_LIMIT_MID', 'CONTACT_BIAS') 499k"
+  },
+  {
+   "check": "R58 0R BIASINV_U6-BIASINV",
+   "ok": true,
+   "detail": "('BIASINV_U6', 'BIASINV') 0R"
+  },
+  {
+   "check": "R73 1k DVDD_3V3-MARK_3V3",
+   "ok": true,
+   "detail": "('DVDD_3V3', 'MARK_3V3') 1k"
+  },
+  {
+   "check": "R74 47k MARK_IN-GND",
+   "ok": true,
+   "detail": "('MARK_IN', 'GND') 47k"
+  },
+  {
+   "check": "R75 10k MARK_IN-MARK_SCHMITT",
+   "ok": true,
+   "detail": "('MARK_IN', 'MARK_SCHMITT') 10k"
+  },
+  {
+   "check": "R76 1k MARK_OUT-GPIO1_U1",
+   "ok": true,
+   "detail": "('MARK_OUT', 'GPIO1_U1') 1k"
+  },
+  {
+   "check": "R77 1k MARK_OUT-GPIO1_U6",
+   "ok": true,
+   "detail": "('MARK_OUT', 'GPIO1_U6') 1k"
+  },
+  {
+   "check": "C70 100nF 50V DVDD_3V3-GND",
+   "ok": true,
+   "detail": "('DVDD_3V3', 'GND') 100nF 50V"
+  },
+  {
+   "check": "C71 100nF 50V DVDD_3V3-GND",
+   "ok": true,
+   "detail": "('DVDD_3V3', 'GND') 100nF 50V"
+  },
+  {
+   "check": "R72 marked DNP",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "Y1 pin 1",
+   "ok": true,
+   "detail": "ADS_PWDN_N vs ADS_PWDN_N"
+  },
+  {
+   "check": "Y1 pin 2",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "Y1 pin 3",
+   "ok": true,
+   "detail": "Y1_OUT vs Y1_OUT"
+  },
+  {
+   "check": "Y1 pin 4",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "U8 pin 1",
+   "ok": true,
+   "detail": "None vs None"
+  },
+  {
+   "check": "U8 pin 2",
+   "ok": true,
+   "detail": "MARK_SCHMITT vs MARK_SCHMITT"
+  },
+  {
+   "check": "U8 pin 3",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U8 pin 4",
+   "ok": true,
+   "detail": "MARK_OUT vs MARK_OUT"
+  },
+  {
+   "check": "U8 pin 5",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "J17 pin 1",
+   "ok": true,
+   "detail": "MARK_3V3 vs MARK_3V3"
+  },
+  {
+   "check": "J17 pin 2",
+   "ok": true,
+   "detail": "MARK_IN vs MARK_IN"
+  },
+  {
+   "check": "J17 pin 3",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U2 pin 1",
+   "ok": true,
+   "detail": "VBAT vs VBAT"
+  },
+  {
+   "check": "U2 pin 2",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U2 pin 3",
+   "ok": true,
+   "detail": "VBAT vs VBAT"
+  },
+  {
+   "check": "U2 pin 4",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U2 pin 5",
+   "ok": true,
+   "detail": "AVDD_5V vs AVDD_5V"
+  },
+  {
+   "check": "U3 pin 1",
+   "ok": true,
+   "detail": "VBAT vs VBAT"
+  },
+  {
+   "check": "U3 pin 2",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U3 pin 3",
+   "ok": true,
+   "detail": "VBAT vs VBAT"
+  },
+  {
+   "check": "U3 pin 4",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "U3 pin 5",
+   "ok": true,
+   "detail": "DVDD_3V3 vs DVDD_3V3"
+  },
+  {
+   "check": "J12 pin 1",
+   "ok": true,
+   "detail": "VBAT_RAW vs VBAT_RAW"
+  },
+  {
+   "check": "J12 pin 2",
+   "ok": true,
+   "detail": "GND vs GND"
+  },
+  {
+   "check": "J10 pin 1",
+   "ok": true,
+   "detail": "CONTACT_BIAS vs CONTACT_BIAS"
+  },
+  {
+   "check": "EEG1 members",
+   "ok": true,
+   "detail": "[('C1', '1'), ('D1', '3'), ('R2', '2'), ('U1', '16')]"
+  },
+  {
+   "check": "CH1 chain",
+   "ok": true,
+   "detail": 1
+  },
+  {
+   "check": "EEG2 members",
+   "ok": true,
+   "detail": "[('C2', '1'), ('D2', '3'), ('R4', '2'), ('U1', '14')]"
+  },
+  {
+   "check": "CH2 chain",
+   "ok": true,
+   "detail": 2
+  },
+  {
+   "check": "EEG3 members",
+   "ok": true,
+   "detail": "[('C3', '1'), ('D3', '3'), ('R6', '2'), ('U1', '12')]"
+  },
+  {
+   "check": "CH3 chain",
+   "ok": true,
+   "detail": 3
+  },
+  {
+   "check": "EEG4 members",
+   "ok": true,
+   "detail": "[('C4', '1'), ('D4', '3'), ('R8', '2'), ('U1', '10')]"
+  },
+  {
+   "check": "CH4 chain",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "check": "EEG5 members",
+   "ok": true,
+   "detail": "[('C5', '1'), ('D5', '3'), ('R10', '2'), ('U1', '8')]"
+  },
+  {
+   "check": "CH5 chain",
+   "ok": true,
+   "detail": 5
+  },
+  {
+   "check": "EEG6 members",
+   "ok": true,
+   "detail": "[('C6', '1'), ('D6', '3'), ('R12', '2'), ('U1', '6')]"
+  },
+  {
+   "check": "CH6 chain",
+   "ok": true,
+   "detail": 6
+  },
+  {
+   "check": "EEG7 members",
+   "ok": true,
+   "detail": "[('C7', '1'), ('D7', '3'), ('R14', '2'), ('U6', '16')]"
+  },
+  {
+   "check": "CH7 chain",
+   "ok": true,
+   "detail": 7
+  },
+  {
+   "check": "EEG8 members",
+   "ok": true,
+   "detail": "[('C8', '1'), ('D8', '3'), ('R16', '2'), ('U6', '14')]"
+  },
+  {
+   "check": "CH8 chain",
+   "ok": true,
+   "detail": 8
+  },
+  {
+   "check": "EEG9 members",
+   "ok": true,
+   "detail": "[('C11', '1'), ('D11', '3'), ('R102', '2'), ('U6', '12')]"
+  },
+  {
+   "check": "CH9 chain",
+   "ok": true,
+   "detail": 9
+  },
+  {
+   "check": "EEG10 members",
+   "ok": true,
+   "detail": "[('C12', '1'), ('D12', '3'), ('R104', '2'), ('U6', '10')]"
+  },
+  {
+   "check": "CH10 chain",
+   "ok": true,
+   "detail": 10
+  },
+  {
+   "check": "EEG11 members",
+   "ok": true,
+   "detail": "[('C13', '1'), ('D13', '3'), ('R106', '2'), ('U6', '8')]"
+  },
+  {
+   "check": "CH11 chain",
+   "ok": true,
+   "detail": 11
+  },
+  {
+   "check": "EEG12 members",
+   "ok": true,
+   "detail": "[('C14', '1'), ('D14', '3'), ('R108', '2'), ('U6', '6')]"
+  },
+  {
+   "check": "CH12 chain",
+   "ok": true,
+   "detail": 12
+  },
+  {
+   "check": "REF_FILTERED drives 12 INxN plus R18, C9, D9",
+   "ok": true,
+   "detail": "[][]"
+  },
+  {
+   "check": "C9 is 240 pF C0G",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "J9 REF chain",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "ADS_CLK members",
+   "ok": true,
+   "detail": "[('R70', '2'), ('R71', '1'), ('TP2', '1'), ('U1', '37'), ('U6', '37')]"
+  },
+  {
+   "check": "ADS_PWDN_N reaches both ADCs, Y1 OE, R32, R46",
+   "ok": true,
+   "detail": "[('R32', '1'), ('R46', '2'), ('U1', '35'), ('U6', '35'), ('Y1', '1')]"
+  },
+  {
+   "check": "SPI_MISO members",
+   "ok": true,
+   "detail": "[('R54', '2'), ('R55', '2'), ('U4', '10')]"
+  },
+  {
+   "check": "BIASINV members",
+   "ok": true,
+   "detail": "[('C10', '2'), ('R20', '2'), ('R58', '2'), ('U1', '61')]"
+  },
+  {
+   "check": "BIASINV_U6 members",
+   "ok": true,
+   "detail": "[('R58', '1'), ('U6', '61')]"
+  },
+  {
+   "check": "BIASOUT members",
+   "ok": true,
+   "detail": "[('C10', '1'), ('R20', '1'), ('R21', '1'), ('U1', '63')]"
+  },
+  {
+   "check": "GPIO1_U1 members",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "GPIO1_U6 members",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP1 100 uF",
+   "ok": true,
+   "detail": "['C24']"
+  },
+  {
+   "check": "VCAP2 1 uF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP3 1 uF + 100 nF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP4 1 uF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VREFP 2 x 22 uF + 100 nF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP1_U6 100 uF",
+   "ok": true,
+   "detail": "['C124']"
+  },
+  {
+   "check": "VCAP2_U6 1 uF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP3_U6 1 uF + 100 nF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VCAP4_U6 1 uF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "VREFP_U6 2 x 22 uF + 100 nF",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "AVDD_5V decoupling: 12 x 1 uF, 2 x 10 uF, 2 x 100 nF, 1 x 4.7 uF",
+   "ok": true,
+   "detail": "['100nF 50V', '100nF 50V', '10uF 25V', '10uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '1uF 25V', '4.7uF 25V']"
+  },
+  {
+   "check": "C24/C124 polarity: pad 1 on VCAP1",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "catalog references equal netlist components",
+   "ok": true,
+   "detail": "missing [], extra []"
+  },
+  {
+   "check": "C1 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C10 catalog match",
+   "ok": true,
+   "detail": "1.5nF C0G|Neuronic:C_0805_2012Metric|C0805C152J5GACTU vs 1.5nF C0G|Neuronic:C_0805_2012Metric|C0805C152J5GACTU"
+  },
+  {
+   "check": "C11 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C12 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C124 catalog match",
+   "ok": true,
+   "detail": "100uF 6.3V|Neuronic:CP_EIA-3528-21_Kemet-B|T491B107M006AT vs 100uF 6.3V|Neuronic:CP_EIA-3528-21_Kemet-B|T491B107M006AT"
+  },
+  {
+   "check": "C125 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C126 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C127 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C128 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C129 catalog match",
+   "ok": true,
+   "detail": "22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU vs 22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU"
+  },
+  {
+   "check": "C13 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C130 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C131 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C132 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C133 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C134 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C135 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C136 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C137 catalog match",
+   "ok": true,
+   "detail": "10uF 25V|Neuronic:C_0805_2012Metric|C0805C106K3PACTU vs 10uF 25V|Neuronic:C_0805_2012Metric|C0805C106K3PACTU"
+  },
+  {
+   "check": "C138 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C139 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C14 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C140 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C141 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C142 catalog match",
+   "ok": true,
+   "detail": "22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU vs 22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU"
+  },
+  {
+   "check": "C2 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C20 catalog match",
+   "ok": true,
+   "detail": "4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU vs 4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU"
+  },
+  {
+   "check": "C21 catalog match",
+   "ok": true,
+   "detail": "4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU vs 4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU"
+  },
+  {
+   "check": "C22 catalog match",
+   "ok": true,
+   "detail": "4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU vs 4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU"
+  },
+  {
+   "check": "C23 catalog match",
+   "ok": true,
+   "detail": "4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU vs 4.7uF 25V|Neuronic:C_0805_2012Metric|C0805C475K3RACTU"
+  },
+  {
+   "check": "C24 catalog match",
+   "ok": true,
+   "detail": "100uF 6.3V|Neuronic:CP_EIA-3528-21_Kemet-B|T491B107M006AT vs 100uF 6.3V|Neuronic:CP_EIA-3528-21_Kemet-B|T491B107M006AT"
+  },
+  {
+   "check": "C25 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C26 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C27 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C28 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C29 catalog match",
+   "ok": true,
+   "detail": "22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU vs 22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU"
+  },
+  {
+   "check": "C3 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C30 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C31 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C32 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C33 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C34 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C35 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C36 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C37 catalog match",
+   "ok": true,
+   "detail": "10uF 25V|Neuronic:C_0805_2012Metric|C0805C106K3PACTU vs 10uF 25V|Neuronic:C_0805_2012Metric|C0805C106K3PACTU"
+  },
+  {
+   "check": "C38 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C39 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C4 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C40 catalog match",
+   "ok": true,
+   "detail": "1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU vs 1uF 25V|Neuronic:C_0805_2012Metric|C0805C105K3RACTU"
+  },
+  {
+   "check": "C41 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C42 catalog match",
+   "ok": true,
+   "detail": "22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU vs 22uF 25V|Neuronic:C_1210_3225Metric|C1210C226K3RACTU"
+  },
+  {
+   "check": "C43 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C44 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C45 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C46 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C47 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C48 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C5 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C6 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C7 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C70 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C71 catalog match",
+   "ok": true,
+   "detail": "100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU vs 100nF 50V|Neuronic:C_0805_2012Metric|C0805C104K5RACTU"
+  },
+  {
+   "check": "C8 catalog match",
+   "ok": true,
+   "detail": "470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU vs 470pF C0G|Neuronic:C_0805_2012Metric|C0805C471F5GACTU"
+  },
+  {
+   "check": "C9 catalog match",
+   "ok": true,
+   "detail": "240pF C0G|Neuronic:C_0805_2012Metric|C0805C241F5GACTU vs 240pF C0G|Neuronic:C_0805_2012Metric|C0805C241F5GACTU"
+  },
+  {
+   "check": "D1 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D10 catalog match",
+   "ok": true,
+   "detail": "SS14|Neuronic:D_SMA|SS14-E3/61T vs SS14|Neuronic:D_SMA|SS14-E3/61T"
+  },
+  {
+   "check": "D11 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D12 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D13 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D14 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D2 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D3 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D4 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D5 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D6 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D7 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D8 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "D9 catalog match",
+   "ok": true,
+   "detail": "BAV199|Neuronic:SOT-23|BAV199,215 vs BAV199|Neuronic:SOT-23|BAV199,215"
+  },
+  {
+   "check": "F1 catalog match",
+   "ok": true,
+   "detail": "140mA_HOLD|Neuronic:Fuse_1812_4532Metric|MF-MSMF014-2 vs 140mA_HOLD|Neuronic:Fuse_1812_4532Metric|MF-MSMF014-2"
+  },
+  {
+   "check": "J1 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J10 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J11 catalog match",
+   "ok": true,
+   "detail": "MCU_3V3_IO_ONLY|Neuronic:PinHeader_2x07_P2.54mm_Vertical_KeyShroud|61301421121 vs MCU_3V3_IO_ONLY|Neuronic:PinHeader_2x07_P2.54mm_Vertical_KeyShroud|61301421121"
+  },
+  {
+   "check": "J12 catalog match",
+   "ok": true,
+   "detail": "BATTERY_6AA|Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical|B2B-XH-A(LF)(SN) vs BATTERY_6AA|Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical|B2B-XH-A(LF)(SN)"
+  },
+  {
+   "check": "J13 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J14 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J15 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J16 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J17 catalog match",
+   "ok": true,
+   "detail": "MARKER_BENCH_ONLY|Neuronic:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical|B3B-XH-A(LF)(SN) vs MARKER_BENCH_ONLY|Neuronic:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical|B3B-XH-A(LF)(SN)"
+  },
+  {
+   "check": "J2 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J3 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J4 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J5 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J6 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J7 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J8 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "J9 catalog match",
+   "ok": true,
+   "detail": "TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F vs TOUCHPROOF|Neuronic:P1_36619_Touchproof_RA|8R003661901F"
+  },
+  {
+   "check": "R1 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R10 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R101 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R102 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R103 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R104 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R105 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R106 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R107 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R108 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R11 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R12 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R13 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R130 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R136 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R137 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL vs 100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL"
+  },
+  {
+   "check": "R138 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R139 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R14 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R140 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R141 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R147 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R15 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R16 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R17 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R18 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R2 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R20 catalog match",
+   "ok": true,
+   "detail": "1M|Neuronic:R_0805_2012Metric|RC0805FR-071ML vs 1M|Neuronic:R_0805_2012Metric|RC0805FR-071ML"
+  },
+  {
+   "check": "R21 catalog match",
+   "ok": true,
+   "detail": "499k|Neuronic:R_0805_2012Metric|RC0805FR-07499KL vs 499k|Neuronic:R_0805_2012Metric|RC0805FR-07499KL"
+  },
+  {
+   "check": "R22 catalog match",
+   "ok": true,
+   "detail": "499k|Neuronic:R_0805_2012Metric|RC0805FR-07499KL vs 499k|Neuronic:R_0805_2012Metric|RC0805FR-07499KL"
+  },
+  {
+   "check": "R3 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R30 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R31 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R32 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R33 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R34 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R35 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R36 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R37 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL vs 100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL"
+  },
+  {
+   "check": "R38 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R39 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R4 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R40 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R41 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R42 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R43 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R44 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R45 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R46 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R47 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R48 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R49 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R5 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R50 catalog match",
+   "ok": true,
+   "detail": "499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL vs 499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL"
+  },
+  {
+   "check": "R51 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R52 catalog match",
+   "ok": true,
+   "detail": "499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL vs 499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL"
+  },
+  {
+   "check": "R53 catalog match",
+   "ok": true,
+   "detail": "499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL vs 499R|Neuronic:R_0805_2012Metric|RC0805FR-07499RL"
+  },
+  {
+   "check": "R54 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R55 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R56 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL vs 100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL"
+  },
+  {
+   "check": "R57 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL vs 100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL"
+  },
+  {
+   "check": "R58 catalog match",
+   "ok": true,
+   "detail": "0R|Neuronic:R_0805_2012Metric|RC0805JR-070RL vs 0R|Neuronic:R_0805_2012Metric|RC0805JR-070RL"
+  },
+  {
+   "check": "R6 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R7 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R70 catalog match",
+   "ok": true,
+   "detail": "33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL vs 33R|Neuronic:R_0805_2012Metric|RC0805FR-0733RL"
+  },
+  {
+   "check": "R71 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL vs 100k|Neuronic:R_0805_2012Metric|RC0805FR-07100KL"
+  },
+  {
+   "check": "R72 catalog match",
+   "ok": true,
+   "detail": "10k DNP|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k DNP|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R73 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R74 catalog match",
+   "ok": true,
+   "detail": "47k|Neuronic:R_0805_2012Metric|RC0805FR-0747KL vs 47k|Neuronic:R_0805_2012Metric|RC0805FR-0747KL"
+  },
+  {
+   "check": "R75 catalog match",
+   "ok": true,
+   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+  },
+  {
+   "check": "R76 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R77 catalog match",
+   "ok": true,
+   "detail": "1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL vs 1k|Neuronic:R_0805_2012Metric|RC0805FR-071KL"
+  },
+  {
+   "check": "R8 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "R9 catalog match",
+   "ok": true,
+   "detail": "100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL vs 100k|Neuronic:R_0805_2012Metric|RT0805BRD07100KL"
+  },
+  {
+   "check": "SW1 catalog match",
+   "ok": true,
+   "detail": "POWER|Neuronic:PinHeader_1x02_P2.54mm_Vertical|61300211121 vs POWER|Neuronic:PinHeader_1x02_P2.54mm_Vertical|61300211121"
+  },
+  {
+   "check": "TP1 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "TP2 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "TP3 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "TP4 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "TP5 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "TP6 catalog match",
+   "ok": true,
+   "detail": "TP|Neuronic:TestPoint_Pad_D1.5mm| vs TP|Neuronic:TestPoint_Pad_D1.5mm|"
+  },
+  {
+   "check": "U1 catalog match",
+   "ok": true,
+   "detail": "ADS1299-6PAG|Neuronic:TQFP-64_10x10mm_P0.5mm|ADS1299-6PAG vs ADS1299-6PAG|Neuronic:TQFP-64_10x10mm_P0.5mm|ADS1299-6PAG"
+  },
+  {
+   "check": "U2 catalog match",
+   "ok": true,
+   "detail": "TPS7A2450DBVR|Neuronic:SOT-23-5|TPS7A2450DBVR vs TPS7A2450DBVR|Neuronic:SOT-23-5|TPS7A2450DBVR"
+  },
+  {
+   "check": "U3 catalog match",
+   "ok": true,
+   "detail": "TPS7A2433DBVR|Neuronic:SOT-23-5|TPS7A2433DBVR vs TPS7A2433DBVR|Neuronic:SOT-23-5|TPS7A2433DBVR"
+  },
+  {
+   "check": "U4 catalog match",
+   "ok": true,
+   "detail": "TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR vs TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR"
+  },
+  {
+   "check": "U5 catalog match",
+   "ok": true,
+   "detail": "TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR vs TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR"
+  },
+  {
+   "check": "U6 catalog match",
+   "ok": true,
+   "detail": "ADS1299-6PAG|Neuronic:TQFP-64_10x10mm_P0.5mm|ADS1299-6PAG vs ADS1299-6PAG|Neuronic:TQFP-64_10x10mm_P0.5mm|ADS1299-6PAG"
+  },
+  {
+   "check": "U7 catalog match",
+   "ok": true,
+   "detail": "TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR vs TXU0304PWR|Neuronic:TSSOP-14_4.4x5mm_P0.65mm|TXU0304PWR"
+  },
+  {
+   "check": "U8 catalog match",
+   "ok": true,
+   "detail": "SN74LVC1G17DBVR|Neuronic:SOT-23-5|SN74LVC1G17DBVR vs SN74LVC1G17DBVR|Neuronic:SOT-23-5|SN74LVC1G17DBVR"
+  },
+  {
+   "check": "Y1 catalog match",
+   "ok": true,
+   "detail": "2.048MHz|Neuronic:Oscillator_SiT8008_5032_HandSolder|SIT8008BI-33-33E-2.048000 vs 2.048MHz|Neuronic:Oscillator_SiT8008_5032_HandSolder|SIT8008BI-33-33E-2.048000"
+  },
+  {
+   "check": "catalog has no duplicate references",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "single-node nets are exactly the intended no-connects",
+   "ok": true,
+   "detail": "unexpected [], missing []"
+  }
+ ]
+}

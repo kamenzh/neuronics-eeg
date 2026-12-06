@@ -65,6 +65,79 @@ channels failed for 15 of 38 users; per-channel noise does not depend on the var
 - **Per conversion the host builds:** a DRDY index and ISR timestamp, the two 3-byte status words (U1 then U6), and 12 signed 24-bit samples in channel order CH1–CH12 (U1 bytes 3–20, then U6 bytes 3–20), unchanged on the wire.
 - **Integrity checks per conversion:** both status words must match `0xC0` in the top nibble; DRDY2 must be low when the DRDY1 interrupt runs (sampled before the first SCLK, because SCLK forces DRDY high on every device, selected or not [DS §9.5.2.1, p.38]); the DRDY1 interrupt count must equal frames read plus counted drops; and the GPIO1 marker bit must agree between the two status words whenever the marker is stable (see E). A failure sets a frame flag. The raw bytes stay unchanged.
 
+### A4. ADC pin table
+
+Pin numbers and names from TI SBAS499C p.5 (pinout) and p.6 (Pin Functions, rendered
+page checked). `hardware-a0.6/tools/check_a06_netlist.py` parses this table and compares
+every row with the exported netlist; a second agent checks it independently.
+
+| Pin | Name | U1 net | U6 net | Note |
+| ---: | --- | --- | --- | --- |
+| 1 | IN8N | `AVDD_5V` | `AVDD_5V` | ADS1299 only; tie to AVDD (p.6 note 2) |
+| 2 | IN8P | `AVDD_5V` | `AVDD_5V` | as pin 1 |
+| 3 | IN7N | `AVDD_5V` | `AVDD_5V` | as pin 1 |
+| 4 | IN7P | `AVDD_5V` | `AVDD_5V` | as pin 1 |
+| 5 | IN6N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 6 | IN6P | `EEG6` | `EEG12` | CH6 / CH12 |
+| 7 | IN5N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 8 | IN5P | `EEG5` | `EEG11` | CH5 / CH11 |
+| 9 | IN4N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 10 | IN4P | `EEG4` | `EEG10` | CH4 / CH10 |
+| 11 | IN3N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 12 | IN3P | `EEG3` | `EEG9` | CH3 / CH9 |
+| 13 | IN2N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 14 | IN2P | `EEG2` | `EEG8` | CH2 / CH8 |
+| 15 | IN1N | `REF_FILTERED` | `REF_FILTERED` | electrode reference |
+| 16 | IN1P | `EEG1` | `EEG7` | CH1 / CH7 |
+| 17 | SRB1 | `NC` | `NC` | MISC1 = 0x00 |
+| 18 | SRB2 | `NC` | `NC` | CHnSET.SRB2 = 0 |
+| 19 | AVDD | `AVDD_5V` | `AVDD_5V` |  |
+| 20 | AVSS | `GND` | `GND` |  |
+| 21 | AVDD | `AVDD_5V` | `AVDD_5V` |  |
+| 22 | AVDD | `AVDD_5V` | `AVDD_5V` |  |
+| 23 | AVSS | `GND` | `GND` |  |
+| 24 | VREFP | `VREFP` | `VREFP_U6` | separate per ADC |
+| 25 | VREFN | `GND` | `GND` |  |
+| 26 | VCAP4 | `VCAP4` | `VCAP4_U6` |  |
+| 27 | NC | `NC` | `NC` | open (p.6) |
+| 28 | VCAP1 | `VCAP1` | `VCAP1_U6` | 100 uF |
+| 29 | NC | `NC` | `NC` | open (p.6) |
+| 30 | VCAP2 | `VCAP2` | `VCAP2_U6` |  |
+| 31 | RESV1 | `GND` | `GND` | connect to DGND (p.6) |
+| 32 | AVSS | `GND` | `GND` |  |
+| 33 | DGND | `GND` | `GND` |  |
+| 34 | DIN | `SPI_MOSI` | `SPI_MOSI` | shared |
+| 35 | PWDN | `ADS_PWDN_N` | `ADS_PWDN_N` | shared; also Y1 OE |
+| 36 | RESET | `ADS_RESET_N` | `ADS_RESET_N` | shared |
+| 37 | CLK | `ADS_CLK` | `ADS_CLK` | Y1 via R70 |
+| 38 | START | `ADS_START` | `ADS_START` | shared |
+| 39 | CS | `ADS_CS1_N` | `ADS_CS2_N` | separate, default low |
+| 40 | SCLK | `SPI_SCLK` | `SPI_SCLK` | shared |
+| 41 | DAISY_IN | `GND` | `GND` | unused (§10.1.4.2) |
+| 42 | GPIO1 | `GPIO1_U1` | `GPIO1_U6` | marker via R76/R77 |
+| 43 | DOUT | `ADS_DOUT1` | `ADS_DOUT2` | R54/R55 1 k to SPI_MISO |
+| 44 | GPIO2 | `GPIO2_PD` | `GPIO2_PD_U6` | 10 k to GND |
+| 45 | GPIO3 | `GPIO3_PD` | `GPIO3_PD_U6` | 10 k to GND |
+| 46 | GPIO4 | `GPIO4_PD` | `GPIO4_PD_U6` | 10 k to GND |
+| 47 | DRDY | `ADS_DRDY1_N` | `ADS_DRDY2_N` | both buffered to J11 |
+| 48 | DVDD | `DVDD_3V3` | `DVDD_3V3` |  |
+| 49 | DGND | `GND` | `GND` |  |
+| 50 | DVDD | `DVDD_3V3` | `DVDD_3V3` |  |
+| 51 | DGND | `GND` | `GND` |  |
+| 52 | CLKSEL | `CLKSEL_U1` | `CLKSEL_U6` | 10 k to GND; R72 DNP pull-up on U1 |
+| 53 | AVSS1 | `GND` | `GND` |  |
+| 54 | AVDD1 | `AVDD_5V` | `AVDD_5V` |  |
+| 55 | VCAP3 | `VCAP3` | `VCAP3_U6` |  |
+| 56 | AVDD | `AVDD_5V` | `AVDD_5V` |  |
+| 57 | AVSS | `GND` | `GND` |  |
+| 58 | AVSS | `GND` | `GND` |  |
+| 59 | AVDD | `AVDD_5V` | `AVDD_5V` |  |
+| 60 | BIASREF | `NC` | `NC` | internal BIASREF on U1 |
+| 61 | BIASINV | `BIASINV` | `BIASINV_U6` | joined by R58 0 Ω (Figure 39) |
+| 62 | BIASIN | `GND` | `GND` | as A0.5 |
+| 63 | BIASOUT | `BIASOUT` | `NC` | U6 amplifier powered down |
+| 64 | RESERVED | `NC` | `NC` | open (p.6) |
+
 ## B. Synchronization, control and host interface
 
 ### B1. Multi-device mode
