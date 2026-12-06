@@ -12,11 +12,11 @@ This handover combines the checked-out repository with the available conversatio
 
 The selected system has eight simultaneous recording channels, one shared reference and one bias contact: ten physical electrodes but only one eight-channel ADS1299. Initial acquisition target is 250 SPS/channel, gain 12, 24-bit signed output. The desired product is battery powered and wirelessly records to a PC; Raspberry Pi 4B is a possible later host from conversation, not an implemented dependency. Training is planned on the PC. Reliability, raw data integrity and honest task-specific evaluation precede ML/live robotics.
 
-**Budget/ownership from conversation and repository:** self-solder bare boards; Kamen has a soldering tool, flux and solder wire. Delivery to Bulgaria. Earlier total estimates of roughly €220–445 and four-channel chip discussion around €48 are historical planning, not current quotes. No order has been placed according to the last available project records. Reconfirm before buying. The owned Nano is external, not soldered into the EEG PCB.
+**Budget/ownership from conversation and repository:** self-solder bare boards; Kamen has a soldering tool, flux and solder wire. Delivery to Bulgaria. Earlier total estimates of roughly €220–445 and four-channel chip discussion around €48 are historical planning, not current quotes. No order has been placed according to the last available project records. Reconfirm before buying. The selected P4 connects externally through J11.
 
 ## End-to-end architecture
 
-Electrode contacts → protection/filter networks → ADS1299 internal PGAs and simultaneous ADCs → buffered 3.3 V SPI → external Waveshare ESP32-S3-Nano → wireless packets → PC raw recorder/plots → later preprocessing and task classifier/control.
+Electrode contacts → protection/filter networks → ADS1299 internal PGAs and simultaneous ADCs → buffered 3.3 V SPI → external Waveshare ESP32-P4-WIFI6-DB with ESP32-C5 radio → wireless packets → PC raw recorder/plots → later preprocessing and task classifier/control.
 
 The ADS1299 already provides amplification and conversion; no extra high-gain AFE is assumed. The MCU's internal ADC does not measure EEG. Nominal 24-bit output does not imply 24 noise-free bits. REF is the shared measurement reference, not PCB ground; BIAS is an output, not protective earth. All eight INxN pins are directly tied to `REF_FILTERED`; SRB1/SRB2 are unused.
 
@@ -30,7 +30,7 @@ The ADS1299 already provides amplification and conversion; no extra high-gain AF
 | D1–D9 | BAV199,215 dual rail-clamp networks | Leakage/offset, internal clamp stress and transients remain to qualify |
 | Bias | R20 1 MΩ with C10 C0805C152J5GACTU 1.5 nF; R21/R22 each 499 kΩ RC0805FR-07499KL in output | Internal midpoint around 2.5 V; initial bias amplifier/lead-off disabled |
 | Analog regulator | U2 TPS7A2450DBVR, fixed 5 V | Unipolar analog rails; noise/thermal/startup unmeasured |
-| Digital regulator | U3 TPS7A2433DBVR, fixed 3.3 V | AFE/buffer-side supply, not the Nano radio supply |
+| Digital regulator | U3 TPS7A2433DBVR, fixed 3.3 V | AFE/buffer-side supply, not the controller radio supply |
 | Discharge loads | R50/R52 each RC0805FR-07499RL, 499 Ω, 1%, 0.125 W AVDD→GND; R51 RC0805FR-071KL, 1 kΩ DVDD→GND | Two analog paths; R52 has separate ground via; common copper/ground still shared |
 | Battery branch | F1 Bourns MF-MSMF014-2, 1812; D10 SS14-E3/61T; SW1 external-switch header | PTC hold/trip 140/340 mA at 23 °C, R1max 6.5 Ω at specified conditions; not electrode current limiter |
 | Interface buffers | U4/U5 TXU0304PWR, separate HOST_3V3/DVDD_3V3 ports | Power-off tolerant digital buffering, default disabled; no galvanic isolation |
@@ -48,36 +48,15 @@ Socket geometry: one 2.10 mm signal hole plus two isolated 4.20 × 2.10 mm plate
 
 ## Controller and cable contract
 
-Selected and owned: Waveshare ESP32-S3-Nano, ESP32-S3R8; repository records 16 MB flash/8 MB PSRAM. Other owned boards discussed were classic ESP-WROOM-32 DevKitC, Waveshare ESP32-S3-Zero and Seeed XIAO ESP32S3. No new MCU purchase is needed. A Nano failure reported in the unrelated Vouch project does not establish this project's controller condition; verify this unit before implementation.
-
-`hardware/interface.json` defines native GPIO numbers; Nano D labels are different.
-
-| J11 pin | Net | Nano label | Native GPIO |
-| --- | --- | --- | --- |
-| 1 | GND | GND | — |
-| 2 | NC/key, no wire | Remove exposed mating post; block socket cavity | — |
-| 3 | HOST_SPI_SCLK | D2 | 5 |
-| 4 | HOST_SPI_MOSI | D11 | 38 |
-| 5 | HOST_SPI_MISO | D12 | 47 |
-| 6 | HOST_ADS_CS_N | D10 | 21 |
-| 7 | HOST_ADS_DRDY_N | D9 | 18 |
-| 8 | HOST_ADS_RESET_N | D8 | 17 |
-| 9 | HOST_ADS_START | D7 | 10 |
-| 10 | HOST_ADS_PWDN_N | D6 | 9 |
-| 11 | HOST_3V3 | 3V3 | — |
-| 12 | IF_EN | D3 | 6 |
-
-SCLK is deliberately remapped away from D13/GPIO48 and its LED. Explicitly configure SPI pins; avoid native USB GPIO19/20, strapping, flash/PSRAM, RGB LED and UART0 pins. Start with a short cable, approximately ≤10 cm as an untested bench target. Keep radio/power wiring away from analog inputs. Never place 5 V/battery voltage on J11 or join HOST_3V3 to DVDD_3V3. Pin 11 powers buffer A ports only. A0.2/A0.3/A0.4 cables require careful revision checking: pin 12 was formerly ground; pin 2 is now keyed NC.
+Kamen selected the Waveshare ESP32-P4-WIFI6-DB on 2026-12-06 and reports owning an ESP32-WROOM and an S3-Zero. P4 purchase is unconfirmed. The [controller integration record](CONTROLLER_AND_ELECTRODES.md) lists the EEG-side J11 functions. The GPIO numbers in `hardware/interface.json` belong to the historical Nano harness. P4 pin allocation and verification are pending.
 
 ## Power and service concept
 
-Six-AA alkaline candidate, assumed 7.2–10.2 V at pack terminals; no charger or automatic undervoltage cutoff. Battery → F0 1 A fuse near positive terminal → master switch → separate AFE and Nano branches. AFE uses J12.1 positive/J12.2 ground and onboard F1/D10/SW1/LDOs. Nano branch uses its own FN 0.5 A fuse and polarity diode into VIN; never put the pack on 3V3 or VBUS. Repository documents Nano VIN 6–21 V; its onboard MP2322 means a separate 5 V buck is not assumed necessary. Returns are common; disabling buffers or opening one switch does not remove all conductive paths.
-
-Offboard candidates: F0 Littelfuse 0251001.MXL; FN 0251.500MXL; Nano diode Vishay 1N5819-E3/54 (band toward VIN); reference master switch C&K 7101SYZQE, ≥12 V DC/≥1 A; covered holder, insulated 22 AWG power pairs and strain relief. These are candidates, not a released harness BOM. Low-pack Nano VIN estimate 6.3 V assumes 0.6 V diode +0.3 V branch loss, leaving only 0.3 V above minimum. Measure radio-burst droop.
+The six-AA candidate feeds the AFE at J12.1 positive/J12.2 ground. A separate protected P4 branch requires input, regulator, fuse and total-load review. The previous Nano VIN calculation does not cover the P4.
 
 A0.5 AFE budgets: 52 mA analog +14 mA digital =66 mA. At 7.2 V pack, 6.5 Ω PTC, 0.5 V diode and 0.1 V wiring drop, modeled regulator input is 6.171 V. Upper dissipation estimates: U2 0.276 W, U3 0.098 W; U2 temperature-rise estimate 46 °C uses a datasheet board, not measured Neuronic thermal performance.
 
-Future recording/service separation is a **pending mechanical requirement**: removable Nano carrier disconnects every GPIO, 3V3, VIN and ground before an insulating wall permits USB insertion; a USB plug prevents docking. Cover other service/test ports. Verify partial insertion and absence of continuity in service position, then perform appropriate insulation/leakage qualification. Ordinary ribbon wiring or a software mode cannot implement this exclusion. Shared-ground buffers are not an isolation barrier. See `A0_5_PROTECTION.md`.
+Future recording/service separation is a **pending mechanical requirement**: removable P4 carrier disconnects every signal, supply and ground before an insulating wall permits USB insertion; a USB plug prevents docking. Cover other service/test ports. Verify partial insertion and absence of continuity in service position, then perform appropriate insulation/leakage qualification. Ordinary ribbon wiring or a software mode cannot implement this exclusion. Shared-ground buffers are not an isolation barrier. See `A0_5_PROTECTION.md`.
 
 ## Electrodes and procurement questions
 
@@ -99,7 +78,7 @@ SPI mode 1, MSB first, initially 1 MHz. A frame is 3 status +8 ×3 channel bytes
 | GPIO | 0x0F, inputs |
 | MISC1, MISC2, CONFIG4 | 0x00 |
 
-Gain 12 uses field `101`, not gain-24 field `110`; SRB2 stays off. Verify against TI tables before implementation. At boot IF_EN/GPIO6 and six host outputs stay LOW, conversions require explicit bench wake/configure. After verified supplies, enable buffers, release PWDN, satisfy TI startup interval **and VCAP1 >1.1 V** (no firmware monitor exists), reset, issue SDATAC before register access, verify `(id & 0x1f) == 0x1e`, configure/read back, settle reference and start acquisition. Do not require a fixed ID byte 0x3E. Reference expected near 4.5 V when enabled; valid analog common mode is around 2.5 V, not automatically ground. Shutdown stops conversions, asserts RESET/PWDN LOW, disables IF_EN, then removes power.
+Gain 12 uses field `101`, not gain-24 field `110`; SRB2 stays off. Verify against TI tables before implementation. At boot IF_EN and six host outputs stay LOW, conversions require explicit bench wake/configure. After verified supplies, enable buffers, release PWDN, satisfy TI startup interval **and VCAP1 >1.1 V** (no firmware monitor exists), reset, issue SDATAC before register access, verify `(id & 0x1f) == 0x1e`, configure/read back, settle reference and start acquisition. Do not require a fixed ID byte 0x3E. Reference expected near 4.5 V when enabled; valid analog common mode is around 2.5 V, not automatically ground. Shutdown stops conversions, asserts RESET/PWDN LOW, disables IF_EN, then removes power.
 
 Keep DRDY ISR short; bounded acquisition queue and separate network task. Count missed events, overlapping reads, queue overruns and timing gaps; ISR counts alone do not prove all edges were serviced. PC records raw codes, unmodified frames, channel order, gain/reference configuration, device/acquisition and arrival times, sessions/counters, losses, duplicates/reorders. Display filtering cannot overwrite originals. No packet transport/schema, pinned firmware framework or runnable build is selected. Vouch's PlatformIO/MQTT details do not apply here.
 

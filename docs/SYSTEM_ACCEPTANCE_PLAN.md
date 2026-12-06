@@ -1,5 +1,7 @@
 # Target: a working eight-channel EEG system
 
+**Controller update, 2026-12-06.** The selected host is the [Waveshare ESP32-P4-WIFI6-DB](CONTROLLER_AND_ELECTRODES.md). Nano wiring, GPIO numbers, VIN limits and branch calculations below refer to the earlier controller. The P4 requires its own power, cable and service-access verification.
+
 **A0.4 update.** See the [current circuit decisions, dimensions, budgets and checks](A0_4_DESIGN_REVIEW.md). The A0.3 figures below describe the earlier hardware. The Sino-k leads have not been ordered.
 
 Updated 2026-11-19 to reflect Kamen's requested outcome. The goal is one useful,

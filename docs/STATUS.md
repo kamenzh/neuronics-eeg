@@ -2,6 +2,10 @@
 
 Updated 2026-12-01 for documentation migration. Inspected repository baseline: `main` at **`77c3dc5cde632337d13722d3eafaf4a7848c5183`**, A0.5, dated 2026-11-21. This differs from the earlier A0.3 review target `577aad8a8dee0c60e3b7e949f6b8f7cf200fe180`. The GitHub branch API and local clone agreed at inspection time. Read `CONTEXT.md` and `DECISIONS.md` before continuing.
 
+## Controller update, 2026-12-06
+
+Kamen selected the ESP32-P4-WIFI6-DB. Documentation reviewed against the A0.5 interface at repository commit `04d789c10dda1155229225005b5dcf294d67979a`. P4 purchase, GPIO assignments, protected supply, USB service exclusion, firmware and bench verification are pending. Existing validation covers the saved EEG board and historical Nano interface. [Controller integration record](CONTROLLER_AND_ELECTRODES.md)
+
 ## Present outcome
 
 There is a routed KiCad design, candidate BOM, detailed reviews, calculated models and revision-bound fabrication/assembly packages. **There is no manufactured board, verified EEG recording, acquisition firmware build, PC recorder or trained classifier in the inspected project.** The target remains a working eight-channel wireless EEG instrument; hardware/software/system qualification is unfinished. Current documents explicitly leave manufacturing readiness and body-connection approval false.
@@ -11,7 +15,7 @@ No new hardware measurements were made during this handover. No functionality ch
 ## Completed and repository-verified
 
 - Consolidated project with KiCad project, four editable schematic sheets, authoritative saved four-layer routed PCB and portable symbol/footprint bundle.
-- One ADS1299, full eight channels, shared reference and bias; selected owned Nano interface and explicit native-GPIO/acquisition contract.
+- One ADS1299, full eight channels, shared reference and bias; historical Nano interface and explicit native-GPIO/acquisition contract.
 - A0.3 routing, default-pull, buffered-interface, capacitance and socket-slot improvements; independent November 17 review/evidence integrated in `1367dec0899dac2f102ababbc832da4221518e8a`.
 - November 19 read-only connector/CAD audit and corrected BOM prose; actual plug fit remains open.
 - A0.4 header hole corrections, rail discharge and strict footprint-filter warning corrections.
@@ -58,7 +62,7 @@ Historical comparison: A0.3 was 573 connectivity/442 pad checks, 1,181 segments,
 | Mechanical/process fit | Socket slots/header hole decisions documented | Fabricator finished-hole/slot tolerance acceptance; coupon/sample fit and extraction support |
 | Complete-system protection | Open; common-ground design has no isolation | Qualified normal/single-fault source/return and aggregate-current review; implemented enclosure/service exclusion and physical leakage/fault evidence |
 | Power-off/transient protection | Positive DC subset improved, broader behavior unmeasured | Host-only/AFE-only, all power orders, slow discharge, brownout, restart, negative/transient injection on reviewed current-limited dummy fixture |
-| Power/thermal/battery | Candidate budgets and parts only | Warm PTC resistance, inrush, pack and Nano VIN droop during radio, regulator input/output/ripple, temperature inside enclosure |
+| Power/thermal/battery | Candidate budgets and parts only | Warm PTC resistance, inrush, pack and P4 supply droop during radio, regulator input/output/ripple, temperature inside enclosure |
 | Reference/VCAP | Layout/bulk capacitance improved, model only | Effective capacitance, VCAP1 >1.1 V readiness, reference settling/noise over temperature/supply |
 | Shared REF/analog quality | RC/leakage/impedance sensitivity; no actual noise/CMRR | All-channel differential signals, offsets/headroom, balanced/imbalanced common-mode tests, radio off/on |
 | Bias | 1 MΩ/1.5 nF candidate, disabled for initial acquisition | Reviewed load/feedback model, cable-capacitance sweep, settling/oscillation and disconnect/overload recovery |
@@ -78,7 +82,7 @@ A0.3's IR-10 stale BOM prose is closed; its historical 107-component count is no
 
 ## Ordered continuation
 
-1. Read the handover and latest A0.5 protection/interface/fabrication sources, inspect working tree and fetch current upstream SHA. Reconcile any changes since this baseline. Confirm the selected physical Nano still works and obtain any new Sino-k reply/purchase evidence.
+1. Read the handover and latest A0.5 protection/interface/fabrication sources, inspect working tree and fetch current upstream SHA. Reconcile any changes since this baseline. Confirm the P4 board revision and power entry and obtain any new Sino-k reply/purchase evidence.
 2. Close design-stage mechanical and complete-system protection questions with appropriate qualified review; define objective limits and fixture methods before testing. Finish the service carrier/keyed harness design rather than assuming it exists.
 3. In parallel implement the specified acquisition firmware and minimal raw PC recorder, using a newly pinned toolchain and documented packet/data format. Start disabled, require explicit bench command, validate signed boundaries/status/counter wrap/corruption and expose timing/loss errors. No classifier needed for this milestone.
 4. Review the exact four-layer shop process, finished slots/holes, mask/finish, CAM preview and delivered cost. Freeze BOM/harness/enclosure choices and source/archive hashes. Re-export if CAD changes; keep release/order decisions explicit. Do not order from the stale spreadsheet or approximate prices.

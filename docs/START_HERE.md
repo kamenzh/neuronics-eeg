@@ -65,9 +65,7 @@ common-mode or differential range. A unipolar design is a deliberate departure
 from references using +/-2.5 V; their connections cannot be copied blindly.
 
 `J11` is a generic 12-pin connector, not a footprint for any particular ESP32
-development board. **A0.3 pin 11 = Nano 3V3; pin 12 = GPIO6 enable, formerly GND.** The selected controller
-is the owned Waveshare ESP32-S3-Nano; its GPIO map and candidate separate battery
-branch are in `docs/CONTROLLER_AND_ELECTRODES.md`. Use short wiring for SPI and position the radio away
+development board. J11 pin 11 supplies the host-side buffers and pin 12 enables them. See the [selected P4 and cable requirements](CONTROLLER_AND_ELECTRODES.md). Use short wiring for SPI and position the radio away
 from the electrode inputs. Do not connect EEG to the ESP32's internal ADC.
 
 ## 4. How to vibe-code hardware properly
@@ -107,7 +105,7 @@ Resolve `docs/REVIEW_BLOCKERS.md` first. In particular:
 - Review clamp behavior, current paths, aggregate leakage and bias stability.
 - Verify regulator parts, capacitance under DC bias, thermal limits and shutdown
   behavior. The power circuit is not yet measured to be quiet enough for EEG.
-- Verify the selected Nano wiring and solve programming/battery access physically.
+- Verify the P4 wiring and solve programming/battery access physically.
 - Inspect the revised reference, decoupling and AVDD1 routes against the
   independent A0.3 review. The shorter paths and separate AVDD1 branch have been
   checked geometrically; noise and transient behavior still need measurements.

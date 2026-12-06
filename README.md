@@ -23,9 +23,7 @@ reference capacitance and revised socket mounting slots. Read the
 [changes and remaining gates](docs/REVIEW_FIXES_A0_3.md). Historical
 [A0.2 findings](docs/INDEPENDENT_REVIEW_A0_2.md) remain available.
 
-**A0.5 controller cable.** Pin 1 is ground, position 2 is the mechanical key and must have no wire, pin 11 takes Nano 3V3, and pin 12 is GPIO6 enable. See the [cable pinout](docs/POWER_HARNESS_A0_3.md) and [keying instructions](docs/A0_5_PROTECTION.md).
-
-**Controller selected: use the Waveshare ESP32-S3-Nano you already own.**
+**Selected controller:** Waveshare ESP32-P4-WIFI6-DB. J11 pin 1 is ground, pin 2 is keyed with no wire, pin 11 supplies the host-side buffers and pin 12 enables them. P4 wiring and power verification are pending.
 The Sino-k SGE117DN ten-lead set is recorded; P1 36619 touchproof sockets are selected; physical plug fit still needs verification. See [the wiring and power plan](docs/CONTROLLER_AND_ELECTRODES.md)
 and [the step-by-step roadmap](docs/NEXT_STEPS.md).
 
@@ -52,7 +50,7 @@ flowchart TD
 | Initial rate | 250 samples/s/channel |
 | Analog / ADC digital supplies | 5 V / 3.3 V |
 | Input power | 6 x AA alkaline candidate; no charger |
-| Controller interface | Waveshare ESP32-S3-Nano via 12-pin 3.3 V SPI header |
+| Controller interface | Waveshare ESP32-P4-WIFI6-DB via 12-pin 3.3 V SPI header |
 | PCB | 88 x 90 mm, four copper layers, routed bench prototype |
 
 The ADS1299 already supplies the amplification and conversion. An additional
@@ -66,7 +64,7 @@ a claim of noise-free resolution, and more gain can reduce offset headroom.
 | `hardware/kicad/` | Main project, four schematic sheets, PCB, custom symbols and bundled footprints |
 | `hardware/bom/` | Per-component and grouped candidate MPN lists; not an order release |
 | `hardware/parts.json` | Editable candidate component catalog |
-| `hardware/interface.json` | Selected controller GPIO, electrode and power contract |
+| `hardware/interface.json` | A0.5 interface baseline with historical Nano GPIO mapping |
 | `hardware/design.json` | Generated component/net/placement record |
 | `hardware/validation/` | Exported netlist, connectivity audit, DRC, RC calculation and sheet previews |
 | `hardware/fabrication/` | A0.5 Gerber/drill package and assembly references for review |

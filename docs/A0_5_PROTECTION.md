@@ -1,5 +1,7 @@
 # A0.5 electrical protection and failure review
 
+**Controller update, 2026-12-06.** The selected host is the [Waveshare ESP32-P4-WIFI6-DB](CONTROLLER_AND_ELECTRODES.md). Nano wiring, GPIO numbers, VIN limits and branch calculations below refer to the earlier controller. The P4 requires its own power, cable and service-access verification.
+
 This revision targets an eight-channel EEG recorder using the existing Nano. It addresses a reproducible low-voltage power-off fault from A0.4. All results below are calculations or checks of saved design files. No board, leads, enclosure or patient-connected system has been tested. The Sino-k mating-dimension inquiry is pending.
 
 ## What changed electrically

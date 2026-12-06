@@ -1,4 +1,6 @@
 > **A0.3 update:** this decision history is supplemented by
+
+**Controller update, 2026-12-06.** The selected host is the [Waveshare ESP32-P4-WIFI6-DB](CONTROLLER_AND_ELECTRODES.md). Nano wiring, GPIO numbers, VIN limits and branch calculations below refer to the earlier controller. The P4 requires its own power, cable and service-access verification.
 > [the review fixes](REVIEW_FIXES_A0_3.md) and [new harness/pinout](POWER_HARNESS_A0_3.md).
 > Where the original A0.2 text differs, those current records govern.
 

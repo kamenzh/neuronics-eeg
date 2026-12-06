@@ -1,14 +1,6 @@
-# ESP32 acquisition firmware — implementation contract for A0.3
+# ESP32-P4 acquisition firmware specification for A0.5
 
-**Current A0.5 hardware.** J11 pin 1 is ground. Pad 2 is isolated and must be keyed with no wire. See the [A0.5 electrical review](../docs/A0_5_PROTECTION.md) for current values, fault cases, cable assembly and remaining tests.
-
-**Implementation and hardware testing remain pending.** The selected board is
-Kamen's Waveshare ESP32-S3-Nano. This directory is a specification, not runnable
-firmware. See [the wiring/power sequence](../docs/POWER_HARNESS_A0_3.md).
-
-Use native GPIO numbers: SCLK 5, MOSI 38, MISO 47, CS 21, DRDY 18, RESET 17,
-START 10, PWDN 9, **IF_EN 6**. J11.11 takes Nano 3V3; J11.12 takes GPIO6.
-Do not apply the old A0.2 cable or confuse Arduino Nano D labels with GPIO numbers.
+Target the Waveshare ESP32-P4-WIFI6-DB. Implementation and hardware testing are pending. Keep ADS1299 acquisition on the P4 and send queued frames through the C5. Pin compatible ESP-Hosted and C5 firmware versions along with the toolchain. Select native P4 GPIOs against the [EEG-side J11 contract](../docs/CONTROLLER_AND_ELECTRODES.md). The existing Nano GPIO assignments in `hardware/interface.json` do not apply to the P4.
 
 ## First implementation milestone
 

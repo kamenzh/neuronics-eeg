@@ -9,9 +9,9 @@ Prepared 2026-12-01 against A0.5 at `77c3dc5cde632337d13722d3eafaf4a7848c5183`. 
 | Outcome | Build a working affordable eight-channel EEG system, then demonstrate EEG and specific BCI tasks | Kamen rejected bench-only as the final goal. Bench-only describes the current evidence/use restriction, not a permanent product definition |
 | Channels | Full eight-channel ADS1299; 8 recording + REF + BIAS =10 contacts | Earlier 5/6-ADC and four-channel options were discussed for cost. Eight channels preserve montage flexibility for later MI/P300/SSVEP work. REF/BIAS do not require a second ADC |
 | AFE | One ADS1299IPAG or packaging-equivalent ADS1299IPAGR | Integrates low-noise PGAs and simultaneous ADCs. Separate high-gain preamp chain not assumed; stock shortages do not authorize a pin-incompatible substitution |
-| Controller | Owned Waveshare ESP32-S3-Nano, external cable | Classic ESP32 DevKitC, S3-Zero and XIAO ESP32S3 are capable alternatives; Teensy 4.1 discussed but not selected. Accessible headers/buffering margin favored Nano over purchasing another board |
+| Controller | Waveshare ESP32-P4-WIFI6-DB selected by Kamen on 2026-12-06 | Chosen for this instrument and reuse on future projects. Purchase and integration are pending. |
 | Analog supply | Unipolar 5 V, separate 3.3 V ADC digital LDO | Avoids initial negative-rail generation. Cannot blindly copy ±2.5 V reference designs; PGA common-mode/offset headroom must be checked |
-| Power | Six-AA alkaline candidate, separate protected AFE/Nano branches, no onboard charging | Do not feed Nano radio load from AFE LDOs. Nano documented VIN/onboard buck makes a separate 5 V buck unnecessary in principle. Pack droop/runtime/cutoff remain unqualified |
+| Power | Six-AA candidate with separate AFE and controller branches | Reassess the P4 input, regulation, fuses and peak demand before ordering the harness. |
 | Shared reference | Direct REF_FILTERED to all eight INxN; MISC1=0x00, SRB2 off | Valid connectivity, but eight input loads create CMRR/leakage sensitivity. No reference buffer added merely because a review suggested investigating one |
 | Digital interface | Two TXU0304PWR buffers, separate supply ports, default-disabled IF_EN | Improves power-off GPIO behavior over direct host wiring. Does not isolate common ground or solve analog injection/all brownouts |
 | Acquisition | Start at 250 SPS, gain 12, mode-1 SPI at 1 MHz | 500 SPS is a later configurable option. Gain field 101 is 12; 110 is 24. More gain trades away offset headroom |
@@ -49,7 +49,7 @@ Conditional body-path examples are separate: 5.1 V internal rail fault through a
 
 ### Harness correction
 
-An old reverse J11 insertion could place host 3V3 on grounded pin 2. A0.5 isolates pad 2 and requires removal of its exposed mating post, blocked socket cavity, no wire and a captive guide against offset mating. Pin 1 remains GND; pin 11 HOST_3V3 and pin 12 GPIO6/IF_EN supersede A0.2 values. Keying assembly/continuity and service carrier exclusion still need implementation and inspection.
+An old reverse J11 insertion could place host 3V3 on grounded pin 2. A0.5 isolates pad 2 and requires removal of its exposed mating post, blocked socket cavity, no wire and a captive guide against offset mating. Pin 1 remains GND; pin 11 HOST_3V3 and pin 12 IF_EN (historically Nano GPIO6) supersede A0.2 values. Keying assembly/continuity and service carrier exclusion still need implementation and inspection.
 
 ## Findings disposition and lessons
 

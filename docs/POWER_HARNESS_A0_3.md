@@ -1,5 +1,7 @@
 # A0.3 battery and controller harness — bench candidate
 
+**Controller update, 2026-12-06.** The selected host is the [Waveshare ESP32-P4-WIFI6-DB](CONTROLLER_AND_ELECTRODES.md). Nano wiring, GPIO numbers, VIN limits and branch calculations below refer to the earlier controller. The P4 requires its own power, cable and service-access verification.
+
 **Current A0.5 hardware.** J11 pin 1 is ground. Pad 2 is isolated and must be keyed with no wire. See the [A0.5 electrical review](A0_5_PROTECTION.md) for current values, fault cases, cable assembly and remaining tests.
 
 **A0.4 update.** See the [current circuit decisions, dimensions, budgets and checks](A0_4_DESIGN_REVIEW.md). The A0.3 figures below describe the earlier hardware. The Sino-k leads have not been ordered.
