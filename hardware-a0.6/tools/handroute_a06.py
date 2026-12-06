@@ -12,6 +12,8 @@ of the previous board is kept beside it. It refuses to add a route twice.
   python handroute_a06.py lock      lock every track and via (before a router pass that
                                     must only add copper, never rip up reviewed routes)
   python handroute_a06.py guard-zone add the B.Cu GND pour under the In2 run of BIASINV_U6
+  python handroute_a06.py unlock RE  unlock tracks and vias on nets matching RE (a router pass
+                                    may then rip up and re-route those nets only)
   python handroute_a06.py list
 
 Sources of the geometry:
@@ -23,6 +25,7 @@ Sources of the geometry:
                 F-05). A B.Cu GND pour under the In2 run is added by the zone step.
 """
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -158,8 +161,21 @@ def guarded_write(edit, label):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'list', 'guard-zone'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone'):
         raise SystemExit(__doc__)
+    if sys.argv[1] == 'unlock':
+        if len(sys.argv) != 3:
+            raise SystemExit('unlock needs one net-name regular expression')
+        pattern = re.compile(sys.argv[2])
+
+        def edit(b):
+            n = 0
+            for t in b.GetTracks():
+                if t.IsLocked() and pattern.search(t.GetNetname()):
+                    t.SetLocked(False); n += 1
+            print('unlocked', n, 'items on nets matching', pattern.pattern)
+        guarded_write(edit, 'unlock')
+        return
     if sys.argv[1] == 'guard-zone':
         guarded_write(add_guard_zone, 'guard-zone')
         return
