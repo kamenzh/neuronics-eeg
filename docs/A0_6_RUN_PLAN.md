@@ -1,0 +1,70 @@
+# A0.6 run plan and checkpoint
+
+Resumable record for the A0.6 dual ADS1299-6 design run. The owner brief is in
+[A0_6_MISSION.md](A0_6_MISSION.md). Update and commit this file after every
+milestone.
+
+## Run lock
+
+A resumed run must read this section first. The lock is **HELD** while any run
+is working. A run may take over only if the lock is RELEASED, or if it is HELD
+with a heartbeat older than 150 minutes **and** no file under `hardware-a0.6/`
+or `docs/A0_6_*` changed in the last 60 minutes (check with
+`find hardware-a0.6 docs -name 'A0_6_*' -o -path 'hardware-a0.6/*' -newermt '-60 minutes'`
+from the worktree root). Otherwise exit without writing anything.
+
+| Field | Value |
+| --- | --- |
+| Status | HELD |
+| Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
+| Acquired | 2026-12-06T22:05Z |
+| Heartbeat | 2026-12-06T22:05Z |
+| Run state | IN PROGRESS |
+
+## Baseline and authorization
+
+| Item | Value |
+| --- | --- |
+| Base commit | `2cc0529f2149be72a689df541b80093e9aa27a17` (equals `origin/main` and `origin/t3/independent-eeg-engineering-review` at start, checked 2026-12-06T22:00Z) |
+| Branch / worktree | `a0.6/dual-ads1299-6` at `C:/Users/MSI/.t3/worktrees/neuronics-eeg/a06-dual-ads1299-6` |
+| GITHUB_PUSH | OFF |
+| RESUME_SCHEDULING | ON (granted by Kamen mid-run, 2026-12-07) |
+| A0.5 baseline | [hardware-a0.6/baseline-a0.5.txt](../hardware-a0.6/baseline-a0.5.txt): 134 blob IDs for `hardware/kicad`, `hardware/bom`, `hardware/fabrication/A0.5`, `hardware/validation` and `firmware` at the base commit. SHA-1 of the listing: `be787014770880051f6e2a0efbe0736048e55d72`. |
+| Tools | KiCad 10.0.7 (`kicad-cli`, bundled Python 3.11.5 with `pcbnew`); Java 21.0.12; scratch venv with PyMuPDF 2.2 and Gerbonara 1.6.3 |
+
+## Resume schedule
+
+Not yet created. Recorded here once created and verified.
+
+## Milestones
+
+| # | Milestone | State |
+| --- | --- | --- |
+| 0 | Setup: worktree, run plan, baseline hashes, A0.6 layout | done (this commit) |
+| 1 | Architecture decision record and independent architecture reviews | in progress |
+| 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | pending |
+| 3 | Placement and outline, previews | pending |
+| 4 | Routing, zone fill, DRC, JLCPCB check | pending |
+| 5 | Fabrication outputs and Gerber re-read | pending |
+| 6 | Final independent review and fixes | pending |
+| 7 | Bench plan and handoff | pending |
+
+## Primary sources in hand
+
+| Source | Location (not in Git) | SHA-256 |
+| --- | --- | --- |
+| TI SBAS499C ADS1299/-4/-6 datasheet (Jan 2017, addendum 10-Nov-2025) | scratchpad `ds/ads1299.pdf`; original copy `C:/Users/MSI/AppData/Local/Temp/ads1299ds/ads1299.pdf` | `9ef667389897f02dae8d94e8c3daecbe8cbd2ab45f4d62e1db1c474544180075` |
+| TI TPS7A24 datasheet | scratchpad `ds/tps7a24.pdf` | `9feb7ada6d99c66aba9d6d2c79119656a4b0906af90ec1e0a553f833fa457e05` |
+| onsemi NCV8730 / NCP730 datasheets | scratchpad `ds/` | `6d113cbc…` / `1c37ef3d…` |
+| DigiKey datasheet set (16 PDFs) and Markdown copies | owner checkout `docs/sheets/pcb_parts_datasheets_DgiKey`, `data/datasheet-review` (read-only) | see INDEX.md there |
+
+## Open findings
+
+None recorded yet.
+
+## Exact next action
+
+Write `docs/A0_6_ARCHITECTURE.md` (Milestone 1) from the datasheet facts gathered
+so far, integrate the two running lookup delegates (P4 GPIO verification on GPT-6
+Luna; oscillator, Schmitt buffer, 2×7 header and JST XH-3 sourcing on Haiku 5.5),
+then commission the three independent architecture reviews.
