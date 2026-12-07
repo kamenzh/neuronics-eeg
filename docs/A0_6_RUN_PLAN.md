@@ -16,9 +16,9 @@ from the worktree root). Otherwise exit without writing anything.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Interactive lead session (Claude Opus 5.5, T3 thread 359b156d-84c1-4b5e-8c7f-cd8530e68b84) |
-| Acquired | 2026-12-06T22:05Z |
-| Heartbeat | 2026-12-06T23:35Z |
+| Holder | Scheduled resume session (Claude Opus 5.5, scheduled task c2b17d3e-1e43-40ea-b908-12d584afc28a), took over a stale lock (previous holder: interactive lead session, T3 thread 359b156d) |
+| Acquired | 2026-12-07T03:07Z |
+| Heartbeat | 2026-12-07T03:07Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
