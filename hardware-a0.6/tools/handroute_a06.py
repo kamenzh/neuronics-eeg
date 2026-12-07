@@ -19,8 +19,20 @@ of the previous board is kept beside it. It refuses to add a route twice.
                                     change; the schematic symbol must carry the same flag)
   python handroute_a06.py silk-min  raise footprint silkscreen strokes below 0.15 mm to 0.15 mm,
                                     in Neuronic.pretty and on the board (review L-05)
-  python handroute_a06.py field REF NAME VALUE  set one footprint field, e.g. Candidate_MPN
+  python handroute_a06.py field REF NAME VALUE [NAME VALUE ...]  set footprint fields in one
+                                    write, e.g. Value and Candidate_MPN
                                     (no copper change; keep the schematic field equal)
+  python handroute_a06.py tidy-overlaps  delete track pieces that lie wholly inside another
+                                    track of the same net and layer, and zero-length pieces
+                                    (no electrical change; board review K, finding K-06)
+  python handroute_a06.py silk-labels  add the test-point and power-jumper legend texts
+                                    (SILK_LABELS below; finding K-07)
+  python handroute_a06.py silk-refs   put each F.Fab-only reference on F.SilkS where it fits
+                                    cleanly (finding K-08); the rest stay on the drawing
+
+A route may also rotate a footprint in place: ('ROT', REF, degrees). The reference and
+value texts keep their board position and angle, and the tracks on the swapped pads are
+declared in the same route, so the rotation and its re-route pass DRC together.
 
 Sources of the geometry:
   biasinv_u1    A0.5 U1 pin 61 -> R20 route, copied verbatim (same coordinates in A0.6).
@@ -68,6 +80,20 @@ def remove_via(net, at):
 
 def shift(pts, dy):
     return [(x, round(y + dy, 4)) for x, y in pts]
+
+
+def rotate(ref, degrees):
+    """Rotate one footprint about its own origin (pads move; texts keep their place)."""
+    return [('ROT', ref, degrees)]
+
+
+def jack_direct(net, y, rip):
+    """Replace a router detour between a jack pad (x 67.026) and its first 100 kOhm
+    resistor pad (x 70.0875) with the straight F.Cu link every other channel uses."""
+    items = []
+    for kind, *rest in rip:
+        items += remove_via(net, rest[0]) if kind == 'V' else remove(net, kind, rest[0], rest[1])
+    return items + seg(net, 'F.Cu', 0.2, (67.026, y), (70.0875, y))
 
 
 A05_PIN61 = [(97.75, 86.338), (97.75, 85.545), (97.441, 85.237), (94.33, 85.237), (93.276, 84.182)]
@@ -164,7 +190,72 @@ ROUTES = {
         remove('HOST_ADS_RESET_N', 'B.Cu', (133.4771, 99.3117), (125.312, 99.3117)) +
         seg('HOST_ADS_RESET_N', 'B.Cu', 0.2, (134.27, 96.89), (131.7283, 96.89), (129.3066, 99.3117),
             (125.312, 99.3117))),
+    # Board review K-01: six electrode links left by the router as detours, each through a
+    # via (CONTACT_9 a 15 mm loop). The jack pad and the resistor pad are 3.06 mm apart on one
+    # row with nothing between them, so each becomes the straight F.Cu link of the other channels.
+    'jack_inputs_direct': (
+        jack_direct('CONTACT_3', 97.0, [
+            ('F.Cu', (68.8217, 95.7342), (70.0875, 97.0)), ('F.Cu', (68.7345, 95.7342), (68.8217, 95.7342)),
+            ('V', (68.7345, 95.7342)),
+            ('B.Cu', (67.4687, 97.0), (68.7345, 95.7342)), ('B.Cu', (67.026, 97.0), (67.4687, 97.0))]) +
+        jack_direct('CONTACT_8', 177.0, [
+            ('F.Cu', (68.8155, 175.728), (70.0875, 177.0)), ('F.Cu', (68.7345, 175.728), (68.8155, 175.728)),
+            ('V', (68.7345, 175.728)),
+            ('B.Cu', (68.298, 175.728), (68.7345, 175.728)), ('B.Cu', (67.026, 177.0), (68.298, 175.728))]) +
+        jack_direct('CONTACT_9', 167.0, [
+            ('F.Cu', (71.5828, 168.4953), (75.4542, 168.4953)), ('F.Cu', (70.0875, 167.0), (71.5828, 168.4953)),
+            ('V', (75.4542, 168.4953)),
+            ('B.Cu', (73.9589, 167.0), (67.026, 167.0)), ('B.Cu', (75.4542, 168.4953), (73.9589, 167.0))]) +
+        jack_direct('CONTACT_11', 147.0, [
+            ('F.Cu', (68.7345, 148.2658), (68.8217, 148.2658)), ('F.Cu', (68.8217, 148.2658), (70.0875, 147.0)),
+            ('V', (68.7345, 148.2658)),
+            ('B.Cu', (67.026, 147.0), (68.2918, 148.2658)), ('B.Cu', (68.2918, 148.2658), (68.7345, 148.2658))]) +
+        jack_direct('CONTACT_12', 137.0, [
+            ('F.Cu', (69.0741, 134.9684), (70.0875, 135.9818)), ('F.Cu', (70.0875, 135.9818), (70.0875, 137.0)),
+            ('V', (69.0741, 134.9684)),
+            ('B.Cu', (69.0576, 134.9684), (69.0741, 134.9684)), ('B.Cu', (67.026, 137.0), (69.0576, 134.9684))]) +
+        jack_direct('CONTACT_REF', 127.0, [
+            ('F.Cu', (71.4016, 125.6859), (70.0875, 127.0)), ('F.Cu', (72.7466, 125.6859), (71.4016, 125.6859)),
+            ('V', (72.7466, 125.6859)),
+            ('B.Cu', (71.4325, 127.0), (72.7466, 125.6859)), ('B.Cu', (67.026, 127.0), (71.4325, 127.0))])),
+    # Board review K-02: R21 and R22 were placed mirrored, so the bias chain looped round
+    # both bodies (jack -> far pad of R22, near pad -> over the top -> far pad of R21). Turned
+    # 180 degrees, the chain runs straight; BIASOUT joins its old 45-degree run, which already
+    # passes through (75.9125, 61.8625).
+    'bias_resistors_flip': (
+        rotate('R21', 180) + rotate('R22', 180) +
+        remove('CONTACT_BIAS', 'F.Cu', (68.0641, 58.0381), (67.026, 57.0)) +
+        remove('CONTACT_BIAS', 'F.Cu', (70.8744, 58.0381), (68.0641, 58.0381)) +
+        remove('CONTACT_BIAS', 'F.Cu', (71.9125, 57.0), (70.8744, 58.0381)) +
+        remove('BIAS_LIMIT_MID', 'F.Cu', (70.0875, 57.0), (71.1229, 55.9646)) +
+        remove('BIAS_LIMIT_MID', 'F.Cu', (74.8771, 55.9646), (75.9125, 57.0)) +
+        remove('BIAS_LIMIT_MID', 'F.Cu', (71.1229, 55.9646), (74.8771, 55.9646)) +
+        remove('BIASOUT', 'F.Cu', (74.0875, 60.0375), (74.0875, 57.0)) +
+        remove('BIASOUT', 'F.Cu', (92.05, 78.0), (74.0875, 60.0375)) +
+        seg('CONTACT_BIAS', 'F.Cu', 0.2, (67.026, 57.0), (70.0875, 57.0)) +
+        seg('BIAS_LIMIT_MID', 'F.Cu', 0.2, (71.9125, 57.0), (74.0875, 57.0)) +
+        seg('BIASOUT', 'F.Cu', 0.2, (75.9125, 57.0), (75.9125, 61.8625), (92.05, 78.0))),
+    # Board review K-03: F1 was placed mirrored the same way; the battery feed crossed
+    # under the fuse body to the far pad. Turned 180 degrees, J12 pin 1 reaches F1 pad 1
+    # directly and F1 pad 2 faces D10's anode.
+    'fuse_flip': (
+        rotate('F1', 180) +
+        remove('VBAT_RAW', 'F.Cu', (123.8625, 65.0), (118.8625, 60.0)) +
+        remove('VBAT_RAW', 'F.Cu', (126.0, 65.0), (123.8625, 65.0)) +
+        remove('VBAT_FUSED', 'F.Cu', (121.0925, 57.955), (123.1375, 60.0)) +
+        remove('VBAT_FUSED', 'F.Cu', (114.0, 60.0), (116.045, 57.955)) +
+        remove('VBAT_FUSED', 'F.Cu', (116.045, 57.955), (121.0925, 57.955)) +
+        seg('VBAT_RAW', 'F.Cu', 0.25, (126.0, 65.0), (123.1375, 62.1375), (123.1375, 60.0)) +
+        seg('VBAT_FUSED', 'F.Cu', 0.25, (114.0, 60.0), (118.8625, 60.0))),
 }
+
+# Board review K-07: legend for probing and power-up. The test points carried only TP1-TP6
+# and SW1 (a jumper) only its reference. Each text sits left of its part, over tented copper.
+SILK_LABELS = [
+    ('GND', (134.4, 122.0)), ('ADS_CLK', (134.4, 126.0)), ('DRDY1', (134.4, 130.0)),
+    ('DRDY2', (134.4, 134.0)), ('AVDD 5V', (134.4, 138.0)), ('DVDD 3V3', (134.4, 142.0)),
+    ('PWR JUMPER', (102.3, 61.3)),
+]
 
 
 def json_routes():
@@ -186,6 +277,44 @@ def json_routes():
                     items += seg(r['net'], it[1], r['width'], (it[2], it[3]), (it[4], it[5]))
             out[name] = items
     return out
+
+
+# Board review K-05: R141 was placed mirrored (BUF_ADS_CS2_N on the pad facing the ADC, the
+# ADC-side net on the pad facing U7), so the buffer net looped over the part and the
+# ADS_CS2_N via sat in the R141.2 pad (R2-02 exception). Turned 180 degrees, the buffer net
+# runs 3.4 mm straight to U7.13 and ADS_CS2_N is re-routed from the left pad to U6 with four
+# vias instead of six, none in a pad. The removals are the old copper of both nets from R141
+# to the existing ADS_CS2_N stub at U6; the new copper is maze_a06.py's k_r141_buf (0.05 mm
+# grid, the only F.Cu channel between C48 and U7) and k_r141_ads in handroutes-a06.json.
+R141_RIP = [
+    ('BUF_ADS_CS2_N', 'F.Cu', (114.0923, 117.2952), (115.4141, 117.2952)),
+    ('BUF_ADS_CS2_N', 'F.Cu', (116.4435, 120.3), (117.1375, 120.3)),
+    ('BUF_ADS_CS2_N', 'F.Cu', (113.0875, 118.3), (114.0923, 117.2952)),
+    ('BUF_ADS_CS2_N', 'F.Cu', (115.4141, 117.2952), (116.0628, 117.9439)),
+    ('BUF_ADS_CS2_N', 'F.Cu', (116.0628, 119.9193), (116.4435, 120.3)),
+    ('BUF_ADS_CS2_N', 'F.Cu', (116.0628, 117.9439), (116.0628, 119.9193)),
+    ('ADS_CS2_N', 'F.Cu', (114.9125, 118.3), (115.2625, 118.65)), ('ADS_CS2_N', (115.2625, 118.65)),
+    ('ADS_CS2_N', 'B.Cu', (115.2625, 118.65), (115.2625, 130.05)), ('ADS_CS2_N', (115.2625, 130.05)),
+    ('ADS_CS2_N', 'F.Cu', (115.2625, 130.05), (115.2625, 132.8)), ('ADS_CS2_N', (115.2625, 132.8)),
+    ('ADS_CS2_N', 'B.Cu', (115.2625, 132.8), (115.2625, 136.95)), ('ADS_CS2_N', (115.2625, 136.95)),
+    ('ADS_CS2_N', 'F.Cu', (115.2625, 136.95), (112.6625, 139.55)), ('ADS_CS2_N', (112.6625, 139.55)),
+    ('ADS_CS2_N', 'B.Cu', (112.6625, 139.55), (112.6625, 154.9)),
+    ('ADS_CS2_N', 'B.Cu', (112.6625, 154.9), (107.7125, 159.85)),
+    ('ADS_CS2_N', 'B.Cu', (107.7125, 159.85), (107.7125, 162.1)),
+    ('ADS_CS2_N', 'B.Cu', (107.7125, 162.1), (107.4125, 162.4)), ('ADS_CS2_N', (107.4125, 162.4)),
+    ('ADS_CS2_N', 'F.Cu', (107.4125, 162.4), (107.6625, 162.65)),
+]
+
+
+def r141_flip():
+    js = json_routes()
+    items = rotate('R141', 180)
+    for r in R141_RIP:
+        items += remove_via(*r) if len(r) == 2 else remove(*r)
+    return items + js['k_r141_buf'] + js['k_r141_ads']
+
+
+ROUTES['r141_flip'] = r141_flip()
 
 
 # B.Cu GND pour under the In2 run of BIASINV_U6 (architecture C3, review b F-05): at least
@@ -240,6 +369,15 @@ GRAVE = []  # removed items stay referenced: freeing their SWIG wrappers corrupt
 def add_items(b, items):
     pool = list(b.GetTracks())  # snapshot once; KiCad 10 SWIG breaks GetTracks() after removals
     for item in items:
+        if item[0] == 'ROT':
+            fp = b.FindFootprintByReference(item[1])
+            if fp is None:
+                raise SystemExit(f'No footprint {item[1]}')
+            texts = [(t, t.GetPosition(), t.GetTextAngle()) for t in (fp.Reference(), fp.Value())]
+            fp.Rotate(fp.GetPosition(), k.EDA_ANGLE(float(item[2]), k.DEGREES_T))
+            for t, at, angle in texts:
+                t.SetPosition(at); t.SetTextAngle(angle)
+            continue
         net = b.FindNet(item[1])
         if net is None:
             raise SystemExit(f'Unknown net {item[1]}')
@@ -301,9 +439,160 @@ def guarded_write(edit, label):
         print(f'{label}: DRC {before} -> {after}; backup {backup.name}')
 
 
+def contained_pieces(b):
+    """Tracks lying wholly inside another track of the same net, layer and width or wider
+    (collinear, both ends on it), plus zero-length tracks. Removing them changes no copper
+    outline and no connection: every end they had lies inside the covering track."""
+    tracks = [t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK']
+    out = []
+    for t in tracks:
+        a, e = t.GetStart(), t.GetEnd()
+        if a == e:
+            out.append(t)
+            continue
+        for c in tracks:
+            if c is t or c in out or c.GetNetCode() != t.GetNetCode() or c.GetLayer() != t.GetLayer() \
+                    or c.GetWidth() < t.GetWidth():
+                continue
+            p, q = c.GetStart(), c.GetEnd()
+            dx, dy = q.x - p.x, q.y - p.y
+            L2 = dx * dx + dy * dy
+            if L2 == 0:
+                continue
+
+            def on(v):
+                cross = (v.x - p.x) * dy - (v.y - p.y) * dx
+                if abs(cross) > 1000 * L2 ** 0.5:  # farther than 1 um from the line
+                    return False
+                s = ((v.x - p.x) * dx + (v.y - p.y) * dy) / L2
+                return -1e-6 <= s <= 1 + 1e-6
+            if on(a) and on(e):
+                out.append(t)
+                break
+    return out
+
+
+# Board review K-08: 154 of 193 footprints carried their reference only on F.Fab (the A0.5
+# style), so the bare board showed no designator for any resistor, capacitor or clamp.
+# silk-refs adds a '${REFERENCE}' text on F.SilkS to each such footprint where one fits
+# cleanly, and leaves the rest to the assembly drawing. A label must keep 0.2 mm from every
+# pad, 0.05 mm from every via ring, stay outside every courtyard (so it stays readable after assembly), keep 0.15 mm from
+# other silkscreen and 0.6 mm inside the board edge. Size 0.8 x 1.0 mm, stroke 0.15 mm
+# (JLCPCB's recorded minimum height, check_jlc_a06.py).
+SILK_REF_SIZE, SILK_REF_STROKE = (0.8, 1.0), 0.15
+
+
+def silk_refs(b):
+    def box(bb, grow=0.0):
+        return (k.ToMM(bb.GetLeft()) - grow, k.ToMM(bb.GetTop()) - grow,
+                k.ToMM(bb.GetRight()) + grow, k.ToMM(bb.GetBottom()) + grow)
+
+    def hit(r, rects):
+        return any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in rects)
+
+    edge = box(b.GetBoardEdgesBoundingBox(), -0.6)
+    pads, silk, yards, todo = [], [], [], []
+    for fp in b.GetFootprints():
+        fp.BuildCourtyardCaches()
+        cy = fp.GetCourtyard(k.F_CrtYd)
+        if cy.OutlineCount():
+            yards.append(box(cy.BBox()))
+        for p in fp.Pads():
+            pads.append(box(p.GetBoundingBox(), 0.2))
+        for g in fp.GraphicalItems():
+            if g.GetLayer() == k.F_SilkS:
+                silk.append(box(g.GetBoundingBox(), 0.15))
+        for t in (fp.Reference(), fp.Value()):
+            if t.GetLayer() == k.F_SilkS and t.IsVisible():
+                silk.append(box(t.GetBoundingBox(), 0.15))
+        if fp.Reference().GetLayer() == k.F_Fab and fp.GetReference()[0] != 'H' and not any(
+                g.GetLayer() == k.F_SilkS and isinstance(g, k.PCB_TEXT) for g in fp.GraphicalItems()):
+            todo.append(fp)
+    for d in b.GetDrawings():
+        if d.GetLayer() == k.F_SilkS:
+            silk.append(box(d.GetBoundingBox(), 0.15))
+    for v in b.GetTracks():  # legibility: no label printed across a tented via
+        if isinstance(v, k.PCB_VIA):
+            pads.append(box(v.GetBoundingBox(), 0.05))
+    placed, skipped = [], []
+    for fp in sorted(todo, key=lambda f: (f.GetPosition().x, f.GetPosition().y)):
+        cy = fp.GetCourtyard(k.F_CrtYd)
+        x0, y0, x1, y1 = box(cy.BBox()) if cy.OutlineCount() else box(fp.GetBoundingBox(False, False))
+        cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
+        t = k.PCB_TEXT(fp)
+        t.SetText(fp.GetReference()); t.SetLayer(k.F_SilkS)
+        t.SetTextSize(k.VECTOR2I(mm(SILK_REF_SIZE[0]), mm(SILK_REF_SIZE[1]))); t.SetTextThickness(mm(SILK_REF_STROKE))
+        t.SetHorizJustify(k.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(k.GR_TEXT_V_ALIGN_CENTER)
+        t.SetKeepUpright(True)
+        found = None
+        for angle in (0.0, 90.0):
+            t.SetTextAngle(k.EDA_ANGLE(angle, k.DEGREES_T)); t.SetPosition(pt((cx, cyy)))
+            w, h = (lambda r: (r[2] - r[0], r[3] - r[1]))(box(t.GetBoundingBox()))
+            g = 0.15
+            sides = [(cx, y0 - g - h / 2, 'x'), (cx, y1 + g + h / 2, 'x'),
+                     (x1 + g + w / 2, cyy, 'y'), (x0 - g - w / 2, cyy, 'y')]
+            for shift in (0.0, 0.5, -0.5, 1.0, -1.0):
+                for sx, sy, axis in sides:
+                    at = (sx + shift, sy) if axis == 'x' else (sx, sy + shift)
+                    r = (at[0] - w / 2, at[1] - h / 2, at[0] + w / 2, at[1] + h / 2)
+                    if r[0] < edge[0] or r[1] < edge[1] or r[2] > edge[2] or r[3] > edge[3]:
+                        continue
+                    if hit(r, pads) or hit(r, silk) or hit(r, yards):
+                        continue
+                    found = (at, angle, r)
+                    break
+                if found:
+                    break
+            if found:
+                break
+        if not found:
+            skipped.append(fp.GetReference())
+            continue
+        at, angle, r = found
+        t.SetText('${REFERENCE}'); t.SetTextAngle(k.EDA_ANGLE(angle, k.DEGREES_T)); t.SetPosition(pt(at))
+        fp.Add(t)
+        silk.append((r[0] - 0.15, r[1] - 0.15, r[2] + 0.15, r[3] + 0.15))
+        placed.append(fp.GetReference())
+    print(f'silk-refs: {len(placed)} placed, {len(skipped)} left to the assembly drawing')
+    print('  placed:', ' '.join(placed))
+    print('  skipped:', ' '.join(skipped))
+    return placed, skipped
+
+
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp', 'silk-min', 'field'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp', 'silk-min',
+                                                'field', 'tidy-overlaps', 'silk-labels', 'silk-refs'):
         raise SystemExit(__doc__)
+    if sys.argv[1] == 'silk-refs':
+        guarded_write(silk_refs, 'silk-refs')
+        return
+    if sys.argv[1] == 'tidy-overlaps':
+        def edit(b):
+            pieces = contained_pieces(b)
+            for t in pieces:
+                print('  remove', t.GetNetname(), b.GetLayerName(t.GetLayer()),
+                      (round(t.GetStart().x / 1e6, 4), round(t.GetStart().y / 1e6, 4)),
+                      (round(t.GetEnd().x / 1e6, 4), round(t.GetEnd().y / 1e6, 4)))
+            for t in pieces:
+                b.Remove(t); GRAVE.append(t)
+            print('removed', len(pieces), 'contained or zero-length track pieces')
+        guarded_write(edit, 'tidy-overlaps')
+        return
+    if sys.argv[1] == 'silk-labels':
+        def edit(b):
+            for d in b.GetDrawings():
+                if isinstance(d, k.PCB_TEXT) and d.GetText() in {t for t, _ in SILK_LABELS} \
+                        and d.GetLayer() == k.F_SilkS:
+                    raise SystemExit(f'Label {d.GetText()} is already on the board')
+            for text, (x, y) in SILK_LABELS:
+                t = k.PCB_TEXT(b)
+                t.SetText(text); t.SetLayer(k.F_SilkS); t.SetPosition(pt((x, y)))
+                t.SetTextSize(k.VECTOR2I(mm(0.9), mm(1.0))); t.SetTextThickness(mm(0.15))  # JLC 1.0 mm
+                t.SetHorizJustify(k.GR_TEXT_H_ALIGN_RIGHT); t.SetVertJustify(k.GR_TEXT_V_ALIGN_CENTER)
+                b.Add(t)
+            print('added', len(SILK_LABELS), 'silkscreen labels')
+        guarded_write(edit, 'silk-labels')
+        return
     if sys.argv[1] == 'dnp':
         if len(sys.argv) != 3:
             raise SystemExit('dnp needs one reference')
@@ -317,17 +606,18 @@ def main():
         guarded_write(edit, 'dnp ' + sys.argv[2])
         return
     if sys.argv[1] == 'field':
-        if len(sys.argv) != 5:
-            raise SystemExit('field needs REF NAME VALUE')
-        ref, name, value = sys.argv[2:5]
+        if len(sys.argv) < 5 or len(sys.argv) % 2 == 0:
+            raise SystemExit('field needs REF NAME VALUE [NAME VALUE ...]')
+        ref, pairs = sys.argv[2], list(zip(sys.argv[3::2], sys.argv[4::2]))
 
-        def edit(b):
+        def edit(b):  # all pairs in one write, so schematic parity is judged on the result
             fp = b.FindFootprintByReference(ref)
-            if fp is None or not fp.HasField(name):
-                raise SystemExit(f'No field {name} on {ref}')
-            print(ref, name, fp.GetFieldText(name), '->', value)
-            fp.SetField(name, value)
-        guarded_write(edit, f'field {ref} {name}')
+            for name, value in pairs:
+                if fp is None or not fp.HasField(name):
+                    raise SystemExit(f'No field {name} on {ref}')
+                print(ref, name, fp.GetFieldText(name), '->', value)
+                fp.SetField(name, value)
+        guarded_write(edit, f'field {ref} ' + ' '.join(n for n, _ in pairs))
         return
     if sys.argv[1] == 'silk-min':
         # Review L-05: raise footprint silkscreen strokes to the legend minimum, in the bundled

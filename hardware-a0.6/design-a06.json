@@ -289,13 +289,13 @@
     {
       "ref": "R32",
       "lib": "Device:R",
-      "value": "10k",
+      "value": "3.3k",
       "nets": {
         "1": "ADS_PWDN_N",
         "2": "GND"
       },
       "fp": "Neuronic:R_0805_2012Metric",
-      "mpn": "RC0805FR-0710KL",
+      "mpn": "RC0805FR-073K3L",
       "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
       "dnp": false,
       "in_bom": true,

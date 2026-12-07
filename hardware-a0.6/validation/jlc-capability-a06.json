@@ -29,7 +29,7 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 1263,
+  "track_count": 1218,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
@@ -37,7 +37,7 @@
     0.25,
     0.3
   ],
-  "via_count": 259,
+  "via_count": 251,
   "via_drill_mm": [
     0.3
   ],
@@ -72,8 +72,8 @@
       "GND / GND"
     ],
     "via-pad": [
-      0.9263,
-      "J3.1 / CONTACT_3"
+      1.7743,
+      "J11.11 / HOST_ADS_PWDN_N"
     ]
   },
   "track_via_to_edge_min_mm": 2.8611,
@@ -88,7 +88,7 @@
     ],
     "via": [
       0.4006,
-      "CONTACT_REF"
+      "ADS_DRDY2_N"
     ]
   },
   "mask_web_min_mm": [
@@ -100,17 +100,17 @@
     [
       1.0,
       0.15,
-      "12CH + REF + BIAS"
+      "${REFERENCE}"
     ],
     [
       1.0,
       0.15,
-      "BENCH ONLY"
+      "${REFERENCE}"
     ],
     [
       1.0,
       0.15,
-      "BIAS"
+      "${REFERENCE}"
     ]
   ]
 }

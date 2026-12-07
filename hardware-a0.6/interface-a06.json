@@ -24,7 +24,7 @@
     {"pin": 7, "net": "HOST_ADS_DRDY1_N", "gpio": 28, "direction": "board to host", "buffer": "U5 B4->A4, R48", "board_default": "host pull-down"},
     {"pin": 8, "net": "HOST_ADS_RESET_N", "gpio": 29, "direction": "host to board", "buffer": "U5 A1->B1, R44", "board_default": "R31 10k low"},
     {"pin": 9, "net": "HOST_ADS_START", "gpio": 30, "direction": "host to board", "buffer": "U5 A2->B2, R45", "board_default": "R33 10k low"},
-    {"pin": 10, "net": "HOST_ADS_PWDN_N", "gpio": 31, "direction": "host to board", "buffer": "U5 A3->B3, R46", "board_default": "R32 10k low; also disables Y1"},
+    {"pin": 10, "net": "HOST_ADS_PWDN_N", "gpio": 31, "direction": "host to board", "buffer": "U5 A3->B3, R46", "board_default": "R32 3.3k low; also disables Y1"},
     {"pin": 11, "net": "HOST_3V3", "gpio": null, "direction": "host to board", "buffer": "VCCA of U4, U5, U7 only", "board_default": "-", "host_pin": "ESP_3V3 header pin (pad number unverified)"},
     {"pin": 12, "net": "IF_EN", "gpio": 32, "direction": "host to board", "buffer": "OE of U4, U5, U7", "board_default": "R49 10k low (GPIO32 has no reset pull)"},
     {"pin": 13, "net": "HOST_ADS_CS2_N", "gpio": 33, "direction": "host to board", "buffer": "U7 A1->B1, R141", "board_default": "R130 10k low (B side); R57 100k high (A side)"},

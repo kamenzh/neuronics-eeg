@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\MSI\.t3\worktrees\neuronics-eeg\a06-dual-ads1299-6\hardware-a0.6\kicad\neuronic_a06.kicad_sch</source>
-    <date>2026-12-07T06:00:23</date>
+    <date>2026-12-07T09:19:09</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.6</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -232,16 +232,16 @@
       </units>
     </comp>
     <comp ref="R32">
-      <value>10k</value>
+      <value>3.3k</value>
       <footprint>Neuronic:R_0805_2012Metric</footprint>
       <fields>
-        <field name="Candidate_MPN">RC0805FR-0710KL</field>
+        <field name="Candidate_MPN">RC0805FR-073K3L</field>
         <field name="Footprint">Neuronic:R_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Candidate_MPN" value="RC0805FR-0710KL"/>
+      <property name="Candidate_MPN" value="RC0805FR-073K3L"/>
       <property name="Sheetname" value="neuronic_a06"/>
       <property name="Sheetfile" value="neuronic_a06.kicad_sch"/>
       <property name="ki_keywords" value="R res resistor"/>

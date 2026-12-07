@@ -970,9 +970,9 @@
    "detail": "('ADS_RESET_N', 'GND') 10k"
   },
   {
-   "check": "R32 10k ADS_PWDN_N-GND",
+   "check": "R32 3.3k ADS_PWDN_N-GND",
    "ok": true,
-   "detail": "('ADS_PWDN_N', 'GND') 10k"
+   "detail": "('ADS_PWDN_N', 'GND') 3.3k"
   },
   {
    "check": "R33 10k ADS_START-GND",
@@ -2232,7 +2232,7 @@
   {
    "check": "R32 catalog match",
    "ok": true,
-   "detail": "10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL vs 10k|Neuronic:R_0805_2012Metric|RC0805FR-0710KL"
+   "detail": "3.3k|Neuronic:R_0805_2012Metric|RC0805FR-073K3L vs 3.3k|Neuronic:R_0805_2012Metric|RC0805FR-073K3L"
   },
   {
    "check": "R33 catalog match",

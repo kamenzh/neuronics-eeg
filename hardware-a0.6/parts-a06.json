@@ -375,7 +375,6 @@
       "references": [
         "R30",
         "R31",
-        "R32",
         "R33",
         "R34",
         "R35",
@@ -398,6 +397,19 @@
       "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0710KL",
       "origin": "changed: R130, R136, R138-R140 and R75 added",
       "review": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+    },
+    {
+      "references": [
+        "R32"
+      ],
+      "mpn": "RC0805FR-073K3L",
+      "manufacturer": "Yageo",
+      "value": "3.3k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "3.3 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-073K3L",
+      "origin": "changed: R32 was RC0805FR-0710KL (board review 2026-12-07, E2-08)",
+      "review": "3.3 kOhm instead of 10 kOhm (electrical review E2-08): with the SiT8008 OE pull-up (87 kOhm typical, no minimum, rev 1.11 p. 2) and both ADS1299 PWDN inputs (+/-10 uA), 10 kOhm left about 0.34-0.52 V against VIL 0.66 V; 3.3 kOhm holds about 0.12-0.19 V. Holds both ADCs in power-down and Y1 off until the host drives PWDN."
     },
     {
       "references": [

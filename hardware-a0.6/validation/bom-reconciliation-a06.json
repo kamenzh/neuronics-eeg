@@ -9,7 +9,7 @@
   "checks": 1138,
   "failures": [],
   "fitted_positions": 181,
-  "distinct_fitted_mpns": 34,
+  "distinct_fitted_mpns": 35,
   "dnp": [
     "C15",
     "R72"
@@ -41,10 +41,11 @@
     "C1210C226K3RACTU": 4,
     "MF-MSMF014-2": 1,
     "RC0805FR-07100KL": 5,
-    "RC0805FR-0710KL": 16,
+    "RC0805FR-0710KL": 15,
     "RC0805FR-071KL": 6,
     "RC0805FR-071ML": 1,
     "RC0805FR-0733RL": 11,
+    "RC0805FR-073K3L": 1,
     "RC0805FR-0747KL": 2,
     "RC0805FR-07499KL": 2,
     "RC0805FR-07499RL": 3,

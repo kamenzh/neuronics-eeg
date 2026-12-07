@@ -104,7 +104,7 @@ def main():
     # 4. Defaults and two-terminal parts (architecture B2, B3, B6, E, D3)
     two = {
         'R30': ('ADS_CS1_N', 'GND', '10k'), 'R130': ('ADS_CS2_N', 'GND', '10k'), 'R31': ('ADS_RESET_N', 'GND', '10k'),
-        'R32': ('ADS_PWDN_N', 'GND', '10k'), 'R33': ('ADS_START', 'GND', '10k'), 'R34': ('SPI_SCLK', 'GND', '10k'),
+        'R32': ('ADS_PWDN_N', 'GND', '3.3k'), 'R33': ('ADS_START', 'GND', '10k'), 'R34': ('SPI_SCLK', 'GND', '10k'),
         'R35': ('SPI_MOSI', 'GND', '10k'), 'R49': ('IF_EN', 'GND', '10k'), 'R36': ('CLKSEL_U1', 'GND', '10k'),
         'R136': ('CLKSEL_U6', 'GND', '10k'), 'R72': ('CLKSEL_U1', 'DVDD_3V3', '10k DNP'),
         'R56': ('HOST_ADS_CS1_N', 'HOST_3V3', '100k'), 'R57': ('HOST_ADS_CS2_N', 'HOST_3V3', '100k'),

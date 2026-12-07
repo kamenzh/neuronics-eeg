@@ -6,7 +6,7 @@
     {
       "name": "Tracks and vias exist",
       "passed": true,
-      "detail": "1263 tracks, 259 vias"
+      "detail": "1218 tracks, 251 vias"
     },
     {
       "name": "In1.Cu carries no tracks",
@@ -46,16 +46,16 @@
     {
       "name": "No via drill inside an SMD pad's solder-mask opening, except the listed exceptions (review R-01)",
       "passed": true,
-      "detail": "259 vias scanned; accepted exceptions: R141.2 ADS_CS2_N (115.2625, 118.65): ADS_CS2_N router via in the ADS-side pad of an 0805 series resistor; the pad is enclosed on F.Cu by BUF_ADS_CS2_N (which wraps it) and C48.2 (GND), and the via must clear the In2 SPI_MISO run, so \"maze_a06.py twin --move --max-r 4\" finds no position; via filled with solder before placement and joint inspected and measured through the part (bench plan steps 0.5, 1.1 and 1.11); R41.2 SPI_SCLK (114.9559, 87.9811): SPI_SCLK router via in the ADS-side pad of an 0805 series resistor; the pad is enclosed on F.Cu by R41.1, BUF_SPI_MOSI, C45.2 (GND) and R42.2 (SPI_MOSI), and the via must clear the In2 SPI_MISO run, so \"maze_a06.py twin --move --max-r 4\" finds no position; via filled with solder before placement and joint inspected and measured through the part (bench plan steps 0.5, 1.1 and 1.11)"
+      "detail": "251 vias scanned; accepted exceptions: none"
     },
     {
       "name": "BIASINV_U6 routed; any In2 length has B.Cu GND below it",
       "passed": true,
-      "detail": "layers {'F.Cu': 7.082073826174524, 'In2.Cu': 83.696}, B.Cu cover of In2 length 0.96996996996997"
+      "detail": "layers {'F.Cu': 7.081573826174524, 'In2.Cu': 83.696}, B.Cu cover of In2 length 0.96996996996997"
     }
   ],
-  "tracks": 1263,
-  "vias": 259,
+  "tracks": 1218,
+  "vias": 251,
   "zones": [
     {
       "net": "GND",
@@ -67,18 +67,18 @@
       "net": "GND",
       "layer": "In1.Cu",
       "filled": true,
-      "filled_area_mm2": 9670.9
+      "filled_area_mm2": 9675.8
     },
     {
       "net": "GND",
       "layer": "In2.Cu",
       "filled": true,
-      "filled_area_mm2": 9251.5
+      "filled_area_mm2": 9256.1
     }
   ],
   "tracks_mm_by_layer": {
-    "F.Cu": 2159.3,
-    "B.Cu": 516.0,
+    "F.Cu": 2133.5,
+    "B.Cu": 498.0,
     "In2.Cu": 632.6
   },
   "ref_match_estimate": {
@@ -119,7 +119,7 @@
     },
     "ADS_CS1_N": {
       "length_mm": {
-        "F.Cu": 8.95,
+        "F.Cu": 8.86,
         "In2.Cu": 10.6
       },
       "vias": 2,
@@ -130,13 +130,13 @@
     },
     "ADS_CS2_N": {
       "length_mm": {
-        "F.Cu": 11.46,
-        "B.Cu": 40.57
+        "F.Cu": 6.87,
+        "B.Cu": 48.07
       },
-      "vias": 6,
+      "vias": 4,
       "x_range_mm": [
         105.66,
-        115.26
+        113.09
       ]
     },
     "ADS_DOUT1": {
@@ -195,7 +195,7 @@
     },
     "ADS_RESET_N": {
       "length_mm": {
-        "F.Cu": 11.21,
+        "F.Cu": 10.6,
         "B.Cu": 11.66,
         "In2.Cu": 70.38
       },
@@ -220,7 +220,7 @@
     "AVDD_5V": {
       "length_mm": {
         "F.Cu": 288.27,
-        "B.Cu": 86.23,
+        "B.Cu": 85.43,
         "In2.Cu": 19.1
       },
       "vias": 16,
@@ -252,23 +252,23 @@
     },
     "BIASOUT": {
       "length_mm": {
-        "F.Cu": 38.72,
+        "F.Cu": 37.42,
         "B.Cu": 5.01
       },
       "vias": 2,
       "x_range_mm": [
-        74.09,
+        75.91,
         96.75
       ]
     },
     "BIAS_LIMIT_MID": {
       "length_mm": {
-        "F.Cu": 6.68
+        "F.Cu": 2.17
       },
       "vias": 0,
       "x_range_mm": [
-        70.09,
-        75.91
+        71.91,
+        74.09
       ]
     },
     "BUF_ADS_CS1_N": {
@@ -283,17 +283,17 @@
     },
     "BUF_ADS_CS2_N": {
       "length_mm": {
-        "F.Cu": 6.87
+        "F.Cu": 3.35
       },
       "vias": 0,
       "x_range_mm": [
-        113.09,
+        114.91,
         117.14
       ]
     },
     "BUF_ADS_PWDN_N": {
       "length_mm": {
-        "F.Cu": 2.05,
+        "F.Cu": 2.0,
         "B.Cu": 7.97
       },
       "vias": 2,
@@ -354,7 +354,7 @@
     },
     "BUF_SPI_MOSI": {
       "length_mm": {
-        "F.Cu": 8.64
+        "F.Cu": 8.41
       },
       "vias": 0,
       "x_range_mm": [
@@ -365,7 +365,7 @@
     "BUF_SPI_SCLK": {
       "length_mm": {
         "F.Cu": 4.45,
-        "B.Cu": 3.64
+        "B.Cu": 2.24
       },
       "vias": 2,
       "x_range_mm": [
@@ -387,7 +387,7 @@
     },
     "CLKSEL_U6": {
       "length_mm": {
-        "F.Cu": 2.39,
+        "F.Cu": 2.37,
         "B.Cu": 4.44
       },
       "vias": 2,
@@ -418,10 +418,9 @@
     },
     "CONTACT_11": {
       "length_mm": {
-        "F.Cu": 1.88,
-        "B.Cu": 2.23
+        "F.Cu": 3.06
       },
-      "vias": 1,
+      "vias": 0,
       "x_range_mm": [
         67.03,
         70.09
@@ -429,10 +428,9 @@
     },
     "CONTACT_12": {
       "length_mm": {
-        "F.Cu": 2.45,
-        "B.Cu": 2.89
+        "F.Cu": 3.06
       },
-      "vias": 1,
+      "vias": 0,
       "x_range_mm": [
         67.03,
         70.09
@@ -450,10 +448,9 @@
     },
     "CONTACT_3": {
       "length_mm": {
-        "F.Cu": 1.88,
-        "B.Cu": 2.23
+        "F.Cu": 3.06
       },
-      "vias": 1,
+      "vias": 0,
       "x_range_mm": [
         67.03,
         70.09
@@ -501,10 +498,9 @@
     },
     "CONTACT_8": {
       "length_mm": {
-        "F.Cu": 1.88,
-        "B.Cu": 2.24
+        "F.Cu": 3.06
       },
-      "vias": 1,
+      "vias": 0,
       "x_range_mm": [
         67.03,
         70.09
@@ -512,39 +508,37 @@
     },
     "CONTACT_9": {
       "length_mm": {
-        "F.Cu": 5.99,
-        "B.Cu": 9.05
-      },
-      "vias": 1,
-      "x_range_mm": [
-        67.03,
-        75.45
-      ]
-    },
-    "CONTACT_BIAS": {
-      "length_mm": {
-        "F.Cu": 5.75
+        "F.Cu": 3.06
       },
       "vias": 0,
       "x_range_mm": [
         67.03,
-        71.91
+        70.09
+      ]
+    },
+    "CONTACT_BIAS": {
+      "length_mm": {
+        "F.Cu": 3.06
+      },
+      "vias": 0,
+      "x_range_mm": [
+        67.03,
+        70.09
       ]
     },
     "CONTACT_REF": {
       "length_mm": {
-        "F.Cu": 3.2,
-        "B.Cu": 6.26
+        "F.Cu": 3.06
       },
-      "vias": 1,
+      "vias": 0,
       "x_range_mm": [
         67.03,
-        72.75
+        70.09
       ]
     },
     "DVDD_3V3": {
       "length_mm": {
-        "F.Cu": 196.09,
+        "F.Cu": 195.95,
         "In2.Cu": 5.75
       },
       "vias": 2,
@@ -763,7 +757,7 @@
     },
     "GPIO4_PD_U6": {
       "length_mm": {
-        "F.Cu": 34.85
+        "F.Cu": 34.83
       },
       "vias": 0,
       "x_range_mm": [
@@ -773,7 +767,7 @@
     },
     "HOST_3V3": {
       "length_mm": {
-        "F.Cu": 62.33
+        "F.Cu": 62.22
       },
       "vias": 0,
       "x_range_mm": [
@@ -1094,7 +1088,7 @@
     },
     "SPI_MISO": {
       "length_mm": {
-        "F.Cu": 8.47,
+        "F.Cu": 8.33,
         "B.Cu": 0.87,
         "In2.Cu": 80.25
       },
@@ -1118,8 +1112,8 @@
     },
     "SPI_SCLK": {
       "length_mm": {
-        "F.Cu": 10.86,
-        "B.Cu": 10.23,
+        "F.Cu": 11.06,
+        "B.Cu": 11.83,
         "In2.Cu": 69.65
       },
       "vias": 6,
@@ -1150,21 +1144,21 @@
     },
     "VBAT_FUSED": {
       "length_mm": {
-        "F.Cu": 10.83
+        "F.Cu": 4.86
       },
       "vias": 0,
       "x_range_mm": [
         114.0,
-        123.14
+        118.86
       ]
     },
     "VBAT_RAW": {
       "length_mm": {
-        "F.Cu": 9.21
+        "F.Cu": 6.19
       },
       "vias": 0,
       "x_range_mm": [
-        118.86,
+        123.14,
         126.0
       ]
     },

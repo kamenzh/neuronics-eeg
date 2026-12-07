@@ -121,7 +121,7 @@ R21,499k,Neuronic:R_0805_2012Metric,RC0805FR-07499KL,no,yes,Bias output series r
 R22,499k,Neuronic:R_0805_2012Metric,RC0805FR-07499KL,no,yes,Bias output series resistors.
 R30,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
 R31,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
-R32,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R32,3.3k,Neuronic:R_0805_2012Metric,RC0805FR-073K3L,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
 R33,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
 R34,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
 R35,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."

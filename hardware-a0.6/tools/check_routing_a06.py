@@ -49,17 +49,9 @@ ACCEPTED_DEVIATIONS = {
 }
 BLEEDS = ('R50', 'R52', 'R53')
 # Vias whose drill may stay inside an SMD pad's mask opening (review R-01): pad, via
-# position (mm) and the reason. Anything else found by the check fails it.
-VIA_IN_PAD_EXCEPTIONS = {
-    'R41.2': ((114.9559, 87.9811), 'SPI_SCLK router via in the ADS-side pad of an 0805 series '
-              'resistor; the pad is enclosed on F.Cu by R41.1, BUF_SPI_MOSI, C45.2 (GND) and R42.2 (SPI_MOSI), and '
-              'the via must clear the In2 SPI_MISO run, so "maze_a06.py twin --move --max-r 4" finds no '
-              'position; via filled with solder before placement and joint inspected and measured through the part (bench plan steps 0.5, 1.1 and 1.11)'),
-    'R141.2': ((115.2625, 118.65), 'ADS_CS2_N router via in the ADS-side pad of an 0805 series '
-               'resistor; the pad is enclosed on F.Cu by BUF_ADS_CS2_N (which wraps it) and C48.2 (GND), '
-               'and the via must clear the In2 SPI_MISO run, so "maze_a06.py twin --move --max-r 4" finds '
-               'no position; via filled with solder before placement and joint inspected and measured through the part (bench plan steps 0.5, 1.1 and 1.11)'),
-}
+# position (mm) and the reason. Anything else found by the check fails it. The two former
+# exceptions (R41.2 SPI_SCLK, R141.2 ADS_CS2_N) were removed by board review K-04/K-05.
+VIA_IN_PAD_EXCEPTIONS = {}
 
 
 def seg_dist(p, a, c):
