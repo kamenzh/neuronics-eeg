@@ -189,62 +189,6 @@
    "ratio": 0.588
   },
   {
-   "text": "J12",
-   "owner": "J12",
-   "own_mm": 2.55,
-   "nearest_other": "F1",
-   "other_mm": 8.05,
-   "ratio": 0.317
-  },
-  {
-   "text": "U7",
-   "owner": "U7",
-   "own_mm": 1.85,
-   "nearest_other": "R142",
-   "other_mm": 5.31,
-   "ratio": 0.348
-  },
-  {
-   "text": "J2",
-   "owner": "J2",
-   "own_mm": 0.31,
-   "nearest_other": "J3",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
-   "text": "F1",
-   "owner": "F1",
-   "own_mm": 0.95,
-   "nearest_other": "D10",
-   "other_mm": 5.53,
-   "ratio": 0.172
-  },
-  {
-   "text": "J18",
-   "owner": "J18",
-   "own_mm": 2.21,
-   "nearest_other": "R71",
-   "other_mm": 6.6,
-   "ratio": 0.335
-  },
-  {
-   "text": "J6",
-   "owner": "J6",
-   "own_mm": 0.31,
-   "nearest_other": "J10",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
-   "text": "J1",
-   "owner": "J1",
-   "own_mm": 0.31,
-   "nearest_other": "J2",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
    "text": "J5",
    "owner": "J5",
    "own_mm": 0.31,
@@ -253,12 +197,12 @@
    "ratio": 0.181
   },
   {
-   "text": "U3",
-   "owner": "U3",
-   "own_mm": 1.95,
-   "nearest_other": "C22",
-   "other_mm": 3.84,
-   "ratio": 0.508
+   "text": "R84",
+   "owner": "R84",
+   "own_mm": 0.67,
+   "nearest_other": "R39",
+   "other_mm": 1.83,
+   "ratio": 0.369
   },
   {
    "text": "U8",
@@ -269,62 +213,6 @@
    "ratio": 0.593
   },
   {
-   "text": "J10",
-   "owner": "J10",
-   "own_mm": 0.31,
-   "nearest_other": "R22",
-   "other_mm": 10.21,
-   "ratio": 0.03
-  },
-  {
-   "text": "J3",
-   "owner": "J3",
-   "own_mm": 0.31,
-   "nearest_other": "J4",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
-   "text": "J4",
-   "owner": "J4",
-   "own_mm": 0.31,
-   "nearest_other": "J5",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
-   "text": "J9",
-   "owner": "J9",
-   "own_mm": 0.31,
-   "nearest_other": "J1",
-   "other_mm": 1.71,
-   "ratio": 0.181
-  },
-  {
-   "text": "R81",
-   "owner": "R81",
-   "own_mm": 0.78,
-   "nearest_other": "R80",
-   "other_mm": 2.05,
-   "ratio": 0.378
-  },
-  {
-   "text": "U1",
-   "owner": "U1",
-   "own_mm": 0.0,
-   "nearest_other": "C29",
-   "other_mm": 7.05,
-   "ratio": 0.0
-  },
-  {
-   "text": "U2",
-   "owner": "U2",
-   "own_mm": 1.15,
-   "nearest_other": "C20",
-   "other_mm": 3.28,
-   "ratio": 0.351
-  },
-  {
    "text": "R82",
    "owner": "R82",
    "own_mm": 0.78,
@@ -333,26 +221,50 @@
    "ratio": 0.378
   },
   {
-   "text": "Y1",
-   "owner": "Y1",
-   "own_mm": 1.5,
-   "nearest_other": "C47",
-   "other_mm": 2.85,
-   "ratio": 0.526
+   "text": "J1",
+   "owner": "J1",
+   "own_mm": 0.31,
+   "nearest_other": "J2",
+   "other_mm": 1.71,
+   "ratio": 0.181
+  },
+  {
+   "text": "J2",
+   "owner": "J2",
+   "own_mm": 0.31,
+   "nearest_other": "J3",
+   "other_mm": 1.71,
+   "ratio": 0.181
+  },
+  {
+   "text": "J10",
+   "owner": "J10",
+   "own_mm": 0.31,
+   "nearest_other": "R22",
+   "other_mm": 10.21,
+   "ratio": 0.03
+  },
+  {
+   "text": "J6",
+   "owner": "J6",
+   "own_mm": 0.31,
+   "nearest_other": "J10",
+   "other_mm": 1.71,
+   "ratio": 0.181
+  },
+  {
+   "text": "J18",
+   "owner": "J18",
+   "own_mm": 2.21,
+   "nearest_other": "R71",
+   "other_mm": 6.6,
+   "ratio": 0.335
   },
   {
    "text": "U5",
    "owner": "U5",
    "own_mm": 1.65,
    "nearest_other": "R46",
-   "other_mm": 4.81,
-   "ratio": 0.343
-  },
-  {
-   "text": "U4",
-   "owner": "U4",
-   "own_mm": 1.65,
-   "nearest_other": "D19",
    "other_mm": 4.81,
    "ratio": 0.343
   },
@@ -365,12 +277,20 @@
    "ratio": 0.441
   },
   {
-   "text": "R83",
-   "owner": "R83",
-   "own_mm": 0.67,
-   "nearest_other": "R39",
-   "other_mm": 1.83,
-   "ratio": 0.369
+   "text": "R81",
+   "owner": "R81",
+   "own_mm": 0.78,
+   "nearest_other": "R80",
+   "other_mm": 2.05,
+   "ratio": 0.378
+  },
+  {
+   "text": "Y1",
+   "owner": "Y1",
+   "own_mm": 1.5,
+   "nearest_other": "C47",
+   "other_mm": 2.85,
+   "ratio": 0.526
   },
   {
    "text": "J19",
@@ -381,12 +301,12 @@
    "ratio": 0.385
   },
   {
-   "text": "R84",
-   "owner": "R84",
-   "own_mm": 0.67,
-   "nearest_other": "R39",
-   "other_mm": 1.83,
-   "ratio": 0.369
+   "text": "J3",
+   "owner": "J3",
+   "own_mm": 0.31,
+   "nearest_other": "J4",
+   "other_mm": 1.71,
+   "ratio": 0.181
   },
   {
    "text": "R80",
@@ -397,12 +317,92 @@
    "ratio": 0.378
   },
   {
+   "text": "R83",
+   "owner": "R83",
+   "own_mm": 0.67,
+   "nearest_other": "R39",
+   "other_mm": 1.83,
+   "ratio": 0.369
+  },
+  {
+   "text": "F1",
+   "owner": "F1",
+   "own_mm": 0.95,
+   "nearest_other": "D10",
+   "other_mm": 5.53,
+   "ratio": 0.172
+  },
+  {
+   "text": "U3",
+   "owner": "U3",
+   "own_mm": 1.95,
+   "nearest_other": "C22",
+   "other_mm": 3.84,
+   "ratio": 0.508
+  },
+  {
+   "text": "J4",
+   "owner": "J4",
+   "own_mm": 0.31,
+   "nearest_other": "J5",
+   "other_mm": 1.71,
+   "ratio": 0.181
+  },
+  {
    "text": "D10",
    "owner": "D10",
    "own_mm": 1.6,
    "nearest_other": "F1",
    "other_mm": 5.85,
    "ratio": 0.273
+  },
+  {
+   "text": "U2",
+   "owner": "U2",
+   "own_mm": 1.15,
+   "nearest_other": "C20",
+   "other_mm": 3.28,
+   "ratio": 0.351
+  },
+  {
+   "text": "U1",
+   "owner": "U1",
+   "own_mm": 0.0,
+   "nearest_other": "C29",
+   "other_mm": 7.05,
+   "ratio": 0.0
+  },
+  {
+   "text": "U7",
+   "owner": "U7",
+   "own_mm": 1.85,
+   "nearest_other": "R142",
+   "other_mm": 5.31,
+   "ratio": 0.348
+  },
+  {
+   "text": "J12",
+   "owner": "J12",
+   "own_mm": 2.55,
+   "nearest_other": "F1",
+   "other_mm": 8.05,
+   "ratio": 0.317
+  },
+  {
+   "text": "U4",
+   "owner": "U4",
+   "own_mm": 1.65,
+   "nearest_other": "D19",
+   "other_mm": 4.81,
+   "ratio": 0.343
+  },
+  {
+   "text": "J9",
+   "owner": "J9",
+   "own_mm": 0.31,
+   "nearest_other": "J1",
+   "other_mm": 1.71,
+   "ratio": 0.181
   }
  ],
  "results": [
@@ -619,122 +619,7 @@
   {
    "group": "6 association",
    "ok": true,
-   "detail": "\"J12\" -> J12: own 2.55 mm, nearest other F1 8.05 mm, ratio 0.32 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U7\" -> U7: own 1.85 mm, nearest other R142 5.31 mm, ratio 0.35 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J2\" -> J2: own 0.31 mm, nearest other J3 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"F1\" -> F1: own 0.95 mm, nearest other D10 5.53 mm, ratio 0.17 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J18\" -> J18: own 2.21 mm, nearest other R71 6.60 mm, ratio 0.33 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J6\" -> J6: own 0.31 mm, nearest other J10 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J1\" -> J1: own 0.31 mm, nearest other J2 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
    "detail": "\"J5\" -> J5: own 0.31 mm, nearest other J6 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U3\" -> U3: own 1.95 mm, nearest other C22 3.84 mm, ratio 0.51 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U8\" -> U8: own 1.65 mm, nearest other C71 2.78 mm, ratio 0.59 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J10\" -> J10: own 0.31 mm, nearest other R22 10.21 mm, ratio 0.03 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J3\" -> J3: own 0.31 mm, nearest other J4 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J4\" -> J4: own 0.31 mm, nearest other J5 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J9\" -> J9: own 0.31 mm, nearest other J1 1.71 mm, ratio 0.18 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"R81\" -> R81: own 0.78 mm, nearest other R80 2.05 mm, ratio 0.38 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U1\" -> U1: own 0.00 mm, nearest other C29 7.05 mm, ratio 0.00 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U2\" -> U2: own 1.15 mm, nearest other C20 3.28 mm, ratio 0.35 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"R82\" -> R82: own 0.78 mm, nearest other R86 2.05 mm, ratio 0.38 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"Y1\" -> Y1: own 1.50 mm, nearest other C47 2.85 mm, ratio 0.53 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U5\" -> U5: own 1.65 mm, nearest other R46 4.81 mm, ratio 0.34 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"U4\" -> U4: own 1.65 mm, nearest other D19 4.81 mm, ratio 0.34 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"SW1\" -> SW1: own 1.75 mm, nearest other R95 3.97 mm, ratio 0.44 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"R83\" -> R83: own 0.67 mm, nearest other R39 1.83 mm, ratio 0.37 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"J19\" -> J19: own 1.96 mm, nearest other D1 5.08 mm, ratio 0.38 (limit 0.6)"
   },
   {
    "group": "6 association",
@@ -744,12 +629,127 @@
   {
    "group": "6 association",
    "ok": true,
+   "detail": "\"U8\" -> U8: own 1.65 mm, nearest other C71 2.78 mm, ratio 0.59 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"R82\" -> R82: own 0.78 mm, nearest other R86 2.05 mm, ratio 0.38 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J1\" -> J1: own 0.31 mm, nearest other J2 1.71 mm, ratio 0.18 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J2\" -> J2: own 0.31 mm, nearest other J3 1.71 mm, ratio 0.18 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J10\" -> J10: own 0.31 mm, nearest other R22 10.21 mm, ratio 0.03 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J6\" -> J6: own 0.31 mm, nearest other J10 1.71 mm, ratio 0.18 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J18\" -> J18: own 2.21 mm, nearest other R71 6.60 mm, ratio 0.33 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U5\" -> U5: own 1.65 mm, nearest other R46 4.81 mm, ratio 0.34 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"SW1\" -> SW1: own 1.75 mm, nearest other R95 3.97 mm, ratio 0.44 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"R81\" -> R81: own 0.78 mm, nearest other R80 2.05 mm, ratio 0.38 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"Y1\" -> Y1: own 1.50 mm, nearest other C47 2.85 mm, ratio 0.53 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J19\" -> J19: own 1.96 mm, nearest other D1 5.08 mm, ratio 0.38 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J3\" -> J3: own 0.31 mm, nearest other J4 1.71 mm, ratio 0.18 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
    "detail": "\"R80\" -> R80: own 0.78 mm, nearest other R81 2.05 mm, ratio 0.38 (limit 0.6)"
   },
   {
    "group": "6 association",
    "ok": true,
+   "detail": "\"R83\" -> R83: own 0.67 mm, nearest other R39 1.83 mm, ratio 0.37 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"F1\" -> F1: own 0.95 mm, nearest other D10 5.53 mm, ratio 0.17 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U3\" -> U3: own 1.95 mm, nearest other C22 3.84 mm, ratio 0.51 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J4\" -> J4: own 0.31 mm, nearest other J5 1.71 mm, ratio 0.18 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
    "detail": "\"D10\" -> D10: own 1.60 mm, nearest other F1 5.85 mm, ratio 0.27 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U2\" -> U2: own 1.15 mm, nearest other C20 3.28 mm, ratio 0.35 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U1\" -> U1: own 0.00 mm, nearest other C29 7.05 mm, ratio 0.00 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U7\" -> U7: own 1.85 mm, nearest other R142 5.31 mm, ratio 0.35 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J12\" -> J12: own 2.55 mm, nearest other F1 8.05 mm, ratio 0.32 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"U4\" -> U4: own 1.65 mm, nearest other D19 4.81 mm, ratio 0.34 (limit 0.6)"
+  },
+  {
+   "group": "6 association",
+   "ok": true,
+   "detail": "\"J9\" -> J9: own 0.31 mm, nearest other J1 1.71 mm, ratio 0.18 (limit 0.6)"
   }
  ]
 }

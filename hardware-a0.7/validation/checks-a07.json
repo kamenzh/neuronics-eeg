@@ -1,12 +1,12 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
-  "milestone": "M2",
-  "commit": "837cec85e444004ec1ebba05f40dda1e6e79d947",
-  "working_tree_clean_at_start": true,
+  "milestone": "M3",
+  "commit": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+  "working_tree_clean_at_start": false,
   "kicad": "10.0.7",
-  "utc": "2026-12-07T16:25Z",
+  "utc": "2026-12-07T18:52Z",
   "counts": {
-    "PASS": 10,
+    "PASS": 14,
     "FAIL": 0,
     "UNPROVEN": 0,
     "MISSING": 0
@@ -35,7 +35,7 @@
       "tool": "check_calcs_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutations": [
         "calculator-vbat-divider",
         "calculator-bleed",
@@ -91,10 +91,11 @@
       "tool": "bom_variants_a07.py --check",
       "exit": 0,
       "result": "PASS",
-      "summary": "bom-variants PASS: 4/4 BOM files equal a fresh build from the data; placement files: pending M3 (no board yet)",
+      "summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutations": [
         "bom-stale",
-        "bom-hand-edit"
+        "bom-hand-edit",
+        "bom-placement-stale"
       ]
     },
     {
@@ -120,13 +121,15 @@
       "tool": "check_variants_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutations": [
         "variants-two-cs-links",
         "variants-strap-swap",
         "variants-r72-fitted",
         "variants-bom-hand-edit",
-        "variants-record-10"
+        "variants-record-10",
+        "variants-board-dnp-attribute",
+        "variants-board-variant-field"
       ]
     },
     {
@@ -156,6 +159,67 @@
         "padmap-jst-drill",
         "padmap-sot23-6-mirror",
         "padmap-tps3808-symbol"
+      ]
+    },
+    {
+      "id": "C22-placement",
+      "description": "placement: outline <= 100 x 100, holes (C-06), jack order and pitch, top side only, courtyards, source resistors <= 3 mm (check 22), R54, REF node, clusters, J19, bench test points, DRC",
+      "from": "M3",
+      "tool": "check_placement_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
+      "mutations": [
+        "placement-source-r-far",
+        "placement-hole-symmetric",
+        "placement-jacks-swapped",
+        "placement-bottom-side",
+        "placement-courtyard-overlap"
+      ]
+    },
+    {
+      "id": "C5+C6+C11-silk",
+      "description": "silkscreen legends and slot table (5), reference association (6), strokes >= 0.15 mm and text >= 1.0 mm (11)",
+      "from": "M3",
+      "tool": "check_silk_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
+      "mutations": [
+        "silk-legend-missing",
+        "silk-slot-table-wrong",
+        "silk-reference-ambiguous",
+        "silk-small-text"
+      ]
+    },
+    {
+      "id": "C17+C18-mech",
+      "description": "keying: rotated poses disjoint, offsets blocked by studs, guard lead (17); heights from datasheets per slot pair and within 11.05 mm, ESQ mating (18); standoff keepout, feet, jig",
+      "from": "M3",
+      "tool": "check_mech_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
+      "mutations": [
+        "mech-height-missing",
+        "mech-jack-taller",
+        "mech-standoff-11",
+        "mech-holes-symmetric",
+        "mech-part-at-standoff",
+        "mech-clip-on-expansion",
+        "mech-tall-part-under-lead"
+      ]
+    },
+    {
+      "id": "C10-assembly",
+      "description": "assembly drawing per slot at a printed scale; every reference, jack and connector labelled (M3 draft)",
+      "from": "M3",
+      "tool": "assembly_drawing_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
+      "mutations": [
+        "assembly-page-cuts-jacks"
       ]
     }
   ]

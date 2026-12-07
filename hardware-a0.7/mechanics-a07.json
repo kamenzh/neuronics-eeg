@@ -44,7 +44,7 @@
   "ESQ-106-13-G-D": {"h": 11.30, "below": 7.86, "esq": true, "source": "[DS] Samtec print rev CN, as ESQ-112"},
   "RT0805BRD07100KL": {"h": 0.60, "below": 0, "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"},
   "RT0805BRD0710KL": {"h": 0.60, "below": 0, "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"},
-  "RT0805BRD07121KL": {"h": 0.60, "below": 0, "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"},
+  "RT0805BRD07127KL": {"h": 0.60, "below": 0, "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"},
   "RC0805FR-071ML": {"h": 0.60, "below": 0, "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet could not be downloaded (Yageo and Mouser return HTML)"},
   "RC0805FR-07499KL": {"h": 0.60, "below": 0, "source": "[assume] as RC0805FR-071ML"},
   "RC0805FR-072K7L": {"h": 0.60, "below": 0, "source": "[assume] as RC0805FR-071ML"},

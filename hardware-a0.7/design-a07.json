@@ -447,7 +447,7 @@
   },
   {
    "sheet": "stack",
-   "text": "Base only: U10 TPS3808G33 on DVDD and U12 TPS3808G01 on VBAT (R99 121k / R100 10k 0.1 %: trip 5.19-5.42 V, C-08); CT open (12-28 ms), MR open.",
+   "text": "Base only: U10 TPS3808G33 on DVDD and U12 TPS3808G01 on VBAT (R99 127k / R100 10k 0.1 %: trip 5.43-5.67 V, C-10); CT open (12-28 ms), MR open.",
    "xy": [
     18,
     262

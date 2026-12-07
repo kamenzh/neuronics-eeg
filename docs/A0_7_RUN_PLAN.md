@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T17:05Z |
+| Heartbeat | 2026-12-07T18:55Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -35,6 +35,11 @@ saved review (b2) verbatim at 15:01Z and was reading, when Kamen interrupted it 
 last turn (15:05Z) says it stopped and made no further edits, and its thread is idle, so no
 other run is working. The lead session holds the M1 disposition work in progress, so it took
 the lock back. Scheduled runs keep following the overlap rule below.
+
+Heartbeat lapse, 2026-12-07: the beat written at the M3 checkpoint (17:05Z) was not renewed until
+18:55Z (110 min) while the M3 mutation run and record edits went on, against the hourly rule. It
+stayed under the 150-minute takeover limit, A0.7 files kept changing, and the lock and the remote
+branch were checked unchanged before the next beat.
 
 ## Baseline and authorization
 
@@ -85,7 +90,7 @@ delegate is recorded here with provider, model and task ID.
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
-| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | in progress: placement 29/29, silk 69/69, mech 31/31, variants 101/101, bom-fresh 7/7 on the unrouted board (94 × 100 mm, DRC clean before routing); mutations, previews, review and record pending (V-07 needs Kamen's calipers) |
+| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | in progress: `run_checks_a07.py --milestone M3` 14/14 PASS on the working tree (placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7); 21 M3 mutations detected; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); preview review and gate pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
@@ -195,27 +200,47 @@ ignored by KiCad's defaults, as on A0.6. `check_erc_a07.py` fails if any other r
   PM-03 misread the dummy tab's width as the signal pin's. The lead session checked Y1's pin 1
   against SiT8008 rev 1.11 p.8 and found it correct.
 
+## M3 record
+
+- **Placement.** 94 × 100 mm (architecture §3.4 gives the reasons), four M3 holes with H1 2.0 mm
+  off the symmetric spot, jacks BIAS, CH6 … CH1, REF at 10 mm pitch, J18 on the digital edge,
+  J19 between U11 and the INxN pins, bench test points on the open right edge. DRC before routing:
+  0 violations, 0 parity errors, 374 unconnected items.
+- **Checks added** (all KiCad Python except the drawing): `check_placement_a07.py`,
+  `check_silk_a07.py` (checks 5, 6, 11), `check_mech_a07.py` (checks 17, 18, standoffs, feet, jig,
+  inputs in `mechanics-a07.json`), `assembly_drawing_a07.py` (check 10 draft: 3 slots × 5 A4
+  pages), the board section of `check_variants_a07.py` and per-slot placement files in
+  `bom_variants_a07.py` (check 9). The runner has M3 entries; `mutations_a07.py` runs KiCad-Python
+  checks through `KIPY` and edits the copy's board with pcbnew for board faults.
+- **Interpretations.** Keying: the prompt's rotation rule holds (44.8 mm); review C-07's
+  unrotated pitch offsets cannot be keyed by any two-row connector, so male-female standoffs
+  block them (C-09, LD-07). Heights: the slot-pair rule uses the 12 mm standoff datum (C-04) and
+  every part except the ESQ also meets the prompt's literal ≤ 11.05 mm.
+- **Found and fixed:** LD-05 (jig blocks the iron → gauge), LD-06 (insertion wording, print
+  tolerances), LD-07 (keying → C-09), LD-08 (R54 margin), LD-09 (check 23's > 0.2 V VBAT
+  margin was not enforced since C-08; R99 → 127 kΩ, C-10). LD-09 means the M1 and M2 gate
+  rows overstated check 23; they are left as written and this note corrects them.
+- **Heights not from a manufacturer drawing:** Yageo RC chips [assume], Würth J11/SW1 [conv]
+  (carried in V-10 with the standoff MPN).
+- **Lead-session preview review** (`validation/previews/`, `validation/assembly-a07-draft.pdf`):
+
+| ID | Sev. | Finding | Disposition |
+| --- | --- | --- | --- |
+| SR-01 | minor | KiCad's library has no 3D model for the jacks, ESQ sockets, J11 and Y1, so the renders show pads only there | accepted: the to-scale stack elevation drawn from the height table is the stack preview the prompt allows; the renders are for legends, layout and the empty bottom side |
+| SR-02 | minor | The base is the top of the stack, so its J18/J19 sockets stand 11.05 mm proud and open, with VBAT on J18 pins 1–2. A dropped tool could short VBAT to GND | accepted, carried to the M7 bench plan: cover the base's open sockets (polyimide tape or a printed cap) before power; F1 limits the fault current |
+| SR-03 | minor | Whole-board assembly pages print at about 2:1, small for the 0805 clusters | accepted for the draft: each slot also has four quadrant pages at about 3.8:1; M5 re-checks check 10 on the routed board |
+
+Observations that needed no change: nothing on the bottom side; every legend readable at 1.0 mm;
+H1 visibly offset; slot table and FIT marks per slot match the variant data.
+
 ## Exact next action
 
-M3, placement, outline and mechanics. Gate M2 passed (checks at `837cec8`).
+M3, placement, outline and mechanics. Placement, checks, mutations, previews, the lead
+review and the record are done (commit after this heartbeat). Next:
 
-Done (checkpoint commit after this heartbeat): `tools/place_a07.py` writes the `pcb` keys and
-the `board` section of `design-a07.json`; `generate_a07.py --board` builds the unrouted board
-(162 footprints, 94 × 100 mm, four M3 holes with H1 2.0 mm off the symmetric pattern). New checks,
-all passing on that board: `check_placement_a07.py` (29/29), `check_silk_a07.py` (69/69, checks 5,
-6 and 11), `check_mech_a07.py` (31/31: height table from `mechanics-a07.json`, slot pairs, ESQ
-mating, keying poses, guard lead, standoff keepout, feet, jig), `check_variants_a07.py` section 9
-(board Variant and DNP attributes, 101/101), `bom_variants_a07.py` per-slot placement files (7/7).
-
-Next:
-
-1. Record: §3.2 keying as checked (rotated poses disjoint; unrotated pitch offsets always land
-   tails in contacts on a two-row grid, so the guard is mechanical); §16 C-09 male-female M3
-   standoffs (studs pass through the board above before any tail reaches a socket); §3.3 height
-   table result and the worst-case figures; §3.4 outline 94 × 100 mm and why; §3.5 jig used
-   as a gauge, not a fixture (LD-05: a board 2.4 mm below blocks the iron); calculator §6 wording
-   ("board +0.16 mm", i.e. thick).
-2. Mutation tests for placement, silk, mech, variants-board and the placement files; runner
-   entries for M3 (KiCad Python).
-3. Previews (top, bottom, three-board stack), reviewed by the lead session and one reviewer
-   (Copilot first). V-07 needs Kamen's calipers; M3 then passes "with V-07 open".
+1. Delegate the read-only M3 preview review to GitHub Copilot (`auto`) at that commit; save it
+   under `docs/reviews/a0.7-m3-<sha>/` and disposition every finding.
+2. Rerun the whole mutation suite (all checks M0–M3) at the commit, then
+   `run_checks_a07.py --milestone M3` on a clean tree; gate row "passed with V-07 open".
+3. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 11, 14, 15, 22 and 16, 21, 23 on the
+   copper) with its mutations, then route with a replayable script, A0.6 style.

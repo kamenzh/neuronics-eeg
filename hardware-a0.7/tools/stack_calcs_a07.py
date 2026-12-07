@@ -249,7 +249,7 @@ print(f'  Chosen datum: M3 x {STANDOFF:.0f} mm standoffs set the gap ({gap:.2f} 
       f'socket body below by {gap - b13:.2f} mm for its bottom-side fillets; insertion {ins:.2f} mm '
       f'(allowed {ESQ_INSERTION[0]}-{ESQ_INSERTION[1]}): {"pass" if ESQ_INSERTION[0] < ins < ESQ_INSERTION[1] else "FAIL"}')
 ins_min = ins - 0.16 - 0.1 - 0.13
-print(f'  Insertion with board -0.16 mm, standoff +0.1 mm and tail -0.13 mm [assume tolerances]: '
+print(f'  Insertion with the board 0.16 mm thick (1.76 mm), standoff +0.1 mm and tail -0.13 mm [assume tolerances]: '
       f'{ins_min:.2f} mm (min {ESQ_INSERTION[0]})')
 clear = gap - JACK_H - (JACK_PIN_BELOW_BODY - PCB_T)
 print(f'  Jack clearance: {gap} - {JACK_H} (jack body) - {JACK_PIN_BELOW_BODY - PCB_T:.1f} '
@@ -316,7 +316,7 @@ fall_rate = 28e-3 / 20e-6                       # V/s, module AVDD 20 uF at 28 m
 print(f'  Fast fault: AVDD falls {fall_rate:.0f} V/s; in the 19 us nominal TPS3702 delay [DS 5.6] that is '
       f'{fall_rate * 19e-6 * 1e3:.0f} mV, so the host discards the frame before every DRDY timeout')
 # VBAT supervisor: TPS3808G01, SENSE 0.405 V +-2 % (-40..125 C), hysteresis <= 3 % [SBVS050N 6.5]
-r_top, r_bot = 121e3, 10e3                      # retuned in M1 (change C-08); was 130 k / 10 k
+r_top, r_bot = 127e3, 10e3                      # C-10 (M3): margin > 0.2 V (check 23); C-08 had 121 k, first 130 k
 vit = 0.405 * (r_top + r_bot) / r_bot
 div_tol = 0.002                         # two 0.1 % resistors
 fall_lo, fall_hi = vit * (1 - 0.02 - div_tol), vit * (1 + 0.02 + div_tol)
@@ -334,7 +334,7 @@ entry_drop = PTC_R1MAX * 0.1 + SS14_VF           # pack to VBAT at 100 mA
 print(f'  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = {entry_drop:.2f} V): AVDD stays regulated down to '
       f'a pack of {need + entry_drop:.2f} V; U12 stops the stack at a pack of '
       f'{fall_lo + entry_drop:.2f}-{fall_hi + entry_drop:.2f} V')
-print('  Host sag allowance: pack + wiring <= 1.5 ohm and host peak <= 0.5 A -> <= 0.75 V (carrier requirement)')
+print('  Host sag allowance: pack + wiring <= 1.1 ohm and host peak <= 0.5 A -> <= 0.55 V (carrier requirement, C-10)')
 print(f'  SENSE leakage 25 nA x {r_top * r_bot / (r_top + r_bot) / 1e3:.1f} k = '
       f'{25e-9 * r_top * r_bot / (r_top + r_bot) * 1e3:.2f} mV '
       f'({25e-9 * r_top * r_bot / (r_top + r_bot) / 0.405 * 100:.2f} % of 0.405 V)')

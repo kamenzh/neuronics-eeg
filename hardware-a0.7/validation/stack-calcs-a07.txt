@@ -86,7 +86,7 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
   ESQ-13: tail 7.36 mm, body 11.05 mm. Upper board rests on the socket: gap 11.05 mm, insertion 5.76 mm (allowed 3.68-6.35)
   ESQ-14: tail 12.19 mm, body 11.05 mm. Needs standoffs: gap 15.29-17.96 mm for the allowed insertion (PC/104 uses 15.24 mm)
   Chosen datum: M3 x 12 mm standoffs set the gap (12.00 mm). The upper board clears the socket body below by 0.95 mm for its bottom-side fillets; insertion 4.81 mm (allowed 3.68-6.35): pass
-  Insertion with board -0.16 mm, standoff +0.1 mm and tail -0.13 mm [assume tolerances]: 4.42 mm (min 3.68)
+  Insertion with the board 0.16 mm thick (1.76 mm), standoff +0.1 mm and tail -0.13 mm [assume tolerances]: 4.42 mm (min 3.68)
   Jack clearance: 12.0 - 6.4 (jack body) - 2.4 (unclipped jack pins of the board above) = 3.20 mm
   Feet: M3 x 10 mm standoffs under the bottom board leave 4.24 mm below the 5.76 mm tails
   Jig: a spare bare board on M3 nuts (2.4 mm) takes 4.0 mm of the 5.76 mm tails; 1.76 mm protrude below it
@@ -114,10 +114,10 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
   TPS3702CX50 on AVDD (every module): UV falling 4.757-4.843 V, rising 4.771-4.882 V; regulator minimum 4.900 V -> always releases; trips above 4.75 V (ADS1299 AVDD minimum): yes
   TPS3702CX50 OV: rising 5.153-5.247 V, falling >= 5.112 V; regulator maximum 5.100 V -> OV never trips on a healthy regulator: yes; trips at or below 5.25 V (ADS1299 recommended maximum): yes
   Fast fault: AVDD falls 1400 V/s; in the 19 us nominal TPS3702 delay [DS 5.6] that is 27 mV, so the host discards the frame before every DRDY timeout
-  VBAT supervisor TPS3808G01, divider 121 k / 10 k: trips 5.19-5.42 V, releases <= 5.58 V; AVDD regulators stay in regulation at 28 mA down to VBAT 5.12 V -> margin 0.07 V; a 7.2 V pack gives about 6.25 V on VBAT at 100 mA (releases), headroom 0.83-1.06 V for host-induced sag
-  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = 0.95 V): AVDD stays regulated down to a pack of 6.07 V; U12 stops the stack at a pack of 6.14-6.37 V
-  Host sag allowance: pack + wiring <= 1.5 ohm and host peak <= 0.5 A -> <= 0.75 V (carrier requirement)
-  SENSE leakage 25 nA x 9.2 k = 0.23 mV (0.06 % of 0.405 V)
+  VBAT supervisor TPS3808G01, divider 127 k / 10 k: trips 5.43-5.67 V, releases <= 5.84 V; AVDD regulators stay in regulation at 28 mA down to VBAT 5.12 V -> margin 0.31 V; a 7.2 V pack gives about 6.25 V on VBAT at 100 mA (releases), headroom 0.58-0.82 V for host-induced sag
+  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = 0.95 V): AVDD stays regulated down to a pack of 6.07 V; U12 stops the stack at a pack of 6.38-6.62 V
+  Host sag allowance: pack + wiring <= 1.1 ohm and host peak <= 0.5 A -> <= 0.55 V (carrier requirement, C-10)
+  SENSE leakage 25 nA x 9.3 k = 0.23 mV (0.06 % of 0.405 V)
   Ride-through after the clock stops: 20 uF of module AVDD at 28 mA falls 4.90 -> 4.75 V in 107 us [assume capacitance]; supervisor SENSE-to-RESET 20 us max [SBVS050N 6.6]
   STACK_PG low: max(TPS3808 VOL 0.40 V at 1 mA direct, TPS3702 VOL 0.25 V at 3 mA [DS SBVS251A 5.5] + BAT54 VF <= 0.32 V at 1 mA, 25 C) [DS] = <= 0.57 V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V); pass (margin 0.42 V for the VF rise below 25 C)
 

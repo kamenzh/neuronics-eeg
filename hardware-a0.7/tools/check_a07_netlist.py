@@ -51,7 +51,7 @@ EXACT = {
     'STACK_PG': {('J18', '8'), ('D18', '1'), ('R92', '1'), ('U10', '1'), ('U12', '1'), ('Y1', '1'), ('TP9', '1')},
     # architecture section 5: U9 UV and OV wired-OR with D18's cathode, R87 pull-up, R85 to GPIO2, TP8
     'PG_LOCAL': {('U9', '1'), ('U9', '6'), ('D18', '3'), ('R87', '1'), ('R85', '1'), ('TP8', '1')},
-    # architecture section 5: U12 SENSE from the 121k/10k divider only
+    # architecture section 5: U12 SENSE from the R99/R100 divider only
     'VBAT_SENSE': {('R99', '2'), ('R100', '1'), ('U12', '5')},
     'REF_BUF_DRV': {('U11', '1'), ('U11', '4'), ('R96', '1')},
 }

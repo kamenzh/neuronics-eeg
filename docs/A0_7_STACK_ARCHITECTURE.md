@@ -238,13 +238,24 @@ Both analog signals have GND on all sides.
 - `BIASINV_OPT` connects to nothing unless its DNP 0 Ω link R58 is fitted (§7).
 - Pin 7 is GND; it was a spare signal position in the first proposal.
 
-**Keying** (review C-07):
-- J18 and J19 are placed so that a board rotated 180° cannot mate. The M3 check rotates
-  every tail position 180° about the board centre and also offsets the board by one pitch
-  (±2.54 mm in X and in Y), rotated and not rotated. No tail may land within 1.27 mm of a
-  socket contact unless the board is in its correct position.
+**Keying** (review C-07; checked in M3 by `check_mech_a07.py`):
+- J18 and J19 are placed so that a board rotated 180° cannot mate. The check rotates every
+  tail position 180° about the board centre, with and without a one-pitch offset (±2.54 mm
+  in X, in Y and in both). In all nine rotated poses the nearest tail is 44.8 mm from a
+  socket contact (limit 1.27 mm).
+- A one-pitch offset without rotation cannot be keyed by the connectors. On a two-row
+  2.54 mm grid, 16 to 32 tails always land in contacts, whatever the placement. So the
+  guard is mechanical (§16 C-09): male-female standoffs whose studs pass up through the
+  board above.
+  - In every misaligned pose, rotated or not, at least one stud misses its hole by
+    2.0–3.6 mm. The hole catches a stud only within 0.4 mm (0.1 mm radial clearance plus
+    0.3 mm lead-in [assume]).
+  - The studs reach the upper board 1.19 mm before any tail reaches a socket's entry face.
+    That margin is 0.68 mm with the tolerances combined as root-sum-square. With every
+    tolerance at its limit it is −0.02 mm: the tail tips just reach the entry face, short
+    of any contact.
 - One M3 hole is moved 2.0 mm off the symmetric pattern (§16 C-06), so a rotated board
-  cannot be screwed down.
+  cannot pass the studs.
 - Silkscreen on every board: an arrow at the jack edge, "▲ JACKS THIS SIDE". All jacks of
   a stack must line up on one face.
 - Boards must seat by hand before any screw goes in. Never use the screws to pull a stack
@@ -256,9 +267,11 @@ Both analog signals have GND on all sides.
   standoffs set a 12.0 mm board gap, so the jack pitch is 13.6 mm.
   - The ESQ body is 11.05 mm. That leaves 0.95 mm between the socket below and the upper
     board's bottom-side solder fillets, so fillets must stay ≤ 0.5 mm high.
-  - Insertion is 4.81 mm nominal, and 4.42 mm with the board 0.16 mm thin, the standoff
-    0.1 mm long and the tail 0.13 mm short [assume tolerances]. Samtec allows 3.68–6.35 mm
-    [calc §6].
+  - Insertion is 4.81 mm nominal. With the board 0.16 mm thick (1.76 mm), the standoff
+    0.1 mm long and the tail 0.13 mm short [assume tolerances], it is 4.42 mm. Samtec allows
+    3.68–6.35 mm [calc §6]. The M3 check uses the print's own tolerances instead: ±0.25 mm
+    on the body and on the overall length, so the tail varies by ±0.5 mm. That gives
+    **3.80–5.82 mm** and 0.60 mm of fillet room in the worst case.
   - With -13 the upper board would otherwise rest on the socket bodies, standing on its
     own fillets. 11 mm standoffs would then clamp the boards against the joints.
 - The jack body is 6.4 mm tall, and its pins stick out about 2.4 mm below the board
@@ -276,6 +289,22 @@ Both analog signals have GND on all sides.
   adjacent plugs).
 - **Feet:** M3 × 10 mm hex standoffs under the bottom board. The ESQ tails stick out
   5.76 mm below it, which leaves 4.24 mm (review C-09).
+- **M3 result** (`check_mech_a07.py`, 32/32 on the unrouted board).
+  - Every MPN's maximum height and lead length are in `hardware-a0.7/mechanics-a07.json`,
+    from datasheets. Two exceptions are marked:
+    - Yageo RC chip resistors are [assume]: they take the RT sheet's 0805 outline, because the
+      RC sheet could not be downloaded.
+    - The Würth headers J11 and SW1 are [conv], from a distributor listing. Both are base-only
+      parts with nothing above them.
+  - Worst case uses the 11.9 mm short standoff and the 1.44–1.76 mm board.
+    - The tightest pair is the mated ESQ socket: body 11.30 mm + 0.5 mm fillet, slack 0.10 mm.
+    - Jack over jack has 1.87 mm of slack.
+    - Every part other than the ESQ also meets the prompt's literal ≤ 11.05 mm.
+  - Feet slack: 2.98 mm.
+  - Nearest part to a standoff hex: 5.95 mm (TP9 at H3), against a 3.48 mm keepout.
+  - The gauge (§3.5) holds every tail through its full thickness, with 0.94 mm to spare.
+  - Previews: `hardware-a0.7/validation/previews/` (KiCad renders and a to-scale stack
+    elevation from the height table).
 - Stack height from the underside of the bottom board to the top of the base: 1.60 mm
   (one board), 15.20 mm (two), 28.80 mm (three).
 
@@ -284,6 +313,17 @@ Both analog signals have GND on all sides.
 - Target 90 × 90 mm, never over 100 × 100 mm (JLCPCB's lower price tier for 4-layer
   boards [verify current pricing]). 4 layers, 1.6 mm, A0.6 stack-up: In1 solid GND with
   no tracks, In2 routing plus GND pour.
+- **As placed in M3: 94 × 100 mm** (x 50–144, y 50–150). It is inside the limit but over
+  the target, for these reasons:
+  - Height: the eight jacks at 10 mm pitch span 70 mm between the end jack centres, and
+    their courtyards add about 7 mm. The corner holes and their standoff hex need about
+    11 mm more at each end.
+  - Width: A0.6's U1 side was 93 mm wide (jack body, input column, ADC, host buffers, J11),
+    and A0.7 adds the test-point column at the open right edge.
+  - Shrinking further would push the bench test points under a jack or a standoff
+    (placement check).
+- Holes: non-plated Ø3.2 mm M3 holes at (56, 54), (140, 54), (140, 146) and (54, 146). H1 is
+  2.0 mm right of the symmetric spot (§16 C-06).
 - Eight jack positions at 10.0 mm pitch on one edge, in A0.6 order: BIAS, CH6 … CH1, REF.
   Expansions leave BIAS and REF empty. Jack P1 `8R003661901F` with the A0.5/A0.6
   footprint.
@@ -294,12 +334,19 @@ Both analog signals have GND on all sides.
 
 1. Solder all SMT parts and the jacks first. **F1 by hot air or hotplate only, never an
    iron** [DS Bourns MF-MSMF p.13] (review C-05).
-2. Solder J18 and J19 last, with a **spare bare PCB as the alignment jig** (review C-01):
-   - stand the jig board on four M3 nuts (2.4 mm), screwed under the board being built;
-   - push the sockets in from the top so every tail passes through the jig's holes. The
-     jig takes 4.0 mm of the 5.76 mm tails, holding each one straight and on the grid
-     [calc §6];
-   - solder from the bottom side; keep fillets ≤ 0.5 mm high (§3.3).
+2. Solder J18 and J19 last, with a **spare bare PCB as the alignment gauge** (review C-01;
+   LD-05: a jig left 2.4 mm under the board would block the iron, so it gauges and does not
+   stay on while soldering):
+   - push the sockets in from the top, bodies flat on the board, and hold them with
+     polyimide tape;
+   - push the gauge board onto the tails from below until it stands on four M3 nuts
+     (2.4 mm) on screws through the board's holes. It must slide on freely: the shortest
+     tail still passes its full thickness, with 0.94 mm to spare (`check_mech_a07.py`);
+   - remove the gauge and tack one corner tail of each socket. Refit the gauge: if it
+     binds, reheat the tack and straighten. Then remove it and solder every tail from the
+     bottom side, keeping fillets ≤ 0.5 mm high (§3.3);
+   - fit the gauge once more after soldering. It must slide on and off freely before the
+     board may be stacked.
 3. Clip all base-only THT leads to ≤ 1.5 mm.
 4. **Unpowered checks before stacking** (reviews C-08, A-04, S-06):
    - Tick the board's FIT/DNP sheet ref by ref. U9 is on every board; base-only parts
@@ -308,9 +355,15 @@ Both analog signals have GND on all sides.
      0 Ω, and it matches the slot box. Across the stack, each CS line has at most one
      board.
    - The slot straps match §2.2.
-5. Stack with power off: SW1 open, J11 unplugged, battery disconnected. Fit the
-   standoffs on the lower board, press the upper board straight down by hand until it
-   seats on them, then screw it.
+5. Stack with power off: SW1 open, J11 unplugged, battery disconnected (§16 C-09).
+   - The bottom board stands on four M3 × 10 mm male-female feet, studs up through its holes.
+   - Screw an M3 × 12 mm male-female standoff onto each stud. This clamps the board, and
+     the standoff's own stud points up.
+   - Lower the next board straight down over the four studs, jacks on the same face. The
+     studs enter its holes before any tail reaches a socket, so a turned or shifted board
+     stops on the studs. Press it down by hand until it seats on the standoffs. Never pull
+     it down with screws or nuts.
+   - Repeat for each board. Finish the base with four M3 nuts on its studs.
 
 ---
 
@@ -471,7 +524,7 @@ would break the "all CS low at power-up" default. It is out of scope.
   a bus line on J18 pin 8 with R92 10 kΩ to DVDD on the base. Open-drain supervisors
   pull it low:
   - U10 `TPS3808G33DBVR` (base) watches DVDD and drives `STACK_PG` directly.
-  - U12 `TPS3808G01DBVR` (base) watches `VBAT` through R99 121 kΩ / R100 10 kΩ (0.1 %, §16 C-08),
+  - U12 `TPS3808G01DBVR` (base) watches `VBAT` through R99 127 kΩ / R100 10 kΩ (0.1 %, §16 C-08, C-10),
     drives `STACK_PG` directly, and is described in §8.6.
   - **Every module's** U9 `TPS3702CX50DDCR` AVDD window monitor (§16 C-03) drives its own
     `PG_LOCAL` with its UV and OV outputs tied together. `PG_LOCAL` pulls `STACK_PG` low
@@ -884,21 +937,27 @@ GPIO2 reads 1 only while AVDD is inside the window. Below its UVLO, UV is driven
 - After a fault the firmware waits 1 s before re-initialising (§11 step 10). The MVDD
   checks at the start and end of every recording stay as a second record (§11 step 5).
 
-**VBAT monitor (U12), retuned in M1** (§16 C-08; reviews S-09, S-10):
-- U12 `TPS3808G01DBVR` watches `VBAT` through R99 121 kΩ / R100 10 kΩ (0.1 %). It trips
-  at 5.19–5.42 V and releases at ≤ 5.58 V [calc §9].
+**VBAT monitor (U12), retuned in M1 and M3** (§16 C-08, C-10; reviews S-09, S-10; LD-09):
+- U12 `TPS3808G01DBVR` watches `VBAT` through R99 127 kΩ / R100 10 kΩ (0.1 %). It trips
+  at 5.43–5.67 V and releases at ≤ 5.84 V [calc §9].
+- **Margin** (prompt check 23, > 0.2 V): the trip's low corner is 0.31 V above the 5.12 V the
+  regulators need.
 - **Criterion:** stop the stack while every AVDD regulator is still in regulation at its
   real load of 28 mA per module.
   - The TPS7A24 dropout is 160 mV at 100 mA, about 45 mV at 28 mA [assume linear].
   - With the 5.075 V worst-case set point, the regulators need VBAT ≥ 5.12 V.
   - U9 holds the 4.75 V floor in any case. U12 only stops the stack earlier, while the
     regulators still reject supply ripple.
-- **Headroom:** a fresh 7.2 V pack gives about 6.25 V on `VBAT` at 100 mA, 0.83–1.06 V
+- **Headroom:** a fresh 7.2 V pack gives about 6.25 V on `VBAT` at 100 mA, 0.58–0.82 V
   above the trip.
   - The P4 host draws from the same pack through its own branch (pending carrier).
-  - **Carrier requirement:** pack plus wiring ≤ 1.5 Ω, and a host peak ≤ 0.5 A behind its
-    own reservoir. A radio burst then sags `VBAT` by ≤ 0.75 V and cannot stop a recording
-    on a fresh pack.
+  - **Carrier requirement:** pack plus wiring ≤ 1.1 Ω, and a host peak ≤ 0.5 A behind its
+    own reservoir. A radio burst then sags `VBAT` by ≤ 0.55 V and cannot stop a recording
+    on a fresh pack. A fresh 6-cell NiMH pack is typically a few tenths of an ohm [assume;
+    P-05 measures it].
+  - Cost: with PTC R1max at 100 mA, the stack stops at a pack of 6.38–6.62 V
+    (1.06–1.10 V per cell), against 6.14–6.37 V with 121 kΩ. A little of the end of the
+    discharge is given up [calc §9].
   - P-05 records `VBAT` during host Wi-Fi bursts.
 - The divider draws about 39 µA. Its 9.2 kΩ source impedance makes the 25 nA SENSE
   leakage negligible, at 0.06 % [DS SBVS050N §6.5].
@@ -965,7 +1024,7 @@ with it.
 | R92 | 10 kΩ `STACK_PG` pull-up | base |
 | D18 | BAT54, `STACK_PG` (anode) → `PG_LOCAL` (cathode) | all |
 | U12 | TPS3808G01DBVR VBAT supervisor, VDD = DVDD | base |
-| R99, R100 | 121 kΩ / 10 kΩ 0.1 % VBAT divider for U12 SENSE | base |
+| R99, R100 | 127 kΩ / 10 kΩ 0.1 % VBAT divider for U12 SENSE | base |
 | U10 | TPS3808G33DBVR DVDD supervisor | base |
 | R41–R46, R141 | A0.6's B-side series resistors (SCLK, MOSI, CS1, RESET, START, PWDN, CS2), raised from 33 Ω to 100 Ω as source resistors (§4.4) | base |
 | R142, R95 | 100 Ω source resistors for CS3 (U7 B2) and MARK (U8 output) | base |
@@ -1056,8 +1115,8 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 
 ## 13. Open items (each must be closed or carried with a reason)
 
-M1 closed V-01 to V-06 from primary sources and kept V-07 and V-08 open. M2 added V-09. The answers, their
-evidence tags and source pages are in §15.
+M1 closed V-01 to V-06 from primary sources and kept V-07 and V-08 open. M2 added V-09 and M3 added V-10.
+The answers, their evidence tags and source pages are in §15.
 
 | ID | Item | Close by |
 | --- | --- | --- |
@@ -1070,6 +1129,7 @@ evidence tags and source pages are in §15.
 | V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1). **Required before M3 can pass**; until measured, fabrication is NO-GO | Calipers on a real lead: grip and length; two adjacent plugs at 10 mm pitch with margin (review C-06) |
 | V-08 | ESQ hand-solder process (§3.1) | Coupon on a spare bare board with the intended alloy and iron: temperature, dwell, deformation, tail alignment, retention and continuity after five mate cycles (review C-04) |
 | V-09 | J11 harness keying (M2 review PM-01): post 2 plus a blocked cavity stops a 180° turn and a one-pitch shift toward pin 14. It does not stop a shift toward pin 1, or a one-row offset that puts host pin 11 (HOST_3V3) on board pin 12 (IF_EN). Inherited from A0.6, base only | Kamen: fit a shrouded 2×7 box header in the reserved courtyard (Würth WR-BHD family; verify MPN, holes and courtyard), or key the harness socket against both shifts. Decide before buying J11's mate |
+| V-10 | Male-female M3 hex standoffs (§16 C-09): 12 mm body and 10 mm feet, 5.5 mm across flats, 6 mm stud, length tolerance ≤ ±0.1 mm. MPN, stock and the stud's chamfer. Also the mechanical heights not taken from a manufacturer drawing: Yageo RC chips [assume], Würth J11 and SW1 [conv] (base-only, not limiting) | Distributor lookup at checkout; incoming inspection measures one standoff and one stud (M3 added V-10) |
 | P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
 | P-02 | CM rejection with 1, 2, 3 modules (expected not to change with N), and with the buffer bypassed; C15 null with a ±5 pF trim range | Bench passive loop fixture |
 | P-03 | **Gate** (reviews B-04, S-01, S-02): VREFP, every AVDD, DVDD and VBAT at SW1 open, supply collapse and a fast restart, with D17 fitted; the ADC pin current stays below 10 mA; decide D19 | Bench capture |
@@ -1129,6 +1189,8 @@ Each change records its reason and primary-source evidence before the design dat
 | C-05 | §4.2, §4.3, §4.6, §8.2, §10 | R86 100 kΩ → **47 kΩ**; CS1–CS3 bus pull-downs 10 kΩ → **2.7 kΩ**; CS3 A-side pull-up 100 kΩ → **10 kΩ** | Reviews A-04, A-06, LD-04. With 10 µA maximum ADS1299 input current [DS p.10] and VIL 0.65 V / VIH 2.59 V at the lowest DVDD, 100 kΩ could leave an unconfigured CS at 2.3 V, and three duplicate links against 10 kΩ gave 0.76 V. The P4's 45 kΩ internal pull-down [DS ESP32-P4 p.90] against 100 kΩ left CS3 at 1.02 V, inside the TXU0304 hysteresis band [DS SCES935A p.7] | Power-up CS ≤ 0.21 V (one module) and ≤ 0.57 V (three duplicates); an unconfigured module's CS ≥ 2.76 V [calc §5]. CS3 sits at 2.70 V under A0.6 firmware. Base DVDD rises 3.7 mA while CS is high (N = 3 worst case 105.2 mA) |
 | C-06 | §3.2 | One M3 hole moves **2.0 mm** off the symmetric pattern | Review C-07: with four symmetric holes a board rotated 180° could still be screwed down on a misaligned or forced mate | A rotated board cannot be fastened. M3 places the holes and its keying check adds ±2.54 mm offsets |
 | C-07 | §1 decision 13, §8.5, §10 | D17 (BAT54, VREFP → AVDD) **fitted on every module** (was DNP); new DNP footprint **D19** (BAT54, AVDD → VBAT) | Reviews S-01, B-04, S-02. AVDD collapses in about 4 ms while 44 µF holds VREFP, so VREFP > AVDD + 0.3 V at every power-off [DS ADS1299 §7.1 p.7]. D17 leaks into a driven node. TI shows an OUT → IN Schottky for the TPS7A24 reverse case [DS TPS7A24 Figure 8-1] | **Deviates from the prompt's M2 DNP list** (R58, R72, R98, D17, C15): D17 is fitted and D19 joins the DNP list. C15 is fitted at first assembly with the M4 value, which the prompt allows ("unless trimmed"). P-03 confirms D17 and decides D19 |
+| C-10 | §5, §8.6, §10 | U12 divider R99 121 kΩ → **127 kΩ** (`RT0805BRD07127KL`): trip 5.19–5.42 V → **5.43–5.67 V** | LD-09: prompt check 23 requires a VBAT margin > 0.2 V; C-08 left 0.07 V, and the calculator check had accepted any margin > 0. 124 kΩ gives 0.19 V. 127 kΩ is the nearest E96 value that passes [calc §9] | Margin 0.31 V. Host-sag headroom on a fresh pack falls from 0.83 to 0.58 V, so the carrier requirement tightens from ≤ 1.5 Ω to ≤ 1.1 Ω at a 0.5 A host peak (supersedes the S-09 figure). The stack stops at a pack of 6.38–6.62 V instead of 6.14–6.37 V. Value change only; footprint and copper unchanged |
+| C-09 | §3.2, §3.3, §3.5 | The 12 mm board spacers and the 10 mm feet become **male-female M3 hex standoffs** (5.5 mm across flats, 6 mm stud). Each stud passes up through the board above, and the next standoff, or a nut on the base, clamps it | M3 keying check (LD-07): on a two-row 2.54 mm grid a one-pitch offset without rotation always lands 16–32 tails in contacts, so no connector placement can meet review C-07's "no tail within 1.27 mm" for those poses. With studs through the boards, every misaligned pose stops on a stud (miss 2.0–3.6 mm against a 0.4 mm catch) before the tails reach a socket: 1.19 mm nominal, 0.68 mm root-sum-square, −0.02 mm with every tolerance at its limit [calc, `check_mech_a07.py`] | Same 12.0 mm gap, heights and stack height. The hex clamps both faces of every board, so nothing may sit within 3.48 mm of a hole centre (nearest part 5.95 mm). Mechanical hardware per board: four standoffs (or feet) plus four nuts on the base; MPNs [verify] in M7 (V-10). No copper change |
 | C-08 | §5, §8.3, §8.6, §10 | U12 divider R99 130 kΩ → **121 kΩ** (R100 10 kΩ): trip 5.55–5.79 V → **5.19–5.42 V** | Reviews S-09, S-10. The criterion is that every AVDD regulator is still in regulation at its real 28 mA load (`VBAT` ≥ 5.12 V); 130 kΩ left only 0.46–0.70 V for the host's radio bursts on the shared pack | Headroom 0.83–1.06 V on a fresh 7.2 V pack. Carrier requirement: pack plus wiring ≤ 1.5 Ω and host peak ≤ 0.5 A behind its own reservoir. P-05 records `VBAT` during Wi-Fi bursts |
 
 ## 17. M1 architecture reviews and dispositions
@@ -1206,12 +1268,25 @@ them apart from the §16 change IDs.
 | S-06 | minor | **fixed** | §6.5 lists base AVDD dead, U11 or R98 fitted on an expansion, C90 shorted, R97 open and U9 left off. Bring-up measures `REF_BUF` on each module because the self-test bypasses REF (§11 step 9, P-07) |
 | S-07 | minor | **fixed** | §6.5 no longer claims lead-off can measure the REF electrode through the buffer |
 | S-08 | minor | **fixed** | §7: R58 is all or none, about 1.8 kHz loop bandwidth at n = 12 and 0.6 kHz at n = 36; sweep on the bench first |
-| S-09 | major | **fixed** (§16 C-08) | U12 retuned to 121 kΩ: headroom 0.83–1.06 V for host-induced sag; carrier requirement ≤ 1.5 Ω and ≤ 0.5 A peak (§8.6); P-05 adds Wi-Fi bursts |
+| S-09 | major | **fixed** (§16 C-08; values superseded in M3 by C-10: 127 kΩ, headroom 0.58–0.82 V, carrier ≤ 1.1 Ω) | U12 retuned to 121 kΩ: headroom 0.83–1.06 V for host-induced sag; carrier requirement ≤ 1.5 Ω and ≤ 0.5 A peak (§8.6); P-05 adds Wi-Fi bursts |
 | S-10 | minor | **fixed** (§16 C-08) | The U12 criterion is now "every regulator in regulation at 28 mA" (`VBAT` ≥ 5.12 V). The detection delay at power-down is covered by U9's own floor (§8.6) |
 | S-11 | minor | **fixed** | §8.3 gives the derating at 50, 60, 70 and 85 °C, limits the rated ambient at F1 to 50 °C and fixes the stale percentages; P-05 measures F1's temperature |
 | S-12 | minor | **fixed**, check in M2 | §8.4 adds the combined live case (0.17 V) and names the ADC input rating as its limit; `check_contact_faults_a07.py` includes it |
 | S-13 | minor | **fixed** | A dead AVDD with live DVDD is caught by U9's undervoltage output (§8.1); §6.5 adds power-up skew |
 | S-14 | minor | **accepted**, carried to P-07 | P-07 adds wideband `REF_BUF` noise and aliasing with the channels loaded |
+
+## 18. M3 lead-session findings
+
+Found while writing the M3 mechanics check. They were held back from the M3 preview review
+brief.
+
+| ID | Sev. | Disposition | What changed or why |
+| --- | --- | --- | --- |
+| LD-05 | major | **fixed** (§3.5 step 2) | A jig board 2.4 mm under the board being built leaves no room for an iron at the bottom-side joints. The spare board is now a gauge: fitted before tacking, between tacking and soldering, and after soldering, never during |
+| LD-06 | minor | **fixed** (§3.3, calculator §6 wording) | "Board −0.16 mm" in the insertion line meant a 0.16 mm *thicker* board, which shortens the protrusion. The Samtec print's own tolerances (±0.25 mm on body and overall length) give a wider worst case than the M1 assumption: insertion 3.80–5.82 mm, fillet room 0.60 mm, both still inside the limits |
+| LD-07 | major | **fixed** (§16 C-09) | Review C-07's rule ("no tail within 1.27 mm of a contact unless correctly placed") cannot hold for an unrotated one-pitch offset with any two-row connector. Rotated poses meet it (44.8 mm). Offsets are now stopped by male-female standoffs, and the check proves every misaligned pose is blocked |
+| LD-09 | major | **fixed** (§16 C-10) | Prompt check 23 requires a VBAT margin > 0.2 V. After C-08 the margin was 0.07 V, and `check_calcs_a07.py` accepted any margin > 0, so the M1 and M2 gate records reported check 23 as passing when its threshold was not enforced. The check now enforces > 0.2 V, with a mutation at 124 kΩ (0.19 V); R99 is 127 kΩ (0.31 V) |
+| LD-08 | minor | **fixed** | R54 sat 2.996 mm from U1 DOUT against the 3.0 mm limit; moved 0.5 mm closer (now 2.44 mm) |
 
 ## Appendix A. ADS1299-6 pin table (M1, the reference for the M2 netlist check)
 

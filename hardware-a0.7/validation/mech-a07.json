@@ -39,6 +39,11 @@
    "detail": "77 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
   },
   {
+   "rule": "heights within 11.05 mm",
+   "ok": true,
+   "detail": "every non-ESQ part: height + lead end above + 0.5 mm <= 11.05 mm (the ESQ body, the prompt's limit); least slack 1.02 mm at J1 under J1; over none"
+  },
+  {
    "rule": "heights under lead ends",
    "ok": true,
    "detail": "parts under a lead end of the board above (least slack first): J1 under J1 slack 1.87; J2 under J2 slack 1.87; J3 under J3 slack 1.87"

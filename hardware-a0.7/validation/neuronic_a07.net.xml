@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\MSI\.t3\worktrees\neuronics-eeg\a07-stack-ads1299-6\hardware-a0.7\kicad\neuronic_a07.kicad_sch</source>
-    <date>2026-12-07T18:25:18</date>
+    <date>2026-12-07T20:52:11</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.7</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -4633,17 +4633,17 @@
       </units>
     </comp>
     <comp ref="R99">
-      <value>121k 0.1%</value>
+      <value>127k 0.1%</value>
       <footprint>Neuronic:R_0805_2012Metric</footprint>
       <fields>
-        <field name="Candidate_MPN">RT0805BRD07121KL</field>
+        <field name="Candidate_MPN">RT0805BRD07127KL</field>
         <field name="Variant">BASE</field>
         <field name="Footprint">Neuronic:R_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Candidate_MPN" value="RT0805BRD07121KL"/>
+      <property name="Candidate_MPN" value="RT0805BRD07127KL"/>
       <property name="Variant" value="BASE"/>
       <property name="Sheetname" value="06 - Stack connectors, chip select, slot straps, power-good interlock"/>
       <property name="Sheetfile" value="stack.kicad_sch"/>

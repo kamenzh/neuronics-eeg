@@ -26,6 +26,11 @@ A07 = Path(__file__).resolve().parents[1]
 ROOT = A07.parent
 RECORD = A07 / 'validation' / 'mutations-a07.json'
 PY = sys.executable
+KIPY = 'C:/Program Files/KiCad/10.0/bin/python.exe'   # checks that import pcbnew start with 'KIPY'
+
+
+def interp(cmd):
+    return [KIPY, *cmd[1:]] if cmd[0] == 'KIPY' else [PY, *cmd]
 
 
 def git(*args, cwd=ROOT, check=True):
@@ -82,8 +87,13 @@ CALC = 'hardware-a0.7/tools/stack_calcs_a07.py'
 
 
 def _calc_vbat_divider(root):
-    # 140 k top resistor: the VBAT trip rises to 5.94-6.21 V, leaving < 0.75 V for host-induced sag.
-    _replace_in(root, CALC, 'r_top, r_bot = 121e3, 10e3', 'r_top, r_bot = 140e3, 10e3')
+    # 140 k top resistor: the VBAT trip rises to 5.97-6.22 V, leaving < 0.55 V for host-induced sag.
+    _replace_in(root, CALC, 'r_top, r_bot = 127e3, 10e3', 'r_top, r_bot = 140e3, 10e3')
+
+
+def _calc_vbat_margin(root):
+    # 124 k top resistor (the E96 step below): margin 0.19 V, under check 23's 0.2 V.
+    _replace_in(root, CALC, 'r_top, r_bot = 127e3, 10e3', 'r_top, r_bot = 124e3, 10e3')
 
 
 def _calc_avdd_window(root):
@@ -243,6 +253,54 @@ def _tps3808_symbol(root):
     _regen(root)
 
 
+# ---- M3 helpers: edit the copy's board (as a hand edit in KiCad would) or the mechanics data ----
+
+BOARD = 'hardware-a0.7/kicad/neuronic_a07.kicad_pcb'
+MECH = 'hardware-a0.7/mechanics-a07.json'
+BOARD_EDIT_HEAD = '''import sys
+import pcbnew as k
+path = sys.argv[1]
+b = k.LoadBoard(path)
+fps = {f.GetReference(): f for f in b.GetFootprints()}
+def at(x, y):
+    return k.VECTOR2I(k.FromMM(x), k.FromMM(y))
+def text(s):
+    hits = [d for d in b.GetDrawings() if isinstance(d, k.PCB_TEXT) and d.GetText() == s]
+    assert len(hits) == 1, s
+    return hits[0]
+'''
+
+
+def _board(code):
+    """Edit the copy's board with KiCad's Python; `code` sees b, k, fps, at() and text()."""
+    def mutate(root):
+        script = root.parent / 'board_mutation.py'
+        script.write_text(BOARD_EDIT_HEAD + code + '\nk.SaveBoard(path, b)\n', encoding='utf-8')
+        rc, out = run([KIPY, str(script), str(root / BOARD)], root)
+        if rc:
+            raise RuntimeError(f'board edit failed in the copy: {out[-3:]}')
+    return mutate
+
+
+def _mech(fn):
+    def mutate(root):
+        _edit_json(root, MECH, fn)
+    return mutate
+
+
+def _mech_set(mpn, **kv):
+    return _mech(lambda d: d['parts'][mpn].update(kv))
+
+
+def _asm_page_cut(root):
+    # the whole-board page starts at x 55: the jack bodies (x >= 48.97) are cut, so J1-J10 lose their labels.
+    _replace_in(root, 'hardware-a0.7/tools/assembly_drawing_a07.py', "('Whole board, top side', 48.0, 49.0,",
+                "('Whole board, top side', 55.0, 49.0,")
+
+
+PLACE = ['KIPY', 'hardware-a0.7/tools/check_placement_a07.py']
+SILK = ['KIPY', 'hardware-a0.7/tools/check_silk_a07.py']
+MECHCHK = ['KIPY', 'hardware-a0.7/tools/check_mech_a07.py']
 PRESERVE = ['hardware-a0.7/tools/check_preserved_a07.py']
 CALC_CHECK = ['hardware-a0.7/tools/check_calcs_a07.py']
 PINS = ['hardware-a0.7/tools/ads_pin_table_a07.py']
@@ -258,7 +316,9 @@ MUTATIONS = {
     'preservation-status-before-m7': ('preservation', PRESERVE, _status_file_without_m7,
                                       'edit docs/STATUS.md without --m7'),
     'calculator-vbat-divider': ('calculator', CALC_CHECK, _calc_vbat_divider,
-                                'VBAT divider top 121 k -> 140 k (host-sag headroom below 0.75 V)'),
+                                'VBAT divider top 127 k -> 140 k (host-sag headroom below 0.55 V)'),
+    'calculator-vbat-margin': ('calculator', CALC_CHECK, _calc_vbat_margin,
+                               'VBAT divider top 127 k -> 124 k (margin 0.19 V, check 23 needs > 0.2 V)'),
     'calculator-avdd-window': ('calculator', CALC_CHECK, _calc_avdd_window,
                                'TPS3702 UV nominal 4.80 -> 4.75 V (can trip below 4.75 V)'),
     'calculator-cs-pulldown': ('calculator', CALC_CHECK, _calc_cs_pulldown,
@@ -327,6 +387,54 @@ MUTATIONS = {
                               'SOT-23-6 pads 1 and 3 exchanged in the bundled footprint'),
     'padmap-tps3808-symbol': ('padmap', ['hardware-a0.7/tools/check_padmap_a07.py'], _tps3808_symbol,
                               'TPS3808 symbol pin names 5/6 swapped in the generator, regenerated'),
+    # ---- M3 ----
+    'placement-source-r-far': ('C22-placement', PLACE, _board("fps['R42'].SetPosition(at(115.0, 96.6))"),
+                               'R42 (MOSI source resistor) moved 3 mm away from U4 on the board (check 22)'),
+    'placement-hole-symmetric': ('C22-placement', PLACE, _board("fps['H1'].SetPosition(at(54.0, 54.0))"),
+                                 'H1 moved onto the symmetric pattern on the board (C-06 offset lost)'),
+    'placement-jacks-swapped': ('C22-placement', PLACE,
+                                _board("p1, p2 = fps['J1'].GetPosition(), fps['J2'].GetPosition()\n"
+                                       "fps['J1'].SetPosition(p2)\nfps['J2'].SetPosition(p1)"),
+                                'jacks J1 (CH1) and J2 (CH2) exchanged on the board (jack order)'),
+    'placement-bottom-side': ('C22-placement', PLACE,
+                              _board("f = fps['R31']\nf.Flip(f.GetPosition(), k.FLIP_DIRECTION_TOP_BOTTOM)"),
+                              'R31 flipped to the bottom side on the board'),
+    'placement-courtyard-overlap': ('C22-placement', PLACE, _board("fps['C39'].SetPosition(at(109.0, 98.8))"),
+                                    'C39 moved onto R54 on the board (DRC courtyard overlap)'),
+    'silk-legend-missing': ('C5+C6+C11-silk', SILK, _board("b.Remove(text('STACK ONLY WITH POWER OFF'))"),
+                            'legend "STACK ONLY WITH POWER OFF" deleted from the board (check 5)'),
+    'silk-slot-table-wrong': ('C5+C6+C11-silk', SILK, _board("text('R84').SetText('R83')"),
+                              'slot table row 2 strap cell R84 -> R83 on the board (check 5)'),
+    'silk-reference-ambiguous': ('C5+C6+C11-silk', SILK, _board("fps['R80'].Reference().SetPosition(at(112.4, 104.0))"),
+                                 'R80 silkscreen reference moved beside R81 on the board (check 6)'),
+    'silk-small-text': ('C5+C6+C11-silk', SILK,
+                        _board("t = text('GND')\nt.SetTextSize(k.VECTOR2I(k.FromMM(0.8), k.FromMM(0.8)))"),
+                        'test-point legend GND 1.0 -> 0.8 mm high on the board (check 11)'),
+    'mech-height-missing': ('C17+C18-mech', MECHCHK, _mech(lambda d: d['parts'].pop('BAT54,215')),
+                            'BAT54 row deleted from mechanics-a07.json (no sourced height)'),
+    'mech-jack-taller': ('C17+C18-mech', MECHCHK, _mech_set('8R003661901F', h=9.0),
+                         'jack height 6.65 -> 9.0 mm in mechanics-a07.json (hits the pins of the jack above)'),
+    'mech-standoff-11': ('C17+C18-mech', MECHCHK, _mech(lambda d: d['stack']['standoff'].update(length=11.0)),
+                         'standoffs 12 -> 11 mm in mechanics-a07.json (shorter than the ESQ body)'),
+    'mech-holes-symmetric': ('C17+C18-mech', MECHCHK, _board("fps['H1'].SetPosition(at(54.0, 54.0))"),
+                             'H1 moved onto the symmetric pattern on the board (a rotated board passes the studs)'),
+    'mech-part-at-standoff': ('C17+C18-mech', MECHCHK, _board("fps['TP9'].SetPosition(at(142.0, 143.0))"),
+                              'TP9 moved within 3 mm of H3 on the board (standoff hex keepout)'),
+    'mech-clip-on-expansion': ('C17+C18-mech', MECHCHK, _mech_set('8R003661901F', clip=True),
+                               'jack leads marked clipped in mechanics-a07.json (jacks are on every board)'),
+    'variants-board-dnp-attribute': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'],
+                                     _board("fps['R58'].SetDNP(False)"),
+                                     'R58 DNP attribute cleared on the board'),
+    'variants-board-variant-field': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'],
+                                     _board("fps['R81'].SetField('Variant', 'SLOT1')"),
+                                     'R81 Variant field SLOT2 -> SLOT1 on the board'),
+    'bom-placement-stale': ('bom-fresh', ['hardware-a0.7/tools/bom_variants_a07.py', '--check'],
+                            _board("fps['R31'].SetPosition(at(101.2, 139.5))"),
+                            'R31 moved 0.5 mm on the board, placement files not regenerated'),
+    'mech-tall-part-under-lead': ('C17+C18-mech', MECHCHK, _mech_set('8R003661901F', below=7.0),
+                                  'jack pins 4.32 -> 7.0 mm below the body in mechanics-a07.json (11.05 mm limit)'),
+    'assembly-page-cuts-jacks': ('C10-assembly', ['hardware-a0.7/tools/assembly_drawing_a07.py'], _asm_page_cut,
+                                 'whole-board page starts at x 55 mm: jack labels cut'),
 }
 
 
@@ -368,9 +476,9 @@ def main():
         tmp = tempfile.mkdtemp(prefix='a07mut-')
         dest = make_copy(tmp)
         try:
-            rc0, out0 = run([PY, *cmd], dest)
+            rc0, out0 = run(interp(cmd), dest)
             mutate(dest)
-            rc1, out1 = run([PY, *cmd], dest)
+            rc1, out1 = run(interp(cmd), dest)
         finally:
             if not a.keep:
                 drop_copy(dest)

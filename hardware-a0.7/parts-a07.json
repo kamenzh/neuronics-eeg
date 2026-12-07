@@ -355,14 +355,14 @@
    "references": [
     "R99"
    ],
-   "mpn": "RT0805BRD07121KL",
+   "mpn": "RT0805BRD07127KL",
    "manufacturer": "Yageo",
-   "value": "121k 0.1%",
+   "value": "127k 0.1%",
    "footprint": "Neuronic:R_0805_2012Metric",
-   "specification": "Thin film resistor, 121 kohm, 0.1 %, 25 ppm/K, 0805",
+   "specification": "Thin film resistor, 127 kohm, 0.1 %, 25 ppm/K, 0805",
    "source": "https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RT_1-to-0.01_RoHS_L_12.pdf",
    "origin": "new",
-   "review": "Base only. VBAT divider top (C-08): U12 trips at VBAT 5.19-5.42 V."
+   "review": "Base only. VBAT divider top (C-08, C-10): U12 trips at VBAT 5.43-5.67 V."
   },
   {
    "references": [

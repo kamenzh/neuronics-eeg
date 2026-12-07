@@ -23,10 +23,18 @@ preserved unchanged, which `tools/check_preserved_a07.py` checks against `baseli
 
 ```
 python hardware-a0.7/tools/generate_a07.py --overwrite      # schematic, libraries, footprints from the JSON
-python hardware-a0.7/tools/bom_variants_a07.py               # slot 1/2/3 BOMs and the purchasing view
-python hardware-a0.7/tools/run_checks_a07.py --milestone M2  # every check for the milestone, one table
+python hardware-a0.7/tools/place_a07.py                      # M3 only: placement keys and board section of the JSON
+"C:/Program Files/KiCad/10.0/bin/python.exe" hardware-a0.7/tools/generate_a07.py --board --overwrite
+                                                             # unrouted board from the JSON (refuses once copper exists)
+python hardware-a0.7/tools/bom_variants_a07.py               # slot 1/2/3 BOMs, purchasing view, per-slot placement files
+python hardware-a0.7/tools/preview_a07.py                    # 3D renders and the to-scale stack elevation
+python hardware-a0.7/tools/run_checks_a07.py --milestone M3  # every check for the milestone, one table
 python hardware-a0.7/tools/mutations_a07.py                  # proves each check can fail (disposable copies)
 ```
+
+`mechanics-a07.json` holds the stack hardware, tolerances and the sourced height of every MPN
+that `tools/check_mech_a07.py` uses. From M4 on, the routed board is the record: change placement
+in KiCad, not with `place_a07.py`.
 
 The checks read the saved files and the architecture tables and write only under
 `validation/`. `bom/bom-a07-purchasing.csv` gives quantities for a 6-, 12- and 18-channel stack;

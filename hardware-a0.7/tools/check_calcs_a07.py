@@ -4,8 +4,9 @@
 Runs hardware-a0.7/tools/stack_calcs_a07.py and asserts:
   - the DVDD G33 and the AVDD TPS3702 window "always release"; the G33 trips above 2.97 V; the TPS3702
     UV always trips above 4.75 V, its OV never trips on a healthy regulator and trips at or below 5.25 V;
-  - the VBAT supervisor trips above the AVDD regulators' need (margin > 0), a 7.2 V pack releases it,
-    and the headroom left for host-induced sag is >= 0.75 V;
+  - the VBAT supervisor trips more than 0.2 V above the AVDD regulators' need (prompt check 23), a
+    7.2 V pack releases it, and the headroom left for host-induced sag is >= 0.55 V (the carrier
+    requirement: pack plus wiring <= 1.1 ohm at a 0.5 A host peak, architecture 16 C-10);
   - the CS power-up defaults (one module, three duplicate links, unconfigured module) all pass;
   - the ESQ insertion at the chosen standoff length is inside Samtec's range;
   - the STACK_PG low level is < 0.99 V (SiT8008 OE VIL);
@@ -39,8 +40,8 @@ def main():
                   r'\((releases|does NOT release)\), headroom (-?\d+\.\d+)-(-?\d+\.\d+) V', out)
     vbat_margin = float(m.group(1)) if m else None
     headroom = float(m.group(4)) if m else None
-    if not m or vbat_margin <= 0 or m.group(3) != 'releases' or headroom < 0.75:
-        fails.append(f'VBAT margin {vbat_margin} V (need > 0), headroom {headroom} V (need >= 0.75) '
+    if not m or vbat_margin <= 0.2 or m.group(3) != 'releases' or headroom < 0.55:
+        fails.append(f'VBAT margin {vbat_margin} V (need > 0.2), headroom {headroom} V (need >= 0.55) '
                      'or pack does not release')
     cs = re.findall(r'(VIL \d+\.\d+ V|VIH \d+\.\d+ V): (pass|FAIL)', out)
     if len(cs) != 3 or any(v != 'pass' for _, v in cs):

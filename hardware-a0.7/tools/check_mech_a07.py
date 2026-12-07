@@ -17,6 +17,8 @@ Rules:
     every part fitted on the lower board, height + the longest lead end of the upper board's
     fitted THT parts whose pads overlap its courtyard + 0.5 mm <= the shortest standoff. The
     mated ESQ pair counts the fillet allowance instead of the tail, which enters the socket;
+  - heights within 11.05 mm: the same sum for every part except the ESQ also meets the
+    prompt's literal limit, the ESQ body height (it predates the 12 mm standoff datum, C-04);
   - ESQ mating: worst-case insertion inside Samtec's range and room for 0.5 mm fillets;
   - keying (architecture 3.2, review C-07, 16 C-06 and C-09): the upper board is rotated
     180 degrees about the board centre and offset by one pitch in X and Y (rotated and not):
@@ -156,6 +158,16 @@ def main():
         check(f'heights {lower} under {upper}', not viol,
               f'{n} parts; least slack {s:.2f} mm at {r} ({h:.2f} mm + {who} {p:.2f} mm + {margin} mm vs '
               f'standoff {gap_min:.2f} mm); violations {viol or "none"}')
+    # the prompt's literal limit (M3 step 2): <= 11.05 mm, the ESQ body, for everything but the ESQ itself
+    body = esq['body']
+    over = [f'{x["ref"]} ({x["pair"]})' for x in rows
+            if not table[x['ref']].get('esq') and table[x['ref']]['h'] + x['protrusion'] + margin > body + 1e-9]
+    worst = min((x for x in rows if not table[x['ref']].get('esq')),
+                key=lambda x: body - (table[x['ref']]['h'] + x['protrusion'] + margin))
+    check('heights within 11.05 mm', not over,
+          f'every non-ESQ part: height + lead end above + {margin} mm <= {body} mm (the ESQ body, the prompt\'s '
+          f'limit); least slack {body - (worst["h"] + worst["protrusion"] + margin):.2f} mm at {worst["ref"]} '
+          f'under {worst["above"]}; over {over or "none"}')
     tall = sorted((x for x in rows if x['pair'] == 'SLOT2 under SLOT1' and x['above'] != 'flat underside'),
                   key=lambda x: x['slack'])[:3]
     check('heights under lead ends', True,

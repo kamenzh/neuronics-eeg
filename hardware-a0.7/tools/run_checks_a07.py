@@ -50,6 +50,16 @@ CHECKS = {
                       'M2', ['check_contact_faults_a07.py'], False),
     'padmap': ('every non-passive part: datasheet pinout = symbol pin names = footprint pads and numbering',
                'M2', ['check_padmap_a07.py'], False),
+    'C22-placement': ('placement: outline <= 100 x 100, holes (C-06), jack order and pitch, top side only, courtyards, '
+                      'source resistors <= 3 mm (check 22), R54, REF node, clusters, J19, bench test points, DRC',
+                      'M3', ['check_placement_a07.py'], True),
+    'C5+C6+C11-silk': ('silkscreen legends and slot table (5), reference association (6), strokes >= 0.15 mm and '
+                       'text >= 1.0 mm (11)', 'M3', ['check_silk_a07.py'], True),
+    'C17+C18-mech': ('keying: rotated poses disjoint, offsets blocked by studs, guard lead (17); heights from '
+                     'datasheets per slot pair and within 11.05 mm, ESQ mating (18); standoff keepout, feet, jig',
+                     'M3', ['check_mech_a07.py'], True),
+    'C10-assembly': ('assembly drawing per slot at a printed scale; every reference, jack and connector labelled '
+                     '(M3 draft)', 'M3', ['assembly_drawing_a07.py'], False),
 }
 
 
