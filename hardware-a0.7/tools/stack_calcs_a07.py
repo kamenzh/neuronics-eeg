@@ -1,0 +1,192 @@
+"""Reproducible numbers for docs/A0_7_STACK_ARCHITECTURE.md (stackable ADS1299-6 modules).
+
+Run with any Python 3 (no packages):  python hardware-a0.7/tools/stack_calcs_a07.py
+Every input is listed at the top with its source. Results are [calc] evidence; nothing here
+is a measurement. Change an input, re-run, and update the architecture record.
+"""
+import math
+
+# ---- Inputs and their sources -----------------------------------------------------------
+F_MAINS = 50.0                      # Hz, Bulgaria
+RS = 200e3                          # ohm, 2 x 100 k per contact path (A0.5/A0.6 input network)
+C_FILT = 470e-12                    # F, per recording node (A0.5/A0.6)
+C_PIN = 20e-12                      # F, ADS1299 input capacitance, typical only [DS SBAS499C p.9]
+C_PIN_SPREAD = 5e-12                # F, assumed per-pin deviation (A0.6 review b used 15/25 pF)
+C_STRAY_CH = 3.4e-12                # F, mean EEG-net stray on A0.6 as routed [A0.6 routing record]
+PINS_PER_MODULE = 6                 # INxN pins per ADS1299-6 joined to the module's REF node
+VFAULT = 10.2                       # V, highest pack voltage used by the injection rule
+R_BIAS_PATH = 978e3                 # ohm, R21 + R22 at -2 % (A0.6 D3)
+R_PATH_LOW = 196e3                  # ohm, one contact path at -2 % (A0.6 D3)
+R_BLEED_HIGH = 509.0                # ohm, 499 ohm bleed at +2 % (A0.6 D3)
+AVDD_LIMIT = 0.3                    # V, TPS7A24 VOUT <= VIN + 0.3 V with VIN = 0 [DS TPS7A24]
+ADC_AVDD_MA = (5.57, 6.1)           # mA typ, max-ish per ADS1299-6 [DS p.11; A0.6 D2 scaling]
+BLEED_MA = 5.05 / 494.0 * 1e3       # mA per 499 ohm bleed at 5.05 V and -1 % resistance
+DVDD_BASE_MA = (10.0, 16.0)         # mA typ, worst on the base: Y1, R51, buffers, pulls (A0.6 D2)
+DVDD_PER_MODULE_MA = 0.7 + 0.6      # mA per module: ADS1299-6 DVDD 0.66 [DS p.11] + up to two
+                                    # 1 k / 10 k slot straps at 0.3 mA each (section 5 of the record)
+PG_MA = 0.01                        # mA, TPS3808 IDD 5 uA max at 3.3 V plus SENSE 1.7 uA [SBVS050N 6.5]
+PTC_HOLD = {                        # A at 23 / 40 / 50 C [Bourns MF-MSMF datasheet, derating table]
+    'MF-MSMF014': (0.14, 0.12, 0.10),
+    'MF-MSMF020': (0.20, 0.17, 0.15),
+}
+BITS_PER_DEVICE = 24 + 6 * 24       # 168 bits, ADS1299-6 RDATAC frame (A0.6 A3, bench-confirmed later)
+PER_DEVICE_OVERHEAD_S = 5e-6        # CS setup/hold the A0.5 driver inserts (3 us + 2 us)
+ESQ = {                             # Samtec ESQ lead styles, catalog F-226 rev 16JUN26: (tail A, body B) mm
+    '-13': (7.36, 11.05),
+    '-14': (12.19, 11.05),
+}
+ESQ_INSERTION = (3.68, 6.35)        # mm, ESQ insertion depth range [Samtec F-226]
+PCB_T = 1.6                         # mm
+JACK_H = 6.4                        # mm, P1 36619 body height above the PCB [P1 drawing 36619-50 rev H]
+JACK_PIN_BELOW_BODY = 4.0           # mm, pin length below the body [same drawing]
+PLUG_GRIP_MAX = 9.6                 # mm, assumed widest touchproof plug grip (A0.6 C5, unverified)
+BIAS_GAIN_PER_INPUT = 1e6 / 220e3   # A0.6 C3: R20 1 Mohm over the 220 kohm internal summing path
+
+
+def db(x):
+    return 20 * math.log10(x)
+
+
+def section(title):
+    print('\n' + title)
+    print('-' * len(title))
+
+
+w = 2 * math.pi * F_MAINS
+c_node = C_FILT + C_PIN + C_STRAY_CH
+
+section('1. Electrode reference: CM-to-differential conversion at 50 Hz [calc]')
+print(f'channel node {c_node * 1e12:.1f} pF through {RS / 1e3:.0f} kohm; w*R*C = {w * RS * c_node:.4f}')
+print('Per-module REF network (recommended): extra term (N-1) * Ze_ref * w * C, common to all channels')
+for ze in (5e3, 10e3, 20e3):
+    row = []
+    for n in (1, 2, 3):
+        k = (n - 1) * ze * w * c_node
+        row.append('N=%d: %s' % (n, 'none' if k == 0 else f'{k:.2e} ({db(k):.0f} dB)'))
+    print(f'  Ze_ref {ze / 1e3:>4.0f} kohm  ' + '   '.join(row))
+spread = RS * w * (PINS_PER_MODULE - 1) * C_PIN_SPREAD
+print(f'Per-module pin-capacitance spread, untrimmed: 5 x {C_PIN_SPREAD * 1e12:.0f} pF on the REF node '
+      f'-> {spread:.2e} ({db(spread):.0f} dB), common to that module\'s 6 channels')
+print('Electrode mismatch term, present in every topology: |Ze_ch - Ze_ref| * w * C')
+for dz in (2e3, 5e3, 10e3):
+    k = dz * w * c_node
+    print(f'  mismatch {dz / 1e3:.0f} kohm -> {k:.2e} ({db(k):.0f} dB)')
+print('Shared filtered REF across modules (A0.6 style), capacitor needed on the base for a match:')
+for n in (1, 2, 3, 4):
+    stray_ref = (10 + 8 * (n - 1)) * 1e-12      # assumed: 10 pF on the base + 8 pF per extra module
+    c9 = c_node - n * PINS_PER_MODULE * C_PIN - stray_ref
+    print(f'  N={n}: REF pins {n * PINS_PER_MODULE * C_PIN * 1e12:.0f} pF, stray ~{stray_ref * 1e12:.0f} pF '
+          f'-> C9 = {c9 * 1e12:.0f} pF' + ('  (impossible)' if c9 < 0 else '') +
+          f'; pin-spread uncertainty {n * PINS_PER_MODULE * C_PIN_SPREAD * 1e12:.0f} pF')
+c9_module = c_node - PINS_PER_MODULE * C_PIN - 6e-12
+print(f'Per-module REF node: C9 + C15 = {c9_module * 1e12:.0f} pF with ~6 pF local stray '
+      f'(start 360 pF C0G 1 % + C15 trim position)')
+
+section('2. Power-off injection bound per module, 2 x 499 ohm bleeds [calc, A0.6 D3 method]')
+for name, paths, bias in (('expansion', 7, False), ('base', 7, True)):
+    g = paths / R_PATH_LOW + (1 / R_BIAS_PATH if bias else 0.0)
+    for label, b in (('both bleeds', 2 / R_BLEED_HIGH), ('one bleed open', 1 / R_BLEED_HIGH)):
+        v = VFAULT * g / (g + b)
+        print(f'  {name:9s} {paths} paths{" + BIAS" if bias else ""}: G = {g * 1e6:.1f} uS, {label}: '
+              f'AVDD = {v:.3f} V ({"pass" if v < AVDD_LIMIT else "FAIL"})')
+    g2 = g + 1 / (R_PATH_LOW / 2) - 1 / R_PATH_LOW
+    v2 = VFAULT * g2 / (g2 + 1 / R_BLEED_HIGH)
+    print(f'  {name:9s} double fault (one 100 k shorted + one bleed open): AVDD = {v2:.3f} V '
+          f'({"pass" if v2 < AVDD_LIMIT else "FAIL"})')
+
+section('3. Battery current and fuse margin [calc]')
+for n in (1, 2, 3):
+    for label, i in (('typ', 0), ('worst', 1)):
+        avdd = n * (ADC_AVDD_MA[i] + 2 * BLEED_MA + PG_MA) + 1.0     # +1 mA bias amp on the base
+        dvdd = DVDD_BASE_MA[i] + n * DVDD_PER_MODULE_MA
+        tot = avdd + dvdd
+        marg = '  '.join(f'{p} {tot / 1e3 / h[1] * 100:.0f} % of 40 C hold' for p, h in PTC_HOLD.items())
+        print(f'  N={n} {label:5s}: AVDD {avdd:5.1f} mA + DVDD {dvdd:4.1f} mA = {tot:5.1f} mA   {marg}')
+
+section('4. SPI read time per conversion, cascaded mode [calc]')
+for f in (1e6, 2e6, 4e6):
+    parts = []
+    for n in (1, 2, 3):
+        t = n * (BITS_PER_DEVICE / f + PER_DEVICE_OVERHEAD_S)
+        parts.append(f'N={n} {t * 1e6:4.0f} us ({t / 4e-3 * 100:4.1f} % of 250 SPS, '
+                     f'{t / 1e-3 * 100:4.1f} % of 1000 SPS)')
+    print(f'  {f / 1e6:.0f} MHz: ' + '; '.join(parts))
+c_miso = 35e-12
+print(f'  MISO bus: 1 kohm DOUT resistor x ~{c_miso * 1e12:.0f} pF [assume] -> tau {1e3 * c_miso * 1e9:.0f} ns, '
+      f'70 % in {1.2 * 1e3 * c_miso * 1e9:.0f} ns (half period 250 ns at 2 MHz)')
+
+section('5. Logic defaults on the shared bus [calc]')
+v_pwdn = 10e3 * (3 * 10e-6 + 5e-6)
+print(f'  PWDN low, 10 k pull-down, 3 ADC inputs at 10 uA + buffer input 5 uA: {v_pwdn:.2f} V '
+      f'(ADS1299 VIL 0.66 V at DVDD 3.3 V)')
+v_cs = 3.3 * 10e3 / (10e3 + 100e3)
+print(f'  CS low with base 10 k pull-down against the module 100 k pull-up: {v_cs:.2f} V')
+c_clk = 25e-12
+print(f'  ADS_CLK: 120 ohm source resistor x ~{c_clk * 1e12:.0f} pF bus [assume] -> tau {120 * c_clk * 1e9:.1f} ns '
+      f'(period 488 ns)')
+
+section('6. Mechanics with Samtec ESQ stacking sockets [calc]')
+for style, (a, b) in ESQ.items():
+    below = a - PCB_T
+    if style == '-13':
+        gap = b                                   # the upper board rests on the lower socket body
+        ins = below
+        print(f'  ESQ{style}: tail {a} mm, body {b} mm. Upper board rests on the socket: gap {gap:.2f} mm, '
+              f'insertion {ins:.2f} mm (allowed {ESQ_INSERTION[0]}-{ESQ_INSERTION[1]})')
+    else:
+        lo = below + b - ESQ_INSERTION[1]
+        hi = below + b - ESQ_INSERTION[0]
+        print(f'  ESQ{style}: tail {a} mm, body {b} mm. Needs standoffs: gap {lo:.2f}-{hi:.2f} mm '
+              f'for the allowed insertion (PC/104 uses 15.24 mm)')
+gap = ESQ['-13'][1]
+clear = gap - JACK_H - (JACK_PIN_BELOW_BODY - PCB_T)
+print(f'  Jack clearance at ESQ-13: {gap} - {JACK_H} (jack body) - {JACK_PIN_BELOW_BODY - PCB_T:.1f} '
+      f'(unclipped jack pins of the board above) = {clear:.2f} mm')
+pitch = gap + PCB_T
+print(f'  Vertical plug pitch {pitch:.2f} mm against an assumed {PLUG_GRIP_MAX} mm plug grip: '
+      f'{pitch - PLUG_GRIP_MAX:.2f} mm between plugs')
+for n in (1, 2, 3):
+    print(f'  N={n}: board stack {(n - 1) * pitch + PCB_T:.1f} mm from bottom board underside to base top surface')
+
+section('7. Bias loop gain with base-only sensing [calc]')
+for n_inputs in (6, 12, 24, 36):
+    print(f'  {n_inputs:2d} sensed inputs -> DC loop gain {BIAS_GAIN_PER_INPUT * n_inputs:5.1f}')
+
+section('8. Marker input J17 (two-wire, base only) fault bounds [calc]')
+r51, r75, rpu = 1e3, 47e3, 47e3
+u8_leak = 5e-6                      # A, SN74LVC1G17 input leakage (A0.6 review E2-09)
+vt_minus_min, vt_plus_max = 1.01, 2.08   # V at 3.3 V (A0.6 architecture E, interpolated from SCES351Y)
+print(f'  +10.2 V on J17.1, board off: R75 + D16 path into DVDD -> {VFAULT * r51 / (r51 + r75):.3f} V '
+      f'(pull-up path blocked by its series BAT54)')
+print(f'  -10.2 V on J17.1, board off: pull-up path (BAT54 forward + {rpu / 1e3:.0f} k) -> '
+      f'{-VFAULT * r51 / (r51 + rpu):.3f} V (TPS7A24 limit -0.3 V)')
+v_low = vt_minus_min - u8_leak * r75
+v_high = vt_plus_max + u8_leak * r75
+print(f'  Lit sensor must pull MARK_IN below {v_low:.2f} V: sink >= (3.3 - 0.3 - {v_low:.2f}) / 47 k = '
+      f'{(3.3 - 0.3 - v_low) / rpu * 1e6:.0f} uA; dark leakage must keep it above {v_high:.2f} V: '
+      f'<= {(3.3 - 0.3 - v_high) / rpu * 1e6:.0f} uA (active-low marker)')
+
+section('9. Power-good supervisors, TI TPS3808 (SBVS050N, Aug 2026, Table 4-1 and 6.5) [calc]')
+SUP = {  # name: (VIT nominal, accuracy -40..85 C, hysteresis max, rail minimum, required falling minimum)
+    'TPS3808G50 on AVDD (every module)': (4.65, 0.015, 0.025, 5.0 * (1 - 0.0125 - 0.0025 - 0.005), None),
+    'TPS3808G33 on DVDD (base, gates Y1)': (3.07, 0.0125, 0.025, 3.3 * (1 - 0.0125 - 0.0025 - 0.005), 2.97),
+}
+for name, (vit, acc, hyst, rail_min, fall_req) in SUP.items():
+    fall_lo, fall_hi = vit * (1 - acc), vit * (1 + acc)
+    rise_hi = fall_hi * (1 + hyst)
+    ok_release = rise_hi < rail_min
+    line = (f'  {name}: falling {fall_lo:.3f}-{fall_hi:.3f} V, rising <= {rise_hi:.3f} V; '
+            f'regulator minimum {rail_min:.3f} V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> '
+            f'{"always releases" if ok_release else "MAY NEVER RELEASE"}')
+    if fall_req:
+        line += f'; trips above {fall_req} V (SiT8008 -33 minimum): {"yes" if fall_lo > fall_req else "NO"}'
+    print(line)
+print('  The AVDD flag misses a sag that stays between the trip point (4.58-4.72 V) and the ADS1299 '
+      'minimum of 4.75 V; the start and end MVDD checks (A0.6 D5) still apply')
+
+section('10. Shared-REF fallback (REF_SHARED_OPT fitted): base C9 + C15 for each stack height [calc]')
+for n in (1, 2, 3):
+    stray = (10 + 8 * (n - 1)) * 1e-12
+    c = c_node - n * PINS_PER_MODULE * C_PIN - stray
+    print(f'  N={n}: C9 + C15 = {c * 1e12:.0f} pF (assumed REF stray {stray * 1e12:.0f} pF; '
+          f'recompute from the routed copper)')

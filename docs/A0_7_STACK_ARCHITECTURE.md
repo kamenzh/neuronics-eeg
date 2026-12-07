@@ -1,0 +1,729 @@
+# A0.7 architecture proposal: stackable ADS1299-6 modules (6, 12 or 18 channels)
+
+**Status:** proposal, documentation only. No schematic, PCB, BOM or firmware exists for
+A0.7. Nothing was ordered, carted, uploaded or flashed. Written 2026-12-07 on branch
+`a0.7/stackable-ads1299-6`, based on `main` at `62468e6` (A0.6 merged). A0.5
+(`hardware/`) and A0.6 (`hardware-a0.6/`) are unchanged.
+
+**Owner request (Kamen, 2026-12-07, paraphrased):** design a board for one six-channel
+chip that is stackable. Build one six-channel board first. If that is not enough, order
+another set of parts, solder a second identical board and stack it on top. Built-in
+connectors share the reference and the bias, so the whole stack uses one REF and one
+BIAS electrode. Is it a good idea, is it possible, and how?
+
+The implementation brief for the design run is [A0_7_STACK_PROMPT.md](A0_7_STACK_PROMPT.md).
+Every number below can be regenerated with
+`python hardware-a0.7/tools/stack_calcs_a07.py` (no packages needed).
+
+**Evidence tags:** **[DS]** manufacturer datasheet or drawing, read for this record;
+**[repo]** this repository at `62468e6`; **[A0.6]** the reviewed A0.6 records, which
+carry their own sources; **[calc]** arithmetic in the calculator above;
+**[assume]** an engineering assumption that a later step must confirm;
+**[verify]** a fact to check before schematic capture; **[pending]** a bench
+measurement.
+
+**Safety (unchanged).** This is a bench prototype. The shared-ground buffers give no
+galvanic isolation. No electrode goes on a person with this assembly until the carrier,
+the whole-system fault and leakage review and the bench measurements are done
+(AGENTS.md).
+
+---
+
+## 0. Verdict
+
+**Yes, it is a good idea, and yes, it is possible.**
+
+- **TI designs the ADS1299 for this.** Several devices can share SCLK, DIN and DOUT, each
+  with its own chip select (cascaded mode). They can share one clock and one START line,
+  so all of them convert at the same instant. One device's bias amplifier can drive the
+  body while the others' bias amplifiers are switched off [DS SBAS499C §10.1.4, §9.3.2.4.5,
+  Figure 39].
+- **It has been done before.** OpenBCI's Cyton + Daisy is a stack: the Daisy card carries
+  a second ADS1299 and takes power, SPI, chip select, clock and reset from the main board
+  through pass-through headers [OpenBCI docs, read 2026-12-07]. OpenBCI's documentation
+  does not say how it shares the electrode reference or BIASINV, so A0.7 does not rely on
+  that detail.
+- **It matches the earlier research.** The channel-count research (uncommitted
+  `docs/CHANNEL_COUNT_RESEARCH.md` in the decision worktree, 2026-12-06) recommended
+  bringing up one six-channel ADC first, then going to 12 channels. A stack does both
+  with the same design.
+
+**What you gain:**
+1. Your first board is a simple six-channel board, which is the easiest to bring up and
+   debug.
+2. The 12-channel or 18-channel system is only built when you need it. Each step costs
+   one more parts kit, about US$77 of which is the ADC (Mouser, 6 Dec, before VAT
+   [conv]).
+3. JLCPCB's minimum order is five boards, so one order gives the base, two expansions,
+   one board to use as a soldering jig and one spare.
+4. A faulty module can be swapped without touching the others.
+5. The open A0.6 items are fixed in the design: a power-good bit in every frame (E2-02),
+   a power-down default that does not depend on the oscillator (R3-02) and a two-wire
+   marker input (E2-07).
+
+**What it costs (honestly):**
+1. **The shared reference is slightly worse than on A0.6.** One REF electrode now drives
+   the input filters of every module. That converts a little more mains common-mode into
+   the signal than A0.6's single matched node: about −56 dB with two modules and −50 dB
+   with three, at 50 Hz with 10 kΩ electrodes [calc, §6.2]. The error is the same on
+   every channel, so a common-average reference or a notch filter removes it. A
+   fallback that restores A0.6-style matching for a fixed stack height costs nothing but
+   unfitted 0 Ω positions (§6.4).
+2. **More parts per channel.** Every module repeats the regulator, decoupling and
+   connectors. Two modules cost more than one A0.6 board.
+3. **Mechanics.** Two stacking connectors per board, four standoffs, a taller assembly
+   (about 27 mm for three boards) and a hand-soldering jig.
+4. **At most three modules (18 channels)** without changing J11, because J11 has three
+   chip-select lines (§4.6).
+5. **A new layout that has never been built.** The full A0.6 process of reviews, checks
+   and bench steps applies again. A0.6 stays a finished, reviewed alternative.
+
+**Recommendation:** go ahead with A0.7 as the main path if you want to grow the channel
+count step by step. Build and bring up the base alone first; stack the second module
+only after the base streams clean data.
+
+---
+
+## 1. Summary of decisions
+
+| # | Decision | Section |
+| --- | --- | --- |
+| 1 | One PCB design, two assembly variants: **Base** (slot 1) and **Expansion** (slots 2, 3). Same copper, different fitted parts | §2 |
+| 2 | Base at the **top** of the stack; expansions plug in underneath | §2.3 |
+| 3 | Samtec **ESQ** stack-through sockets, lead style **-13**, board gap **11.05 mm**: J18 2×12 digital and power, J19 2×6 analog | §3 |
+| 4 | Cascaded SPI. Each module selects its chip select (CS1/CS2/CS3) with one 0 Ω link, and its slot code with 1 kΩ straps on GPIO3/GPIO4 | §4 |
+| 5 | One 2.048 MHz oscillator on the base clocks every ADC. Its output enable comes from a **DVDD + base AVDD power-good** with a 12–28 ms delay, not from PWDN | §5 |
+| 6 | Each module has its **own REF filter network**, fed from one raw REF line from the base's REF jack. A no-respin fallback joins the filtered nodes | §6 |
+| 7 | Only the **base bias amplifier** runs, sensing the base's 6 P + 6 N inputs (loop gain ≈ 55). Expansions power theirs down. An optional BIASINV bus pin allows TI's Figure 39 join later | §7 |
+| 8 | VBAT shared through the stack; **each module has its own AVDD regulator** and two 499 Ω bleeds; **DVDD comes from the base** | §8 |
+| 9 | Each module's **AVDD power-good** (TPS3808G50) appears in every frame through GPIO2 | §8.6 |
+| 10 | Marker J17 becomes a **two-wire** input with the pull-up on the board (base only); the marker reaches every module's GPIO1 | §9 |
+| 11 | J11 keeps A0.6 pins 1–13; **pin 14 changes from DRDY2 to CS3** | §4.6 |
+| 12 | F1 becomes **MF-MSMF020-2** (100.6 mA worst case for three modules) | §8.3 |
+
+---
+
+## 2. Stack concept
+
+### 2.1 Two variants of one board
+
+Every board has the same copper and the same footprints. The bill of materials decides
+whether a board is the base or an expansion.
+
+| Function | Every module | Base only (do not fit on expansions) |
+| --- | --- | --- |
+| ADC | U1 ADS1299-6PAG with TI's full decoupling (A0.6 U1 set) | — |
+| Channel inputs | CH1–CH6: jack, 2 × 100 kΩ 0.1 %, 470 pF C0G 1 %, BAV199 (A0.5 chain) | — |
+| Electrode reference | Own REF filter: 2 × 100 kΩ, C9, C15 trim position, BAV199 | REF jack J9 and its 0 Ω link R90 to `REF_RAW` |
+| Bias | BIASIN to GND. R58 (0 Ω, DNP) from BIASINV to the bus | BIAS jack J10, R20 1 MΩ ∥ C10 1.5 nF, R21/R22 499 kΩ |
+| Analog supply | U2 TPS7A2450 from VBAT, 2 × 499 Ω bleeds, U9 AVDD supervisor | — |
+| Digital supply | Local DVDD decoupling | U3 TPS7A2433 and R51 1 kΩ bleed |
+| Battery entry | — | J12, F1, D10 SS14, SW1 |
+| Clock | CLKSEL 10 kΩ to GND, R72 (DNP, internal-oscillator fallback) | Y1 SiT8008, R70, R71, U10 DVDD supervisor, R92, R93 |
+| Host interface | DOUT 1 kΩ (R54), DRDY 100 kΩ pull-up and test point, CS link and slot straps | J11, U4/U5/U7 TXU0304, host-side series resistors, bus pull-downs and source resistors |
+| Marker | GPIO1 through 1 kΩ, 100 kΩ pull-down | J17, U8, its pull-up and protection network |
+| Stack | J18, J19, four M3 holes | — |
+
+Base-only parts that are left off on an expansion are marked DNP in the expansion BOM.
+§10 lists the designators.
+
+### 2.2 Slots
+
+| Slot | Variant | Chip select | GPIO4 GPIO3 | Global channels |
+| --- | --- | --- | --- | --- |
+| 1 | Base | CS1 (R80 fitted) | 0 1 | CH1–CH6 |
+| 2 | Expansion | CS2 (R81 fitted) | 1 0 | CH7–CH12 |
+| 3 | Expansion | CS3 (R82 fitted) | 1 1 | CH13–CH18 |
+| — | Unconfigured (no link fitted) | none: a local 100 kΩ pull-up keeps CS high | 0 0 | firmware refuses |
+
+Firmware numbers channels by slot, not by physical position. Put slot 2 directly under
+the base and slot 3 at the bottom, so the jack rows read CH1–6, CH7–12, CH13–18 from the
+top down. Each board has a silkscreen slot box to tick and a "SLOT" table.
+
+### 2.3 Why the base goes on top
+
+J11 (vertical 2×7 host header with its cable), SW1, J12 (battery) and J17 (marker) are
+tall parts that need hand and cable access. On the top board nothing sits above them.
+Every expansion below has those footprints empty, so nothing collides. Silkscreen on
+every board: **"BASE = TOP OF STACK"** and **"STACK ONLY WITH POWER OFF"**.
+
+---
+
+## 3. Stack connectors and mechanics
+
+### 3.1 Connector choice
+
+Samtec ESQ is a socket strip with long square tails that pass through the board. The
+tails plug into the socket of the board below, so one part per position carries a signal
+through the whole stack [DS Samtec F-226 rev 16JUN26; print ESQ-1XX rev CN].
+
+| ESQ lead style | Tail A (from the seating plane) | Body B | Result on 1.6 mm boards |
+| --- | --- | --- | --- |
+| **-13 (chosen)** | 7.36 mm | 11.05 mm | Upper board rests on the lower socket body: gap **11.05 mm**, insertion **5.76 mm** (allowed 3.68–6.35) [calc] |
+| -34 (fallback 1) | 7.11 mm | 16.13 mm | Rests on the body: gap 16.13 mm, insertion 5.51 mm. More clearance, taller stack |
+| -14 (fallback 2, PC/104 style) | 12.19 mm | 11.05 mm | Needs standoffs: gap 15.29–17.96 mm (PC/104 uses 15.24 mm) [calc] |
+
+Other ESQ facts [DS F-226]: 2.54 mm pitch, 0.64 mm square tail, 5.7 A per pin, 515 VAC
+rating, recommended PCB hole Ø1.02 mm (0.040") [DS ESQ-SDT]. "Lead-Free Solderable: No,
+Lead Wave only": hand soldering is the intended process here; do not reflow these parts.
+Samtec notes that some lengths are non-standard and non-returnable.
+
+**[verify] before schematic:** `ESQ-112-13-G-D` (2×12) and `ESQ-106-13-G-D` (2×6) are
+orderable at DigiKey or Samtec in the plating chosen, and the tail datum A is measured
+from the seating plane on the print, as assumed above. If -13 is not orderable, use -34
+and redo §3.3.
+
+### 3.2 Pin maps
+
+ESQ "-D" numbering: pins 1 and 2 share the first column, 3 and 4 the second, and so on.
+Odd pins are one row, even pins the other.
+
+**J18, digital and power, 2×12** (placed on the digital side, away from the jacks):
+
+| Column | Odd pin | Even pin |
+| ---: | --- | --- |
+| 1 | 1 VBAT | 2 VBAT |
+| 2 | 3 GND | 4 GND |
+| 3 | 5 DVDD_3V3 | 6 DVDD_3V3 |
+| 4 | 7 GND | 8 GND |
+| 5 | 9 ADS_START | 10 ADS_RESET_N |
+| 6 | 11 ADS_PWDN_N | 12 MARK |
+| 7 | 13 ADS_CS1_N | 14 ADS_CS2_N |
+| 8 | 15 ADS_CS3_N | 16 SPI_MISO |
+| 9 | 17 SPI_MOSI | 18 GND |
+| 10 | 19 GND | 20 SPI_SCLK |
+| 11 | 21 GND | 22 GND |
+| 12 | 23 ADS_CLK | 24 GND |
+
+Rules behind the map: VBAT has only GND neighbours, so one column of offset cannot put
+battery voltage on DVDD. SCLK and CLK have GND on every side. Slow control lines sit
+together. Nine GND pins carry the return currents.
+
+**J19, analog, 2×6** (placed at the jack-zone edge next to the REF jack position, signal
+row toward the jacks):
+
+| Column | Odd pin | Even pin |
+| ---: | --- | --- |
+| 1 | 1 GND | 2 GND |
+| 2 | 3 REF_RAW | 4 GND |
+| 3 | 5 GND | 6 GND |
+| 4 | 7 REF_SHARED_OPT | 8 GND |
+| 5 | 9 GND | 10 GND |
+| 6 | 11 BIASINV_OPT | 12 GND |
+
+Every analog signal has GND on all sides. `REF_SHARED_OPT` and `BIASINV_OPT` connect to
+nothing unless their DNP 0 Ω links are fitted (§6.4, §7).
+
+**Keying:** J18 and J19 are placed so that a board rotated 180° cannot mate. A check
+script rotates every tail position 180° about the board centre and confirms none lands
+within 1.27 mm of a socket contact. The four M3 holes are symmetric and do not key the
+board; the connectors do.
+
+### 3.3 Heights and clearances [calc]
+
+- Board gap 11.05 mm, vertical jack pitch 12.65 mm.
+- The jack body is 6.4 mm tall, and its pins stick out about 2.4 mm below the board
+  (4 mm below the body) [DS P1 drawing 36619-50 rev H]. Above each jack, the same jack on
+  the board above has its pins: 11.05 − 6.4 − 2.4 = **2.25 mm** clearance.
+- **Height rule for every top-side part:** part height + protrusion below the board
+  above at the same position + 0.5 mm ≤ 11.05 mm. Base-only THT leads (J11, J12, SW1,
+  J17) are clipped to ≤ 1.5 mm. No components on the bottom side. Test points are SMT
+  pads or loops no taller than 6 mm.
+- Plugs: 12.65 mm vertical pitch against an assumed widest grip of 9.6 mm leaves
+  3.05 mm. The 10 mm horizontal pitch is the tighter limit, as on A0.6 ("Before I order"
+  item 1: measure a real plug).
+- Standoffs: four M3 holes at the corners, M3 × 11 mm hex standoffs between boards (the
+  0.05 mm difference from 11.05 mm is taken up by the board). The ESQ tails stick out
+  5.76 mm below the bottom board, so its feet are at least 8 mm tall.
+- Stack height from the underside of the bottom board to the top of the base: 1.6 mm (one
+  board), 14.2 mm (two), 26.9 mm (three).
+
+### 3.4 Board outline and jacks
+
+- Target 90 × 90 mm, never over 100 × 100 mm (JLCPCB's lower price tier for 4-layer
+  boards [verify current pricing]). 4 layers, 1.6 mm, A0.6 stack-up: In1 solid GND with
+  no tracks, In2 routing plus GND pour.
+- Eight jack positions at 10.0 mm pitch on one edge, in A0.6 order: BIAS, CH6 … CH1, REF.
+  Expansions leave BIAS and REF empty. Jack P1 `8R003661901F` with the A0.5/A0.6
+  footprint.
+- The A0.5 rule stays: no ground pour in the jack zone behind the raw electrode terminals
+  ([hardware/routing/README.md](../hardware/routing/README.md)).
+
+### 3.5 Assembly
+
+1. Solder all SMT parts and the jacks first.
+2. Solder J18 and J19 last, with a **spare bare PCB as the alignment jig**: put the tails
+   through the jig board's holes, 11 mm below, so every tail is straight and on the
+   grid. Then solder.
+3. Clip all base-only THT leads to ≤ 1.5 mm.
+4. Stack with power off: SW1 open, J11 unplugged, battery disconnected. Fit the
+   standoffs on the lower board, press the upper board straight down and screw it.
+
+---
+
+## 4. Digital bus
+
+### 4.1 Cascaded SPI
+
+TI's cascaded mode (Figure 70a): SCLK, DIN (MOSI) and DOUT (MISO) shared, one CS per
+device; a deselected device's DOUT is high-impedance; each device is programmed on its
+own. Daisy-chain mode is rejected because then "the BIAS driver cannot be shared"
+[DS §10.1.4]. DAISY_IN goes to GND on every module [DS §10.1.4.2].
+
+Each module's DOUT goes through its own R54 1 kΩ to `SPI_MISO`. If two devices ever drive
+at once, the current is limited to 3.3 V / 2 kΩ = 1.7 mA, as on A0.6 [A0.6 §B6].
+
+### 4.2 Chip select and slot straps
+
+- **CS link:** each module has three 0 Ω positions, R80 (CS1), R81 (CS2) and R82 (CS3),
+  from the bus lines to its ADC CS pin. Fit exactly one.
+- **Local pull-up:** R86 100 kΩ from the ADC CS pin to DVDD, so an unconfigured module
+  stays deselected and cannot fight on MISO.
+- **Power-up low:** the base pulls each CS bus line low through 10 kΩ (TI §11.1, as A0.6).
+  Against one module's 100 kΩ pull-up, the line rests at 0.30 V, below VIL = 0.66 V
+  [calc].
+- **Slot straps:** GPIO3 and GPIO4 each have a 10 kΩ pull-down that is always fitted
+  (TI §10.1.1 asks for ≥ 10 kΩ to DGND) and a 1 kΩ pull-up (R83 on GPIO3, R84 on GPIO4)
+  fitted for a "1". A fitted strap reads 3.0 V (VIH 2.64 V); an unfitted one reads at
+  most 0.1 V with 10 µA leakage [calc]. Both straps draw 0.3 mA each. No combination of
+  fitted parts gives an in-between voltage.
+- The slot code appears in every status word, so a module that answers on the wrong CS
+  is caught in the first frame. It also confirms the bit order of the GPIO field on the
+  bench.
+
+**Assembly mistakes and how they show up:**
+
+| Mistake | Effect | Detection |
+| --- | --- | --- |
+| No CS link | Module invisible | Firmware finds fewer modules than expected |
+| CS link and straps disagree | Wrong slot code on that CS | Start-up check, then every frame |
+| Two modules on one CS with identical straps | Both drive MISO through 1 kΩ: identical ID and slot code, garbage samples | Input-short noise self-test at start-up (§11 step 9); the missing slot reports no module |
+| Strap missing or extra | Wrong code | Start-up check |
+
+### 4.3 Shared control lines and defaults
+
+START, RESET_N and PWDN_N are shared by all modules, driven by U5 on the base, as on
+A0.6. The base pulls each of them, SCLK, MOSI and CS1–CS3 low through 10 kΩ. **PWDN goes
+back to 10 kΩ**, because Y1's output enable no longer hangs on it (§5): worst case 3 ADC
+inputs at 10 µA plus buffer leakage gives 0.35 V, below 0.66 V [calc].
+
+### 4.4 Edges on a longer bus
+
+The bus is about 15 cm of copper for three modules: about 3 cm on each board plus 12.65 mm
+of connector per level and a stub to each ADC [assume]. A 2–3 ns buffer edge is short
+compared with that, so ringing could double-clock SCLK [A0.6 §B4, assume]. Rule: every
+signal driven onto the stack leaves its driver through a series resistor within 3 mm of
+the driver pin, start value **100 Ω**. This applies to SCLK, MOSI, CS1–CS3, START, RESET,
+PWDN, MARK and ADS_CLK (R70). With about 30 pF of bus, the edge becomes about 8 ns, so the
+bus behaves as one lumped node [calc]. The bench checks edges at the farthest ADC against
+the A0.6 limits (−0.3 V to DVDD + 0.3 V, one threshold crossing per edge; A0.6 review
+E2-06).
+
+### 4.5 Timing
+
+| SCLK | 1 module | 2 modules | 3 modules |
+| ---: | ---: | ---: | ---: |
+| 1 MHz | 173 µs | 346 µs | 519 µs (13 % of a 250 SPS period) |
+| 2 MHz | 89 µs | 178 µs | 267 µs (6.7 %) |
+| 4 MHz | 47 µs | 94 µs | 141 µs |
+
+[calc: 168 bits per device plus 5 µs of CS overhead. The 21-byte frame of the -6 is
+pending the A0.6 §A3 multiple-readback test.] MISO: 1 kΩ × about 35 pF gives a 35 ns time
+constant against 250 ns half-periods at 2 MHz [calc, assume capacitance]. Start at 1 MHz
+and 250 SPS, then raise SCLK to 2 MHz. Use 4 MHz only after a bench check. Only the base's
+DRDY goes to the host. Each expansion's DRDY has a 100 kΩ pull-up (TI §10.1.1) and a test
+point for skew measurements.
+
+### 4.6 J11
+
+| Pin | Net | Dir. | Change from A0.6 |
+| ---: | --- | --- | --- |
+| 1 | GND | — | — |
+| 2 | key (isolated pad, post removed, cavity blocked) | — | — |
+| 3 | HOST_SPI_SCLK | host → board | — |
+| 4 | HOST_SPI_MOSI | host → board | — |
+| 5 | HOST_SPI_MISO | board → host | — |
+| 6 | HOST_ADS_CS1_N | host → board | — |
+| 7 | HOST_ADS_DRDY_N (base) | board → host | — |
+| 8 | HOST_ADS_RESET_N | host → board | — |
+| 9 | HOST_ADS_START | host → board | — |
+| 10 | HOST_ADS_PWDN_N | host → board | Y1 no longer on this net |
+| 11 | HOST_3V3 | host → board | — |
+| 12 | IF_EN | host → board | — |
+| 13 | HOST_ADS_CS2_N | host → board | — |
+| 14 | **HOST_ADS_CS3_N** | **host → board** | **was DRDY2 (board → host)** |
+
+- U7 now carries CS2 (A1→B1) and CS3 (A2→B2). Its unused A3 input and B4 input are tied
+  to GND [verify TXU0304 unused-input rule].
+- CS3 gets the same defaults as CS2: 10 kΩ low on the B side, 100 kΩ to HOST_3V3 on the
+  A side.
+- P4 GPIO49 becomes an output [verify on the ESP32-P4 datasheet: output-capable, reset
+  state].
+- The A0.6 14-way harness fits unchanged.
+- **Firmware rule (protects A0.6 boards):** the host keeps GPIO49 an input until it has
+  read slot code 01 from the device on CS1 (§11). On an A0.6 board, pin 14 is a buffer
+  output, and two outputs would fight through 33 Ω.
+- Never run A0.6 firmware on an A0.7 stack. Its pull-down on GPIO49 against the 100 kΩ
+  pull-up can leave CS3 at about 1 V.
+
+A fourth module would need a fourth CS. That means a bigger J11, or a 2-to-4 decoder that
+would break the "all CS low at power-up" default. It is out of scope.
+
+---
+
+## 5. Clock and power-up order
+
+- **Y1** SiTime `SIT8008BI-33-33E-2.048000` on the base, as A0.6 (±50 ppm, OE pin, start-up
+  ≤ 5 ms, no runt pulses) [A0.6 §B2]. It feeds R70 (100 Ω start value) and the `ADS_CLK`
+  bus. R71 100 kΩ holds CLK low while Y1 is disabled. Every module has CLKSEL pulled low
+  through 10 kΩ, a test point on its CLK pin, and a CLK stub shorter than 30 mm.
+- **Output enable, the R3-02 fix:** Y1 OE = `CLK_EN`, a wired-AND of two open-drain
+  supervisors on the base with a 10 kΩ pull-up to DVDD:
+  - U10 `TPS3808G33DBVR` watches DVDD;
+  - the base's U9 `TPS3808G50DBVR` watches the base AVDD, joined through R93 0 Ω,
+    which is fitted on the base only.
+  - Each releases 12–28 ms after its rail is good (CT open) [DS TPS3808 SBVS050N §6.6].
+  - VOL ≤ 0.4 V at 1 mA [DS §6.5], so OE is held firmly low, below its VIL of 0.99 V, with
+    no reliance on Y1's internal pull-up.
+  - PWDN no longer touches Y1.
+- **Why this order:** TI asks for the supplies to settle *before* the master clock starts,
+  then tPOR, then a reset [DS §11.1]. The supervisors do exactly that for the base. With
+  battery power, the expansions' regulators start from the same VBAT at the same time.
+  On a slowly ramping bench supply they may lag. So the firmware checks every module's
+  power-good bit before its reset pulse (§11 step 4).
+- **Thresholds** [calc §9, DS SBVS050N Table 4-1, §6.5]:
+  - DVDD (G33): trips at 3.03–3.11 V. That is above the oscillator's 2.97 V minimum.
+    It releases at ≤ 3.19 V, below the regulator's worst-case 3.23 V.
+  - AVDD (G50): trips at 4.58–4.72 V and releases at ≤ 4.84 V, below the regulator's
+    worst-case 4.90 V. So neither supervisor can stay stuck low on a healthy board.
+- **A clock that stops is a fault signal.** If DVDD or the base AVDD sags during a
+  recording, the clock stops and DRDY stops. The host treats a DRDY timeout as a lost
+  epoch (§11).
+- **Fallback (no Y1):** fit R72 (10 kΩ CLKSEL pull-up) on the base only. Leave Y1 and
+  R70 off. The base ADC then drives `ADS_CLK` with CLK_EN = 1, using A0.6's
+  master-first sequence [A0.6 §F fallback]. Accuracy drops to ±0.5 % at 25 °C.
+
+---
+
+## 6. Electrode reference
+
+### 6.1 Circuit (default)
+
+- On the base, J9 (REF jack) → R90 0 Ω (base only) → `REF_RAW`. On expansions R90 is left
+  off, so the empty J9 footprint at the stack edge is not connected to anything.
+- `REF_RAW` → J19 pin 3 → every module.
+- On every module: `REF_RAW` → 100 kΩ → 100 kΩ → that module's `REF_FILTERED` node, with
+  C9 + C15 to GND and a BAV199 to AVDD and GND, → its six INxN pins. MISC1 = 0x00 and
+  SRB1/SRB2 unused, as A0.5.
+- The raw line is short on every board. J19 sits at the edge of the jack zone, next to
+  J9's position, and the first 100 kΩ resistor is within 5 mm of J19 pin 3.
+
+### 6.2 Matching and what the stack costs [calc]
+
+- Each recording node is 470 pF + 20 pF (ADC pin, typical [DS p.9]) + about 3.4 pF of copper
+  (A0.6 mean) = 493 pF behind 200 kΩ.
+- Each module's REF node sees C9 + C15 + 6 × 20 pF + its own copper. So **C9 + C15 ≈
+  367 pF** (start: C9 360 pF C0G 1 % [verify availability] or 330 pF with a 33 pF C15).
+  The value is recomputed from the routed copper as on A0.6. It is the same on every
+  module and does not change when the stack grows.
+- **The one thing a stack cannot match:** the REF electrode feeds N of these networks.
+  The channel electrodes feed one each. The extra common-mode-to-differential term is
+  (N − 1) · Ze_ref · ω · C:
+
+| REF electrode impedance | N = 1 | N = 2 | N = 3 |
+| ---: | ---: | ---: | ---: |
+| 5 kΩ | 0 | −62 dB | −56 dB |
+| 10 kΩ | 0 | −56 dB | −50 dB |
+| 20 kΩ | 0 | −50 dB | −44 dB |
+
+  Two other terms, for comparison:
+  - Electrode impedance mismatch, present on every design including A0.6:
+    −70/−62/−56 dB for 2/5/10 kΩ of mismatch.
+  - Untrimmed ADC pin-capacitance spread on one module (±5 pF on each of five other
+    pins): −56 dB.
+- **The stack term is common to all channels.** It acts like extra mains on the
+  reference electrode, so a common-average reference, bipolar montages or the 50 Hz
+  notch remove it. The electrode-mismatch term is channel-specific and is not removed;
+  it is the same as on A0.6. Good electrode contact (≤ 5–10 kΩ with gel, as the research
+  found) matters more than the stack.
+- Each module's REF node carries the bias current and current noise of 6 pins, not 12
+  (A0.6) or 8 (A0.5). DC offset ≤ 6 × 300 pA × 200 kΩ = 0.36 mV [calc].
+
+### 6.3 Why not other ways [calc]
+
+| Option | Problem |
+| --- | --- |
+| One shared filtered REF node through the stack (A0.6 style) | Matches only for one stack height. Base C9 must change from 363 to 235 to 107 pF as N goes 1 → 3, and N = 4 is impossible (6N × 20 pF > 490 pF). The pin-spread error grows to 90 pF at N = 3. The 200 kΩ node runs through every connector. Kept only as the fallback below |
+| A buffer amplifier driving all REF networks | Adds op-amp voltage and current noise directly on the reference of every channel. Rejected |
+| A REF jack on every module | Needs one REF electrode per module, which is not what Kamen asked for. Rejected |
+
+### 6.4 No-respin fallback: shared REF node for a fixed N
+
+- Every board has R91 (0 Ω, DNP) from its `REF_FILTERED` to J19 pin 7 (`REF_SHARED_OPT`).
+- To use the fallback, fit R91 on all boards, remove the expansions' REF resistors, C9
+  and C15, and fit the base C9 + C15 for the stack height. The calculator prints the
+  values for N = 1, 2 and 3, assuming the stray. They are recomputed from the routed
+  copper.
+- The bench compares both methods with the A0.6 §10 passive loop fixture before any
+  module is fixed one way.
+
+---
+
+## 7. Bias
+
+- Only the base ADC's bias amplifier runs: BIASOUT → R20 1 MΩ ∥ C10 1.5 nF → BIASINV;
+  BIASOUT → R21 → R22 (499 kΩ each) → J10 [A0.6 §C3]. BIASREF is internal and BIASIN is
+  at GND.
+- Expansions: bias amplifier off (PD_BIAS = 0, CONFIG3 0xE8 permanently). BIASOUT and
+  BIASINV float, BIASIN goes to GND [DS §10.1.1: "Power down the Bias amplifier if unused
+  and float BIASOUT and BIASINV"].
+- **Sensing:** base BIAS_SENSP = BIAS_SENSN = 0x3F, so n = 12 inputs. DC loop gain is about
+  4.55 × 12 = 55, the same as A0.6's first configuration. It does not change with stack
+  height [calc §7]. The bias electrode drives the body's common mode, which every module
+  sees.
+- **Option (TI Figure 39):**
+  - R58 (0 Ω, DNP) on every board joins BIASINV to J19 pin 11 (`BIASINV_OPT`).
+  - Fitting it on all boards lets the expansions' sensed inputs join the base summing
+    node. With all P and N sensed, the gain rises to 109 for 2 modules and 164 for 3.
+  - That needs the A0.6 §10 bias-stability bench work first.
+- Bias and lead-off stay off by default in firmware.
+
+---
+
+## 8. Power
+
+### 8.1 Paths
+
+- J12 (6 × AA) → F1 → D10 SS14 → SW1 → `VBAT` on the base → J18 pins 1–2 → every module.
+- **Every module:** U2 TPS7A2450 (EN tied to VBAT) → its own `AVDD_5V`, two 499 Ω bleeds
+  (R50, R52, each with its own vias), U9 supervisor, its ADC.
+- **DVDD:** U3 TPS7A2433 on the base → J18 pins 5–6 → every module. Each module keeps
+  TI's DVDD decoupling (1 µF + 0.1 µF) plus 4.7 µF at J18. Total DVDD capacitance stays
+  well inside TPS7A24's 1–100 µF range: about 22 µF for three modules [calc, assume per-board
+  values].
+- Why AVDD is local and DVDD shared:
+  - analog current never crosses a connector;
+  - each module's injection bound stands alone;
+  - a failed regulator shows in only that module's power-good bit;
+  - one DVDD means all digital inputs on the bus share one supply, so nothing can drive
+    an unpowered module's input above its own DVDD.
+- ADS1299 absolute maximum ratings have no AVDD-to-DVDD limit (AVDD–AVSS −0.3…5.5 V,
+  DVDD–DGND −0.3…3.9 V, AVSS–DGND −3…0.2 V [DS §7.1]), so a module with dead AVDD and live
+  DVDD is a fault to detect, not a damage case.
+
+### 8.2 Current budget [calc §3]
+
+| Modules | Typical | Worst |
+| ---: | ---: | ---: |
+| 1 | 38.3 mA | 44.9 mA |
+| 2 | 65.7 mA | 72.7 mA |
+| 3 | 93.0 mA | 100.6 mA |
+
+Per module: ADS1299-6 AVDD 5.57–6.1 mA [DS p.11], two bleeds 20.4 mA, plus 0.66 mA
+DVDD and up to 0.6 mA in slot straps. On the base: up to 16 mA DVDD (oscillator, R51,
+buffers, pulls; A0.6 §D2) and < 1 mA for the bias amplifier. The P4 host has its own
+supply branch (pending carrier).
+
+### 8.3 Fuse and regulators
+
+- **F1 → `MF-MSMF020-2`** [verify suffix and footprint].
+  - Hold current: 0.20 / 0.17 / 0.15 A at 23 / 40 / 50 °C; Vmax 30 V; R1max 6.0 Ω
+    [DS Bourns MF-MSMF].
+  - Three modules use 59 % of the 40 °C hold.
+  - The A0.6 `MF-MSMF014` would be at 84 %, and over its 0.10 A hold at 50 °C.
+- Regulator heat at 10.2 V: each AVDD regulator 0.15 W; DVDD 0.14 W [calc].
+- Low battery: PTC R1max × 0.1 A = 0.6 V, plus about 0.45 V for SS14, plus 0.16 V dropout
+  [DS TPS7A24 at 100 mA]. AVDD stays regulated down to a pack of about 6.3 V with three
+  modules [calc, assume diode drop]; A0.6 needed about 6.1 V.
+
+### 8.4 Power-off injection bound [calc §2]
+
+- A0.6 rule: with VIN held at 0 V, AVDD must stay below 0.3 V for every driven-contact
+  case, including one open bleed.
+- Per module there are 7 paths (6 channels + REF; the base also has BIAS).
+- Results with two bleeds:
+
+| Case | Expansion | Base |
+| --- | ---: | ---: |
+| All bleeds intact | 0.092 V | 0.094 V |
+| One bleed open | 0.182 V | 0.187 V |
+| One series resistor shorted and one bleed open | 0.208 V | 0.213 V |
+
+  A0.6 needed three bleeds because 13 paths shared one AVDD; here two per module pass.
+- A driven REF contact reaches every module, each through its own 200 kΩ, and each
+  module's bound already counts that path.
+- Executable check for the design run: `check_contact_faults_a07.py`, built from the A0.6
+  tool, reads the netlist and evaluates each module separately.
+
+### 8.5 Shutdown order (A0.6 E2-03, still open)
+
+- TI limits VREFP to AVDD + 0.3 V [DS §7.1]. A0.6 keeps 44 µF on VREFP while the bleeds
+  pull AVDD down quickly.
+- Each module gets a **DNP footprint for a BAT54 from VREFP (anode) to AVDD (cathode)**.
+- Fit it only if the bench §11.2-style capture shows the crossing. It stays unfitted
+  until then, because its leakage sits on the reference node.
+
+### 8.6 Power-good in every frame (A0.6 E2-02)
+
+- Every module has U9 `TPS3808G50DBVR`, connected as follows:
+  - VDD = DVDD, with 0.1 µF;
+  - SENSE = local AVDD;
+  - MR tied to VDD;
+  - CT open;
+  - RESET → `PG_LOCAL` with a 10 kΩ pull-up to DVDD, → R85 1 kΩ → GPIO2.
+- GPIO2 reads 1 when AVDD ≥ 4.84 V (worst-case release) and 0 below 4.58–4.72 V
+  [calc §9].
+- The bit is in every status word, so a sagging module marks its own samples.
+- **Gap stated plainly:** a sag that stays between the trip point and the ADS1299's 4.75 V
+  minimum is not flagged. The A0.6 start-of-recording and end-of-recording MVDD checks
+  stay [A0.6 §D5].
+- On the base, R93 also ties `PG_LOCAL` into `CLK_EN` (§5).
+
+---
+
+## 9. Flicker marker (base only; A0.6 E2-07 fix)
+
+- J17 is a 2-pin JST XH (`B2B-XH-A`): pin 1 `MARK_IN`, pin 2 GND [verify hole size on the
+  JST drawing for 2 circuits].
+- Pull-up on the board: DVDD → D15 BAT54 (anode at DVDD) → R74 47 kΩ → `MARK_IN`.
+- `MARK_IN` → R75 47 kΩ → D16 BAV199 clamp → U8 `SN74LVC1G17` → 100 Ω → `MARK` bus →
+  each module's R76 1 kΩ → GPIO1, with R37 100 kΩ pull-down.
+- The sensor is a phototransistor from pin 1 (collector) to pin 2 (emitter). It sinks
+  current when lit, so **the marker is active-low (lit = 0)**. The recorder records the
+  polarity.
+- Sensor requirement [calc §8, A0.6 E2-09 leakage included]:
+  - lit: sinks ≥ 47 µA;
+  - dark: leaks ≤ 15 µA.
+- Fault bounds, board off [calc §8]:
+  - +10.2 V on pin 1 lifts DVDD to 0.21 V, through R75 and D16;
+  - −10.2 V pulls DVDD to −0.21 V, through D15 and R74;
+  - both inside the ±0.3 V regulator limit.
+- With the board on, the current is ≤ 0.29 mA in either direction. No part is near its
+  rating; the old R73 1 kΩ path is gone.
+- The same marker edge appears in every module's status word, which is a free
+  synchronization check across the stack.
+- **Bench only:** J17 is never connected while electrodes are on a person (A0.6 rule,
+  silkscreen "J17 MARKER BENCH ONLY").
+
+---
+
+## 10. Designators (proposed; the design run may renumber with a record)
+
+A0.6 designators are kept for the parts each module shares with A0.6's U1 side. Parts of
+A0.6's second ADC (U6, the 1xx series) do not exist.
+
+| Ref | Part | Fitted on |
+| --- | --- | --- |
+| J18, J19 | ESQ-112-13-G-D, ESQ-106-13-G-D | all |
+| R80, R81, R82 | 0 Ω CS link to CS1 / CS2 / CS3 | one per board |
+| R83, R84 | 1 kΩ slot strap pull-ups on GPIO3, GPIO4 | per slot table |
+| R39, R40 | 10 kΩ GPIO3, GPIO4 pull-downs | all |
+| R85 | 1 kΩ PG_LOCAL → GPIO2 | all |
+| R86 | 100 kΩ CS pin pull-up | all |
+| R87 | 10 kΩ PG_LOCAL pull-up | all |
+| R88 | 100 kΩ DRDY pull-up | all |
+| U9 | TPS3808G50DBVR AVDD supervisor | all |
+| R90 | 0 Ω J9 → REF_RAW | base |
+| R91 | 0 Ω REF_FILTERED → REF_SHARED_OPT | DNP (fallback) |
+| R58 | 0 Ω BIASINV → BIASINV_OPT | DNP (option) |
+| R92 | 10 kΩ CLK_EN pull-up | base |
+| R93 | 0 Ω PG_LOCAL → CLK_EN | base |
+| U10 | TPS3808G33DBVR DVDD supervisor | base |
+| R41–R46, R141 | A0.6's B-side series resistors (SCLK, MOSI, CS1, RESET, START, PWDN, CS2), raised from 33 Ω to 100 Ω as source resistors (§4.4) | base |
+| R142, R95 | 100 Ω source resistors for CS3 (U7 B2) and MARK (U8 output) | base |
+| R38 | A0.6's GPIO2 pull-down: removed, GPIO2 is now driven by PG_LOCAL | — |
+| D17 | BAT54 VREFP → AVDD | DNP (§8.5) |
+| J17 | B2B-XH-A two-wire marker | base |
+
+---
+
+## 11. Firmware handoff (documentation only)
+
+The A0.6 §F rules carry over: start-up order E2-01, recovery of all devices together, no
+two CS low at once. Changes:
+
+1. **Detect the board without harming an A0.6 board.**
+   - Pull-downs on GPIO22 (MISO) and GPIO28 (DRDY).
+   - GPIO49 stays an input with a pull-up.
+   - CS1, CS2 high; START, RESET, PWDN, SCLK, MOSI low; then IF_EN high.
+2. PWDN high, RESET high. Y1 has run since CLK_EN released. Wait tPOR and the VCAP1 rise,
+   3 s until the bench measures them (A0.6 rule).
+3. Pulse RESET, then send SDATAC on CS1 and read ID and the GPIO register.
+   - ID 0x1E: A0.5.
+   - ID 0x1D with slot code 00: A0.6. Use its own build, and never drive GPIO49.
+   - Slot code 01: A0.7 base. Only now make GPIO49 an output, driven high.
+4. **Enumerate CS2 and CS3.**
+   - Send SDATAC, then read ID and the GPIO register on each.
+   - Expected slot codes: 10 and 11.
+   - Every present module must show GPIO2 (power good) = 1. If one shows 0, wait up to
+     1 s for slow supplies, then pulse RESET again for all, or refuse and report that
+     module.
+   - The base must be present.
+   - Report the slot map; gaps are allowed and reported.
+5. CONFIG3 0xE8 on every module and wait 1 s for the reference (E2-01). Then run the MVDD
+   check on every module (A0.6 §F step 8) and log AVDD and DVDD per module.
+6. Configure every module with START low: CONFIG1 0x96, CH1SET–CH6SET, never CH7SET or
+   CH8SET. Bias and lead-off registers stay zero. Read every register back.
+7. Bias (later, when enabled): base CONFIG3 0xEC, BIAS_SENSP = BIAS_SENSN = 0x3F;
+   expansions stay 0xE8.
+8. RDATAC on every module, enable the base DRDY interrupt, raise START once.
+9. **Self-test before recording:** about 1 s with every channel on input short (CHnSET
+   MUX = 001).
+   - Every channel's noise must be within the bench limit.
+   - This catches two modules on one CS (§4.2).
+10. **Per base DRDY:** read 21 bytes from CS1, then CS2, then CS3. Read the base first.
+    If an expansion's conversion finishes up to one clock period (0.49 µs) after the
+    base's, it is still ready long before its turn (P-06 measures the skew).
+    - Check each status word: 1100 prefix, slot code matches the CS, GPIO2 = 1.
+    - Marker bits must agree across modules, allowing a one-sample split at an edge.
+    - Finish all reads 10 µs before the next data update.
+    - A DRDY timeout (clock stopped by a power fault, §5) ends the epoch.
+11. **Protocol v3:** frame = DRDY index (4) + timestamp (8) + flags (1) + 21 × N raw bytes.
+    - 76 bytes for N = 3, 13 frames per 1,024-byte DATA payload.
+    - HELLO reports variant A07, N and the slot map.
+    - Per-frame flags: PG lost (module mask), slot mismatch, marker disagreement.
+
+---
+
+## 12. What carries over from A0.6 unchanged
+
+Per-module: the input chain, clamps, jacks and pitch, decoupling values (D4), VREFP and
+VCAP nets, CLKSEL pull-down, the R72 fallback, bleed via rules. Base: the TXU0304
+buffers and their channel order, the J11 pin-2 key and shrouded-header courtyard, the
+IF_EN pull-down, the bias network, Y1, the battery entry except F1. All A0.6 layout
+lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
+([prompt](A0_7_STACK_PROMPT.md) §6).
+
+---
+
+## 13. Open items (each must be closed or carried with a reason)
+
+| ID | Item | Close by |
+| --- | --- | --- |
+| V-01 | ESQ-112-13-G-D and ESQ-106-13-G-D orderable; tail datum on the print; price | Samtec/DigiKey lookup before schematic |
+| V-02 | P4 GPIO49 output-capable and its reset state | ESP32-P4 datasheet and Waveshare schematic |
+| V-03 | TXU0304 unused-input handling for U7 A3 and B4 | TI TXU0304 datasheet |
+| V-04 | C0G 1 % 360 pF (or 330 + 33 pF) in 0805, stock | DigiKey/Mouser |
+| V-05 | JST XH 2-circuit hole diameter | JST eXH drawing |
+| V-06 | MF-MSMF020-2 suffix, footprint, availability | Bourns/DigiKey |
+| V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1) | Calipers on a real lead |
+| P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
+| P-02 | CM rejection with 1, 2, 3 modules, default vs REF_SHARED_OPT | Bench passive loop fixture |
+| P-03 | VREFP vs AVDD at shutdown (fit D17?) | Bench capture |
+| P-04 | Bus edges at the farthest ADC; source resistor values | Bench |
+| P-05 | Expansion AVDD rise vs CLK_EN on a slow ramp | Bench |
+| P-06 | DRDY skew between modules (test points) | Bench |
+
+## 14. Precedents and sources read for this record
+
+- TI SBAS499C ADS1299 datasheet (SHA-256 `9ef66738…`, A0.6 run plan): §7.1, §9.3.2.4.5,
+  Figure 39, §10.1.1, §10.1.4, §11.1.
+- TI SBVS050N TPS3808 (rev. Aug 2026): Table 4-1, §5, §6.1, §6.5, §6.6.
+- TI TPS7A24 datasheet (A0.6 copy): output accuracy ±1.25 %, line ±0.25 %, load ±0.5 %,
+  dropout 160 mV at 100 mA.
+- Samtec catalog F-226 (16JUN26) and print ESQ-1XX rev CN; ESQ-SDT hole pattern.
+- Amphenol P1 drawing 36619-50 rev H (rendered and read).
+- Bourns MF-MSMF datasheet (hold-current table).
+- OpenBCI Cyton/Daisy documentation (stacking precedent; reference sharing not stated).
+- [A0.6 architecture](A0_6_ARCHITECTURE.md), [board review](A0_6_BOARD_REVIEW.md),
+  [handoff](A0_6_HANDOFF.md).
