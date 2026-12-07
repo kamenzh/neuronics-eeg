@@ -1,7 +1,7 @@
 {
  "revision": "A0.6",
  "netlist": "hardware-a0.6\\validation\\neuronic_a06.net.xml",
- "checks": 503,
+ "checks": 504,
  "failures": [],
  "results": [
   {
@@ -1166,6 +1166,11 @@
   },
   {
    "check": "R72 marked DNP",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "C15 marked DNP for the first build (routed estimate -4.3 pF, review L-03)",
    "ok": true,
    "detail": ""
   },

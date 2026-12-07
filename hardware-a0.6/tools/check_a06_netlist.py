@@ -124,6 +124,7 @@ def main():
         got = (pin.get((ref, '1')), pin.get((ref, '2')))
         check(f'{ref} {v} {a}-{b}', got == (a, b) and comps[ref]['value'] == v, f'{got} {comps[ref]["value"]}')
     check('R72 marked DNP', comps['R72']['dnp'])
+    check('C15 marked DNP for the first build (routed estimate -4.3 pF, review L-03)', comps['C15']['dnp'])
     for ref, m in {'Y1': {'1': 'ADS_PWDN_N', '2': 'GND', '3': 'Y1_OUT', '4': 'DVDD_3V3'},
                    'U8': {'1': None, '2': 'MARK_SCHMITT', '3': 'GND', '4': 'MARK_OUT', '5': 'DVDD_3V3'},
                    'J17': {'1': 'MARK_3V3', '2': 'MARK_IN', '3': 'GND'},

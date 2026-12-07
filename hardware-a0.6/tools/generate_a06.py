@@ -380,8 +380,8 @@ def make_design():
     spec1 = [(f'CH{ch} (U1 IN{ch})', channel_refs(ch), f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}', '470pF') for ch in range(1, 7)]
     spec1.append(('REFERENCE (all 12 INxN)', REF_REFS, 'CONTACT_REF', 'INPUT_RMID_REF', 'REF_FILTERED', '240pF'))
     input_rows(inp, spec1)
-    inp.text('C9 240 pF + C15 trim (10 pF fitted): 250 + 12 x 20 pF = 490 pF = 470 + 20 pF per channel (SBAS499C p.9).', 18, 262)
-    inp.text('Final C15 value from the routed REF and EEG trace capacitance, then bench-null common-mode (review b F-01).', 18, 267)
+    inp.text('C9 240 pF + C15 trim + 12 x 20 pF + REF trace = 490 pF + EEG trace: 470 + 20 pF per channel (SBAS499C p.9).', 18, 262)
+    inp.text('C15 DNP at first build: routed estimate -4.3 pF (review L-03). Bench common-mode null decides C15 or C9 (review b F-01).', 18, 267)
     rc(inp, 'C15', 'REF_FILTERED', 'GND', 290, 240, kind='C')
     spec2 = [(f'CH{ch} (U6 IN{ch - 6})', channel_refs(ch), f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}', '470pF') for ch in range(7, 13)]
     input_rows(inp2, spec2)

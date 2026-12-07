@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\MSI\.t3\worktrees\neuronics-eeg\a06-dual-ads1299-6\hardware-a0.6\kicad\neuronic_a06.kicad_sch</source>
-    <date>2026-12-07T01:17:49</date>
+    <date>2026-12-07T05:47:20</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.6</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -1145,6 +1145,7 @@
       <property name="Candidate_MPN" value="C0805C100D5GACTU"/>
       <property name="Sheetname" value="CH1-CH6 + REF (U1)"/>
       <property name="Sheetfile" value="inputs_u1.kicad_sch"/>
+      <property name="dnp"/>
       <property name="ki_keywords" value="cap capacitor"/>
       <property name="ki_fp_filters" value="C_*"/>
       <sheetpath names="/CH1-CH6 + REF (U1)/" tstamps="/11657f70-da24-5c86-b9c8-458995603e9e/"/>

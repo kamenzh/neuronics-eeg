@@ -15,6 +15,8 @@ of the previous board is kept beside it. It refuses to add a route twice.
   python handroute_a06.py unlock RE  unlock tracks and vias on nets matching RE (a router pass
                                     may then rip up and re-route those nets only)
   python handroute_a06.py list
+  python handroute_a06.py dnp REF   set the do-not-populate attribute on one footprint (no copper
+                                    change; the schematic symbol must carry the same flag)
 
 Sources of the geometry:
   biasinv_u1    A0.5 U1 pin 61 -> R20 route, copied verbatim (same coordinates in A0.6).
@@ -292,8 +294,20 @@ def guarded_write(edit, label):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp'):
         raise SystemExit(__doc__)
+    if sys.argv[1] == 'dnp':
+        if len(sys.argv) != 3:
+            raise SystemExit('dnp needs one reference')
+
+        def edit(b):
+            fp = b.FindFootprintByReference(sys.argv[2])
+            if fp is None:
+                raise SystemExit(f'No footprint {sys.argv[2]}')
+            fp.SetAttributes(fp.GetAttributes() | k.FP_DNP)
+            print('marked', sys.argv[2], 'DNP')
+        guarded_write(edit, 'dnp ' + sys.argv[2])
+        return
     if sys.argv[1] == 'unlock':
         if len(sys.argv) != 3:
             raise SystemExit('unlock needs one net-name regular expression')
