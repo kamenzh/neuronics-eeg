@@ -342,6 +342,14 @@ def main():
                                 f' at ({pin[0][0]:.2f}, {pin[0][1]:.2f})')
     check(2, 'no track crosses the courtyard of a two-pin part it connects to', not bad2,
           f'{scanned} two-pin parts scanned; ' + ('; '.join(bad2[:8]) if bad2 else 'none'))
+    # KiCad's default "missing_courtyard" severity is ignore (check_drc_a07 accepts it), so assert it here:
+    # a footprint without a courtyard would also escape check 2 and the placement courtyard checks.
+    no_cy = []
+    for f in b.GetFootprints():
+        f.BuildCourtyardCaches()
+        if not f.GetCourtyard(k.F_CrtYd).OutlineCount():
+            no_cy.append(f.GetReference())
+    check(2, 'every footprint has an F.CrtYd courtyard', not no_cy, f'{len(no_cy)} without: {no_cy[:8] or "none"}')
 
     # ---- check 3: vias and SMD mask openings ----------------------------------------------
     smd = [(pad_name(p), p, lay) for f in b.GetFootprints() for p in f.Pads()

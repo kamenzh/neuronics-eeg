@@ -60,6 +60,14 @@ CHECKS = {
                      'M3', ['check_mech_a07.py'], True),
     'C10-assembly': ('assembly drawing per slot at a printed scale; every reference, jack and connector labelled '
                      '(M3 draft)', 'M3', ['assembly_drawing_a07.py'], False),
+    'C1-4+C7+C8+C14-16+C21+C23-copper': ('copper: jack links, REF chain and REF_FILTERED path (1), two-pin '
+                                         'courtyards (2), via to mask (3), overlaps (4), bleed and AVDD vias (7), '
+                                         'stacked runs (8), In1 (14), jack zone (15), J18/J19 (16), REF (21), '
+                                         'STACK_PG (23)', 'M4', ['check_routing_a07.py'], True),
+    'drc': ('full schematic-parity DRC 0/0/0/0, as saved and with zones refilled; no added exclusions', 'M4',
+            ['check_drc_a07.py'], False),
+    'jlc': ('JLCPCB published capabilities: widths, clearances, drills, rings, gaps, edge, plane, mask, silk',
+            'M4', ['check_jlc_a07.py'], True),
 }
 
 

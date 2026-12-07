@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T19:25Z |
+| Heartbeat | 2026-12-07T19:40Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -92,7 +92,7 @@ delegate is recorded here with provider, model and task ID.
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | done, gate below: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); Copilot review MR-01..MR-03 dispositioned; full mutation suite 59/59 detected. V-07 still needs Kamen's calipers |
-| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | in progress: `check_routing_a07.py` written (checks 1-4, 7, 8, 14, 15, 16/21/23 on the board, C9 + C15 estimate); `route_a07.py` (guarded Freerouting import, copied from A0.6), `handroute_a07.py` (the only board writer) and `seed_a07.py` (proposals). Board so far: In1/In2 GND zones from x = 69 mm (jack zone x 50-69 in `design-a07.json`), 346 A0.6 copper items reused where A0.7 kept A0.6 placement (U1 half moved +8 mm), REF_FILTERED and REF_MOD by hand, 45 GND fanouts; DRC 0 errors, 0 warnings, 0 parity, 163 unconnected |
+| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | in progress: `check_routing_a07.py` written (checks 1-4, 7, 8, 14, 15, 16/21/23 on the board, C9 + C15 estimate); `route_a07.py` (guarded Freerouting import, copied from A0.6), `handroute_a07.py` (the only board writer) and `seed_a07.py` (proposals). Board so far: In1/In2 GND zones from x = 69 mm (jack zone x 50-69 in `design-a07.json`), 346 A0.6 copper items reused where A0.7 kept A0.6 placement (U1 half moved +8 mm), REF_FILTERED and REF_MOD by hand, 45 GND fanouts, then Freerouting job 1 (record below); DRC 0 errors, 0 parity, 1 warning (a dangling EEG4 router via), 68 unconnected. New checks `check_drc_a07.py` (DRC gate, as saved and refilled) and `check_jlc_a07.py` (verdict per limit) with runner entries |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
 | 7 | Bench plan, firmware handoff, `interface-a07.json` and its check, handoff with four verdicts, status rows | pending |
@@ -256,12 +256,25 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
   8 calculator including the new calculator-vbat-margin, 1 pin-table, 23 M2, 20 M3; run 18:54–19:00Z).
   The two MR-03 mutations then made 59/59 (`validation/mutations-a07.json`).
 
+## M4 record
+
+- **Freerouting job 1.** `route_a07.py export` wrote `neuronic_a07_d3705e6fabcafa90.dsn` and its
+  manifest from the seeded board. Freerouting v2.1.0, upstream JAR SHA-256 `2c07d58f…5def`, Java 21,
+  `-mp 25 -da --gui.enabled=false`, 2 GB heap. The first attempt ignored the pass limit, as the A0.5
+  record says, and was stopped at pass 35 without a session. The run that counts used the A0.5
+  method: upstream `RouterSettings.java` at tag v2.1.0 (SHA-256 `14ac7f5f…2889`) compiled locally
+  with the one change `stop_pass_no = 999` to `= 25`, ahead of the unchanged JAR on the classpath.
+  Neither the source nor the class is in the repository. Result: 25 passes, 28 of 1135 connections
+  incomplete, 0 clearance violations. Session SHA-256
+  `341ed54629b149bafee4b6f5c08284cbcdd6267b8e54245f6eef3410d07a4efa`, imported by
+  `route_a07.py import --allow-unconnected`: 22 dangling router items removed, DRC 0 errors,
+  0 parity, 1 warning, 68 unconnected (DRC also counts plane and pour joins the router does not).
+
 ## Exact next action
 
 M4, routing. Copper so far is seeded (see the M4 row). Next:
 
-1. `route_a07.py export --output-dir <scratchpad>/fr-job1`, run Freerouting v2.1.0 headless
-   (`fr-jar/freerouting-2.1.0.jar`, SHA-256 `2c07d58f…5def`, matches the A0.5 record) on the DSN,
-   then `route_a07.py import` with the session SHA-256 (`--allow-unconnected` for a partial pass).
+1. Finish the 68 connections: a second Freerouting job around the job 1 copper (same patched
+   class, M4 record), then `maze_a07.py` proposals through `handroute_a07.py`.
 2. Fix what the routing check reports (check 2 courtyard crossings and check 3 via-to-mask from
    the reused A0.6 copper, check 7 AVDD twins and bleed vias), then the routing mutations.
