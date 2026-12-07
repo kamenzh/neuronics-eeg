@@ -4,8 +4,8 @@
 The prompt forbids hand-editing generated sheets (M2 step 1, "Change the data, then
 regenerate"). This check rebuilds the schematic, symbol libraries and bundled footprints from
 design-a07.json and parts-a07.json into a temporary directory (generate_a07.py --out) and
-requires every generated file to equal the saved file in hardware-a0.7/kicad/ byte for byte,
-and no stale generated-type file (sheet, symbol library, footprint) to remain there.
+requires every generated file to equal the saved file in hardware-a0.7/kicad/ byte for byte
+(after normalising CRLF to LF), and no stale generated-type file (sheet, symbol library, footprint) to remain there.
 
 Usage:  python hardware-a0.7/tools/check_fresh_a07.py
 """
@@ -22,6 +22,10 @@ KICAD = A07 / 'kicad'
 GENERATED = ('*.kicad_sch', '*.kicad_sym', 'Neuronic.pretty/*.kicad_mod', 'sym-lib-table', 'fp-lib-table')
 
 
+def lf(path):
+    return path.read_bytes().replace(b'\r\n', b'\n')
+
+
 def main():
     tmp = Path(tempfile.mkdtemp(prefix='a07fresh-'))
     try:
@@ -32,7 +36,9 @@ def main():
             return 1
         made = {f.relative_to(tmp / 'k').as_posix() for pat in GENERATED for f in (tmp / 'k').glob(pat)}
         saved = {f.relative_to(KICAD).as_posix() for pat in GENERATED for f in KICAD.glob(pat)}
-        differ = sorted(n for n in made & saved if (tmp / 'k' / n).read_bytes() != (KICAD / n).read_bytes())
+        # Line endings are normalised: with core.autocrlf a Windows checkout holds CRLF copies of
+        # the LF files the generator writes (A0.6 lesson R-04).
+        differ = sorted(n for n in made & saved if lf(tmp / 'k' / n) != lf(KICAD / n))
         missing = sorted(made - saved)
         stale = sorted(saved - made)
     finally:

@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T15:53Z |
+| Heartbeat | 2026-12-07T16:22Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -76,6 +76,7 @@ delegate is recorded here with provider, model and task ID.
 | M1 review (b) analog, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3Aaf001a11-a92d-4de9-95b0-62de28c55c20` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-b-analog-copilot.md`, dispositioned in architecture §17.1 |
 | M1 review (c) mechanics and manufacturing, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A095088aa-bd48-4c9a-9405-219eff0e8dba` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-c-mechanics-copilot.md`, dispositioned in architecture §17.4 |
 | M1 review (b2) analog second opinion (other model family), read-only, of `7317af0` | M1 | Claude `claudeAgent` / `claude-sonnet-5-5` | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A1336a77a-70ca-4f6c-aa5c-a3594794bdd5` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-b2-analog-sonnet.md`, dispositioned in architecture §17.5 |
+| M2 second-agent ADC pin and pad-map check, read-only, of `23f2750` | M2 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Aea9acbed-a97c-46a0-b966-76eb6cdc75c6%3Adelegate-task%3Ade2667cf-beb3-49fb-bba0-b75045cb33fa` | returned by 16:20Z; saved as `docs/reviews/a0.7-m2-pin-padmap-23f2750/report-copilot.md`: 64/64 ADC pins and every pin-to-net entry match; 3 findings (PM-01, PM-02 major; PM-03 minor), all rejected with evidence in that folder's README; PM-01's keying limit carried as V-09 |
 
 ## Milestones
 
@@ -136,6 +137,7 @@ Scratchpad root: `C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e
 
 The architecture's open items are in [§13 and §15](A0_7_STACK_ARCHITECTURE.md). V-01 to V-06
 and the BAT54 figure closed in M1; V-07 (plug grip) and V-08 (ESQ hand-solder coupon) stay open.
+M2 added V-09 (J11 harness keying, from review PM-01), which Kamen decides.
 
 Lead observations held back from the M1 review briefs, so that reviewers start unprompted.
 All four are dispositioned in architecture §17.2 (LD-01 fixed by C-04, LD-02 fixed, LD-03 carried to V-08, LD-04 fixed by C-05):
@@ -174,6 +176,11 @@ ignored by KiCad's defaults, as on A0.6. `check_erc_a07.py` fails if any other r
   reason, in `validation/contact-faults-a07.json` (architecture §8.4).
 - **Variant text.** Slot lists are written `SLOT1,SLOT3` in the schematic `Variant` field and
   in the BOMs alike.
+- **Second-agent check** (prompt M2), [docs/reviews/a0.7-m2-pin-padmap-23f2750/](reviews/a0.7-m2-pin-padmap-23f2750/README.md):
+  0 mismatches over the 64 ADC pins and the pin-to-net list. PM-01 (J11 unshrouded) was rejected as stated:
+  the A0.6 header is carried over on purpose, and its keying limit became V-09. PM-02 duplicates V-08.
+  PM-03 misread the dummy tab's width as the signal pin's. The lead session checked Y1's pin 1
+  against SiT8008 rev 1.11 p.8 and found it correct.
 
 ## Exact next action
 

@@ -431,6 +431,10 @@ P-06 timestamps every module's DRDY edge.
 | 13 | HOST_ADS_CS2_N | host → board | — |
 | 14 | **HOST_ADS_CS3_N** | **host → board** | **was DRDY2 (board → host)** |
 
+- J11 is A0.6's unshrouded Würth WR-PHD 2×7 pin header `61301421121`. Pin 2's post is
+  removed and the harness socket's cavity 2 is blocked. The courtyard leaves room for a
+  shrouded box header; it is not a box-header footprint. The key alone cannot stop a
+  one-pitch shift toward pin 1 or a one-row offset (V-09, M2 review PM-01).
 - U7 now carries CS2 (A1→B1) and CS3 (A2→B2). Its unused A3 input and B4 input are tied
   to GND [verify TXU0304 unused-input rule].
 - CS3: 2.7 kΩ low on the B side (§4.2) and **10 kΩ to HOST_3V3 on the A side** (§16
@@ -1052,7 +1056,7 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 
 ## 13. Open items (each must be closed or carried with a reason)
 
-M1 closed V-01 to V-06 from primary sources and kept V-07 and V-08 open. The answers, their
+M1 closed V-01 to V-06 from primary sources and kept V-07 and V-08 open. M2 added V-09. The answers, their
 evidence tags and source pages are in §15.
 
 | ID | Item | Close by |
@@ -1065,6 +1069,7 @@ evidence tags and source pages are in §15.
 | V-06 | MF-MSMF020-2 suffix, footprint, availability | Bourns/DigiKey |
 | V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1). **Required before M3 can pass**; until measured, fabrication is NO-GO | Calipers on a real lead: grip and length; two adjacent plugs at 10 mm pitch with margin (review C-06) |
 | V-08 | ESQ hand-solder process (§3.1) | Coupon on a spare bare board with the intended alloy and iron: temperature, dwell, deformation, tail alignment, retention and continuity after five mate cycles (review C-04) |
+| V-09 | J11 harness keying (M2 review PM-01): post 2 plus a blocked cavity stops a 180° turn and a one-pitch shift toward pin 14. It does not stop a shift toward pin 1, or a one-row offset that puts host pin 11 (HOST_3V3) on board pin 12 (IF_EN). Inherited from A0.6, base only | Kamen: fit a shrouded 2×7 box header in the reserved courtyard (Würth WR-BHD family; verify MPN, holes and courtyard), or key the harness socket against both shifts. Decide before buying J11's mate |
 | P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
 | P-02 | CM rejection with 1, 2, 3 modules (expected not to change with N), and with the buffer bypassed; C15 null with a ±5 pF trim range | Bench passive loop fixture |
 | P-03 | **Gate** (reviews B-04, S-01, S-02): VREFP, every AVDD, DVDD and VBAT at SW1 open, supply collapse and a fast restart, with D17 fitted; the ADC pin current stays below 10 mA; decide D19 | Bench capture |
