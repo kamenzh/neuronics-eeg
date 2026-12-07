@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T16:22Z |
+| Heartbeat | 2026-12-07T16:25Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -84,7 +84,7 @@ delegate is recorded here with provider, model and task ID.
 | --- | --- | --- |
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
-| 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | in progress: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; 23/23 mutations detected; runner 10/10 PASS. Second-agent check pending |
+| 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
@@ -97,6 +97,7 @@ delegate is recorded here with provider, model and task ID.
 | --- | --- | --- |
 | M0 | this commit | Preservation check PASS: 418 protected blobs equal the baseline at `a18c3e5`, nothing changed outside the A0.7 paths. Mutations detected 5/5: an edit to `hardware-a0.6/design-a06.json`, an untracked `tools/` file, a committed `firmware/README.md` change, a deleted A0.5 board and a `docs/STATUS.md` edit without `--m7`. Each ran in a disposable `git worktree add --detach` copy that was removed afterwards. Calculator output unchanged from the architecture record |
 | M1 | this commit | Every finding has one disposition (architecture §17). The 41 review findings: 34 fixed, 4 accepted (A-08, A-09, S-04, S-14, all minor, each carried to a bench step or M7) and 3 rejected with evidence (A-02, A-05, the B-07 bus case); no major is left accepted. Lead findings: LD-01, LD-02 and LD-04 fixed, LD-03 (minor) carried to V-08. `run_checks_a07.py --milestone M1`: preservation, calculator and pin-table PASS (3/3). The calculator reruns clean and its saved output is fresh; its 7 mutations are all detected (`validation/mutations-a07.json`) |
+| M2 | checks at `837cec8` (clean tree), recorded in the gate commit | `run_checks_a07.py --milestone M2` at `837cec8`, working tree clean at start, KiCad 10.0.7: 10/10 PASS (preservation, calculator, pin-table, erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection worst 0.213 V base / 0.182 V expansion, padmap 132/132), each proven by a detected mutation. `mutations_a07.py` at `08abc0d`: 36/36 detected (5 preservation, 7 calculator, 1 pin-table, 23 M2; `validation/mutations-a07.json`, committed in `837cec8`). Second-agent report saved and every finding dispositioned |
 
 ## Primary sources in hand
 
@@ -184,19 +185,18 @@ ignored by KiCad's defaults, as on A0.6. `check_erc_a07.py` fails if any other r
 
 ## Exact next action
 
-M2, schematic from data. Gate M1 passed (`3c09506`). Done in M2: the data (`design-a07.json`,
-`parts-a07.json`), the generator, the ESQ footprints, the schematic (ERC 0/0), the variant BOMs
-(`bom/`, from `bom_variants_a07.py`) and seven M2 checks with 23 mutation tests, all detected.
-`run_checks_a07.py --milestone M2`: 10/10 PASS. The renumbering is recorded in architecture §10.
-To change the design: edit the JSON, then run `generate_a07.py --overwrite` and
-`bom_variants_a07.py`.
+M3, placement, outline and mechanics. Gate M2 passed (checks at `837cec8`). Work in
+progress, kept out of the M2 gate commits: `tools/place_a07.py` (placement editor for the
+`pcb` keys and the `board` section of `design-a07.json`) and `generate_a07.py --board` (builds the
+unrouted board from the data). A scratch board builds with 162 footprints on a 94 × 100 mm outline.
 
 Next:
 
-1. The second-agent ADC pin and pad-map check (Copilot first, read-only) of the M2 checks
-   commit; save its report under `docs/reviews/a0.7-m2-pin-padmap-<sha>/` and give each
-   finding one disposition. Also ask it about the J1–J10 jack fit against DWG 36619-50 rev H.
-2. Fix what it finds, rerun the M2 mutations and `run_checks_a07.py --milestone M2` on a clean
-   tree, and commit the M2 gate.
-3. M3: placement data in `design-a07.json`, outline, mechanics checks (keying, heights,
-   standoffs), previews. V-07 needs Kamen's calipers.
+1. Finish placement: clear the DRC courtyard and silkscreen overlaps; place each source
+   resistor within 3 mm of its driver pin (check 22), R54 within 3 mm of DOUT, R97/C90 within
+   5 mm of the INxN pins; offset one M3 hole by 2.0 mm (C-06); legends (check 5).
+2. Scripted checks with mutation tests: placement rules and DRC overlaps, keying (rotated and
+   ±2.54 mm offsets), heights from datasheets, standoff and feet clearance, jig, legends
+   (check 5), reference ambiguity (check 6), placement files per slot (check 9).
+3. Previews (top, bottom, three-board stack), reviewed by the lead session and one reviewer
+   (Copilot first). V-07 needs Kamen's calipers; M3 then passes "with V-07 open".
