@@ -9,7 +9,8 @@ must pass before anything is called done.
 **How to use it:** start a new Claude Code or T3 session in the worktree
 `C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6` (branch
 `a0.7/stackable-ads1299-6`). Paste everything below the line as the first message.
-Change the switches in §1 first if you want them on.
+Change the switches in §1 first if you want them on. The run ends COMPLETE or BLOCKED,
+as defined in §13, and §12 says how it resumes after an interruption.
 
 "First try, no mistakes" cannot be promised by any prompt. This one makes mistakes
 visible before they reach copper: every requirement has a check, every check is shown
@@ -55,12 +56,23 @@ No earlier conversation grants these (AGENTS.md). Commit locally after every mil
    it in the run plan.
 2. A0.7 lives only under `hardware-a0.7/` and `docs/A0_7_*`, plus short rows in
    `docs/STATUS.md`, `docs/DECISIONS.md` and `docs/CONTEXT.md` at the end.
-3. Do not edit anything under `hardware/` (A0.5), `hardware-a0.6/` (A0.6) or
-   `firmware/`. Prove it at every milestone:
-   - `python hardware-a0.6/tools/check_a05_preserved.py`, run in a disposable copy if it
-     writes files;
-   - a SHA-256 list of `hardware-a0.6/` at the base commit, compared with the current
-     tree.
+3. Do not edit anything outside the A0.7 paths in item 2. In particular, leave
+   `hardware/` (A0.5), `hardware-a0.6/` (A0.6), `firmware/`, `software/`, `tools/` and
+   `tests/` alone. Prove it at every gate with `hardware-a0.7/tools/check_preserved_a07.py`,
+   written in M0:
+   - At M0 it writes `hardware-a0.7/baseline-a07.txt` once. The file records the base
+     commit and `git ls-tree -r <base>` for every protected path, in the format of
+     `hardware-a0.6/baseline-a0.5.txt`.
+   - Afterwards it checks HEAD and the working tree, tracked and untracked files alike.
+     Every path that differs from the base must be under `hardware-a0.7/`,
+     `docs/A0_7_*` or `docs/reviews/a0.7-*`. At M7 only, the three status files in
+     item 2 may also differ. Every protected blob must match the baseline.
+   - It writes only `hardware-a0.7/validation/preservation-a07.json` and exits
+     non-zero on any difference.
+
+   Do not use `hardware-a0.6/tools/check_a05_preserved.py` for this. It rewrites the
+   tracked file `hardware-a0.6/validation/a05-preservation.json`. Its fourth check also
+   fails on any `hardware-a0.7/` file by design.
 4. Do not touch these worktrees:
    - the owner's main checkout,
      `C:/Users/MSI/OneDrive/Desktop/kamen/programirane/Neoronics-EEG_VMKS_Project/neuronics-eeg`;
@@ -68,9 +80,13 @@ No earlier conversation grants these (AGENTS.md). Commit locally after every mil
      Its uncommitted `docs/PROCUREMENT.md`, `docs/STATUS.md` and `docs/CHANNEL_COUNT_RESEARCH.md`
      may be read and quoted with attribution, never committed, copied wholesale, stashed
      or reset.
-5. Some A0.6 validators delete and rewrite tracked exports. Copy any tool you need into
-   `hardware-a0.7/tools/` with an `_a07` suffix and point it at A0.7 paths. Run A0.6
-   tools only in a disposable copy.
+5. A0.6 tools write tracked files under `hardware-a0.6/validation/`, `bom/`, `kicad/` and
+   `fabrication/`. Never run one in place.
+   - To reuse a tool, copy it into `hardware-a0.7/tools/` with an `_a07` suffix and
+     change every path to A0.7.
+   - Before its first run, search the copy for `a06`, `A06` and `hardware-a0.6`.
+   - To run an A0.6 tool unchanged for comparison, use a disposable
+     `git worktree add --detach` copy and remove that worktree afterwards.
 6. Never stash with a bare `git stash`. The stash is shared with other worktrees.
 
 ## 3. Decisions
@@ -99,21 +115,41 @@ choices most likely to tempt a change, and why they were made:
 2. `docs/A0_7_STACK_ARCHITECTURE.md`, all of it.
 3. `docs/A0_6_ARCHITECTURE.md` (§A–§F), `docs/A0_6_BOARD_REVIEW.md`,
    `docs/A0_6_ROUTING.md` and `docs/A0_6_HANDOFF.md` ("Before I order").
-4. `hardware-a0.6/kicad/*.kicad_sch` (your starting point) and `hardware-a0.6/tools/`
-   (your tool templates, especially `handroute_a06.py`, `check_routing_a06.py`,
-   `check_contact_faults_a06.py`, `check_cam_via_mask_a06.py`, `export_fab_a06.py`,
-   `assembly_drawing_a06.py`).
+4. The A0.6 design data and tools, your starting point. **A0.6's schematic, BOM and
+   placement board are generated from data, not drawn by hand:**
+   - `hardware-a0.6/design-a06.json` holds:
+     - every part with its pin-to-net map;
+     - the 64-pin `ads_pin_names` table;
+     - the outline, the holes and the jack order.
+   - The rest of the A0.6 data:
+     - `parts-a06.json`: MPNs and part groups;
+     - `interface-a06.json`: the J11 contract.
+   - The generators:
+     - `hardware-a0.6/tools/generate_a06.py` writes the sheets, the BOM and the
+       unrouted placement board. It refuses to replace a board that has copper.
+     - `make_footprints.py` writes the board-specific footprints.
+   - The tools to adapt:
+     - checks: `check_a06_netlist.py`, `check_bom_a06.py`, `check_contact_faults_a06.py`,
+       `check_routing_a06.py`, `check_jlc_a06.py`, `check_cam_via_mask_a06.py`;
+     - routing: `handroute_a06.py` and `maze_a06.py`;
+     - outputs: `export_fab_a06.py`, `assembly_drawing_a06.py`,
+       `preview_routed_a06.py`.
+   - `hardware-a0.6/kicad/` and `hardware-a0.6/validation/` show what those tools
+     produced.
 5. `hardware-a0.7/tools/stack_calcs_a07.py`. Run it, and rerun it whenever an input
    changes.
 
 Primary documents:
 - the TI ADS1299 datasheet SBAS499C;
 - TPS3808 SBVS050N;
+- OPA376 SBOS406G and OPA388 SBOS777D;
+- the BAT54 and BAV199 datasheets of the manufacturers chosen in the BOM;
+- the datasheet of the chosen 430 pF C0G 1 % capacitor;
 - TPS7A24;
 - TXU0304;
 - SiT8008;
 - SN74LVC1G17;
-- the Samtec ESQ catalog page and print;
+- the Samtec ESQ catalog page, the ESQ-1XX print and the ESQ-SDT hole pattern;
 - the Amphenol P1 drawing 36619-50;
 - the JST XH drawing;
 - the Bourns MF-MSMF datasheet;
@@ -126,7 +162,7 @@ run plan.
 ## 5. Milestones and gates
 
 Create `docs/A0_7_RUN_PLAN.md` first. Copy the A0.6 run plan's layout:
-- lock;
+- lock, with holder, heartbeat and run state (§12);
 - baseline;
 - milestones;
 - sources with hashes;
@@ -138,10 +174,26 @@ milestone: fix the cause, or stop and report.
 
 ### M0. Setup
 
-- Run plan, base commit, A0.5/A0.6 preservation hashes.
-- Tool versions: KiCad 10.0.7 `kicad-cli` and bundled Python with `pcbnew`; Java if
-  Freerouting is used; a scratch venv with PyMuPDF and Gerbonara.
-- Project skeleton `hardware-a0.7/kicad/neuronic_a07.kicad_pro`.
+- Write the run plan with the lock HELD (§12), the base commit, the §1 switches and the
+  tool versions:
+  - KiCad 10.0.7 `kicad-cli`, and its bundled Python with `pcbnew`;
+  - Java, if Freerouting is used;
+  - a scratch venv with PyMuPDF and Gerbonara.
+- Write `check_preserved_a07.py` and `baseline-a07.txt` (§2 item 3). It must:
+  - pass on the base commit;
+  - fail when a file under `hardware-a0.6/` is changed in a disposable copy. This is
+    its mutation test.
+- Create the folder layout, mirroring A0.6:
+  - `hardware-a0.7/kicad/`, `footprints/`, `bom/`, `fabrication/`, `validation/` and
+    `tools/`;
+  - later, `design-a07.json`, `parts-a07.json` and `interface-a07.json` at the top of
+    `hardware-a0.7/`.
+- Run `stack_calcs_a07.py`. Save its output as
+  `hardware-a0.7/validation/stack-calcs-a07.txt`, and save it again whenever an input
+  changes.
+
+**Gate M0:** the preservation check passes and has failed on its mutation. The run plan
+is committed.
 
 ### M1. Close the open facts and review the architecture
 
@@ -159,7 +211,15 @@ milestone: fix the cause, or stop and report.
 
    V-07, plug grip, stays open for Kamen's calipers. Record each answer, its evidence tag
    and the source page in the architecture record.
-2. Commission **three independent read-only reviews** of the architecture commit, on
+2. **ADS1299-6 pin table.**
+   - Copy `ads_pin_names` from `design-a06.json`.
+   - Check all 64 entries yourself against the SBAS499C pin-function table, citing the
+     page.
+   - Add the result to the architecture record as an appendix of 64 rows: pin, name,
+     net on every module, and any base/expansion difference. CH7/CH8 pins follow
+     A0.6 §A2.
+   - This appendix is the reference for the M2 netlist check.
+3. Commission **three independent read-only reviews** of the architecture commit, on
    GitHub Copilot first (§8). Brief each one with the files rather than your conclusions:
    - (a) the stack bus: SPI, CS and slot straps, clock and power-good gating, J11/P4,
      firmware enumeration;
@@ -170,7 +230,7 @@ milestone: fix the cause, or stop and report.
 
    Ask each reviewer to find failure modes, challenge every assumption and cite primary
    sources.
-3. Save the reports verbatim under `docs/reviews/a0.7-architecture-<sha>/`. Disposition
+4. Save the reports verbatim under `docs/reviews/a0.7-architecture-<sha>/`. Disposition
    every finding in the architecture record (fixed, accepted with reason, or rejected
    with evidence).
 
@@ -179,12 +239,38 @@ reruns clean.
 
 ### M2. Schematic
 
-1. Copy the A0.6 schematic into `hardware-a0.7/kicad/` and adapt it:
-   - delete the second ADC (U6, `inputs_u6`, the 1xx-series parts);
-   - add a `stack` sheet with J18, J19, the CS links, slot straps, the supervisors and
-     the `STACK_PG` interlock;
-   - apply every change in architecture §2–§10;
-   - use the designators in §10, or record the renumbering.
+1. Build the schematic the way A0.6 did, from data:
+   - **Data.** Copy `design-a06.json` to `hardware-a0.7/design-a07.json` and
+     `parts-a06.json` to `parts-a07.json`. Then edit the data:
+     - delete the second ADC (U6, `inputs_u6`, the 1xx-series parts);
+     - add the parts in architecture §10;
+     - apply every change in §2–§10;
+     - use the §10 designators, or record the renumbering.
+   - **Generator.** Copy `generate_a06.py` to `generate_a07.py` and point it only at
+     A0.7 paths:
+     - a new UUID namespace, `REVISION = 'A0.7'`, `PROJECT = 'neuronic_a07'`;
+     - a `stack` sheet with J18, J19, the CS links, the slot straps, the supervisors
+       and the `STACK_PG` interlock;
+     - keep the guard that never replaces a board with tracks, vias or zones.
+   - **Change the data, then regenerate.** Do not hand-edit generated sheets. Placement
+     lives in the data too (M3). Once copper exists, the generator must refuse to
+     touch the board.
+   - **Footprints.** Copy the A0.6 footprints. Write the new ones with
+     `make_footprints_a07.py`, each citing its drawing:
+     - the ESQ 2×12 and 2×6: Ø1.02 mm holes from ESQ-SDT, pin 1 marked, courtyard
+       around the socket body;
+     - the 2-pin JST XH: KiCad's library footprint (as on A0.6) is fine if its hole
+       matches the JST drawing (V-05).
+
+     KiCad library footprints are fine for SOT-23, SOT-23-5 and SOT-23-6. The pad-map
+     check below confirms their numbering. All silkscreen strokes must be ≥ 0.15 mm.
+   - **Hand-assembly rule.** Nothing smaller or harder to solder than A0.6's parts:
+     - passives 0805 or larger; A0.6's SMA diode, 1812 fuse and EIA-3528 capacitor are
+       fine;
+     - ICs in leaded packages only: SOT-23 class, TSSOP and TQFP;
+     - no leadless ICs (QFN, DFN, BGA), except Y1 on A0.6's hand-solder SiT8008
+       footprint;
+     - no bottom-side parts.
 2. Give every part a `Variant` field: `ALL`, `BASE` or `DNP`. Slot-dependent parts
    (R80–R84) carry `SLOT1`, `SLOT2` or `SLOT3` lists. A script
    (`hardware-a0.7/tools/bom_variants_a07.py`) generates:
@@ -237,7 +323,15 @@ reruns clean.
    - J19 on the analog side between U11 and the ADC's INxN pins, away from J18;
    - J18 on the digital side;
    - four M3 holes at symmetric corners;
-   - ADC, analog, then base-only parts.
+   - ADC, analog, then base-only parts;
+   - R97 and C90 within 5 mm of the INxN pins, and each R54 within 3 mm of its ADC's DOUT
+     pin;
+   - U9, D18 and their resistors close together, and the base supervisors U10 and U12
+     next to Y1 and R92.
+
+   The bench must probe CLK, DRDY, PG, AVDD and `REF_BUF` on lower boards in a stack.
+   Put those test points within 10 mm of a board edge that stays open, away from the
+   jacks and the standoffs.
 2. Mechanical checks, scripted:
    - **Keying:** rotate all J18/J19 tail positions 180° about the board centre. No
      rotated tail may fall within 1.27 mm of an unrotated socket contact.
@@ -330,8 +424,12 @@ until a re-review returns no blocker or major finding.
      buffer bypassed (P-02), using the A0.6 passive loop fixture;
    - the REF buffer: added noise, oscillation, common-mode range, bus short (P-07);
    - the shutdown capture (P-03).
-2. `hardware-a0.7/interface-a07.json`: the machine-readable J11, J18 and J19 contract
-   and the host rules (GPIO49 stays an input until slot code 01 is read).
+2. **Firmware handoff.** Make no change under `firmware/`. Write:
+   - architecture §11 brought up to the final design: designators, register values,
+     the GPIO map and the protocol v3 frame;
+   - `hardware-a0.7/interface-a07.json`: the machine-readable J11, J18 and J19 contract
+     and the host rules (GPIO49 stays an input until slot code 01 is read);
+   - a check that compares `interface-a07.json` with the netlist pin by pin.
 3. `docs/A0_7_HANDOFF.md` with four verdicts:
    - component ordering;
    - bare-board fabrication;
@@ -366,11 +464,34 @@ until a re-review returns no blocker or major finding.
 | 19 | Variant BOMs (new) | §M2 variant check on every output |
 | 20 | Injection bound (A0.6 D3) | Per-module worst case < 0.25 V |
 | 21 | Reference and bias net isolation (new) | The `REF_FILTERED`, `REF_BUF`, `REF_MOD` and `BIASINV_OPT` connection lists in M2, checked on the schematic and the board |
-| 22 | Source resistors (new) | Each of the ten driven bus nets has its series resistor within 3 mm of the driver pin |
+| 22 | Source resistors (new) | Each of the ten driven bus nets has its series resistor within 3 mm of the driver pin: SCLK, MOSI, CS1, RESET_N, START, PWDN_N (R41–R46), CS2 (R141), CS3 (R142), MARK (R95) and ADS_CLK (R70) |
 | 23 | Power-good interlock (new) | Netlist: the `STACK_PG` list in M2 and D18's orientation on every board. Calculator §9: every supervisor "always releases", the VBAT margin is > 0.2 V, and the `STACK_PG` low level is < 0.99 V |
 
 Each check prints PASS or FAIL with numbers, exits non-zero on FAIL, and has a recorded
 mutation test that shows it fails.
+
+**When each check first runs.** Once a check has started, it runs at every later gate.
+
+| From | Checks |
+| --- | --- |
+| M2 | 9, 16, 19, 20, 21 and 23 on the schematic, BOMs, netlist and calculator |
+| M3 | 5, 6, 17, 18, and a draft of 10 |
+| M4 | 1–4, 7, 8, 11, 14, 15 and 22, plus 16, 21 and 23 again on the copper |
+| M5 | 9, 10, 12 and 13 on the fabrication outputs |
+
+**One runner.** `hardware-a0.7/tools/run_checks_a07.py` does the following:
+- it runs every check that applies at the current milestone, plus the preservation
+  check;
+- it writes `hardware-a0.7/validation/checks-a07.json` with the commit, the KiCad
+  version, each check's numbers and its result;
+- it prints a one-line table of the results.
+
+The final report takes its pass counts from this runner.
+
+**Mutation tests.** `hardware-a0.7/tools/mutations_a07.py` takes a disposable copy for
+each test, never the saved board. It makes one deliberate fault, runs the matching
+check, and records the failure in `hardware-a0.7/validation/mutations-a07.json`. A
+check with no recorded failing mutation does not count as passing.
 
 ## 7. Tools and Windows quirks
 
@@ -422,6 +543,28 @@ goes to a GitHub Copilot subagent first, whenever one is available.
      stated, not a follow-up message.
 6. Fix small review findings yourself; don't start a delegate for them.
 7. Record the provider, model and task ID of every delegate in the run plan.
+
+**Brief template.** Fill in the placeholders and send it as the task text:
+
+```
+Read-only review of Neuronic A0.7 <scope>, at commit <sha>, branch a0.7/stackable-ads1299-6,
+worktree C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6.
+Do not edit, commit, push, run any tool that writes tracked files, or contact suppliers.
+Read: <files>. Primary sources: <datasheets, with paths or URLs and the pages that matter>.
+Questions: <the scope's questions from the prompt, word for word>.
+Look for failure modes. Challenge every assumption and recompute the numbers yourself.
+Cite file:line or datasheet page and table for every claim. Mark anything you infer as inferred.
+Return:
+1. a table with columns ID, severity (blocker / major / minor), finding, evidence,
+   suggested fix;
+2. a list of what you could not check, and why.
+```
+
+**Implementation delegates** get:
+- the same header without the read-only line;
+- the files they own;
+- the checks that must pass;
+- "commit on your own branch; do not push or merge".
 - Brief reviewers with the files and the questions, not your conclusions.
 - Check every disputed claim yourself against the CAD and the manufacturer documents.
 
@@ -433,6 +576,19 @@ goes to a GitHub Copilot subagent first, whenever one is available.
 - Report what ran, at which commit and with which tool version, and what did not run.
 - If a test fails, say so with its output.
 - Attribute delegate work to the model and task.
+
+**Finding severity**, as on A0.6:
+- **blocker:** unsafe, damages a part, or the board cannot do its job. No order until it
+  is fixed.
+- **major:** a requirement or check fails, or a bench failure or rework is likely. Fix it
+  before the gate unless Kamen accepts it in writing.
+- **minor:** margin, documentation or cosmetics. Fix it, or accept it with a reason.
+
+Each finding gets exactly one disposition:
+- **fixed**, with the commit;
+- **accepted**, with the reason and where it is carried: the bench plan, or "Before I
+  order";
+- **rejected**, with the evidence.
 
 ## 10. Stop conditions and pre-approved fallbacks
 
@@ -457,3 +613,57 @@ End with the following, in this order:
 6. The branch and commit.
 
 Plain language, short sentences. Kamen is assembling this by hand at a school bench.
+
+## 12. Run lock, interruptions and resuming
+
+A run this size will outlive one context window, and it may be interrupted.
+- **Lock.** The run plan's lock section is copied from A0.6. It records:
+  - status, HELD or RELEASED;
+  - the holder, with session, model and thread;
+  - when it was acquired;
+  - the heartbeat;
+  - the run state: RUNNING, BLOCKED or COMPLETE.
+
+  Update the heartbeat at every commit, and at least once an hour.
+- **Taking over.** A new session may take over only in one of two cases:
+  - the lock is RELEASED;
+  - or the lock is HELD, its heartbeat is older than 150 minutes, **and** no file under
+    `hardware-a0.7/` or `docs/A0_7_*` changed in the last 60 minutes.
+
+  Otherwise it exits without writing anything.
+- **After a restart or context compaction:**
+  - re-read this prompt, the run plan and `git log --oneline -10`;
+  - then do the run plan's "Exact next action".
+
+  Do not rely on memory of earlier turns. Keep "Exact next action" to one concrete step,
+  such as a command, an edit or a delegate to start. Update it at every commit.
+- **`RESUME_SCHEDULING` ON:**
+  - create one hourly scheduled task, with the prompt "Resume the A0.7 design run from
+    docs/A0_7_RUN_PLAN.md on branch a0.7/stackable-ads1299-6 in the worktree
+    C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6, following
+    docs/A0_7_STACK_PROMPT.md and its lock rules";
+  - record its name, ID and next run time in the run plan;
+  - the run that sets COMPLETE or BLOCKED deletes the task. A scheduled run that finds
+    either state deletes it too and exits.
+- **`RESUME_SCHEDULING` OFF:** create no schedule. A stopped run waits for Kamen.
+- **BLOCKED** means a gate cannot pass without an owner decision, a purchase or a
+  measurement. Write down what is blocked, what Kamen must decide or measure, and the
+  exact next action after that. Then release the lock.
+
+## 13. Definition of done
+
+The run state may be set to COMPLETE only when all of the following hold at one final
+commit:
+1. The M0–M7 gates have passed. M3 may be "passed with V-07 open".
+2. `run_checks_a07.py` reports every check PASS, each with a recorded failing mutation,
+   and the preservation check passes.
+3. Every review finding is dispositioned, and the last re-review returned no blocker or
+   major finding.
+4. The handoff states the four verdicts with their reasons:
+   - fabrication is NO-GO while V-07 is open;
+   - V-08 blocks the first assembly, not fabrication, because its coupon test needs a
+     bare board.
+5. The run plan's lock is RELEASED, the working tree is clean, and the final report
+   (§11) has been given.
+
+Otherwise the run state is BLOCKED, with the reason.
