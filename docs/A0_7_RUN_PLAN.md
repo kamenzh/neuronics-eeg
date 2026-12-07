@@ -18,10 +18,17 @@ or BLOCKED deletes the resume schedule below and exits.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
-| Acquired | 2026-12-07T11:58Z |
-| Heartbeat | 2026-12-07T12:30Z |
+| Holder | Scheduled resume run (Claude Opus 5.5, `claude-opus-5-5`), scheduled task `c6036d46-0c58-4929-b171-fd1e3acd1234`, session `97d4545a-b22b-4901-9765-35207bd57e77` |
+| Acquired | 2026-12-07T15:00Z (takeover) |
+| Heartbeat | 2026-12-07T15:00Z |
 | Run state | RUNNING |
+
+Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
+`6a1887cf-7fdf-41b8-9aef-78895d7a2a2e`, acquired 11:58Z) last beat at 12:30Z; its thread status
+is `failed` after "5-hour limit" at 12:57Z. At 15:00:02Z the heartbeat was 150 min old and the
+lock check found no A0.7 file changed in 60 min. It left uncommitted work, kept as found: reviews
+(a) and (c) saved under `docs/reviews/a0.7-architecture-7317af0/` and a calculator edit
+(C-04 standoff datum, C-05 CS pull values) in `stack_calcs_a07.py`.
 
 ## Baseline and authorization
 
