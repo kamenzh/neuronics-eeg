@@ -3933,6 +3933,19 @@
     146.0
    ]
   ],
+  "jack_zone_note": "No copper zone on any layer inside jack_zone (A0.5 rule, check 15): the strip behind the raw electrode terminals, x 50-69 mm over the full board height, as on A0.6 (pours from x = 69 mm). pour is the In1 GND plane and In2 GND pour outline (0.6 mm inside the outline elsewhere).",
+  "jack_zone": [
+   50.0,
+   50.0,
+   69.0,
+   150.0
+  ],
+  "pour": [
+   69.0,
+   50.6,
+   143.4,
+   149.4
+  ],
   "jack_order": [
    "BIAS",
    "CH6",

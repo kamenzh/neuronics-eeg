@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T19:07Z |
+| Heartbeat | 2026-12-07T19:25Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -92,7 +92,7 @@ delegate is recorded here with provider, model and task ID.
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | done, gate below: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); Copilot review MR-01..MR-03 dispositioned; full mutation suite 59/59 detected. V-07 still needs Kamen's calipers |
-| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
+| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | in progress: `check_routing_a07.py` written (checks 1-4, 7, 8, 14, 15, 16/21/23 on the board, C9 + C15 estimate); `route_a07.py` (guarded Freerouting import, copied from A0.6), `handroute_a07.py` (the only board writer) and `seed_a07.py` (proposals). Board so far: In1/In2 GND zones from x = 69 mm (jack zone x 50-69 in `design-a07.json`), 346 A0.6 copper items reused where A0.7 kept A0.6 placement (U1 half moved +8 mm), REF_FILTERED and REF_MOD by hand, 45 GND fanouts; DRC 0 errors, 0 warnings, 0 parity, 163 unconnected |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
 | 7 | Bench plan, firmware handoff, `interface-a07.json` and its check, handoff with four verdicts, status rows | pending |
@@ -258,9 +258,10 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
 
 ## Exact next action
 
-M4, routing. M3 passed with V-07 open (gate row above). Next:
+M4, routing. Copper so far is seeded (see the M4 row). Next:
 
-1. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 14, 15 and 16, 21, 23 on the copper;
-   11 and 22 already run in the silk and placement checks), then `handroute_a07.py` (zones and
-   seeded copper as named operations) and `route_a07.py` (guarded Freerouting import). Freerouting
-   v2.1.0 is in the scratchpad (`fr-jar/`), SHA-256 `2c07d58f…5def`, which matches the A0.5 record.
+1. `route_a07.py export --output-dir <scratchpad>/fr-job1`, run Freerouting v2.1.0 headless
+   (`fr-jar/freerouting-2.1.0.jar`, SHA-256 `2c07d58f…5def`, matches the A0.5 record) on the DSN,
+   then `route_a07.py import` with the session SHA-256 (`--allow-unconnected` for a partial pass).
+2. Fix what the routing check reports (check 2 courtyard crossings and check 3 via-to-mask from
+   the reused A0.6 copper, check 7 AVDD twins and bleed vias), then the routing mutations.
