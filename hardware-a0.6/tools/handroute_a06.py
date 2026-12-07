@@ -55,6 +55,11 @@ def remove(net, layer, a, b):
     return [('R', net, layer, a, b)]
 
 
+def remove_via(net, at):
+    """Delete one existing via (a declared rip-up of router copper)."""
+    return [('RV', net, at)]
+
+
 def shift(pts, dy):
     return [(x, round(y + dy, 4)) for x, y in pts]
 
@@ -98,6 +103,15 @@ ROUTES = {
                                           (94.3375, 91.75)], 70)) +
         seg('EEG10', 'F.Cu', 0.2, *shift([(88.05, 93.0), (89.0806, 91.9694), (91.7284, 91.9694),
                                           (92.509, 92.75), (94.3375, 92.75)], 70))),
+    # Move the router's ADS_CS1_N via from (109.445, 90.330) down to (109.445, 92.800) so the
+    # F.Cu row y = 90.25 opens for GPIO2_PD (U1 pin 44); the In2 run simply starts lower.
+    'cs1_via_drop': (
+        remove('ADS_CS1_N', 'F.Cu', (109.4448, 93.1427), (109.4448, 90.3297)) +
+        remove_via('ADS_CS1_N', (109.4448, 90.3297)) +
+        remove('ADS_CS1_N', 'In2.Cu', (109.4448, 90.3297), (109.4448, 85.5171)) +
+        seg('ADS_CS1_N', 'F.Cu', 0.2, (109.4448, 93.1427), (109.4448, 92.8)) +
+        via('ADS_CS1_N', (109.4448, 92.8)) +
+        seg('ADS_CS1_N', 'In2.Cu', 0.2, (109.4448, 92.8), (109.4448, 85.5171))),
 }
 
 
@@ -173,7 +187,14 @@ def add_items(b, items):
         net = b.FindNet(item[1])
         if net is None:
             raise SystemExit(f'Unknown net {item[1]}')
-        if item[0] == 'R':
+        if item[0] == 'RV':
+            want = pt(item[2])
+            hits = [t for t in pool if isinstance(t, k.PCB_VIA) and t.GetNetname() == item[1]
+                    and abs(t.GetPosition().x - want.x) <= 1000 and abs(t.GetPosition().y - want.y) <= 1000]
+            if len(hits) != 1:
+                raise SystemExit(f'Declared via removal not found exactly once: {item}')
+            b.Remove(hits[0]); pool.remove(hits[0]); GRAVE.append(hits[0])
+        elif item[0] == 'R':
             def close(p, q):  # declared ends are rounded to 1 um in the source
                 return abs(p.x - q.x) <= 1000 and abs(p.y - q.y) <= 1000
             a, e = pt(item[3]), pt(item[4])
@@ -264,7 +285,7 @@ def main():
 
     def edit(b):
         for n in names:
-            if any(present(b, item) for item in routes[n] if item[0] != 'R'):
+            if any(present(b, item) for item in routes[n] if item[0] not in ('R', 'RV')):
                 raise SystemExit(f'Route {n} (or part of it) is already on the board')
             add_items(b, routes[n])
     guarded_write(edit, 'add ' + ' '.join(names))
