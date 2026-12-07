@@ -35,7 +35,7 @@ channels failed for 15 of 38 users; per-channel noise does not depend on the var
 | B4 | J11 becomes 2×7. Pins 1–12 keep their A0.5 meanings; pin 13 = CS2, pin 14 = DRDY2. H6 (reuse pin 10) rejected | Yes | [repo] A0.5 J11 contract; analysis in §B5 |
 | B5 | Third TXU0304 (U7) buffers CS2 and DRDY2 with the same IF_EN default | Yes | [DS] TXU0304 SCES935 §9.3 |
 | B6 | Both CS lines pulled **low** on the board (TI power-up rule); 1 kΩ in series with each DOUT limits contention while both are selected | Yes | [DS] §11.1 (p.70), §9.5.2.1 (p.38); reviews a F-03/F-07, c A06-R1 |
-| C1 | Reference shared by all 12 INxN pins; C9 = 240 pF plus trim C15 (10 pF fitted), final trim from routed copper and bench | Yes | [DS] input capacitance 20 pF (p.9); [calc] §C2; review b F-01 |
+| C1 | Reference shared by all 12 INxN pins; C9 = 240 pF plus trim position C15 (10 pF in the BOM, left off at first assembly after the routed-copper estimate), final trim on the bench | Yes | [DS] input capacitance 20 pF (p.9); [calc] §C2; review b F-01 |
 | C2 | U1's bias amplifier drives BIAS; U6's is powered down; BIASINV joined through 0 Ω link R58 | Yes | [DS] §9.3.2.4.5 and Figure 39 (p.34) |
 | C3 | 14 P1 36619 jacks in one column at 10.0 mm pitch, in ADC pin order; board 90 × 142 mm | Yes | [DS] P1 36619-50 rev H; [assume] plug grip ≤ 9.6 mm |
 | D1 | Same regulators and power entry as A0.5; a third 499 Ω AVDD bleed keeps the power-off injection bound | Yes | [repo] A0.5 protection model; [calc] §D3 |
