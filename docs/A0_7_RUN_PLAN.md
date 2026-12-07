@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T11:58Z |
-| Heartbeat | 2026-12-07T11:58Z |
+| Heartbeat | 2026-12-07T12:13Z |
 | Run state | RUNNING |
 
 ## Baseline and authorization
@@ -85,14 +85,47 @@ delegate is recorded here with provider, model and task ID.
 Downloaded in M1 into the session scratchpad, each in its own new directory, and read with
 `python -I` scripts kept in a separate directory.
 
-| Source | Location (not in Git) | SHA-256 |
+Scratchpad root: `C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/`
+(each source in its own directory; readers in `scratchpad/readers/`, run with the scratch venv's
+`python -I`). Downloaded 2026-12-07.
+
+| Source | File (under `ds/`) | SHA-256 |
 | --- | --- | --- |
-| — | — | pending (M1) |
+| TI SBAS499C ADS1299/-4/-6 (Rev. C, Jan 2017), ti.com symlink | `ads1299/ads1299.pdf` | `9ef667389897f02dae8d94e8c3daecbe8cbd2ab45f4d62e1db1c474544180075` (equals the A0.6 copy) |
+| TI SBVS050N TPS3808 (rev. Aug 2026) | `tps3808/tps3808.pdf` | `b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83` |
+| TI SBOS406G OPA376 (Dec 2015) | `opa376/opa376.pdf` | `3c28e2d74508a2295882ebbe8e15439639aea4c620fe58ec263a516fd37f537f` |
+| TI OPA388 (SBOS777D) | `opa388/opa388.pdf` | `6e572bcf93ca0e497692d33fa7d0917fa291e7c902689067816553b40364a108` |
+| TI TPS7A24 | `tps7a24/tps7a24.pdf` | `9feb7ada6d99c66aba9d6d2c79119656a4b0906af90ec1e0a553f833fa457e05` (equals the A0.6 copy) |
+| TI TXU0304 SCES935A (Nov 2021) | `txu0304/txu0304.pdf` | `425338d941c0f63da7c2f9dc23136161de457e137394d9b10e38bb0bd602550f` |
+| TI SN74LVC1G17 | `sn74lvc1g17/sn74lvc1g17.pdf` | `b1c2be84689e790f5063164b7ecae3dacf1e66584ec54912b05d3e791158c08f` |
+| SiTime SiT8008 rev 1.11 (May 2013, "mature datasheet" URL, as A0.6) | `sit8008/SiT8008-datasheet.pdf` | `0b5cfe117adfb0e55a1b82f3e567c48b0b7f5c0c7c766738189e01a82585d5b0` |
+| Nexperia BAT54 series rev 5 (Oct 2012), distributor mirror (wiltronics.com.au); Nexperia refused scripted download | `bat54w/nexperiabat54.pdf` | `bd9af41b96d0fe5c64962a57c4cff55c3c5e2226bcb9fbc67f60a9e64bdb2b00` |
+| NXP/Nexperia BAV199 (2001 Oct 12), distributor mirror (farnell.com) | `bav199f/farnell-2242062.pdf` | `b9a771e451a996d2da1f462c94325ef373e7bc34582e7fb9ccb3f3aea6235079` |
+| KEMET C0805C431F5GACTU spec sheet (430 pF 1 % C0G 0805) | `kemet430/C0805C431F5GACTU.pdf` | `ea141f65fd967e0ee62bcf5ceb98adcc1f2887221dc2e679bdee2b11943eba45` |
+| Samtec ESQ catalog page F-226 (Rev 16JUN26) | `esqcat/esq_th.pdf` | `a2145f4fcc571903cbcda85e4009a787f5a04f0f141c1e158b55e96267ad55b8` |
+| Samtec print ESQ-1XX-XX-X-X-XXX-XX-X-XX rev CN (4 sheets) | `esqprint/esq-1xx-mkt.pdf` | `6e6d233dc09f1be08f93b03d72b480006974aa6800332dfabc74a74516f5e475` |
+| Samtec ESQ-SDT recommended PCB layout | `esqsdt/esq-sdt.pdf` | `39dd20ec77129b42490ddb63ccc052d94f22b665da62d28c05dd10db6e171160` |
+| samtec.com product page ESQ-112-13-G-D (stock, price) | `esqpage/esq-112-13-g-d.html` | `fc167afa7c79e321273723b55c5bda75891cdd82557588c799af213a1bf17f19` |
+| samtec.com product page ESQ-106-13-G-D | `esqpage106/esq-106-13-g-d.html` | `fb3be6162f78551bd2acf7fb24d2d7e75e148def8a71597f06ab9e06dafea3e1` |
+| Amphenol/P1 drawing 36619-50 (dash 50) | `p1jack/36619_dash50.pdf` | `5b0f92092b2e8a24cfd5bb2595b0cffa7f3b9ca8ab3b63a5394ec512f3ff4937` |
+| JST XH catalog (eXH) | `jstxh/eXH.pdf` | `9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90` |
+| Bourns MF-MSMF datasheet | `mfmsmf/mf-msmf.pdf` | `50d80228581842471d563e28ba0f1b67ab095ee95dfac4079f4a49f7f7bbf3c8` |
+| Espressif ESP32-P4 datasheet pre-release v0.7 | `esp32p4/esp32-p4_datasheet_en.pdf` | `fb4f3e91cc2ac519ec08cdec3dac9cb62b546cf5402ead1c5b83595a21bb6bc6` |
+| Waveshare ESP32-P4-WIFI6-DB schematic V1.0 (GitHub raw) | `p4db/ESP32-P4-WIFI6-DB-Schematic-V1.0.pdf` | `63244863dca7e054c72a0b0e16a3947d4983a455d03af784e00009f340f88977` |
 
 ## Open findings
 
-None yet. The architecture's open items V-01 to V-08 and P-01 to P-08 are listed in
-[A0_7_STACK_ARCHITECTURE.md §13](A0_7_STACK_ARCHITECTURE.md).
+The architecture's open items are in [§13 and §15](A0_7_STACK_ARCHITECTURE.md). V-01 to V-06
+and the BAT54 figure closed in M1; V-07 (plug grip) and V-08 (ESQ hand-solder coupon) stay open.
+
+Lead observations held back from the M1 review briefs, so that reviewers start unprompted.
+Each is dispositioned in architecture §17 together with the review findings:
+
+| ID | Observation | Proposed handling |
+| --- | --- | --- |
+| LD-01 | With lead style -13 the upper board rests on the lower socket body (§3.3). The solder fillets of the upper board's ESQ tails are on its underside, so they bear on the top face of the socket below. The real gap is 11.05 mm plus the fillet height, and M3 × 11 mm standoffs would clamp the boards against the joints | Set the standoff length from a measured stack (expect 11.5–12 mm hex, or washers), keep fillets low, and add a check of insertion depth (≥ 3.68 mm) at the chosen gap. Bench plan item |
+| LD-02 | Bourns says hand soldering is not recommended for MF-MSMF parts (also true of A0.5/A0.6 F1) | Assembly note: F1 by hot air or hotplate; "Before I order" note |
+| LD-03 | The ESQ insulator material differs between catalog (glass-filled polyester) and print (LCP) | Part of the V-08 coupon test; incoming inspection |
 
 ## ERC warnings justified
 

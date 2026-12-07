@@ -43,12 +43,12 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
 
 3. Battery current and fuse margin [calc]
 -----------------------------------------
-  N=1 typ  : AVDD  28.0 mA + DVDD 11.3 mA =  39.3 mA   MF-MSMF014 33 % of 40 C hold  MF-MSMF020 23 % of 40 C hold
-  N=1 worst: AVDD  28.5 mA + DVDD 17.3 mA =  45.8 mA   MF-MSMF014 38 % of 40 C hold  MF-MSMF020 27 % of 40 C hold
-  N=2 typ  : AVDD  54.0 mA + DVDD 12.6 mA =  66.6 mA   MF-MSMF014 56 % of 40 C hold  MF-MSMF020 39 % of 40 C hold
-  N=2 worst: AVDD  55.1 mA + DVDD 18.6 mA =  73.7 mA   MF-MSMF014 61 % of 40 C hold  MF-MSMF020 43 % of 40 C hold
-  N=3 typ  : AVDD  80.0 mA + DVDD 13.9 mA =  93.9 mA   MF-MSMF014 78 % of 40 C hold  MF-MSMF020 55 % of 40 C hold
-  N=3 worst: AVDD  81.6 mA + DVDD 19.9 mA = 101.5 mA   MF-MSMF014 85 % of 40 C hold  MF-MSMF020 60 % of 40 C hold
+  N=1 typ  : AVDD  28.0 mA + DVDD 11.3 mA =  39.3 mA   MF-MSMF014 33 % of 40 C hold  MF-MSMF020 23 % of 40 C hold  MF-MSMF020/33X 23 % of 40 C hold
+  N=1 worst: AVDD  28.5 mA + DVDD 17.3 mA =  45.8 mA   MF-MSMF014 38 % of 40 C hold  MF-MSMF020 27 % of 40 C hold  MF-MSMF020/33X 27 % of 40 C hold
+  N=2 typ  : AVDD  54.0 mA + DVDD 12.6 mA =  66.6 mA   MF-MSMF014 56 % of 40 C hold  MF-MSMF020 39 % of 40 C hold  MF-MSMF020/33X 39 % of 40 C hold
+  N=2 worst: AVDD  55.1 mA + DVDD 18.6 mA =  73.7 mA   MF-MSMF014 61 % of 40 C hold  MF-MSMF020 43 % of 40 C hold  MF-MSMF020/33X 43 % of 40 C hold
+  N=3 typ  : AVDD  80.0 mA + DVDD 13.9 mA =  93.9 mA   MF-MSMF014 78 % of 40 C hold  MF-MSMF020 55 % of 40 C hold  MF-MSMF020/33X 55 % of 40 C hold
+  N=3 worst: AVDD  81.6 mA + DVDD 19.9 mA = 101.5 mA   MF-MSMF014 85 % of 40 C hold  MF-MSMF020 60 % of 40 C hold  MF-MSMF020/33X 60 % of 40 C hold
 
 4. SPI read time per conversion, cascaded mode [calc]
 -----------------------------------------------------
@@ -91,10 +91,10 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
   TPS3808G50 on AVDD (every module): falling 4.580-4.720 V, rising <= 4.838 V; regulator minimum 4.900 V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> always releases
   TPS3808G33 on DVDD (base, gates Y1): falling 3.032-3.108 V, rising <= 3.186 V; regulator minimum 3.234 V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> always releases; trips above 2.97 V (SiT8008 -33 minimum): yes
   The AVDD supervisor alone cannot guarantee 4.75 V: its trip point is 4.58-4.72 V
-  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips 5.55-5.79 V, releases <= 5.97 V; AVDD regulators need VBAT >= 5.23 V -> margin 0.31 V; a 7.2 V pack gives about 6.15 V on VBAT at 100 mA (releases)
+  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips 5.55-5.79 V, releases <= 5.97 V; AVDD regulators need VBAT >= 5.23 V -> margin 0.31 V; a 7.2 V pack gives about 6.25 V on VBAT at 100 mA (releases)
   SENSE leakage 25 nA x 9.3 k = 0.23 mV (0.06 % of 0.405 V)
   Ride-through after the clock stops: 20 uF of module AVDD at 28 mA falls 4.90 -> 4.75 V in 107 us [assume capacitance]; supervisor SENSE-to-RESET 20 us max [SBVS050N 6.6]
-  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA [verify] = <= 0.72 V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V)
+  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA, 25 C [DS] = <= 0.72 V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V); pass (margin 0.27 V for the VF rise below 25 C)
 
 10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]
 ----------------------------------------------------------------------------------------------

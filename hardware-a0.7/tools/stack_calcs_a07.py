@@ -34,10 +34,14 @@ DVDD_BASE_MA = (10.0, 16.0)         # mA typ, worst on the base: Y1, R51, buffer
 DVDD_PER_MODULE_MA = 0.7 + 0.6      # mA per module: ADS1299-6 DVDD 0.66 [DS p.11] + up to two
                                     # 1 k / 10 k slot straps at 0.3 mA each (section 5 of the record)
 PG_MA = 0.01                        # mA, TPS3808 IDD 5 uA max at 3.3 V plus SENSE 1.7 uA [SBVS050N 6.5]
-PTC_HOLD = {                        # A at 23 / 40 / 50 C [Bourns MF-MSMF datasheet, derating table]
+PTC_HOLD = {                        # A at 23 / 40 / 50 C [Bourns MF-MSMF datasheet p.9, derating table]
     'MF-MSMF014': (0.14, 0.12, 0.10),
-    'MF-MSMF020': (0.20, 0.17, 0.15),
+    'MF-MSMF020': (0.20, 0.17, 0.15),       # flagged "not recommended for new designs" [DS p.1]
+    'MF-MSMF020/33X': (0.20, 0.17, 0.15),   # chosen in M1 (C-01): 33 V, R1max 5.0 ohm [DS p.1]
 }
+PTC_R1MAX = 5.0                     # ohm, MF-MSMF020/33X one hour after trip [Bourns MF-MSMF p.1]
+SS14_VF = 0.45                      # V at 0.1 A, assumed (A0.6 D2)
+BAT54_VF_1MA = 0.32                 # V max at 1 mA, 25 C [DS Nexperia BAT54 series rev 5, Table 7]
 BITS_PER_DEVICE = 24 + 6 * 24       # 168 bits, ADS1299-6 RDATAC frame (A0.6 A3, bench-confirmed later)
 PER_DEVICE_OVERHEAD_S = 5e-6        # CS setup/hold the A0.5 driver inserts (3 us + 2 us)
 ESQ = {                             # Samtec ESQ lead styles, catalog F-226 rev 16JUN26: (tail A, body B) mm
@@ -225,7 +229,7 @@ fall_lo, fall_hi = vit * (1 - 0.02 - div_tol), vit * (1 + 0.02 + div_tol)
 rise_hi = fall_hi * 1.03
 avdd_set_max = 5.0 * (1 + 0.0125 + 0.0025)      # worst-high set point plus line, before load
 need = avdd_set_max + 0.16                       # TPS7A24 dropout <= 160 mV at 100 mA
-vbat_fresh = 7.2 - 0.6 - 0.45                    # 7.2 V pack minus PTC R1max x 0.1 A and SS14
+vbat_fresh = 7.2 - PTC_R1MAX * 0.1 - SS14_VF    # 7.2 V pack minus PTC R1max x 0.1 A and SS14
 print(f'  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips {fall_lo:.2f}-{fall_hi:.2f} V, '
       f'releases <= {rise_hi:.2f} V; AVDD regulators need VBAT >= {need:.2f} V -> margin '
       f'{fall_lo - need:.2f} V; a 7.2 V pack gives about {vbat_fresh:.2f} V on VBAT at 100 mA '
@@ -237,8 +241,10 @@ c_avdd, i_mod = 20e-6, 28e-3
 print(f'  Ride-through after the clock stops: {c_avdd * 1e6:.0f} uF of module AVDD at {i_mod * 1e3:.0f} mA falls '
       f'4.90 -> 4.75 V in {c_avdd * 0.15 / i_mod * 1e6:.0f} us [assume capacitance]; supervisor '
       f'SENSE-to-RESET 20 us max [SBVS050N 6.6]')
-print(f'  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA [verify] = <= 0.72 V '
-      f'against SiT8008 OE VIL 0.99 V (30 % of 3.3 V)')
+print(f'  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= {BAT54_VF_1MA:.2f} V at 1 mA, 25 C '
+      f'[DS] = <= {0.40 + BAT54_VF_1MA:.2f} V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V); '
+      f'{"pass" if 0.40 + BAT54_VF_1MA < 0.99 else "FAIL"} (margin {0.99 - 0.40 - BAT54_VF_1MA:.2f} V for '
+      f'the VF rise below 25 C)')
 
 section('10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]')
 for n in (1, 2, 3):

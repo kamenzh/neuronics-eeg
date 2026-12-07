@@ -1,5 +1,10 @@
 # A0.7 architecture proposal: stackable ADS1299-6 modules (6, 12 or 18 channels)
 
+**Design run (2026-12-07):** the A0.7 design run ([run plan](A0_7_RUN_PLAN.md)) uses this
+record as its architecture. M1 added §15 (closed open facts), §16 (changes during the design
+run) and Appendix A (the 64-pin ADS1299-6 table that the M2 netlist check uses). Review
+dispositions follow in §17 once the M1 reviews return.
+
 **Status:** proposal, documentation only. No schematic, PCB, BOM or firmware exists for
 A0.7. Nothing was ordered, carted, uploaded or flashed. Written 2026-12-07 on branch
 `a0.7/stackable-ads1299-6`, based on `main` at `62468e6` (A0.6 merged). A0.5
@@ -104,7 +109,7 @@ only after the base streams clean data.
 | 9 | Each module's **AVDD power-good** (TPS3808G50) reaches its GPIO2 and the interlock. A **VBAT monitor** stops the clock before any regulator can drop out | §8.6 |
 | 10 | Marker J17 becomes a **two-wire** input with the pull-up on the board (base only); the marker reaches every module's GPIO1 | §9 |
 | 11 | J11 keeps A0.6 pins 1–13; **pin 14 changes from DRDY2 to CS3** | §4.6 |
-| 12 | F1 becomes **MF-MSMF020-2** (101.5 mA worst case for three modules) | §8.3 |
+| 12 | F1 becomes a 0.20 A hold PTC (101.5 mA worst case for three modules): **MF-MSMF020/33X-2**, changed in M1 from MF-MSMF020-2, which Bourns marks "not recommended for new designs" (§16 C-01) | §8.3 |
 
 ---
 
@@ -846,6 +851,9 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 
 ## 13. Open items (each must be closed or carried with a reason)
 
+M1 closed V-01 to V-06 from primary sources and kept V-07 and V-08 open. The answers, their
+evidence tags and source pages are in §15.
+
 | ID | Item | Close by |
 | --- | --- | --- |
 | V-01 | ESQ-112-13-G-D and ESQ-106-13-G-D orderable; tail datum on the print; price | Samtec/DigiKey lookup before schematic |
@@ -880,3 +888,108 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 - OpenBCI Cyton/Daisy documentation (stacking precedent; reference sharing not stated).
 - [A0.6 architecture](A0_6_ARCHITECTURE.md), [board review](A0_6_BOARD_REVIEW.md),
   [handoff](A0_6_HANDOFF.md).
+
+---
+
+## 15. Open facts closed in M1 (2026-12-07)
+
+Sources were downloaded into the session scratchpad, each into its own new directory, and read
+with isolated scripts. Their SHA-256 values are in the [run plan](A0_7_RUN_PLAN.md). "Stock" means
+a public web snapshot on 2026-12-07, not a quote; recheck at checkout.
+
+| ID | Answer | Evidence | State |
+| --- | --- | --- | --- |
+| V-01 | **Orderable:** Samtec direct lists `ESQ-112-13-G-D` (42 pieces "ships tomorrow", US$6.037 at 1) and `ESQ-106-13-G-D` (69 pieces, US$3.931 at 1); distributor stock 0. **Lead style -13:** tail 7.37 mm (.29"; the catalog prints 7.36), body 11.05 mm (.435"), overall 18.41 mm (.725"). The print gives tail + body = overall, so the tail is measured from the body's seating plane, as §3.1 assumed. **Holes:** Ø1.02 mm (.040") on a 2.54 mm grid, rows 2.54 mm apart. **Conflicts:** the Samtec product web page title says ".535in Ht", which both drawings contradict; the print governs, and incoming inspection measures the body height before soldering. The catalog lists the insulator as glass-filled polyester, the print as LCP UL 94 V-0 (carried to V-08). Some lead styles are "non-standard, non-returnable" | [DS] print ESQ-1XX-XX-X-X-XXX-XX-X-XX rev CN sheet 2 Table 1 (columns B tail, C body, D overall); catalog F-226 rev 16JUN26 lead-style table (-12/-13 share the 11.05 mm cell); ESQ-SDT footprint; samtec.com product pages for both parts | closed |
+| V-02 | GPIO49 (pin 92) has IO MUX function 0 `GPIO49`, type I/O/T, so it can drive an output. At and after reset it has no input enable and no pull ("–"), so it is high-impedance until firmware configures it. Power domain VDD_IO_6; on the Waveshare V1.0 schematic `VDDPST_6` (pin 96) is on `ESP_3V3`, so GPIO49 is a 3.3 V pin. It reaches header U10 pin 10. It also carries ADC2_CHANNEL0 | [DS] ESP32-P4 datasheet pre-release v0.7: Table 2-1 p.16 (reset settings, domain), IO MUX table p.22, analog functions p.25; Waveshare ESP32-P4-WIFI6-DB schematic V1.0 (U6 pins 92/96, U10) | closed (the P4 datasheet is a pre-release) |
+| V-03 | All TXU0304 control inputs and data I/Os have weak internal pull-downs, so an unused input cannot float. Tying U7 A3 and B4 to GND, as §4.6 planned, is allowed and deterministic | [DS] TXU0304 SCES935A p.1 features, p.6 note 3 | closed |
+| V-04 | **C9:** KEMET `C0805C431F5GACTU`, 430 pF ±1 % C0G 50 V 0805, the same series as the 470 pF channel part. Stock not read [verify at checkout]. **U11:** `OPA376AIDBVR` DBV pins 1 OUT, 2 V−, 3 +IN, 4 −IN, 5 V+. In unity gain it "can directly drive up to 250 pF of pure capacitive load"; a 10–20 Ω series resistor improves this. U11's own load is R96 then about 30–50 pF of bus copper; each module's C90 sits behind its 10 kΩ R97. So the direct capacitive load is well under 250 pF even before R96. R96 stays 100 Ω: it adds 1.3 nV/√Hz and limits current into a bus short. Stock: DigiKey snapshots disagree (US page 0 with a 12-week lead time, UK page 8,185) [verify at checkout]; `OPA388IDBVR` is the pre-approved alternate on the same footprint (prompt §10) | [DS] KEMET spec sheet (generated 2026-12-07); TI SBOS406G p.3 Pin Functions, p.8 input capacitance, p.9 short-circuit current, p.15 §7.3.3 and Figures 16 and 22 | closed for pins and stability; stock [verify] |
+| V-05 | JST XH top entry: PCB hole **Ø1.0 mm +0.1/0 for 2 circuits** (Ø0.9 mm for 3 or more). J17's footprint drill must be 1.0 mm; the M2 pad-map check confirms it | [DS] JST eXH catalog p.2, PC board layout | closed |
+| V-06 | `MF-MSMF020` (30 V, Ihold 0.20 A, R1max 6.0 Ω) carries Bourns' warning mark: "currently available but not recommended for new designs". `MF-MSMF020/33X` has no mark: 33 V, Imax 40 A, Ihold 0.20 A, Itrip 0.40 A, R1max 5.0 Ω, the same hold-current derating (0.17 A at 40 °C, 0.15 A at 50 °C) and the same 1812 body. Suffix -2 is tape and reel. **Chosen: `MF-MSMF020/33X-2`** (§16 C-01). The datasheet also says "Hand soldering is not recommended for these devices": the assembly notes solder F1 with hot air or a hotplate, which applies equally to the A0.5/A0.6 MF-MSMF parts. Stock [verify at checkout] | [DS] Bourns MF-MSMF datasheet p.1 (ratings, warning legend), p.9 derating table, p.11 How to Order, p.13 soldering notes | closed; stock [verify] |
+| BAT54 | VF ≤ 320 mV at IF = 1 mA, 25 °C, pulsed. `STACK_PG` low ≤ 0.40 + 0.32 = 0.72 V against Y1's OE VIL of 0.99 V, leaving 0.27 V for the VF rise below 25 °C. SOT23 pins: 1 anode, 2 not connected, 3 cathode | [DS] Nexperia BAT54 series rev 5 (5 Oct 2012), Table 7 and Table 2. This copy is a distributor mirror, because Nexperia's site refused scripted download. Nexperia's product page lists a 2022-07-01 sheet, not read | closed |
+| V-07 | Plug grip and length | Kamen's calipers on a real lead | **open**; M3 passes only "with V-07 open" and fabrication stays NO-GO until measured |
+| V-08 | Not asked of Samtec, because the run does not contact suppliers. The catalog says "Lead-Free Solderable: No, Lead Wave only", and the two Samtec documents disagree on the insulator material. So the process is qualified on a spare bare board before the first real assembly (§3.1 coupon test) | [DS] F-226; print rev CN sheet 1 | **open**; blocks the first assembly, not fabrication |
+
+## 16. Changes during the design run
+
+Each change records its reason and primary-source evidence before the design data changes.
+
+| ID | Decision affected | Change | Reason and evidence | Effect |
+| --- | --- | --- | --- | --- |
+| C-01 | §1 decision 12, §8.3 | F1 `MF-MSMF020-2` → **`MF-MSMF020/33X-2`** | Bourns marks MF-MSMF020 "currently available but not recommended for new designs"; MF-MSMF020/33X has the same hold current and derating with no such mark [DS Bourns MF-MSMF p.1, p.9] | R1max falls from 6.0 to 5.0 Ω. On a 7.2 V pack at 0.1 A, `VBAT` rises from about 6.15 to 6.25 V (calculator §9). Vmax 33 V against a 10.2 V pack. Footprint unchanged |
+| C-02 | §3.1, §3.3 (no design change) | Samtec's product web page gives the -13 body as ".535in" (13.59 mm) | Print rev CN Table 1 and catalog F-226 agree on 11.05 mm; the drawings govern. The board gap, stack heights and the height rule stay as §3.3 states | Incoming inspection measures one socket's body height and tail before soldering. If it is 13.59 mm, stop and redo M3 |
+
+## Appendix A. ADS1299-6 pin table (M1, the reference for the M2 netlist check)
+
+The names were checked one by one against the TI SBAS499C "Pin Functions" table (pp.6–7) and
+equal A0.6's `ads_pin_names` 64/64. `hardware-a0.7/tools/ads_pin_table_a07.py` holds the same
+table; the M2 netlist check imports it, and running the script repeats the comparison. Every
+module has the same copper and the same pin-to-net map. The base differs only in which parts
+are fitted (bias network, host buffers, REF chain). CH7/CH8 pins follow A0.6 §A2: tied to AVDD.
+Channel numbers in the table are module-local; firmware numbers them by slot (§2.2).
+
+| Pin | Name (SBAS499C) | Page | A0.7 net, every module | Base / expansion difference and notes |
+| ---: | --- | ---: | --- | --- |
+| 1 | IN8N | 6 | `AVDD_5V` | unused -6 input, tied to AVDD (p.6 note 2; A0.6 §A2) |
+| 2 | IN8P | 6 | `AVDD_5V` | as pin 1 |
+| 3 | IN7N | 6 | `AVDD_5V` | as pin 1 |
+| 4 | IN7P | 6 | `AVDD_5V` | as pin 1 |
+| 5 | IN6N | 6 | `REF_MOD` | CH6 negative: module reference node (R97, C90) |
+| 6 | IN6P | 6 | `EEG6` | CH6 (slot CH6/12/18) |
+| 7 | IN5N | 6 | `REF_MOD` | CH5 negative |
+| 8 | IN5P | 6 | `EEG5` | CH5 |
+| 9 | IN4N | 6 | `REF_MOD` | CH4 negative |
+| 10 | IN4P | 6 | `EEG4` | CH4 |
+| 11 | IN3N | 6 | `REF_MOD` | CH3 negative |
+| 12 | IN3P | 6 | `EEG3` | CH3 |
+| 13 | IN2N | 6 | `REF_MOD` | CH2 negative |
+| 14 | IN2P | 6 | `EEG2` | CH2 |
+| 15 | IN1N | 6 | `REF_MOD` | CH1 negative |
+| 16 | IN1P | 6 | `EEG1` | CH1 (slot CH1/7/13) |
+| 17 | SRB1 | 6 | no connection | SRB1 unused (MISC1 = 0x00) |
+| 18 | SRB2 | 6 | no connection | SRB2 unused (CHnSET SRB2 = 0) |
+| 19 | AVDD | 6 | `AVDD_5V` | same on every module |
+| 20 | AVSS | 6 | `GND` | same on every module |
+| 21 | AVDD | 6 | `AVDD_5V` | same on every module |
+| 22 | AVDD | 6 | `AVDD_5V` | same on every module |
+| 23 | AVSS | 6 | `GND` | same on every module |
+| 24 | VREFP | 7 | `VREFP` | local VREFP decoupling; D17 (DNP) to AVDD |
+| 25 | VREFN | 7 | `GND` | VREFN |
+| 26 | VCAP4 | 7 | `VCAP4` | same on every module |
+| 27 | NC | 6 | no connection | same on every module |
+| 28 | VCAP1 | 7 | `VCAP1` | same on every module |
+| 29 | NC | 6 | no connection | same on every module |
+| 30 | VCAP2 | 7 | `VCAP2` | same on every module |
+| 31 | RESV1 | 6 | `GND` | RESV1 to DGND (p.6) |
+| 32 | AVSS | 6 | `GND` | same on every module |
+| 33 | DGND | 6 | `GND` | same on every module |
+| 34 | DIN | 6 | `SPI_MOSI` | shared bus (J18.17) |
+| 35 | /PWDN | 7 | `ADS_PWDN_N` | shared bus (J18.11) |
+| 36 | /RESET | 6 | `ADS_RESET_N` | shared bus (J18.10) |
+| 37 | CLK | 6 | `ADS_CLK` | shared bus (J18.23) |
+| 38 | START | 7 | `ADS_START` | shared bus (J18.9) |
+| 39 | /CS | 6 | `ADS_CS_LOCAL_N` | R86 100 k to DVDD; one of R80/R81/R82 to CS1/CS2/CS3 per slot |
+| 40 | SCLK | 6 | `SPI_SCLK` | shared bus (J18.20) |
+| 41 | DAISY_IN | 6 | `GND` | DAISY_IN to DGND (§10.1.4.2) |
+| 42 | GPIO1 | 6 | `GPIO1_MARK` | R76 1 k from MARK, R37 100 k to GND |
+| 43 | DOUT | 6 | `ADS_DOUT` | R54 1 k to SPI_MISO (J18.16) |
+| 44 | GPIO2 | 6 | `GPIO2_PG` | R85 1 k from PG_LOCAL |
+| 45 | GPIO3 | 6 | `GPIO3_SLOT` | R39 10 k to GND; R83 1 k to DVDD fitted for a 1 |
+| 46 | GPIO4 | 6 | `GPIO4_SLOT` | R40 10 k to GND; R84 1 k to DVDD fitted for a 1 |
+| 47 | /DRDY | 6 | `ADS_DRDY_N` | R88 100 k to DVDD, test point; base only: to the host buffer |
+| 48 | DVDD | 6 | `DVDD_3V3` | same on every module |
+| 49 | DGND | 6 | `GND` | same on every module |
+| 50 | DVDD | 6 | `DVDD_3V3` | same on every module |
+| 51 | DGND | 6 | `GND` | same on every module |
+| 52 | CLKSEL | 6 | `CLKSEL` | 10 k to GND; R72 (DNP) to DVDD |
+| 53 | AVSS1 | 6 | `GND` | AVSS1 |
+| 54 | AVDD1 | 6 | `AVDD_5V` | AVDD1 |
+| 55 | VCAP3 | 7 | `VCAP3` | same on every module |
+| 56 | AVDD | 6 | `AVDD_5V` | same on every module |
+| 57 | AVSS | 6 | `GND` | same on every module |
+| 58 | AVSS | 6 | `GND` | charge-pump AVSS |
+| 59 | AVDD | 6 | `AVDD_5V` | charge-pump AVDD |
+| 60 | BIASREF | 6 | no connection | BIASREF internal (CONFIG3) |
+| 61 | BIASINV | 6 | `BIASINV` | base: R20 ∥ C10 to BIASOUT; R58 (DNP) to BIASINV_OPT (J19.11) |
+| 62 | BIASIN | 6 | `GND` | BIASIN to GND |
+| 63 | BIASOUT | 6 | `BIASOUT` | base: R20 ∥ C10, R21 → R22 → J10; expansion: floats (parts not fitted) |
+| 64 | RESERVED | 6 | no connection | reserved, open |
