@@ -104,13 +104,13 @@ All captures: 60 s raw, 250 SPS, gain 24, radio off, then repeated with the radi
 
 ## 7. Common-mode rejection and the C15 trim
 
-C15 balances the REF node against the 12 channel nodes (architecture §C2). The value fitted for first assembly comes from the routed-copper estimate in `hardware-a0.6/validation/routing-checks-a06.json` (`ref_match_estimate`); the bench null decides the final part.
+C15 balances the REF node against the 12 channel nodes (architecture §C2). The value fitted for first assembly comes from the routed-copper estimate in `hardware-a0.6/validation/routing-checks-a06.json` (`ref_match_estimate`); the bench null decides the final part. As routed, the estimate is −4.3 pF (±30 %), so **first assembly leaves C15 off**; have 4.7, 10 and 22 pF C0G 0805 parts and a 220 pF C0G 1 % for C9 at hand ([routing record](A0_6_ROUTING.md)).
 
 | # | Step | Pass |
 | --- | --- | --- |
 | 7.1 | Drive all 13 contact jacks (CH1–CH12, REF) together through equal 10 kΩ resistors from a 50 Hz, 10 mVpp generator riding on 2.5 V; BIAS open | Record the 50 Hz differential residual on every channel |
 | 7.2 | CMRR = 20 log(10 mVpp / residual) at 50 Hz | ≥ 60 dB on every channel with the balanced fixture [goal] |
-| 7.3 | Repeat with C15 = 0 (removed), the fitted value, and the fitted value ± one E12 step | Choose the C15 giving the smallest mean residual; record all four |
+| 7.3 | Repeat with C15 = 0 (as assembled), 4.7 pF and 10 pF; if C15 = 0 is best and the residual falls with less REF capacitance, change C9 to 220 pF and repeat with C15 = 10, 15 and 22 pF | Choose the combination with the smallest mean residual; record every run |
 | 7.4 | Add a 5 kΩ imbalance on CH1 and on REF in turn | Record only; characterizes robustness, may miss 60 dB |
 
 ## 8. Marker (J17, bench only)

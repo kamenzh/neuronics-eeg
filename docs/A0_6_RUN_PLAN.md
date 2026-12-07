@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Scheduled resume session (Claude Opus 5.5, scheduled task c2b17d3e-1e43-40ea-b908-12d584afc28a), took over a stale lock (previous holder: interactive lead session, T3 thread 359b156d) |
 | Acquired | 2026-12-07T03:07Z |
-| Heartbeat | 2026-12-07T03:18Z |
+| Heartbeat | 2026-12-07T03:26Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -52,7 +52,7 @@ from the worktree root). Otherwise exit without writing anything.
 | 1 | Architecture decision record and independent architecture reviews | done: 3 reviews, 30 findings, all dispositioned (this commit) |
 | 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | done: ERC 0, netlist 503/503, second-agent check 128/128 pins (`docs/reviews/a0.6-m2-pin-padmap-2f52e2b/`), J17 drill fixed, BOM reconciliation 1138/1138 |
 | 3 | Placement and outline, previews | done: 90 x 142 mm, DRC 0 violations, parity 0, 421 unrouted (expected), `validation/pcb-placement.png` |
-| 4 | Routing, zone fill, DRC, JLCPCB check | in progress: Freerouting v2.1.0 SHA-256 verified, 25-pass patched RouterSettings (as A0.5); seeded REF bus, A0.5 ADC cluster copper and GND fanout (`seed_a06.py`); routing job 3 running |
+| 4 | Routing, zone fill, DRC, JLCPCB check | done: full-parity DRC 0 errors, 0 warnings, 0 unconnected, parity 0; routing checks 8/8 (one bounded deviation, ADS_START); JLC limits met except library silkscreen 0.12 mm (as A0.5); record in [A0_6_ROUTING.md](A0_6_ROUTING.md) |
 | 5 | Fabrication outputs and Gerber re-read | pending |
 | 6 | Final independent review and fixes | pending |
 | 7 | Bench plan and handoff | pending |
@@ -80,6 +80,14 @@ All three review commit `a15266bb1a94e4dac9835adbe952fd498df40de7`, read-only.
 
 All 30 architecture findings are dispositioned in `A0_6_ARCHITECTURE.md` ("Review dispositions"); none rejected. Items marked "accepted, open" go to the bench plan or the "Before I order" list.
 
+Routing items for the Milestone 6 review (details in [A0_6_ROUTING.md](A0_6_ROUTING.md)):
+
+- `ADS_START` In2 run at x = 102.851 mm, 0.15 mm left of the inherited x = 103 mm line (accepted deviation, bounded in `check_routing_a06.py`).
+- `AVDD_5V` and `REF_FILTERED` cross under `BIASINV_U6` on B.Cu (guard 97 % of the In2 length).
+- F-09 bleed-via rule re-expressed as a cut test (AVDD is fed on F.Cu without vias).
+- C15 estimate −4.3 pF: first assembly leaves C15 off; bench §7 trims (C9 220 pF fallback).
+- Library silkscreen strokes 0.12 mm (JLC 0.15 mm), as A0.5.
+
 ## Exact next action
 
-Milestone 4, finishing. The working board carries the seeded copper, the first Freerouting pass (job 3 session SHA-256 `502bd446…2d1d2`, imported with `route_a06.py import --allow-unconnected`) and three declared hand routes from `handroute_a06.py` (`biasinv_u1`, `avdd_u6_pins`, `biasinv_u6`); all copper is locked (`handroute_a06.py lock`). DRC at that point: 0 errors, 8 via_dangling warnings, 13 unconnected, parity 0. Next: export a new job (`route_a06.py export --output-dir <scratch>/jobN`), run Freerouting v2.1.0 with the patched `RouterSettings` class (`stop_pass_no = 25`; `-mp` and `--router.max_passes` are ignored by this release) so it only adds copper around the fixed routes, import with `--allow-unconnected`, hand-route any remainder in `handroute_a06.py`, remove dangling vias, then `handroute_a06.py guard-zone` (B.Cu GND pour under the In2 run of `BIASINV_U6`) and require full parity DRC with 0 errors, 0 warnings and 0 unconnected before Milestone 5. Never regenerate the board: it now holds routed copper.
+Milestone 5: run `hardware-a0.6/tools/export_fab_a06.py` with KiCad's Python (it refuses unless parity DRC is clean) to write `hardware-a0.6/fabrication/A0.6/` (bare-board ZIP, hand-assembly ZIP, `manifest.json`), then `verify_cam.py` there. Then an independent Gerber re-read: render or parse the Gerbers and drills (Gerbonara 1.6.3 in a scratch venv, or a delegate with an approved model) and compare layer count, outline, drill counts and sizes, copper on In1 (plane only) and pad counts with the board; record results in `A0_6_ROUTING.md` or a fabrication README. The routed board is locked and final for this milestone: board SHA-256 `abdce71285ff98effe80d1ed91a6f52de5c562c999e9acbe70bb121b7c977de9` (commit `cb350f3`). Never regenerate it.

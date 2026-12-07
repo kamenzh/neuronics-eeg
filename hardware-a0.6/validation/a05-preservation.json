@@ -1,6 +1,6 @@
 {
   "baseline_commit": "2cc0529f2149be72a689df541b80093e9aa27a17",
-  "head": "9a48d1b0fc8968b9b315ec35139739f95a2c402f",
+  "head": "cb350f357af177602a4e6adda29de6f66641f47f",
   "paths": [
     "hardware/kicad",
     "hardware/bom",

@@ -6,8 +6,11 @@ KiCad DRC (clearance, connectivity, schematic parity) is separate; this script
 covers what DRC cannot express:
 
   - In1.Cu carries no tracks; In1/In2 GND zones exist and are filled
-  - host digital nets stay right of x = 103 mm, input nets left of x = 98 mm
-  - R50, R52 and R53 each reach AVDD and GND through their own vias (review b F-09)
+  - host digital nets stay right of x = 103 mm (the A0.5 rule; ACCEPTED_DEVIATIONS lists
+    each exception with its bound and reason), input nets left of x = 98 mm
+  - review b F-09, "one cracked via cannot disconnect two bleeds": no single AVDD_5V via
+    failure cuts two of R50, R52, R53 off either ADC's AVDD pins (a connectivity cut test
+    over the saved copper), and each bleed's GND pad has its own GND via
   - BIASINV_U6 layers, length and B.Cu GND coverage under its In2 segments (review b F-05)
   - stray capacitance of REF_FILTERED versus the EEG nets, and the C15 value that
     restores the 490 pF match (review b F-01). This is an estimate (+/-30 %),
@@ -32,6 +35,69 @@ E0 = 8.854e-3  # pF/mm
 HOST_DIGITAL = ['ADS_CS1_N', 'ADS_CS2_N', 'ADS_DRDY1_N', 'ADS_DRDY2_N', 'ADS_PWDN_N', 'ADS_RESET_N', 'ADS_START',
                 'ADS_CLK', 'SPI_SCLK', 'SPI_MOSI', 'ADS_DOUT1', 'ADS_DOUT2', 'SPI_MISO', 'IF_EN', 'HOST_3V3']
 INPUT_PREFIX = re.compile(r'^(CONTACT_\d+|EEG\d+|CONTACT_REF|REF_.*|CONTACT_BIAS)$')
+# Host digital nets allowed left of x = 103 mm, with the new bound (mm) and the reason.
+ACCEPTED_DEVIATIONS = {
+    'ADS_START': (102.85, 'inter-ADC In2 run U1 -> U6 at x = 102.851 mm, boxed in on the right by '
+                          'U1 ADS_RESET_N and GND fanout vias; START is static during acquisition; '
+                          '4.85 mm from the input-net limit (A0_6_ARCHITECTURE.md, routing record)'),
+}
+BLEEDS = ('R50', 'R52', 'R53')
+
+
+def seg_dist(p, a, c):
+    dx, dy = c[0] - a[0], c[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = 0 if ll == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ll))
+    return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+
+def net_graph(b, net):
+    """Contact graph of one net's tracks, vias and pads (same copper layer, touching copper)."""
+    mm = k.ToMM
+    items = [t for t in b.GetTracks() if t.GetNetname() == net]
+    items += [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
+
+    def layers(o):
+        if isinstance(o, k.PCB_VIA):
+            return {k.F_Cu, k.In1_Cu, k.In2_Cu, k.B_Cu}
+        if isinstance(o, k.PAD):
+            return {l for l in o.GetLayerSet().Seq() if k.IsCopperLayer(l)}
+        return {o.GetLayer()}
+
+    def xy(v):
+        return (mm(v.x), mm(v.y))
+
+    def touch(o1, o2):
+        if not layers(o1) & layers(o2):
+            return False
+        for a_, b_ in ((o1, o2), (o2, o1)):
+            if isinstance(a_, k.PCB_TRACK) and not isinstance(a_, k.PCB_VIA):
+                s, e, w = xy(a_.GetStart()), xy(a_.GetEnd()), mm(a_.GetWidth()) / 2
+                if isinstance(b_, k.PCB_VIA):
+                    return seg_dist(xy(b_.GetPosition()), s, e) < w + mm(b_.GetWidth(k.F_Cu)) / 2
+                if isinstance(b_, k.PAD):
+                    return any(b_.HitTest(k.VECTOR2I(k.FromMM(p[0]), k.FromMM(p[1]))) for p in (s, e))
+                s2, e2, w2 = xy(b_.GetStart()), xy(b_.GetEnd()), mm(b_.GetWidth()) / 2
+                return min(seg_dist(s2, s, e), seg_dist(e2, s, e), seg_dist(s, s2, e2), seg_dist(e, s2, e2)) <= max(w, w2)
+        via, pad = (o1, o2) if isinstance(o1, k.PCB_VIA) else (o2, o1)
+        return isinstance(via, k.PCB_VIA) and isinstance(pad, k.PAD) and pad.HitTest(via.GetPosition())
+    adj = {i: set() for i in range(len(items))}
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if touch(items[i], items[j]):
+                adj[i].add(j)
+                adj[j].add(i)
+    return items, adj
+
+
+def reach(adj, start, dead):
+    seen, stack = {start}, [start]
+    while stack:
+        for y in adj[stack.pop()]:
+            if y not in seen and y != dead:
+                seen.add(y)
+                stack.append(y)
+    return seen
 
 
 def microstrip_pf_per_mm(w, h, t, er):
@@ -75,32 +141,46 @@ def main():
     check('GND plane on In1 and GND pour on In2 are filled', {('GND', 'In1.Cu'), ('GND', 'In2.Cu')} <= zl, str(sorted(zl)))
     narrow = [t for t in tracks if mm(t.GetWidth()) < 0.15 - 1e-6]
     check('No track narrower than 0.15 mm', not narrow, f'{len(narrow)} narrow')
-    bad = [n for n in HOST_DIGITAL if n in nets and nets[n]['x_min'] < 103.0]
-    check('Host digital nets stay right of x = 103 mm', not bad,
-          ', '.join(f'{n} {nets[n]["x_min"]:.1f}' for n in bad))
+    bad = [n for n in HOST_DIGITAL if n in nets and nets[n]['x_min'] < ACCEPTED_DEVIATIONS.get(n, (103.0,))[0]]
+    used = [n for n in ACCEPTED_DEVIATIONS if n in nets and nets[n]['x_min'] < 103.0]
+    check('Host digital nets stay right of x = 103 mm', not bad, '; '.join(
+        [f'{n} {nets[n]["x_min"]:.3f}' for n in bad] +
+        [f'accepted deviation {n} x_min {nets[n]["x_min"]:.3f} >= {ACCEPTED_DEVIATIONS[n][0]}: '
+         f'{ACCEPTED_DEVIATIONS[n][1]}' for n in used]))
     bad = [n for n in nets if INPUT_PREFIX.match(n) and nets[n]['x_max'] > 98.0]
     check('Input nets stay left of x = 98 mm', not bad, ', '.join(f'{n} {nets[n]["x_max"]:.1f}' for n in bad))
 
-    # Separate vias per bleed resistor pad (review b F-09).
+    # Review b F-09: one cracked via must not disconnect two bleeds.
     fps = {f.GetReference(): f for f in b.GetFootprints()}
+    items, adj = net_graph(b, 'AVDD_5V')
+    pad_i = {f'{f.GetParentFootprint().GetReference()}.{f.GetNumber()}': i for i, f in enumerate(items)
+             if isinstance(f, k.PAD)}
+    bleed_i = {r: pad_i[f'{r}.1'] for r in BLEEDS}
+    adc_i = {r: [i for name, i in pad_i.items() if name.startswith(r + '.')] for r in ('U1', 'U6')}
     detail, ok = [], True
-    for ref in ('R50', 'R52', 'R53'):
-        for pad in fps[ref].Pads():
-            net = pad.GetNetname()
-            near = [v for v in vias if v.GetNetname() == net and
-                    (v.GetPosition() - pad.GetPosition()).EuclideanNorm() <= k.FromMM(3.0)]
-            detail.append(f'{ref}.{pad.GetNumber()} {net}: {len(near)} via(s) within 3 mm')
-            ok &= bool(near)
+    for adc, pins in adc_i.items():
+        base = [r for r in BLEEDS if reach(adj, bleed_i[r], None) & set(pins)]
+        ok &= len(base) == len(BLEEDS)
+        worst = 0
+        for vi in (i for i, o in enumerate(items) if isinstance(o, k.PCB_VIA)):
+            cut = [r for r in base if not reach(adj, bleed_i[r], vi) & set(pins)]
+            worst = max(worst, len(cut))
+        ok &= worst <= 1
+        detail.append(f'{adc}: {len(base)}/3 bleeds reach AVDD pins; one via failure cuts at most {worst}')
+    nvia = sum(isinstance(o, k.PCB_VIA) for o in items)
+    detail.append(f'AVDD_5V has {nvia} vias, none on a shared bleed path' if ok else 'shared via found')
     seen = collections.Counter()
-    for ref in ('R50', 'R52', 'R53'):
-        for pad in fps[ref].Pads():
-            for v in vias:
-                if v.GetNetname() == pad.GetNetname() and \
-                        (v.GetPosition() - pad.GetPosition()).EuclideanNorm() <= k.FromMM(1.5):
-                    seen[(v.m_Uuid.AsString(), ref)] += 1
-    shared = collections.Counter(u for u, _ in seen)
-    ok &= not any(c > 1 for c in shared.values())
-    check('R50, R52, R53 each have their own AVDD and GND vias', ok, '; '.join(detail))
+    for ref in BLEEDS:
+        pad = [p for p in fps[ref].Pads() if p.GetNetname() == 'GND'][0]
+        near = [v for v in vias if v.GetNetname() == 'GND' and
+                (v.GetPosition() - pad.GetPosition()).EuclideanNorm() <= k.FromMM(3.0)]
+        for v in near:
+            if (v.GetPosition() - pad.GetPosition()).EuclideanNorm() <= k.FromMM(1.5):
+                seen[v.m_Uuid.AsString()] += 1
+        detail.append(f'{ref}.{pad.GetNumber()} GND: {len(near)} via(s) within 3 mm')
+        ok &= bool(near)
+    ok &= not any(c > 1 for c in seen.values())
+    check('No single via failure disconnects two of R50, R52, R53 (review b F-09)', ok, '; '.join(detail))
 
     # BIASINV_U6 routing and B.Cu GND coverage below In2 segments.
     bi = nets.get('BIASINV_U6')

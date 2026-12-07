@@ -1,0 +1,116 @@
+{
+  "board": "neuronic_a06.kicad_pcb",
+  "kicad": "10.0.7",
+  "limits": {
+    "track_width_mm": 0.09,
+    "clearance_mm": 0.09,
+    "via_drill_mm": 0.15,
+    "via_pad_mm": 0.25,
+    "pth_annular_mm": 0.15,
+    "pth_annular_recommended_mm": 0.2,
+    "slot_width_mm": 0.5,
+    "hole_gap_pad_mm": 0.45,
+    "hole_gap_via_mm": 0.2,
+    "copper_edge_mm": 0.2,
+    "inner_plane_pth_mm": 0.3,
+    "inner_plane_via_mm": 0.2,
+    "mask_web_green_mm": 0.1,
+    "silk_line_mm": 0.15,
+    "silk_text_height_mm": 1.0
+  },
+  "outline_mm": [
+    90.05,
+    142.05
+  ],
+  "copper_layers": 4,
+  "rule_min_clearance_mm": 0.2,
+  "rule_copper_edge_mm": 0.5,
+  "netclass_clearance_mm": {
+    "Power": 0.2,
+    "Default": 0.2
+  },
+  "track_count": 1234,
+  "track_min_width_mm": 0.15,
+  "track_widths_mm": [
+    0.15,
+    0.2,
+    0.25,
+    0.3
+  ],
+  "via_count": 251,
+  "via_drill_mm": [
+    0.3
+  ],
+  "via_pad_mm": [
+    0.6
+  ],
+  "inner_tracks": {
+    "In1.Cu": 0,
+    "In2.Cu": 76
+  },
+  "pth_annular_min_mm": [
+    0.3,
+    "J11.1"
+  ],
+  "slots": {
+    "count": 28,
+    "sizes_mm": [
+      [
+        2.1,
+        4.2
+      ]
+    ],
+    "length_over_width_min": 2.0
+  },
+  "hole_gap_min_mm": {
+    "pad-pad": [
+      0.72,
+      "J9. / J1."
+    ],
+    "via-via": [
+      0.259,
+      "GND / GND"
+    ],
+    "via-pad": [
+      0.9263,
+      "J3.1 / CONTACT_3"
+    ]
+  },
+  "track_via_to_edge_min_mm": 2.8611,
+  "in1_plane_to_hole_min_mm": {
+    "pth": [
+      0.5508,
+      "J11.2"
+    ],
+    "npth": [
+      0.501,
+      "H1."
+    ],
+    "via": [
+      0.4006,
+      "CONTACT_REF"
+    ]
+  },
+  "mask_web_min_mm": [
+    0.2002,
+    "U1.1 / U1.2"
+  ],
+  "silk_line_min_mm": 0.12,
+  "silk_text_min": [
+    [
+      1.0,
+      0.15,
+      "12CH + REF + BIAS"
+    ],
+    [
+      1.0,
+      0.15,
+      "BENCH ONLY"
+    ],
+    [
+      1.0,
+      0.15,
+      "BIAS"
+    ]
+  ]
+}
