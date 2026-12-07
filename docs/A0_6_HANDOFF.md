@@ -1,8 +1,5 @@
 # A0.6 handoff: two ADS1299-6, 12 EEG channels
 
-> **DRAFT (Milestone 7 not complete).** The verdicts and the Milestone 6 dispositions
-> below are pending re-review R2; see the run plan. Do not act on this file yet.
-
 Owner brief: [A0_6_MISSION.md](A0_6_MISSION.md). Decisions: [A0_6_ARCHITECTURE.md](A0_6_ARCHITECTURE.md).
 Routing: [A0_6_ROUTING.md](A0_6_ROUTING.md). Bench: [A0_6_BENCH_PLAN.md](A0_6_BENCH_PLAN.md).
 Run history: [A0_6_RUN_PLAN.md](A0_6_RUN_PLAN.md).
@@ -26,13 +23,15 @@ purchase, an upload or powered work; each of those still needs Kamen's decision.
 - Recheck stock and lifecycle of `ADS1299-6PAG` and the SiT8008 on the day.
 - Buy the C0G trim stock and the bench items outside the BOM with the parts.
 
-**Bare-board fabrication: HOLD until re-review R2 reports.**
-- Review R's blocker (R-01, vias in pads) is fixed in `0397714`, and the fix is checked on the board and on the Gerbers [repo].
-- A second focused re-review of that copper change (R2) is running. Its result decides this verdict.
-- Even after release, items 1, 2 and 4 of "Before I order" come first: plug fit, J11 hole, and the fabricator's current capabilities, quote and stack-up.
+**Bare-board fabrication: GO for supplier CAM review and a quote. Order boards only after "Before I order" items 1, 2 and 4.**
+- Review R's blocker (R-01, vias in pads) is fixed in `0397714` and checked on both the board and the Gerbers [repo].
+- Re-review R2 of `ad72048` recommends releasing the package for supplier CAM review. Its one medium finding, missing jack labels on the drawing, is fixed in `3053d28`, which changed no copper.
+- Two vias stay inside resistor pads (R41.2, R141.2). R2 accepts them for a hand-built prototype, using bench steps 0.5, 1.1 and 1.11.
+- Plug fit and the J11 hole can change footprints, so settle them before paying for boards. The fabricator check covers current capabilities, the quote and the stack-up.
+- Uploading the package is Kamen's decision.
 
 **First bench power-up, electrodes disconnected: GO with conditions.**
-- Follow [the bench plan](A0_6_BENCH_PLAN.md) in order: §0 before soldering (including step 0.5 for the R41 and R141 vias), the §1 unpowered checks, then §2 from a current-limited supply with J11 open and every jack and J17 empty.
+- Follow [the bench plan](A0_6_BENCH_PLAN.md) in order: §0 before soldering (including step 0.5 for the R41 and R141 vias), the §1 unpowered checks (including 1.11), then §2 from a current-limited supply with J11 open and every jack and J17 empty.
 - Connect the controller only at §3, under the P4 power and ground rule, after the §3.0a back-feed and §3.0b ramp checks.
 - No electrode and no person at any step.
 
@@ -72,7 +71,9 @@ Nothing has been ordered, carted, uploaded or submitted. Before any purchase:
    stock and lifecycle on the day. Buy C15's 10 pF C0G part although it is DNP
    (trim stock), plus C0G 0805 4.7 pF, 15 pF and 22 pF and one 220 pF C0G 1 %
    for the REF match (bench §7).
-7. **Milestone 6 items** marked "before ordering" in the dispositions below.
+7. **Supplier CAM review** of the bare-board package before paying. It may flag
+   the two vias inside the R41 and R141 pads or the 13 via rings that partly meet a
+   pad opening. All 15 are accepted for this prototype (review R2-02, routing record).
 
 ## Harness (review c A06-R8)
 
@@ -155,14 +156,25 @@ All four findings were accepted and fixed in `0397714`:
 | --- | --- | --- | --- | --- |
 | R-01 | high | Two L-01 twin vias have their drills inside the C31.1 and C131.1 AVDD pad openings (solder wicking) | **Fixed, and widened.** A whole-board scan found 9 vias with the drill inside an SMD mask opening: the 2 twins and 7 from the router (A0.5 has 10). Both twins were placed again outside every opening, and 5 router vias were moved out. `maze_a06.py` now rejects any position whose via ring reaches an opening. New routing check 10 fails on any via drill in an opening; on `4977e6b` it lists 7. Two exceptions are listed by name (R41.2 SPI_SCLK, R141.2 ADS_CS2_N): each is enclosed by other copper, so a move needs re-routing; bench step 0.5 fills them with solder before assembly. A Gerber-level check finds 9 on the old package and the same 2 on the new one. The AVDD cut test still passes | `0397714`, routing record "Vias in pads", bench 0.5 |
 | R-02 | low | The via at (134.93, 139.10) alone feeds TP5; the cut test excluded test points | **Fixed with redundancy.** TP5's branch has a second via, and the cut test now includes test points: 52 pads, 16 vias, no single-via cut. On `4977e6b` the test lists the TP5 via | `0397714` |
-| R-03 | low | Detail pages clip some references; DNP crosses obscure the C15 and R72 labels | **Fixed.** The cross is drawn under an opaque label with "DNP" beside the part. A part cut by a page edge is drawn faded and unlabelled; it is labelled whole on page 1 (only the 14 jacks lie on no detail page) | `0397714` |
+| R-03 | low | Detail pages clip some references; DNP crosses obscure the C15 and R72 labels | **Fixed.** The cross is drawn under an opaque label with "DNP" beside the part. A part cut by a page edge is drawn faded and unlabelled; it is labelled whole on page 1. That was not yet true for the 14 jacks; R2-01 below fixed it | `0397714` |
 | R-04 | low | Manifest board hash matches CRLF working bytes, not the Git blob | **Fixed.** Source hashes are of LF-normalised bytes (the Git blob), and the manifest states this; all 8 match `git show HEAD:<path>` | `0397714`, fabrication README |
 
 Because R-01 and R-02 changed copper again, a second focused re-review **R2** of
 `0397714` checks those changes:
 
 <!-- M6-REREVIEW2 -->
-PENDING.
+R2 (GPT-6.1 Terra, verbatim in `docs/reviews/a0.6-m6-ad72048/`) closed R-01 (with the
+two exceptions), R-02 and R-04, and closed R-03 only in part. Its verdict was to
+release the bare-board package for supplier CAM review.
+
+| ID | Severity | Finding (short) | Disposition | Where |
+| --- | --- | --- | --- | --- |
+| R2-01 | medium | Page 1 of the drawing lacked all 14 jack references. Their bodies reach x = 48.97 mm, past the page bound of 49 mm, so the R-03 fix treated them as cut | **Fixed.** Page 1 starts at x = 48 mm. The generator now refuses to write the drawing if page 1 lacks any reference; with the old bound it refuses and lists the 14 jacks. Text extraction shows 189 of 189 references on page 1 of the packaged PDF | `3053d28` |
+| R2-02 | low | R41.2 and R141.2 keep drilled holes in their pads, and a fillet alone does not prove the joint. Separately, 13 other via rings meet front-mask openings with the drill outside | **Accepted for the prototype, with checks.** Bench step 0.5 fills the vias with solder and 1.1 inspects the fillet. New step 1.11 measures through each resistor and its joints to the ADC pins (32–35 Ω) and to GND (> 1 kΩ). §4 read-back exercises both nets; record any rework. The 13 partly exposed rings keep their drills tented; they are listed in the routing record. Moving the two vias needs a re-route, left for a later layout pass | `3053d28`, bench 0.5, 1.11 |
+| R2-03 | note | Two move stubs overlap same-net tracks (0.50 mm on F.Cu at R44.2, 0.70 mm on B.Cu on the BUF_SPI_SCLK route) | **Accepted.** Left in place, since changing them would change copper and need another re-review; merge them in a later routing cleanup | routing record |
+
+No copper or connectivity changed after R2; only the drawing, the bench plan and the
+records did. Milestone 6 is closed.
 
 ## Reproduce the checks
 
@@ -174,8 +186,19 @@ $py = "C:/Program Files/KiCad/10.0/bin/python.exe"
 & $py hardware-a0.6/tools/check_a06_netlist.py
 & $py hardware-a0.6/tools/check_bom_a06.py
 python hardware-a0.6/tools/export_fab_a06.py       # system Python with matplotlib; re-plots; refuses unless parity DRC is clean
+# on an extracted copy of the bare-board ZIP, with gerbonara==1.6.3 and pymupdf:
+python -I hardware-a0.6/fabrication/A0.6/verify_cam.py <folder>
+python -I hardware-a0.6/tools/check_cam_via_mask_a06.py <folder> <scratch folder>
 ```
 
 DRC belongs on a copy of `hardware-a0.6/kicad` (see the routing record). Several
 tools rewrite tracked files under `hardware-a0.6/validation` and `fabrication`; for a
 read-only review, run them in a disposable copy.
+
+## Integration
+
+This branch changes only `hardware-a0.6/` and `docs/A0_6_*` (plus the review records under
+`docs/reviews/`); `check_a05_preserved.py` confirms that. It does not update
+`docs/STATUS.md`, `docs/DECISIONS.md` or `docs/CONTEXT.md`, because the owner's decision
+worktree holds uncommitted edits to `docs/STATUS.md`. Update those three files when the
+branch is merged. Nothing was pushed.

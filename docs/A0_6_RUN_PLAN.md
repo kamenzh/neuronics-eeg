@@ -15,11 +15,11 @@ from the worktree root). Otherwise exit without writing anything.
 
 | Field | Value |
 | --- | --- |
-| Status | HELD |
+| Status | RELEASED |
 | Holder | Scheduled resume session (Claude Opus 5.5, scheduled task c2b17d3e-1e43-40ea-b908-12d584afc28a), took over a stale lock (previous holder: interactive lead session, T3 thread 359b156d) |
 | Acquired | 2026-12-07T03:07Z |
-| Heartbeat | 2026-12-07T04:27Z |
-| Run state | IN PROGRESS |
+| Heartbeat | 2026-12-07T04:28Z |
+| Run state | COMPLETE |
 
 ## Baseline and authorization
 
@@ -54,8 +54,8 @@ from the worktree root). Otherwise exit without writing anything.
 | 3 | Placement and outline, previews | done: 90 x 142 mm, DRC 0 violations, parity 0, 421 unrouted (expected), `validation/pcb-placement.png` |
 | 4 | Routing, zone fill, DRC, JLCPCB check | done: full-parity DRC 0 errors, 0 warnings, 0 unconnected, parity 0; routing checks 8/8 (one bounded deviation, ADS_START); JLC limits met except library silkscreen 0.12 mm (as A0.5); record in [A0_6_ROUTING.md](A0_6_ROUTING.md) |
 | 5 | Fabrication outputs and Gerber re-read | done: `export_fab_a06.py` (fixed: KiCad 10 Protel extensions had dropped all Gerbers; now `--no-protel-ext` and a file-count check), manifest verified, `verify_cam.py` (Gerbonara 1.6.3) passed, copper Gerbers rendered and inspected; [fabrication README](../hardware-a0.6/fabrication/A0.6/README.md) |
-| 6 | Final independent review and fixes | in progress: reviews L (layout, GPT-6.1 Terra) and E (electrical, Sonnet 5.5) of `ff20502`, verbatim in `docs/reviews/a0.6-m6-ff20502/`; L-01..L-05 and E-01..E-13 dispositioned in the handoff and fixed (`c126873`..`22cce3e`, `4977e6b`). Re-review R of `f21fc47` (GPT-6.1 Terra), verbatim in `docs/reviews/a0.6-m6-f21fc47/`: R-01 (high, vias in pads), R-02..R-04 fixed in `0397714` (copper changed). Second focused re-review R2 of `ad72048` (GPT-6.1 Terra xhigh, task `…58ed431f-4e47-427e-9260-d5c783a4b19f`, commissioned 2026-12-07T04:19Z), running; see "Exact next action" |
-| 7 | Bench plan and handoff | pending |
+| 6 | Final independent review and fixes | done: reviews L (layout, GPT-6.1 Terra) and E (electrical, Sonnet 5.5) of `ff20502` (`docs/reviews/a0.6-m6-ff20502/`), re-review R of `f21fc47` (`docs/reviews/a0.6-m6-f21fc47/`) and R2 of `ad72048` (`docs/reviews/a0.6-m6-ad72048/`, task `…58ed431f-4e47-427e-9260-d5c783a4b19f`), all GPT-6.1 Terra except E. Every finding dispositioned in the handoff; fixes in `c126873`..`22cce3e`, `0397714` (copper), `3053d28` (drawing, bench). No copper change after R2 |
+| 7 | Bench plan and handoff | done: [A0_6_BENCH_PLAN.md](A0_6_BENCH_PLAN.md) and [A0_6_HANDOFF.md](A0_6_HANDOFF.md) with the four verdicts (this commit) |
 
 ## Primary sources in hand
 
@@ -107,6 +107,8 @@ Re-review R (`f21fc47`) findings and their state at `0397714`:
 | R-03 | Drawing clips references; DNP crosses obscure labels | cross under an opaque label; edge-cut parts faded and unlabelled | fixed `0397714` |
 | R-04 | Manifest board hash depends on checkout line endings | LF-normalised source hashes (Git blob), stated in the manifest | fixed `0397714`: 8/8 match `git show` |
 
+Re-review R2 (`ad72048`) findings: R2-01 (medium, jack labels missing from the drawing) fixed in `3053d28`; R2-02 (low, two via-in-pad exceptions and 13 partly exposed rings) accepted with bench steps 0.5, 1.1 and 1.11; R2-03 (note, two overlapping stubs) accepted, left for a later routing cleanup.
+
 ## Exact next action
 
-Milestone 6, last step: second focused re-review **R2** (GPT-6.1 Terra xhigh, T3 `delegate_task`) of the copper changes in `0397714` and the docs commit after it, read-only; task id in the Milestone 6 row once commissioned. When it reports: save it verbatim under `docs/reviews/a0.6-m6-0397714/`, disposition every finding in `docs/A0_6_HANDOFF.md` at `<!-- M6-REREVIEW2 -->`, and fix through the guarded tools. If copper changes again, rerun DRC (copy), `check_routing_a06.py`, `check_jlc_a06.py`, `check_a05_preserved.py`, `export_fab_a06.py` (system Python), `verify_cam.py` and `check_cam_via_mask_a06.py` on an extracted copy, and the manifest check. Then Milestone 7: fill `<!-- M6-VERDICTS -->` (component ordering, bare-board fabrication, first bench power-up, synchronized 12-channel acquisition), remove the DRAFT banner, mark Milestones 6 and 7 done, set Run state COMPLETE and Status RELEASED, commit, and delete the schedule. A resumed session that cannot see R2's result re-commissions it with the same scope: "confirm closure of R-01..R-04 at `0397714`, judge the two via-in-pad exceptions, catch regressions; read-only".
+None for this run: all milestones are done and the run is COMPLETE. The run that set COMPLETE deletes the hourly schedule `scheduled-task:c2b17d3e-1e43-40ea-b908-12d584afc28a`; a scheduled run that still finds this file COMPLETE deletes it and exits without other writes. Owner decisions that remain (see the handoff): "Before I order" items 1–7, supplier CAM review and quote, merging the branch and updating `docs/STATUS.md`, `docs/DECISIONS.md` and `docs/CONTEXT.md`, and an A0.6 firmware build before §4 of the bench plan.
