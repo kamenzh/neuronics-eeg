@@ -1,0 +1,190 @@
+Reference,Value,Footprint,Proposed_MPN,DNP,In_BOM,Review_notes
+C1,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C2,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C3,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C4,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C5,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C6,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C7,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C8,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C9,240pF C0G,Neuronic:C_0805_2012Metric,C0805C241F5GACTU,no,yes,Reference node matching: 240 + 12 x 20 pF = 480 pF against 490 pF per channel. MPN availability unverified.
+C10,1.5nF C0G,Neuronic:C_0805_2012Metric,C0805C152J5GACTU,no,yes,Bias feedback.
+C11,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C12,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C13,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C14,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
+C15,10pF C0G,Neuronic:C_0805_2012Metric,C0805C100J5GACTU,yes,yes,Reference-node trim in parallel with C9 (review b F-01). Not fitted at first build: the routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json; review L-03). Keep as trim stock; the bench common-mode null (A0_6_BENCH_PLAN.md section 7) decides whether to fit it. MPN availability unverified.
+C20,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
+C21,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
+C22,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
+C23,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
+C24,100uF 6.3V,Neuronic:CP_EIA-3528-21_Kemet-B,T491B107M006AT,no,yes,Polarized: pad 1 positive (VCAP1).
+C25,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C26,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C27,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C28,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C29,22uF 25V,Neuronic:C_1210_3225Metric,C1210C226K3RACTU,no,yes,Two fitted per ADC reference.
+C30,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C31,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C32,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C33,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C34,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C35,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C36,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C37,10uF 25V,Neuronic:C_0805_2012Metric,C0805C106K3PACTU,no,yes,AVDD bulk per ADC.
+C38,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C39,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C40,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C41,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C42,22uF 25V,Neuronic:C_1210_3225Metric,C1210C226K3RACTU,no,yes,Two fitted per ADC reference.
+C43,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C44,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C45,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C46,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C47,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C48,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C70,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C71,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C124,100uF 6.3V,Neuronic:CP_EIA-3528-21_Kemet-B,T491B107M006AT,no,yes,Polarized: pad 1 positive (VCAP1).
+C125,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C126,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C127,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C128,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C129,22uF 25V,Neuronic:C_1210_3225Metric,C1210C226K3RACTU,no,yes,Two fitted per ADC reference.
+C130,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C131,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C132,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C133,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C134,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C135,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C136,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C137,10uF 25V,Neuronic:C_0805_2012Metric,C0805C106K3PACTU,no,yes,AVDD bulk per ADC.
+C138,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C139,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C140,1uF 25V,Neuronic:C_0805_2012Metric,C0805C105K3RACTU,no,yes,ADC decoupling per TI Figure 77.
+C141,100nF 50V,Neuronic:C_0805_2012Metric,C0805C104K5RACTU,no,yes,Decoupling.
+C142,22uF 25V,Neuronic:C_1210_3225Metric,C1210C226K3RACTU,no,yes,Two fitted per ADC reference.
+D1,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D2,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D3,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D4,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D5,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D6,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D7,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D8,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D9,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D10,SS14,Neuronic:D_SMA,SS14-E3/61T,no,yes,Reverse-polarity protection.
+D11,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D12,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D13,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D14,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+D15,BAT54,Neuronic:SOT-23,"BAT54,215",no,yes,Blocks back-feed from J17 pin 1 into DVDD (review b F-03).
+D16,BAV199,Neuronic:SOT-23,"BAV199,215",no,yes,Not a proven ADS1299 absolute-maximum clamp or body-protection solution.
+F1,140mA_HOLD,Neuronic:Fuse_1812_4532Metric,MF-MSMF014-2,no,yes,AFE branch only.
+J1,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J2,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J3,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J4,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J5,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J6,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J7,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J8,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J9,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J10,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J11,MCU_3V3_IO_ONLY,Neuronic:PinHeader_2x07_P2.54mm_Vertical_KeyShroud,61301421121,no,yes,Pad 2 isolated key: remove exposed pin 2 and block the socket cavity. Courtyard admits a shrouded box header. 1.10 mm hole from the WR-PHD family drawing; confirm against the 613014 sheet.
+J12,BATTERY_6AA,Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,B2B-XH-A(LF)(SN),no,yes,"Pin 1 battery positive, pin 2 ground."
+J13,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J14,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J15,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J16,TOUCHPROOF,Neuronic:P1_36619_Touchproof_RA,8R003661901F,no,yes,A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.
+J17,MARKER_BENCH_ONLY,Neuronic:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,B3B-XH-A(LF)(SN),no,yes,Photodiode/phototransistor marker input. Bench only: not used with electrodes on a person (review A06-R7).
+R1,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R2,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R3,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R4,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R5,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R6,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R7,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R8,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R9,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R10,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R11,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R12,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R13,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R14,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R15,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R16,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R17,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R18,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R20,1M,Neuronic:R_0805_2012Metric,RC0805FR-071ML,no,yes,Bias feedback.
+R21,499k,Neuronic:R_0805_2012Metric,RC0805FR-07499KL,no,yes,Bias output series resistors.
+R22,499k,Neuronic:R_0805_2012Metric,RC0805FR-07499KL,no,yes,Bias output series resistors.
+R30,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R31,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R32,3.3k,Neuronic:R_0805_2012Metric,RC0805FR-073K3L,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R33,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R34,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R35,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R36,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R37,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
+R38,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R39,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R40,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R41,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R42,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R43,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R44,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R45,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R46,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R47,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R48,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R49,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R50,499R,Neuronic:R_0805_2012Metric,RC0805FR-07499RL,no,yes,Parallel AVDD bleeds for the power-off injection bound.
+R51,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R52,499R,Neuronic:R_0805_2012Metric,RC0805FR-07499RL,no,yes,Parallel AVDD bleeds for the power-off injection bound.
+R53,499R,Neuronic:R_0805_2012Metric,RC0805FR-07499RL,no,yes,Parallel AVDD bleeds for the power-off injection bound.
+R54,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R55,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R56,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
+R57,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
+R58,0R,Neuronic:R_0805_2012Metric,RC0805JR-070RL,no,yes,Joins U6 BIASINV to U1 BIASINV (TI Figure 39). Remove to isolate U6's summing network.
+R70,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R71,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
+R72,10k DNP,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,yes,yes,"Internal-clock fallback only: fit R72, remove R36, omit Y1 and R70."
+R73,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R74,47k,Neuronic:R_0805_2012Metric,RC0805FR-0747KL,no,yes,"R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03)."
+R75,47k,Neuronic:R_0805_2012Metric,RC0805FR-0747KL,no,yes,"R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03)."
+R76,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R77,1k,Neuronic:R_0805_2012Metric,RC0805FR-071KL,no,yes,R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.
+R101,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R102,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R103,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R104,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R105,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R106,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R107,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R108,100k,Neuronic:R_0805_2012Metric,RT0805BRD07100KL,no,yes,Two series resistors per contact.
+R130,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R136,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R137,100k,Neuronic:R_0805_2012Metric,RC0805FR-07100KL,no,yes,"GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down."
+R138,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R139,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R140,10k,Neuronic:R_0805_2012Metric,RC0805FR-0710KL,no,yes,"Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock."
+R141,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+R147,33R,Neuronic:R_0805_2012Metric,RC0805FR-0733RL,no,yes,Source damping; not a safety current limiter.
+SW1,POWER,Neuronic:PinHeader_1x02_P2.54mm_Vertical,61300211121,no,yes,"This MPN buys the PCB header, not the switch."
+TP1,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+TP2,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+TP3,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+TP4,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+TP5,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+TP6,TP,Neuronic:TestPoint_Pad_D1.5mm,no part,no,no,"Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD."
+U1,ADS1299-6PAG,Neuronic:TQFP-64_10x10mm_P0.5mm,ADS1299-6PAG,no,yes,"Pins 1-4 (IN7/IN8, ADS1299 only) tied to AVDD per SBAS499C p.6 note 2. ID low bits 0x1D. ADS1299-6PAGR is the 1,500-piece reel."
+U2,TPS7A2450DBVR,Neuronic:SOT-23-5,TPS7A2450DBVR,no,yes,"Pin 1 IN, 2 GND, 3 EN tied to IN, 4 NC tied GND, 5 OUT."
+U3,TPS7A2433DBVR,Neuronic:SOT-23-5,TPS7A2433DBVR,no,yes,"Pin 1 IN, 2 GND, 3 EN tied to IN, 4 NC tied GND, 5 OUT."
+U4,TXU0304PWR,Neuronic:TSSOP-14_4.4x5mm_P0.65mm,TXU0304PWR,no,yes,"A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation."
+U5,TXU0304PWR,Neuronic:TSSOP-14_4.4x5mm_P0.65mm,TXU0304PWR,no,yes,"A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation."
+U6,ADS1299-6PAG,Neuronic:TQFP-64_10x10mm_P0.5mm,ADS1299-6PAG,no,yes,"Pins 1-4 (IN7/IN8, ADS1299 only) tied to AVDD per SBAS499C p.6 note 2. ID low bits 0x1D. ADS1299-6PAGR is the 1,500-piece reel."
+U7,TXU0304PWR,Neuronic:TSSOP-14_4.4x5mm_P0.65mm,TXU0304PWR,no,yes,"A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation."
+U8,SN74LVC1G17DBVR,Neuronic:SOT-23-5,SN74LVC1G17DBVR,no,yes,"Marker input buffer; Ioff, inputs tolerate 5.5 V."
+Y1,2.048MHz,Neuronic:Oscillator_SiT8008_5032_HandSolder,SIT8008BI-33-33E-2.048000,no,yes,"Pin 1 OE (low = output high impedance), 2 GND, 3 OUT, 4 VDD. Footprint per rev 1.11 p.8, pads lengthened for hand soldering. Omit with R72 fitted for the internal-clock fallback."

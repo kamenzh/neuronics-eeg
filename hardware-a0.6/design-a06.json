@@ -1,0 +1,4259 @@
+{
+  "revision": "A0.6",
+  "parts": [
+    {
+      "ref": "U1",
+      "lib": "Neuronic:ADS1299-6PAG",
+      "value": "ADS1299-6PAG",
+      "nets": {
+        "16": "EEG1",
+        "15": "REF_FILTERED",
+        "14": "EEG2",
+        "13": "REF_FILTERED",
+        "12": "EEG3",
+        "11": "REF_FILTERED",
+        "10": "EEG4",
+        "9": "REF_FILTERED",
+        "8": "EEG5",
+        "7": "REF_FILTERED",
+        "6": "EEG6",
+        "5": "REF_FILTERED",
+        "1": "AVDD_5V",
+        "2": "AVDD_5V",
+        "3": "AVDD_5V",
+        "4": "AVDD_5V",
+        "17": null,
+        "18": null,
+        "19": "AVDD_5V",
+        "20": "GND",
+        "21": "AVDD_5V",
+        "22": "AVDD_5V",
+        "23": "GND",
+        "24": "VREFP",
+        "25": "GND",
+        "26": "VCAP4",
+        "27": null,
+        "28": "VCAP1",
+        "29": null,
+        "30": "VCAP2",
+        "31": "GND",
+        "32": "GND",
+        "33": "GND",
+        "34": "SPI_MOSI",
+        "35": "ADS_PWDN_N",
+        "36": "ADS_RESET_N",
+        "37": "ADS_CLK",
+        "38": "ADS_START",
+        "39": "ADS_CS1_N",
+        "40": "SPI_SCLK",
+        "41": "GND",
+        "42": "GPIO1_U1",
+        "43": "ADS_DOUT1",
+        "44": "GPIO2_PD",
+        "45": "GPIO3_PD",
+        "46": "GPIO4_PD",
+        "47": "ADS_DRDY1_N",
+        "48": "DVDD_3V3",
+        "49": "GND",
+        "50": "DVDD_3V3",
+        "51": "GND",
+        "52": "CLKSEL_U1",
+        "53": "GND",
+        "54": "AVDD_5V",
+        "55": "VCAP3",
+        "56": "AVDD_5V",
+        "57": "GND",
+        "58": "GND",
+        "59": "AVDD_5V",
+        "60": null,
+        "61": "BIASINV",
+        "62": "GND",
+        "63": "BIASOUT",
+        "64": null
+      },
+      "fp": "Neuronic:TQFP-64_10x10mm_P0.5mm",
+      "mpn": "ADS1299-6PAG",
+      "note": "Pins 1-4 (IN7/IN8, ADS1299 only) tied to AVDD per SBAS499C p.6 note 2. ID low bits 0x1D. ADS1299-6PAGR is the 1,500-piece reel.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "44edabe7-6a59-5840-80f3-6bfdd1efda98",
+      "xy": [
+        100.0,
+        92.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U6",
+      "lib": "Neuronic:ADS1299-6PAG",
+      "value": "ADS1299-6PAG",
+      "nets": {
+        "16": "EEG7",
+        "15": "REF_FILTERED",
+        "14": "EEG8",
+        "13": "REF_FILTERED",
+        "12": "EEG9",
+        "11": "REF_FILTERED",
+        "10": "EEG10",
+        "9": "REF_FILTERED",
+        "8": "EEG11",
+        "7": "REF_FILTERED",
+        "6": "EEG12",
+        "5": "REF_FILTERED",
+        "1": "AVDD_5V",
+        "2": "AVDD_5V",
+        "3": "AVDD_5V",
+        "4": "AVDD_5V",
+        "17": null,
+        "18": null,
+        "19": "AVDD_5V",
+        "20": "GND",
+        "21": "AVDD_5V",
+        "22": "AVDD_5V",
+        "23": "GND",
+        "24": "VREFP_U6",
+        "25": "GND",
+        "26": "VCAP4_U6",
+        "27": null,
+        "28": "VCAP1_U6",
+        "29": null,
+        "30": "VCAP2_U6",
+        "31": "GND",
+        "32": "GND",
+        "33": "GND",
+        "34": "SPI_MOSI",
+        "35": "ADS_PWDN_N",
+        "36": "ADS_RESET_N",
+        "37": "ADS_CLK",
+        "38": "ADS_START",
+        "39": "ADS_CS2_N",
+        "40": "SPI_SCLK",
+        "41": "GND",
+        "42": "GPIO1_U6",
+        "43": "ADS_DOUT2",
+        "44": "GPIO2_PD_U6",
+        "45": "GPIO3_PD_U6",
+        "46": "GPIO4_PD_U6",
+        "47": "ADS_DRDY2_N",
+        "48": "DVDD_3V3",
+        "49": "GND",
+        "50": "DVDD_3V3",
+        "51": "GND",
+        "52": "CLKSEL_U6",
+        "53": "GND",
+        "54": "AVDD_5V",
+        "55": "VCAP3_U6",
+        "56": "AVDD_5V",
+        "57": "GND",
+        "58": "GND",
+        "59": "AVDD_5V",
+        "60": null,
+        "61": "BIASINV_U6",
+        "62": "GND",
+        "63": null,
+        "64": null
+      },
+      "fp": "Neuronic:TQFP-64_10x10mm_P0.5mm",
+      "mpn": "ADS1299-6PAG",
+      "note": "Pins 1-4 (IN7/IN8, ADS1299 only) tied to AVDD per SBAS499C p.6 note 2. ID low bits 0x1D. ADS1299-6PAGR is the 1,500-piece reel.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "acd3ecd1-c37e-55be-9e31-a6c6ee5fef39",
+      "xy": [
+        100.0,
+        162.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J11",
+      "lib": "Connector_Generic:Conn_02x07_Odd_Even",
+      "value": "MCU_3V3_IO_ONLY",
+      "nets": {
+        "1": "GND",
+        "2": null,
+        "3": "HOST_SPI_SCLK",
+        "4": "HOST_SPI_MOSI",
+        "5": "HOST_SPI_MISO",
+        "6": "HOST_ADS_CS1_N",
+        "7": "HOST_ADS_DRDY1_N",
+        "8": "HOST_ADS_RESET_N",
+        "9": "HOST_ADS_START",
+        "10": "HOST_ADS_PWDN_N",
+        "11": "HOST_3V3",
+        "12": "IF_EN",
+        "13": "HOST_ADS_CS2_N",
+        "14": "HOST_ADS_DRDY2_N"
+      },
+      "fp": "Neuronic:PinHeader_2x07_P2.54mm_Vertical_KeyShroud",
+      "mpn": "61301421121",
+      "note": "Pad 2 isolated key: remove exposed pin 2 and block the socket cavity. Courtyard admits a shrouded box header. 1.10 mm hole from the WR-PHD family drawing; confirm against the 613014 sheet.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "fca22a81-587a-51dd-8535-20dd6ecb8739",
+      "xy": [
+        133,
+        88
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "Y1",
+      "lib": "Neuronic:SIT8008_OE",
+      "value": "2.048MHz",
+      "nets": {
+        "1": "ADS_PWDN_N",
+        "2": "GND",
+        "3": "Y1_OUT",
+        "4": "DVDD_3V3"
+      },
+      "fp": "Neuronic:Oscillator_SiT8008_5032_HandSolder",
+      "mpn": "SIT8008BI-33-33E-2.048000",
+      "note": "Pin 1 OE (low = output high impedance), 2 GND, 3 OUT, 4 VDD. Footprint per rev 1.11 p.8, pads lengthened for hand soldering. Omit with R72 fitted for the internal-clock fallback.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "933b7531-5a74-5e38-8cf5-505d1455a2d0",
+      "xy": [
+        112.0,
+        133.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R30",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "ADS_CS1_N",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "19cacd0e-1ad3-5789-86cd-1e276b74ffbb",
+      "xy": [
+        109.5,
+        94
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R130",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "ADS_CS2_N",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "2023ed33-47d1-5a70-af96-1d6ae9f903eb",
+      "xy": [
+        109.5,
+        164.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R31",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "ADS_RESET_N",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "a120e5fd-12f3-5fe7-ac58-fb23e780697d",
+      "xy": [
+        109.5,
+        96.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R32",
+      "lib": "Device:R",
+      "value": "3.3k",
+      "nets": {
+        "1": "ADS_PWDN_N",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-073K3L",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "9200a0a5-a657-5f12-ac10-0d9f0f283fb8",
+      "xy": [
+        110.2,
+        99.8
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R33",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "ADS_START",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "15e5f53c-8482-5828-9caa-b6df4d4fa166",
+      "xy": [
+        110.2,
+        102.3
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R34",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "SPI_SCLK",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "2d59defa-1137-5a85-b787-a187bafa4da5",
+      "xy": [
+        109.5,
+        106
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R35",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "SPI_MOSI",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "20af9436-01ef-501a-ba0e-8c0413486d88",
+      "xy": [
+        109.5,
+        108.4
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R36",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "CLKSEL_U1",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "4e66bdf7-6332-58d8-adf6-ae2edf6000fd",
+      "xy": [
+        107,
+        82
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "R136",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "CLKSEL_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "fff4f282-48a4-5d68-a12b-2abaf8267dbe",
+      "xy": [
+        107.0,
+        152.0
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "R72",
+      "lib": "Device:R",
+      "value": "10k DNP",
+      "nets": {
+        "1": "CLKSEL_U1",
+        "2": "DVDD_3V3"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Internal-clock fallback only: fit R72, remove R36, omit Y1 and R70.",
+      "dnp": true,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "c19ea394-a3b7-52f6-a3e7-6bbf20b0ceba",
+      "xy": [
+        107.0,
+        78.5
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "R37",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "GPIO1_U1",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07100KL",
+      "note": "GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "1c9bd0d3-675b-55e1-ac7c-b251c7881ad2",
+      "xy": [
+        114,
+        112
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R137",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "GPIO1_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07100KL",
+      "note": "GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "a1696c47-6846-5b40-8960-674c7eef7b76",
+      "xy": [
+        114,
+        182.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R38",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO2_PD",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "1ddb3932-d6c2-572a-ac5e-792d49807e31",
+      "xy": [
+        119,
+        112
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R39",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO3_PD",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "ba126e91-e1fc-53b6-a9b8-1dd93dc9a929",
+      "xy": [
+        124,
+        112
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R40",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO4_PD",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "19c65b47-7cd8-58a7-a574-798792b78292",
+      "xy": [
+        129,
+        112
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R138",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO2_PD_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "eb1c4941-0828-54f3-8f28-648aaad8d020",
+      "xy": [
+        119,
+        182.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R139",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO3_PD_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "67f62fe8-9cfc-503d-995c-5d85a743d215",
+      "xy": [
+        124,
+        182.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R140",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "GPIO4_PD_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "754f8ad1-aa3c-5b38-b6f0-9bc7b1d4e1ba",
+      "xy": [
+        129,
+        182.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R54",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "ADS_DOUT1",
+        "2": "SPI_MISO"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "23a2e37e-cbe6-5a91-bb0d-ead9d2cfbcba",
+      "xy": [
+        109.5,
+        91.4
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R55",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "ADS_DOUT2",
+        "2": "SPI_MISO"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "db00d9c5-f3cf-5130-a73b-c377579ade66",
+      "xy": [
+        109.5,
+        161.4
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R70",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "Y1_OUT",
+        "2": "ADS_CLK"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "a595d167-6e43-5958-a5aa-7a8b5b9dc876",
+      "xy": [
+        117.5,
+        134.0
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "R71",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "ADS_CLK",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07100KL",
+      "note": "GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "6982cc28-d142-5e76-a394-e4dfa2afc682",
+      "xy": [
+        120.5,
+        134.0
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C70",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "neuronic_a06",
+      "uuid": "4bae64fc-369c-5ef6-8bd7-940ba3d937cc",
+      "xy": [
+        112.0,
+        129.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J1",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_1"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "9305740c-5787-515f-99cf-f967ae01d4e6",
+      "xy": [
+        67.026,
+        117.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R1",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_1",
+        "2": "INPUT_RMID_1"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "ac48dcce-2afb-5c89-abd7-f02f39291cdb",
+      "xy": [
+        71.0,
+        117.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R2",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_1",
+        "2": "EEG1"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "1302a374-387e-5d9e-99f1-ed446d28e44d",
+      "xy": [
+        75.0,
+        117.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C1",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG1",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "9aaa488a-7991-5989-a393-d597e9c0c8d9",
+      "xy": [
+        89.0,
+        105.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D1",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG1"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "caa64d2a-0282-5518-8d1d-deef3fcf6900",
+      "xy": [
+        83.5,
+        105.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J2",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_2"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "2fd4b5e1-f9ff-5d5e-8b78-d20839659d4b",
+      "xy": [
+        67.026,
+        107.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R3",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_2",
+        "2": "INPUT_RMID_2"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "d86df834-65f6-5aa4-ac82-cd98399a8401",
+      "xy": [
+        71.0,
+        107.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R4",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_2",
+        "2": "EEG2"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "58b21763-aa2e-52e6-9834-c9bf4d94fb36",
+      "xy": [
+        75.0,
+        107.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C2",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG2",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "f59b8a6e-bf2d-5f95-a44c-ce2e6708d181",
+      "xy": [
+        89.0,
+        101.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D2",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG2"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "c540f4ba-646b-5200-9bb6-0508a114df03",
+      "xy": [
+        83.5,
+        101.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J3",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_3"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "eb05be8c-df06-5d90-a8ce-173192fd53b4",
+      "xy": [
+        67.026,
+        97.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R5",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_3",
+        "2": "INPUT_RMID_3"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "5d88f3ed-ece8-59be-8547-ff4c2d35b9e4",
+      "xy": [
+        71.0,
+        97.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R6",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_3",
+        "2": "EEG3"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "1c5699bb-4597-564f-ae99-fd4f3363325b",
+      "xy": [
+        75.0,
+        97.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C3",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "589f94cf-7eeb-58c0-9cd5-fe0a9f7cec86",
+      "xy": [
+        89.0,
+        97.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D3",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG3"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "51021466-f179-5d8b-98d3-58c00f3e27e2",
+      "xy": [
+        83.5,
+        97.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J4",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_4"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "5252e5c2-e051-5619-9fa0-f2a2ef48256c",
+      "xy": [
+        67.026,
+        87.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R7",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_4",
+        "2": "INPUT_RMID_4"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "7e9b9282-b86b-580f-b685-9b59e6feb7cf",
+      "xy": [
+        71.0,
+        87.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R8",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_4",
+        "2": "EEG4"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "511658ab-70f7-51c4-a2f6-657faa67319d",
+      "xy": [
+        75.0,
+        87.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C4",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG4",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "bd4be500-dc29-520e-b6ee-2f0c528d27cd",
+      "xy": [
+        89.0,
+        93.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D4",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG4"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "288f6039-7bc3-50b6-b6ac-6d603471fb78",
+      "xy": [
+        83.5,
+        93.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J5",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_5"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "92fa0b9f-8058-5b4c-b4e7-ab57c7778bd4",
+      "xy": [
+        67.026,
+        77.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R9",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_5",
+        "2": "INPUT_RMID_5"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "8c9fe98b-1bea-5ab9-aa6b-e2f07ea0c2d7",
+      "xy": [
+        71.0,
+        77.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R10",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_5",
+        "2": "EEG5"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "0f48aab0-70a1-564e-8098-c879db009b03",
+      "xy": [
+        75.0,
+        77.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C5",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG5",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "d7efb80d-c565-5787-af71-384a74a5b38a",
+      "xy": [
+        89.0,
+        89.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D5",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG5"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "c4c02d75-f921-5ea0-99d9-6374a4a7b440",
+      "xy": [
+        83.5,
+        89.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J6",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_6"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "09602f43-d216-5c83-a69c-97ee2c9a46ef",
+      "xy": [
+        67.026,
+        67.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R11",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_6",
+        "2": "INPUT_RMID_6"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "6b6b932d-2838-5dfa-86a6-c9a4d9eda1a8",
+      "xy": [
+        71.0,
+        67.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R12",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_6",
+        "2": "EEG6"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "7db2e235-f823-5c79-a173-8a2d0a336128",
+      "xy": [
+        75.0,
+        67.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C6",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "ba623339-b48f-5881-a83c-c5bc05ee8090",
+      "xy": [
+        89.0,
+        85.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D6",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG6"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "89ff4994-2855-551a-b50c-7ebbf5bf9981",
+      "xy": [
+        83.5,
+        85.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J9",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_REF"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "a4f4ea3e-4a28-50dd-93f5-98cbe5181a50",
+      "xy": [
+        67.026,
+        127.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R17",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_REF",
+        "2": "INPUT_RMID_REF"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "72454664-a2af-5f3c-8cf0-18ce48b5121d",
+      "xy": [
+        71.0,
+        127.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R18",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_REF",
+        "2": "REF_FILTERED"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "8b6a2538-c07b-5dea-93b0-1bd543f5914b",
+      "xy": [
+        75.0,
+        127.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C9",
+      "lib": "Device:C",
+      "value": "240pF C0G",
+      "nets": {
+        "1": "REF_FILTERED",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C241F5GACTU",
+      "note": "Reference node matching: 240 + 12 x 20 pF = 480 pF against 490 pF per channel. MPN availability unverified.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "398676e0-b41e-5227-8297-5ecff1c2e75f",
+      "xy": [
+        89.0,
+        127.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D9",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "REF_FILTERED"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "71304a06-fee5-5226-b47d-16dc72628350",
+      "xy": [
+        83.5,
+        127.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C15",
+      "lib": "Device:C",
+      "value": "10pF C0G",
+      "nets": {
+        "1": "REF_FILTERED",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C100J5GACTU",
+      "note": "Reference-node trim in parallel with C9 (review b F-01). Not fitted at first build: the routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json; review L-03). Keep as trim stock; the bench common-mode null (A0_6_BENCH_PLAN.md section 7) decides whether to fit it. MPN availability unverified.",
+      "dnp": true,
+      "in_bom": true,
+      "sheet": "inputs_u1",
+      "uuid": "9eb8713b-b187-5b35-bea1-9bfe8538a274",
+      "xy": [
+        89.0,
+        129.6
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J7",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_7"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "a23afeae-6aa3-50e9-91fc-e53ae125fd32",
+      "xy": [
+        67.026,
+        187.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R13",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_7",
+        "2": "INPUT_RMID_7"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "0ad96242-f42e-590b-b170-a6d1a90f5b9d",
+      "xy": [
+        71.0,
+        187.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R14",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_7",
+        "2": "EEG7"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "cea832d6-1bfd-5ecf-9067-68df1a666b80",
+      "xy": [
+        75.0,
+        187.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C7",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG7",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "225ffd46-4197-59b7-be79-b60543e6da48",
+      "xy": [
+        89.0,
+        175.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D7",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG7"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "da77872c-e3d2-5b3f-bfe5-607661092d82",
+      "xy": [
+        83.5,
+        175.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J8",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_8"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "bbb9cb02-d4aa-5e19-b7a8-edb5ce6508b9",
+      "xy": [
+        67.026,
+        177.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R15",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_8",
+        "2": "INPUT_RMID_8"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "0009a759-86d9-5964-bef4-284b1e5fbf07",
+      "xy": [
+        71.0,
+        177.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R16",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_8",
+        "2": "EEG8"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "a0b4a5d1-e14e-5149-872e-abd9f3d5b37c",
+      "xy": [
+        75.0,
+        177.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C8",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG8",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "750ccede-d52a-5315-8e0c-ba3ce259f7ff",
+      "xy": [
+        89.0,
+        171.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D8",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG8"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "add1f145-92b9-5ddb-925f-86547bcbd66e",
+      "xy": [
+        83.5,
+        171.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J13",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_9"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "ed211c92-b363-5ce0-b6b1-de8f35b4154e",
+      "xy": [
+        67.026,
+        167.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R101",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_9",
+        "2": "INPUT_RMID_9"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "33837e5e-9c8f-5440-9b57-f306263a27d5",
+      "xy": [
+        71.0,
+        167.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R102",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_9",
+        "2": "EEG9"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "b06ad5c4-89b3-55fc-a45e-f7d885965916",
+      "xy": [
+        75.0,
+        167.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C11",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG9",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "aec363dc-7aa0-5bd4-8d85-0559ac9384b8",
+      "xy": [
+        89.0,
+        167.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D11",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG9"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "350c83e5-90e7-57c1-b75b-062891e9d981",
+      "xy": [
+        83.5,
+        167.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J14",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_10"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "82b765d0-497e-5d52-8e55-a5ce2e99eb48",
+      "xy": [
+        67.026,
+        157.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R103",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_10",
+        "2": "INPUT_RMID_10"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "37fada25-aee8-54f7-bd25-539651bacc18",
+      "xy": [
+        71.0,
+        157.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R104",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_10",
+        "2": "EEG10"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "14bf854d-5850-5526-909d-bd9f91fc7a57",
+      "xy": [
+        75.0,
+        157.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C12",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG10",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "a8963f49-7940-554a-a25c-7e94e1593da8",
+      "xy": [
+        89.0,
+        163.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D12",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG10"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "910307c1-25b2-5975-89ee-22da9d466ad8",
+      "xy": [
+        83.5,
+        163.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J15",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_11"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "3de4eb63-c1fc-5b2e-ae1a-89da4e79186e",
+      "xy": [
+        67.026,
+        147.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R105",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_11",
+        "2": "INPUT_RMID_11"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "6a9692eb-bcb0-5054-82c2-66887f3028e2",
+      "xy": [
+        71.0,
+        147.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R106",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_11",
+        "2": "EEG11"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "888acd40-8e7d-5089-ab44-f9833227610b",
+      "xy": [
+        75.0,
+        147.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C13",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG11",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "80128c24-1ffa-5d9a-bc81-623ca27fff8f",
+      "xy": [
+        89.0,
+        159.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D13",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG11"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "c670f216-5bb1-5245-8b92-207c71a54953",
+      "xy": [
+        83.5,
+        159.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J16",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_12"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "af140616-5683-5733-bc20-393e9136dc2d",
+      "xy": [
+        67.026,
+        137.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R107",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "CONTACT_12",
+        "2": "INPUT_RMID_12"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "2fce50e5-5129-57a9-a110-370cab48af29",
+      "xy": [
+        71.0,
+        137.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R108",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "INPUT_RMID_12",
+        "2": "EEG12"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RT0805BRD07100KL",
+      "note": "Two series resistors per contact.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "8363a7eb-7512-5e4c-8056-7dab06797401",
+      "xy": [
+        75.0,
+        137.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C14",
+      "lib": "Device:C",
+      "value": "470pF C0G",
+      "nets": {
+        "1": "EEG12",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C471F5GACTU",
+      "note": "Matched input filter capacitors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "13421f06-1818-5912-8bf4-bd9ac3a7c098",
+      "xy": [
+        89.0,
+        155.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D14",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "AVDD_5V",
+        "3": "EEG12"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "inputs_u6",
+      "uuid": "93cb4bb3-c53d-56b1-9e8f-157825fba3f5",
+      "xy": [
+        83.5,
+        155.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J12",
+      "lib": "Connector_Generic:Conn_01x02",
+      "value": "BATTERY_6AA",
+      "nets": {
+        "1": "VBAT_RAW",
+        "2": "GND"
+      },
+      "fp": "Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+      "mpn": "B2B-XH-A(LF)(SN)",
+      "note": "Pin 1 battery positive, pin 2 ground.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "e9759558-7be6-5bef-9846-e423fd2c84b0",
+      "xy": [
+        126,
+        65
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "F1",
+      "lib": "Device:Polyfuse",
+      "value": "140mA_HOLD",
+      "nets": {
+        "1": "VBAT_RAW",
+        "2": "VBAT_FUSED"
+      },
+      "fp": "Neuronic:Fuse_1812_4532Metric",
+      "mpn": "MF-MSMF014-2",
+      "note": "AFE branch only.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "cd66e586-7f15-59ba-afaf-50d5e1b224a4",
+      "xy": [
+        121,
+        60
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D10",
+      "lib": "Device:D_Schottky",
+      "value": "SS14",
+      "nets": {
+        "2": "VBAT_FUSED",
+        "1": "VBAT_DIODE"
+      },
+      "fp": "Neuronic:D_SMA",
+      "mpn": "SS14-E3/61T",
+      "note": "Reverse-polarity protection.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "f0709eac-3c24-58ac-9d36-359e5b5d232c",
+      "xy": [
+        112,
+        60
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "SW1",
+      "lib": "Switch:SW_SPST",
+      "value": "POWER",
+      "nets": {
+        "1": "VBAT_DIODE",
+        "2": "VBAT"
+      },
+      "fp": "Neuronic:PinHeader_1x02_P2.54mm_Vertical",
+      "mpn": "61300211121",
+      "note": "This MPN buys the PCB header, not the switch.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "e2a408c8-b1ad-516e-b440-dcbf7a124ba2",
+      "xy": [
+        104,
+        60
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U2",
+      "lib": "Neuronic:TPS7A24_FIXED",
+      "value": "TPS7A2450DBVR",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND",
+        "3": "VBAT",
+        "4": "GND",
+        "5": "AVDD_5V"
+      },
+      "fp": "Neuronic:SOT-23-5",
+      "mpn": "TPS7A2450DBVR",
+      "note": "Pin 1 IN, 2 GND, 3 EN tied to IN, 4 NC tied GND, 5 OUT.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "3ea5749e-2ca4-5439-931b-9b364cf0dfb1",
+      "xy": [
+        110,
+        71
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U3",
+      "lib": "Neuronic:TPS7A24_FIXED",
+      "value": "TPS7A2433DBVR",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND",
+        "3": "VBAT",
+        "4": "GND",
+        "5": "DVDD_3V3"
+      },
+      "fp": "Neuronic:SOT-23-5",
+      "mpn": "TPS7A2433DBVR",
+      "note": "Pin 1 IN, 2 GND, 3 EN tied to IN, 4 NC tied GND, 5 OUT.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "8065fe45-eed4-5a10-b299-efe3c1701bae",
+      "xy": [
+        124,
+        71
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R50",
+      "lib": "Device:R",
+      "value": "499R",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07499RL",
+      "note": "Parallel AVDD bleeds for the power-off injection bound.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "6a146bce-103c-52e2-9e15-dc38930193da",
+      "xy": [
+        116.5,
+        70
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "R52",
+      "lib": "Device:R",
+      "value": "499R",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07499RL",
+      "note": "Parallel AVDD bleeds for the power-off injection bound.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "7d4acd69-831e-50eb-8bf0-46971478b6ac",
+      "xy": [
+        116.5,
+        74.2
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "R53",
+      "lib": "Device:R",
+      "value": "499R",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07499RL",
+      "note": "Parallel AVDD bleeds for the power-off injection bound.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "9707fae0-f2d1-57f0-8fc6-5fc9e292c275",
+      "xy": [
+        119.5,
+        76.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R51",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "734deabb-f7d4-5b8f-912c-8df673fc1337",
+      "xy": [
+        130.5,
+        72
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C20",
+      "lib": "Device:C",
+      "value": "4.7uF 25V",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C475K3RACTU",
+      "note": "Regulator input/output.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "098c650e-20b5-5e48-8160-35ee80f07084",
+      "xy": [
+        106,
+        70
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C21",
+      "lib": "Device:C",
+      "value": "4.7uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C475K3RACTU",
+      "note": "Regulator input/output.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "5ba5ad90-a06e-5d3c-990c-001af1cc337a",
+      "xy": [
+        114,
+        70
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C22",
+      "lib": "Device:C",
+      "value": "4.7uF 25V",
+      "nets": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C475K3RACTU",
+      "note": "Regulator input/output.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "b95e6ade-5f3d-53ba-a197-37dc57017964",
+      "xy": [
+        120,
+        70
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C23",
+      "lib": "Device:C",
+      "value": "4.7uF 25V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C475K3RACTU",
+      "note": "Regulator input/output.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "7e26e2e7-9eac-5b2c-b36d-21d379c41439",
+      "xy": [
+        128,
+        72
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C24",
+      "lib": "Device:C_Polarized",
+      "value": "100uF 6.3V",
+      "nets": {
+        "1": "VCAP1",
+        "2": "GND"
+      },
+      "fp": "Neuronic:CP_EIA-3528-21_Kemet-B",
+      "mpn": "T491B107M006AT",
+      "note": "Polarized: pad 1 positive (VCAP1).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "ffb9d361-983e-510d-b9e3-8cf2fa9260ea",
+      "xy": [
+        104.0,
+        104.7
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C25",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP2",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "b618538c-1dfa-572b-9cf2-cd0b9db7e565",
+      "xy": [
+        106.2,
+        98.7
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C26",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "6e4ae6b9-762a-538f-a976-511677809a48",
+      "xy": [
+        100.0,
+        83.0
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C27",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "VCAP3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "5b668115-2d92-5428-85c3-838c7b2b1012",
+      "xy": [
+        100.0,
+        80.8
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C28",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP4",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "17b15fd5-e6c1-5cef-b5a9-5095b422655c",
+      "xy": [
+        100.75,
+        104.0
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C29",
+      "lib": "Device:C",
+      "value": "22uF 25V",
+      "nets": {
+        "1": "VREFP",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_1210_3225Metric",
+      "mpn": "C1210C226K3RACTU",
+      "note": "Two fitted per ADC reference.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "401f0658-4137-5243-bc12-45e9c3e959ee",
+      "xy": [
+        101.5,
+        100.4
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C42",
+      "lib": "Device:C",
+      "value": "22uF 25V",
+      "nets": {
+        "1": "VREFP",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_1210_3225Metric",
+      "mpn": "C1210C226K3RACTU",
+      "note": "Two fitted per ADC reference.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "f7af740c-3ebe-51fd-9b2e-94f85d29d366",
+      "xy": [
+        99.0,
+        108.2
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C30",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "VREFP",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "b98b5ef9-650d-53e4-99f5-da593910e274",
+      "xy": [
+        98.15,
+        100.8
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C31",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "68cbafb0-d66b-52df-8df9-0cb58b020fb8",
+      "xy": [
+        96.1,
+        100.4
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C32",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "ed1532b8-5cf4-586d-b23c-1db48dab2959",
+      "xy": [
+        96.1,
+        104.0
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C33",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "a9941768-0213-58b0-8352-a9f37be50bd4",
+      "xy": [
+        93.8,
+        102.2
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C34",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "47a1f6f0-bae1-5d98-9bfc-6e1839003ef4",
+      "xy": [
+        96.0,
+        84.2
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C35",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "ef1a7586-6009-5e1d-a29e-372e6315cbd8",
+      "xy": [
+        96.5,
+        81.5
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C36",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "a5bf05d7-9d6e-5a3e-96f2-fa3a9fc25fc3",
+      "xy": [
+        103.5,
+        83.7
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C37",
+      "lib": "Device:C",
+      "value": "10uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C106K3PACTU",
+      "note": "AVDD bulk per ADC.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "d3e9ffea-d27e-565d-8646-c21f3a02d676",
+      "xy": [
+        110.0,
+        78.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C38",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "61d60f79-4e02-57a9-9440-818547af061f",
+      "xy": [
+        110.0,
+        81.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C39",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "58d0db43-aa1f-54cd-b320-987d9a9922ef",
+      "xy": [
+        108.6,
+        88.25
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C40",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "27097111-46be-5f75-97db-06d037bf91c2",
+      "xy": [
+        104.5,
+        80.8
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C41",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "6d066af6-35f0-5cb8-9ba0-56e48bff90f4",
+      "xy": [
+        110.0,
+        84.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C124",
+      "lib": "Device:C_Polarized",
+      "value": "100uF 6.3V",
+      "nets": {
+        "1": "VCAP1_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:CP_EIA-3528-21_Kemet-B",
+      "mpn": "T491B107M006AT",
+      "note": "Polarized: pad 1 positive (VCAP1).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "a2738689-42e8-50ae-bfe1-5bf4b7fcadf0",
+      "xy": [
+        104.0,
+        174.7
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C125",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP2_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "02a98929-399f-5350-9116-58aa77311c35",
+      "xy": [
+        106.2,
+        168.7
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C126",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP3_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "0e2c95ad-b289-56de-9189-f2824d682c97",
+      "xy": [
+        100.0,
+        153.0
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C127",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "VCAP3_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "ee773efe-5101-56e0-8b4f-e9f7edd483be",
+      "xy": [
+        100.0,
+        150.8
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C128",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "VCAP4_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "7963ccfe-455a-5600-98e0-6c0e09787a16",
+      "xy": [
+        100.75,
+        174.0
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C129",
+      "lib": "Device:C",
+      "value": "22uF 25V",
+      "nets": {
+        "1": "VREFP_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_1210_3225Metric",
+      "mpn": "C1210C226K3RACTU",
+      "note": "Two fitted per ADC reference.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "984c2eb9-0020-535d-913f-0d0ad1cf0acb",
+      "xy": [
+        101.5,
+        170.4
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C142",
+      "lib": "Device:C",
+      "value": "22uF 25V",
+      "nets": {
+        "1": "VREFP_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_1210_3225Metric",
+      "mpn": "C1210C226K3RACTU",
+      "note": "Two fitted per ADC reference.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "7e30fd8b-9cc0-592e-ad4b-c2371fb634fc",
+      "xy": [
+        99.0,
+        178.2
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C130",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "VREFP_U6",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "e61f065c-baf2-5736-8582-26857721043b",
+      "xy": [
+        98.15,
+        170.8
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C131",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "c849acf6-0c11-51c2-bcfb-d85a09db3fcc",
+      "xy": [
+        96.1,
+        170.4
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C132",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "b39797a5-97fa-563a-8c58-11fb37c621a2",
+      "xy": [
+        96.1,
+        174.0
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C133",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "8c53cec2-d7b6-5ca7-a2c9-7cdf97210492",
+      "xy": [
+        93.8,
+        172.2
+      ],
+      "rot": 270
+    },
+    {
+      "ref": "C134",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "4d73dede-7967-50f7-a09e-0e8bb1e987dc",
+      "xy": [
+        96.0,
+        154.2
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C135",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "eb6902d8-8673-5fe5-8a89-f559be6109e2",
+      "xy": [
+        96.5,
+        151.5
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "C136",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "0a8acc55-05ca-5ad8-94c7-03df7d6b4f0e",
+      "xy": [
+        103.5,
+        153.7
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C137",
+      "lib": "Device:C",
+      "value": "10uF 25V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C106K3PACTU",
+      "note": "AVDD bulk per ADC.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "5b7a523d-1436-54a0-8332-a79faaf3cbd3",
+      "xy": [
+        110.0,
+        148.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C138",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "AVDD_5V",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "058f400b-aa5e-5111-9ab4-4cdc0c7d3920",
+      "xy": [
+        110.0,
+        151.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C139",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "d5f9123f-187d-5bf8-bbf6-c1516f6c6d4e",
+      "xy": [
+        108.6,
+        158.25
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C140",
+      "lib": "Device:C",
+      "value": "1uF 25V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C105K3RACTU",
+      "note": "ADC decoupling per TI Figure 77.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "ac175dd0-bcfe-5dc7-8180-6269a929ef24",
+      "xy": [
+        104.5,
+        150.8
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C141",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "2b3db4fa-e34a-594b-a528-c508f3ac3540",
+      "xy": [
+        110.0,
+        154.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R20",
+      "lib": "Device:R",
+      "value": "1M",
+      "nets": {
+        "1": "BIASOUT",
+        "2": "BIASINV"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071ML",
+      "note": "Bias feedback.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "114fde5a-0224-5dae-aa6c-1c91b678b62a",
+      "xy": [
+        93.0,
+        81.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C10",
+      "lib": "Device:C",
+      "value": "1.5nF C0G",
+      "nets": {
+        "1": "BIASOUT",
+        "2": "BIASINV"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C152J5GACTU",
+      "note": "Bias feedback.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "14b29b2e-7751-528b-8227-c23fdf054937",
+      "xy": [
+        93.0,
+        78.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R21",
+      "lib": "Device:R",
+      "value": "499k",
+      "nets": {
+        "1": "BIASOUT",
+        "2": "BIAS_LIMIT_MID"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07499KL",
+      "note": "Bias output series resistors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "4102b9ea-c0f2-53b8-8e2f-c2f048f108f7",
+      "xy": [
+        75.0,
+        57.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R22",
+      "lib": "Device:R",
+      "value": "499k",
+      "nets": {
+        "1": "BIAS_LIMIT_MID",
+        "2": "CONTACT_BIAS"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07499KL",
+      "note": "Bias output series resistors.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "b684e383-635e-5694-a7b5-28d5e0788f2d",
+      "xy": [
+        71.0,
+        57.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R58",
+      "lib": "Device:R",
+      "value": "0R",
+      "nets": {
+        "1": "BIASINV_U6",
+        "2": "BIASINV"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805JR-070RL",
+      "note": "Joins U6 BIASINV to U1 BIASINV (TI Figure 39). Remove to isolate U6's summing network.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "3477f632-6af5-5f38-bb62-eaf96e4311c1",
+      "xy": [
+        93.0,
+        75.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "J10",
+      "lib": "Connector_Generic:Conn_01x01",
+      "value": "TOUCHPROOF",
+      "nets": {
+        "1": "CONTACT_BIAS"
+      },
+      "fp": "Neuronic:P1_36619_Touchproof_RA",
+      "mpn": "8R003661901F",
+      "note": "A0.5 footprint unchanged. Plug side-by-side fit at 10.0 mm pitch needs a physical check.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "power",
+      "uuid": "dddefe26-4460-53e3-9c53-315a44dc85b3",
+      "xy": [
+        67.026,
+        57.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U4",
+      "lib": "Neuronic:TXU0304_PW",
+      "value": "TXU0304PWR",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "HOST_SPI_SCLK",
+        "3": "HOST_SPI_MOSI",
+        "4": "HOST_ADS_CS1_N",
+        "5": "BUF_HOST_SPI_MISO",
+        "6": null,
+        "7": "GND",
+        "8": "IF_EN",
+        "9": null,
+        "10": "SPI_MISO",
+        "11": "BUF_ADS_CS1_N",
+        "12": "BUF_SPI_MOSI",
+        "13": "BUF_SPI_SCLK",
+        "14": "DVDD_3V3"
+      },
+      "fp": "Neuronic:TSSOP-14_4.4x5mm_P0.65mm",
+      "mpn": "TXU0304PWR",
+      "note": "A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "2b7b0b9b-9b37-5a75-b2bb-fae197a042f8",
+      "xy": [
+        120,
+        88
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "R41",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_SPI_SCLK",
+        "2": "SPI_SCLK"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "970203cc-962b-509f-ab0a-4f2f8497461a",
+      "xy": [
+        114,
+        87.3
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R42",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_SPI_MOSI",
+        "2": "SPI_MOSI"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "4c75119a-bb87-5d22-9386-fe4bc1856e24",
+      "xy": [
+        114,
+        85.1
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R43",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_ADS_CS1_N",
+        "2": "ADS_CS1_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "e6a740a0-8337-5bcc-8259-2f3a00c4f3b5",
+      "xy": [
+        114,
+        82.9
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R47",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_HOST_SPI_MISO",
+        "2": "HOST_SPI_MISO"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "b6ea6470-80aa-5fbb-aaec-3a14bf6a82c1",
+      "xy": [
+        126.7,
+        87.35
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U5",
+      "lib": "Neuronic:TXU0304_PW",
+      "value": "TXU0304PWR",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "HOST_ADS_RESET_N",
+        "3": "HOST_ADS_START",
+        "4": "HOST_ADS_PWDN_N",
+        "5": "BUF_HOST_ADS_DRDY1_N",
+        "6": null,
+        "7": "GND",
+        "8": "IF_EN",
+        "9": null,
+        "10": "ADS_DRDY1_N",
+        "11": "BUF_ADS_PWDN_N",
+        "12": "BUF_ADS_START",
+        "13": "BUF_ADS_RESET_N",
+        "14": "DVDD_3V3"
+      },
+      "fp": "Neuronic:TSSOP-14_4.4x5mm_P0.65mm",
+      "mpn": "TXU0304PWR",
+      "note": "A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "5d024d36-eb93-5e42-b831-5731456a5a60",
+      "xy": [
+        120,
+        103
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "R44",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_ADS_RESET_N",
+        "2": "ADS_RESET_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "6fc8c6c2-45b9-57ab-b081-d7efcc078cd6",
+      "xy": [
+        114,
+        102.3
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R45",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_ADS_START",
+        "2": "ADS_START"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "acad65c6-58e2-5f72-bc31-427787511fb3",
+      "xy": [
+        114,
+        100.1
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R46",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_ADS_PWDN_N",
+        "2": "ADS_PWDN_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "a480a1e5-a9a2-543f-b429-37e2016a44e9",
+      "xy": [
+        114,
+        97.9
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R48",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_HOST_ADS_DRDY1_N",
+        "2": "HOST_ADS_DRDY1_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "c44d3be0-c9e6-558e-a61f-8aad4c98e24b",
+      "xy": [
+        126.7,
+        102.35
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U7",
+      "lib": "Neuronic:TXU0304_PW",
+      "value": "TXU0304PWR",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "HOST_ADS_CS2_N",
+        "3": "GND",
+        "4": "GND",
+        "5": "BUF_HOST_ADS_DRDY2_N",
+        "6": null,
+        "7": "GND",
+        "8": "IF_EN",
+        "9": null,
+        "10": "ADS_DRDY2_N",
+        "11": null,
+        "12": null,
+        "13": "BUF_ADS_CS2_N",
+        "14": "DVDD_3V3"
+      },
+      "fp": "Neuronic:TSSOP-14_4.4x5mm_P0.65mm",
+      "mpn": "TXU0304PWR",
+      "note": "A = host 3.3 V, B = AFE 3.3 V, OE = IF_EN. Shared ground; not galvanic isolation.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "90e894be-756e-54d0-98d3-61526b986e5e",
+      "xy": [
+        120,
+        119
+      ],
+      "rot": 180
+    },
+    {
+      "ref": "R141",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_ADS_CS2_N",
+        "2": "ADS_CS2_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "98c8ad63-6e6c-5572-a8d6-b87f7f8ffecd",
+      "xy": [
+        114,
+        118.3
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R147",
+      "lib": "Device:R",
+      "value": "33R",
+      "nets": {
+        "1": "BUF_HOST_ADS_DRDY2_N",
+        "2": "HOST_ADS_DRDY2_N"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0733RL",
+      "note": "Source damping; not a safety current limiter.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "bab2c559-4217-5662-ab77-a503de481b73",
+      "xy": [
+        126.7,
+        118.35
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R49",
+      "lib": "Device:R",
+      "value": "10k",
+      "nets": {
+        "1": "IF_EN",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0710KL",
+      "note": "Board defaults low (CS1/CS2 included, TI SBAS499C section 11.1); IF_EN default low; CLKSEL low for the external clock.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "397f96fc-9d07-5d27-b94b-ece2aaa805c2",
+      "xy": [
+        127,
+        108
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R56",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "HOST_ADS_CS1_N",
+        "2": "HOST_3V3"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07100KL",
+      "note": "GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "976eaad6-43d9-5f59-af0a-9291baaf962e",
+      "xy": [
+        131.0,
+        115.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R57",
+      "lib": "Device:R",
+      "value": "100k",
+      "nets": {
+        "1": "HOST_ADS_CS2_N",
+        "2": "HOST_3V3"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-07100KL",
+      "note": "GPIO1 marker pull-downs, host-side CS pull-ups, ADS_CLK pull-down.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "bb49f440-c088-5007-b83f-df6917582f8c",
+      "xy": [
+        131.0,
+        118.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C43",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "26f126eb-9f8d-5aed-9072-f737c66b493d",
+      "xy": [
+        125,
+        90
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C44",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "87172c90-7986-58a1-8d6d-bc85198128fe",
+      "xy": [
+        125,
+        105
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C47",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "HOST_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "a5e7ecd6-65ae-5cad-98d2-30b3de932226",
+      "xy": [
+        125,
+        121
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C45",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "b9a800c0-7dc0-53ae-ad3d-9d4bc0886bc9",
+      "xy": [
+        115,
+        90
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C46",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "beb8eb25-fb7b-5b02-954c-2f13d910a386",
+      "xy": [
+        115,
+        105
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "C48",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "interface",
+      "uuid": "f790e3b0-f5b0-52ce-93cc-c6dd21befcb8",
+      "xy": [
+        115,
+        121
+      ],
+      "rot": 90
+    },
+    {
+      "ref": "J17",
+      "lib": "Connector_Generic:Conn_01x03",
+      "value": "MARKER_BENCH_ONLY",
+      "nets": {
+        "1": "MARK_3V3",
+        "2": "MARK_IN",
+        "3": "GND"
+      },
+      "fp": "Neuronic:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+      "mpn": "B3B-XH-A(LF)(SN)",
+      "note": "Photodiode/phototransistor marker input. Bench only: not used with electrodes on a person (review A06-R7).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "02e151c4-bf9c-5970-a3d0-b2adb6ccd423",
+      "xy": [
+        130.0,
+        150.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R73",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "MARK_R"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "60c5c782-40dd-534f-9785-e669a2532e36",
+      "xy": [
+        124.5,
+        144.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D15",
+      "lib": "Neuronic:BAT54_SOT23",
+      "value": "BAT54",
+      "nets": {
+        "1": "MARK_R",
+        "2": null,
+        "3": "MARK_3V3"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAT54,215",
+      "note": "Blocks back-feed from J17 pin 1 into DVDD (review b F-03).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "78d9a439-a023-56c9-b975-a9e726e5bc9c",
+      "xy": [
+        129.5,
+        144.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R74",
+      "lib": "Device:R",
+      "value": "47k",
+      "nets": {
+        "1": "MARK_IN",
+        "2": "GND"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0747KL",
+      "note": "R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "53c96ac9-3e39-5477-b824-97ddff1aeea2",
+      "xy": [
+        124.5,
+        153.5
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R75",
+      "lib": "Device:R",
+      "value": "47k",
+      "nets": {
+        "1": "MARK_IN",
+        "2": "MARK_SCHMITT"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-0747KL",
+      "note": "R74 marker input pull-down; R75 marker series resistor (raised from 10k for J17 fault bound, review b F-03).",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "4a5b9fd8-e691-5d82-9672-606788a1747e",
+      "xy": [
+        124.5,
+        156.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "D16",
+      "lib": "Neuronic:BAV199",
+      "value": "BAV199",
+      "nets": {
+        "1": "GND",
+        "2": "DVDD_3V3",
+        "3": "MARK_SCHMITT"
+      },
+      "fp": "Neuronic:SOT-23",
+      "mpn": "BAV199,215",
+      "note": "Not a proven ADS1299 absolute-maximum clamp or body-protection solution.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "82ec622a-d659-53ed-b291-8c0d0994fd7c",
+      "xy": [
+        119.5,
+        156.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "U8",
+      "lib": "Neuronic:SN74LVC1G17_DBV",
+      "value": "SN74LVC1G17DBVR",
+      "nets": {
+        "1": null,
+        "2": "MARK_SCHMITT",
+        "3": "GND",
+        "4": "MARK_OUT",
+        "5": "DVDD_3V3"
+      },
+      "fp": "Neuronic:SOT-23-5",
+      "mpn": "SN74LVC1G17DBVR",
+      "note": "Marker input buffer; Ioff, inputs tolerate 5.5 V.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "d275e568-80f4-5915-8524-b1db73c436d6",
+      "xy": [
+        119.0,
+        150.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "C71",
+      "lib": "Device:C",
+      "value": "100nF 50V",
+      "nets": {
+        "1": "DVDD_3V3",
+        "2": "GND"
+      },
+      "fp": "Neuronic:C_0805_2012Metric",
+      "mpn": "C0805C104K5RACTU",
+      "note": "Decoupling.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "340065b5-928e-5c13-8e9d-a6e98053c33f",
+      "xy": [
+        119.0,
+        146.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R76",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "MARK_OUT",
+        "2": "GPIO1_U1"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "bede3579-f887-5d7d-a2d5-51b4514a0f7f",
+      "xy": [
+        113.5,
+        147.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "R77",
+      "lib": "Device:R",
+      "value": "1k",
+      "nets": {
+        "1": "MARK_OUT",
+        "2": "GPIO1_U6"
+      },
+      "fp": "Neuronic:R_0805_2012Metric",
+      "mpn": "RC0805FR-071KL",
+      "note": "R51 DVDD bleed; R54/R55 DOUT contention limit; R73 marker supply limit; R76/R77 GPIO1 series.",
+      "dnp": false,
+      "in_bom": true,
+      "sheet": "marker",
+      "uuid": "b785c937-72ae-5e68-85e6-feafb8461ab1",
+      "xy": [
+        113.5,
+        153.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP1",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "GND"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "c7eb3089-6edc-5de6-b74e-a1fabd83559c",
+      "xy": [
+        136.0,
+        122.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP2",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "ADS_CLK"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "1cf5e8e0-eb40-5906-adb0-d23de4b836b5",
+      "xy": [
+        136.0,
+        126.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP3",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "ADS_DRDY1_N"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "ba8f3527-41bf-5ac9-94b2-a5598f76cb0e",
+      "xy": [
+        136.0,
+        130.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP4",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "ADS_DRDY2_N"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "d71037df-38fd-5774-a2c5-3fef8a2e3a15",
+      "xy": [
+        136.0,
+        134.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP5",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "AVDD_5V"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "b45da141-8686-5c65-8b27-4bd87619cb22",
+      "xy": [
+        136.0,
+        138.0
+      ],
+      "rot": 0
+    },
+    {
+      "ref": "TP6",
+      "lib": "Connector:TestPoint",
+      "value": "TP",
+      "nets": {
+        "1": "DVDD_3V3"
+      },
+      "fp": "Neuronic:TestPoint_Pad_D1.5mm",
+      "mpn": "",
+      "note": "Probe points: GND, ADS_CLK, DRDY1, DRDY2, AVDD, DVDD.",
+      "dnp": false,
+      "in_bom": false,
+      "sheet": "marker",
+      "uuid": "f550b29f-a616-5602-8699-6c0c2dd14a58",
+      "xy": [
+        136.0,
+        142.0
+      ],
+      "rot": 0
+    }
+  ],
+  "ads_pin_names": {
+    "16": "IN1P",
+    "14": "IN2P",
+    "12": "IN3P",
+    "10": "IN4P",
+    "8": "IN5P",
+    "6": "IN6P",
+    "4": "IN7P",
+    "2": "IN8P",
+    "15": "IN1N",
+    "13": "IN2N",
+    "11": "IN3N",
+    "9": "IN4N",
+    "7": "IN5N",
+    "5": "IN6N",
+    "3": "IN7N",
+    "1": "IN8N",
+    "17": "SRB1",
+    "18": "SRB2",
+    "19": "AVDD",
+    "20": "AVSS",
+    "21": "AVDD",
+    "22": "AVDD",
+    "23": "AVSS",
+    "24": "VREFP",
+    "25": "VREFN",
+    "26": "VCAP4",
+    "27": "NC",
+    "28": "VCAP1",
+    "29": "NC",
+    "30": "VCAP2",
+    "31": "RESV1",
+    "32": "AVSS",
+    "33": "DGND",
+    "34": "DIN",
+    "35": "~{PWDN}",
+    "36": "~{RESET}",
+    "37": "CLK",
+    "38": "START",
+    "39": "~{CS}",
+    "40": "SCLK",
+    "41": "DAISY_IN",
+    "42": "GPIO1",
+    "43": "DOUT",
+    "44": "GPIO2",
+    "45": "GPIO3",
+    "46": "GPIO4",
+    "47": "~{DRDY}",
+    "48": "DVDD",
+    "49": "DGND",
+    "50": "DVDD",
+    "51": "DGND",
+    "52": "CLKSEL",
+    "53": "AVSS1",
+    "54": "AVDD1",
+    "55": "VCAP3",
+    "56": "AVDD",
+    "57": "AVSS",
+    "58": "AVSS",
+    "59": "AVDD",
+    "60": "BIASREF",
+    "61": "BIASINV",
+    "62": "BIASIN",
+    "63": "BIASOUT",
+    "64": "RESERVED"
+  },
+  "outline": [
+    50.0,
+    51.0,
+    140.0,
+    193.0
+  ],
+  "holes": [
+    [
+      87.0,
+      56.5
+    ],
+    [
+      136.0,
+      55.0
+    ],
+    [
+      136.0,
+      189.0
+    ],
+    [
+      90.0,
+      189.0
+    ]
+  ],
+  "jack_order": [
+    "BIAS",
+    "CH6",
+    "CH5",
+    "CH4",
+    "CH3",
+    "CH2",
+    "CH1",
+    "REF",
+    "CH12",
+    "CH11",
+    "CH10",
+    "CH9",
+    "CH8",
+    "CH7"
+  ]
+}

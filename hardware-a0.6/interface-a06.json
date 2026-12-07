@@ -1,0 +1,33 @@
+{
+  "revision": "A0.6",
+  "status": "Design contract for the A0.6 J11 header. Header pad numbers on the ESP32-P4-WIFI6-DB are NOT verified; build and continuity-test the harness against the physical board before mating (review A06-R3).",
+  "controller": {
+    "model": "Waveshare ESP32-P4-WIFI6-DB",
+    "source": "https://docs.waveshare.com/ESP32-P4-WIFI6-DB",
+    "schematic": "https://github.com/waveshareteam/ESP32-P4-WIFI6-DB (hardware/schematic, V1.0)",
+    "gpio_basis": "Waveshare schematic V1.0 p.1 and Espressif ESP32-P4 datasheet pre-release v0.7 Table 2-1, checked 2026-12-07 by a GPT-6 Luna lookup; GPIO2-5 (JTAG, LP domain) and GPIO39-48 (SD bank) avoided",
+    "pin_numbering": "native ESP32-P4 GPIO numbers, not header pad numbers",
+    "host_rules": [
+      "Configure pull-downs on GPIO22, GPIO28 and GPIO49 before enabling interrupts or raising IF_EN (review A06-R2).",
+      "Drive GPIO23 and GPIO33 (CS1, CS2) high and GPIO29-31 low before raising IF_EN; never assert both CS lines together.",
+      "Raise PWDN and RESET only after CS1 and CS2 are high at the ADCs.",
+      "Drop IF_EN whenever ID reads fail (EEG board unpowered or missing)."
+    ]
+  },
+  "j11": [
+    {"pin": 1, "net": "GND", "gpio": null, "direction": "-", "board_default": "-"},
+    {"pin": 2, "net": null, "gpio": null, "direction": "-", "board_default": "KEY: pad isolated, post removed, socket cavity blocked"},
+    {"pin": 3, "net": "HOST_SPI_SCLK", "gpio": 20, "direction": "host to board", "buffer": "U4 A1->B1, R41", "board_default": "R34 10k low (B side)"},
+    {"pin": 4, "net": "HOST_SPI_MOSI", "gpio": 21, "direction": "host to board", "buffer": "U4 A2->B2, R42", "board_default": "R35 10k low"},
+    {"pin": 5, "net": "HOST_SPI_MISO", "gpio": 22, "direction": "board to host", "buffer": "U4 B4->A4, R47", "board_default": "host pull-down; U1 DOUT via R54 1k and U6 DOUT via R55 1k share the B4 input"},
+    {"pin": 6, "net": "HOST_ADS_CS1_N", "gpio": 23, "direction": "host to board", "buffer": "U4 A3->B3, R43", "board_default": "R30 10k low (B side, SBAS499C 11.1); R56 100k high (A side)"},
+    {"pin": 7, "net": "HOST_ADS_DRDY1_N", "gpio": 28, "direction": "board to host", "buffer": "U5 B4->A4, R48", "board_default": "host pull-down"},
+    {"pin": 8, "net": "HOST_ADS_RESET_N", "gpio": 29, "direction": "host to board", "buffer": "U5 A1->B1, R44", "board_default": "R31 10k low"},
+    {"pin": 9, "net": "HOST_ADS_START", "gpio": 30, "direction": "host to board", "buffer": "U5 A2->B2, R45", "board_default": "R33 10k low"},
+    {"pin": 10, "net": "HOST_ADS_PWDN_N", "gpio": 31, "direction": "host to board", "buffer": "U5 A3->B3, R46", "board_default": "R32 3.3k low; also disables Y1"},
+    {"pin": 11, "net": "HOST_3V3", "gpio": null, "direction": "host to board", "buffer": "VCCA of U4, U5, U7 only", "board_default": "-", "host_pin": "ESP_3V3 header pin (pad number unverified)"},
+    {"pin": 12, "net": "IF_EN", "gpio": 32, "direction": "host to board", "buffer": "OE of U4, U5, U7", "board_default": "R49 10k low (GPIO32 has no reset pull)"},
+    {"pin": 13, "net": "HOST_ADS_CS2_N", "gpio": 33, "direction": "host to board", "buffer": "U7 A1->B1, R141", "board_default": "R130 10k low (B side); R57 100k high (A side)"},
+    {"pin": 14, "net": "HOST_ADS_DRDY2_N", "gpio": 49, "direction": "board to host", "buffer": "U7 B4->A4, R147", "board_default": "host pull-down"}
+  ]
+}

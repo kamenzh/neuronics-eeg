@@ -1,0 +1,15 @@
+{
+  "baseline_commit": "2cc0529f2149be72a689df541b80093e9aa27a17",
+  "head": "7019b6d07834a330d55e1ac0bd12b2717f4173f0",
+  "paths": [
+    "hardware/kicad",
+    "hardware/bom",
+    "hardware/fabrication/A0.5",
+    "hardware/validation",
+    "firmware"
+  ],
+  "files_compared": 134,
+  "outside_changes": [],
+  "identical": true,
+  "problems": []
+}
