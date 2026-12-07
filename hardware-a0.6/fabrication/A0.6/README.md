@@ -39,8 +39,11 @@ parity findings, and it checks that all 9 Gerbers and both drill files exist.
   tracks, and B.Cu shows the BIASINV_U6 guard pour. Milestone 6 added 7 AVDD_5V
   vias and moved short runs of AVDD_5V, SPI_MOSI and HOST_ADS_RESET_N (1234 → 1252
   track segments; [routing record](../../../docs/A0_6_ROUTING.md)). Those changes
-  were checked by DRC, the routing checks and `verify_cam.py`, not by a new
-  rendering.
+  were checked by DRC, the routing checks and `verify_cam.py`. The re-plotted
+  B.Cu and In2.Cu Gerbers were also rendered with Gerbonara and PyMuPDF (scratch
+  script, not committed) and inspected around the moved runs. SPI_MOSI's B.Cu run
+  at x = 109.9 mm lies over unbroken In2 pour, and HOST_ADS_RESET_N leaves J11
+  between pins 7 and 9 with visible clearance to both pads.
 - **Silkscreen:** footprint strokes are 0.15 mm and board text 1.0 mm / 0.15 mm,
   inside the JLCPCB limits recorded in `validation/jlc-capability-a06.json`.
 
