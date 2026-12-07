@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Scheduled resume session (Claude Opus 5.5, scheduled task c2b17d3e-1e43-40ea-b908-12d584afc28a), took over a stale lock (previous holder: interactive lead session, T3 thread 359b156d) |
 | Acquired | 2026-12-07T03:07Z |
-| Heartbeat | 2026-12-07T03:53Z |
+| Heartbeat | 2026-12-07T03:55Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -54,7 +54,7 @@ from the worktree root). Otherwise exit without writing anything.
 | 3 | Placement and outline, previews | done: 90 x 142 mm, DRC 0 violations, parity 0, 421 unrouted (expected), `validation/pcb-placement.png` |
 | 4 | Routing, zone fill, DRC, JLCPCB check | done: full-parity DRC 0 errors, 0 warnings, 0 unconnected, parity 0; routing checks 8/8 (one bounded deviation, ADS_START); JLC limits met except library silkscreen 0.12 mm (as A0.5); record in [A0_6_ROUTING.md](A0_6_ROUTING.md) |
 | 5 | Fabrication outputs and Gerber re-read | done: `export_fab_a06.py` (fixed: KiCad 10 Protel extensions had dropped all Gerbers; now `--no-protel-ext` and a file-count check), manifest verified, `verify_cam.py` (Gerbonara 1.6.3) passed, copper Gerbers rendered and inspected; [fabrication README](../hardware-a0.6/fabrication/A0.6/README.md) |
-| 6 | Final independent review and fixes | in progress: two read-only reviews of `ff20502` commissioned 2026-12-07T03:30Z through T3 `delegate_task`: (L) PCB, layout and CAM, GPT-6.1 Terra xhigh, task `…7993d1b2-8975-47ab-9982-ec51cde3cdd9`; (E) schematic and electrical, Sonnet 5.5 xhigh, task `…5b0edb88-0d3d-45bc-97ad-d0d26b233958` |
+| 6 | Final independent review and fixes | in progress: two read-only reviews of `ff20502` commissioned 2026-12-07T03:30Z through T3 `delegate_task`: (L) PCB, layout and CAM, GPT-6.1 Terra xhigh, task `…7993d1b2-8975-47ab-9982-ec51cde3cdd9`, **done**, 5 findings, kept verbatim in `docs/reviews/a0.6-m6-ff20502/review-L-layout.md`; (E) schematic and electrical, Sonnet 5.5 xhigh, task `…5b0edb88-0d3d-45bc-97ad-d0d26b233958`, running. L-01 to L-05 fixed in `c126873`, `c55242f`, `3886f78`, `f21fc47` (copper changed). Focused re-review (R) of `f21fc47`, GPT-6.1 Terra xhigh, task `…e2fc7a44-09ae-4739-8150-442b6b8fee70`, commissioned 2026-12-07T04:05Z, running |
 | 7 | Bench plan and handoff | pending |
 
 ## Primary sources in hand
@@ -88,6 +88,16 @@ Routing items for the Milestone 6 review (details in [A0_6_ROUTING.md](A0_6_ROUT
 - C15 estimate −4.3 pF: first assembly leaves C15 off; bench §7 trims (C9 220 pF fallback).
 - Library silkscreen strokes 0.12 mm (JLC 0.15 mm), as A0.5.
 
+Review L (`ff20502`) findings and their state at `f21fc47`:
+
+| ID | Finding | Fix | State |
+| --- | --- | --- | --- |
+| L-01 | A single via failure could cut the AVDD input-clamp branch off the bleeds; the F-09 cut test only checked "any ADC AVDD pad" | 7 twin AVDD_5V vias with stubs (`maze_a06.py twin`); per-pad cut test | fixed `c126873`: 51 pads, 15 AVDD vias, no single-via cut; test fails on the old board (7 cuts) |
+| L-02 | 13.8 mm of B.Cu SPI_MOSI stacked over In2 ADS_PWDN_N | MOSI moved 1.94 mm east over the In2 pour; new check 9 (no fast net stacked > 2 mm) also moved HOST_ADS_RESET_N off HOST_ADS_CS1_N at J11 | fixed `c55242f`: MOSI without In2 GND below 19.4 → 8.1 mm; check fails on the old board (13.80, 2.45 mm) |
+| L-03 | C15 "leave off" in the notes but fitted in placement and BOM | C15 DNP in catalog, schematic, review BOM and board; MPN kept as trim stock | fixed `3886f78`; placement 181 rows, both BOMs mark DNP, drawing crosses it out |
+| L-04 | Assembly drawing too small and pale | `assembly_drawing_a06.py`: whole board + 4 enlarged detail pages, black on white, pin-1 dots, DNP crosses; KiCad plot kept | fixed `f21fc47` |
+| L-05 | 0.12 mm library silkscreen strokes | 501 strokes raised to 0.15 mm in library copies and board together (`handroute_a06.py silk-min`) | fixed `f21fc47`: JLC check silk minimum 0.15 mm |
+
 ## Exact next action
 
-Milestone 6 (reviews L and E running; a resumed session that cannot see them re-commissions both with the same scope): commission a fresh independent review of the finished schematic and saved PCB at the Milestone 5 commit, read-only, with an approved model through T3 `delegate_task` (Sonnet 5.5 or GPT-6.1 Terra; Copilot Auto as a second opinion if useful). Brief: the mission file, `A0_6_ARCHITECTURE.md`, `A0_6_ROUTING.md`, the fabrication README and the five routing items under "Open findings"; ask for findings with severity, evidence and a concrete fix, checked against the CAD and datasheets, not against this run's conclusions. Disposition every finding in a new section of `A0_6_ROUTING.md` (or `docs/reviews/a0.6-m6-*/`), fix through the guarded tools, rerun DRC, routing, JLC and CAM checks, re-plot, and re-review if copper or connectivity changed. Then Milestone 7: update `A0_6_BENCH_PLAN.md` and write `A0_6_HANDOFF.md` with verdicts for component ordering, bare-board fabrication, first bench power-up and synchronized 12-channel acquisition.
+Milestone 6 (review E and re-review R running; a resumed session that cannot see them reads their T3 task results, or re-commissions them with the same scope: E as in `41ab790`, R as "confirm closure of L-01..L-05 at `f21fc47` and catch regressions"): save each report verbatim under `docs/reviews/a0.6-m6-ff20502/` (E) and `docs/reviews/a0.6-m6-f21fc47/` (R), disposition every finding, fix through the guarded tools, rerun DRC, routing, JLC, netlist, BOM, A0.5 preservation and CAM checks, re-plot. Earlier wording of this step, kept for scope: commission a fresh independent review of the finished schematic and saved PCB at the Milestone 5 commit, read-only, with an approved model through T3 `delegate_task` (Sonnet 5.5 or GPT-6.1 Terra; Copilot Auto as a second opinion if useful). Brief: the mission file, `A0_6_ARCHITECTURE.md`, `A0_6_ROUTING.md`, the fabrication README and the five routing items under "Open findings"; ask for findings with severity, evidence and a concrete fix, checked against the CAD and datasheets, not against this run's conclusions. Disposition every finding in a new section of `A0_6_ROUTING.md` (or `docs/reviews/a0.6-m6-*/`), fix through the guarded tools, rerun DRC, routing, JLC and CAM checks, re-plot, and re-review if copper or connectivity changed. Then Milestone 7: update `A0_6_BENCH_PLAN.md` and write `A0_6_HANDOFF.md` with verdicts for component ordering, bare-board fabrication, first bench power-up and synchronized 12-channel acquisition.
