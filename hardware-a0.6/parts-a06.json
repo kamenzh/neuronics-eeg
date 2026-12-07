@@ -409,7 +409,7 @@
       "specification": "3.3 kohm, 1%, 0805",
       "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-073K3L",
       "origin": "changed: R32 was RC0805FR-0710KL (board review 2026-12-07, E2-08)",
-      "review": "3.3 kOhm instead of 10 kOhm (electrical review E2-08): with the SiT8008 OE pull-up (87 kOhm typical, no minimum, rev 1.11 p. 2) and both ADS1299 PWDN inputs (+/-10 uA), 10 kOhm left about 0.34-0.52 V against VIL 0.66 V; 3.3 kOhm holds about 0.12-0.19 V. Holds both ADCs in power-down and Y1 off until the host drives PWDN."
+      "review": "3.3 kOhm instead of 10 kOhm (electrical review E2-08): with the SiT8008 OE pull-up (87 kOhm typical, no minimum, rev 1.11 p. 2) and both ADS1299 PWDN inputs (+/-10 uA), 10 kOhm left about 0.34-0.52 V against VIL 0.66 V; 3.3 kOhm gives about 0.12-0.19 V with the typical pull-up. That holds both ADCs in power-down and Y1 off until the host drives PWDN, but it is not guaranteed: staying below 0.66 V with R32 1 % high and both inputs at 10 uA needs a pull-up of at least about 14.8 kOhm, and SiTime states no minimum (re-review R3-02). Bench 2.5 measures each board; a bounded default (a separately driven OE, or OE tied to DVDD) is an A0.7 item."
     },
     {
       "references": [

@@ -72,6 +72,8 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
 | `k_buf_sclk_stub` + `tidy-overlaps` | Replaces the BUF_SPI_SCLK overshoot stub with one straight piece (R2-03), then removes 23 track pieces lying wholly inside a same-net track or of zero length (K-06) | `9e5e2a6` |
 | `silk-labels`, `silk-refs` | Legends for the test points and the SW1 power jumper; reference designators on F.Silk for the 119 parts where one fits clear of pads, vias and other silkscreen (K-07, K-08) | `9e5e2a6` |
 | `field R32 …` | R32 value 10k → 3.3k (footprint field only, matching the schematic; review E2-08) | `9e5e2a6` |
+| `silk-refs --redo` | Removes the 119 references and places them again only where each is clearly nearest its own part (distance to own pads ≤ 0.6 × distance to any other part; it may sit inside its own courtyard): 108 placed, 46 left to the assembly drawing (re-review R3-01, K-08) | R3 commit |
+| `r41_via_up` | The SPI_SCLK via beside R41 pad 2 moved 0.08 mm up to (114.956, 86.305), 0.205 mm from R42.2: drill edge to the R41.2 mask opening 0.069 → 0.145 mm (re-review R3-03) | R3 commit |
 
 4. `handroute_a06.py lock` (all copper locked), then `guard-zone` (B.Cu GND pour).
 
@@ -145,17 +147,23 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   resistor and its joints, and §4 register read-back exercises both nets.
   Review R2 confirmed the search result and accepted the exceptions for a
   hand-built prototype (R2-02). The 2026-12-07 board review removed both. The
-  R41.2 via moved straight up out of the pad to (114.956, 86.381) (`k_r41_via_out`).
+  R41.2 via moved straight up out of the pad (`k_r41_via_out`), then a further 0.08 mm to (114.956, 86.305) after re-review R3-03 (`r41_via_up`).
   R141 was rotated so the BUF_ADS_CS2_N track no longer wraps it, which freed a
   re-route of ADS_CS2_N from pad 2 (`r141_flip`). Check 10 now has no exceptions,
   and the Gerber-level check finds no drill in any opening [repo].
   Separately, 14 vias have only part of their ring inside a mask opening, with
   the drill outside it, so the tent still covers the hole. Eleven are GND fanout
-  vias at decoupling capacitors, one is the AVDD via at (97.61, 150.48) beside
-  C135.1, one is at U5 pin 11, and one is the new SPI_SCLK via beside R41 pad 2
-  (drill edge 0.07 mm outside the opening, inside the 0.02–0.14 mm range of the
-  other 13). The first 13 were accepted as a note in review R2; the fourteenth is
-  on the same net as its pad [repo, scan of the saved board].
+  vias at decoupling capacitors (drill edge 0.018–0.080 mm outside the opening),
+  one is the AVDD via at (97.61, 150.48) beside C135.1 (0.140 mm), one is at U5
+  pin 11 (0.063 mm), and one is the SPI_SCLK via beside R41 pad 2. Re-review R3-03
+  found that last one at only 0.069 mm, so `r41_via_up` moved it as far as the
+  0.2 mm clearance to R42.2 allows: its drill edge is now 0.145 mm from the opening
+  and its ring overlaps it by about 0.005 mm. The ADS_CS2_N via at R141.2 is at
+  0.150 mm, with its ring tangent. Every one of these is on the same net as its
+  pad. The first 13 were accepted as a note in review R2. These are nominal
+  distances without the fabricator's registration and drill tolerance, so the
+  supplier CAM review is asked to confirm them (handoff "Before I order" item 7)
+  [repo, scan of the saved board].
 - **Overlapping stubs** (review R2-03; closed by the board review, K-06). Two `move_*` stubs lay along existing
   same-net tracks: 0.50 mm on F.Cu at R44.2 (ADS_RESET_N) and 0.70 mm on B.Cu
   at the BUF_SPI_SCLK route. `k_buf_sclk_stub` replaced the second, and
@@ -198,7 +206,7 @@ order.
 | Copper to edge | 2.86 mm measured, 0.5 mm rule | 0.2 mm |
 | In1 plane to holes | 0.55 mm PTH, 0.50 mm NPTH, 0.40 mm via | 0.3 mm PTH, 0.2 mm via |
 | Mask web | 0.20 mm (ADS1299 pins) | 0.10 mm green |
-| Silkscreen | 0.15 mm footprint strokes (0.12 mm before Milestone 6); board text, legends and the 119 reference designators 1.0 mm high, 0.15 mm stroke | 0.15 mm line, 1.0 mm text |
+| Silkscreen | 0.15 mm footprint strokes (0.12 mm before Milestone 6); board text, legends and the 108 reference designators 1.0 mm high, 0.15 mm stroke | 0.15 mm line, 1.0 mm text |
 
 The footprint silkscreen strokes came from the A0.5 library copies at 0.12 mm.
 Review L-05 asked for the supplier minimum, so `handroute_a06.py silk-min`

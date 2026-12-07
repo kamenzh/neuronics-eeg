@@ -27,8 +27,10 @@ of the previous board is kept beside it. It refuses to add a route twice.
                                     (no electrical change; board review K, finding K-06)
   python handroute_a06.py silk-labels  add the test-point and power-jumper legend texts
                                     (SILK_LABELS below; finding K-07)
-  python handroute_a06.py silk-refs   put each F.Fab-only reference on F.SilkS where it fits
-                                    cleanly (finding K-08); the rest stay on the drawing
+  python handroute_a06.py silk-refs [--redo]  put each F.Fab-only reference on F.SilkS where it
+                                    fits cleanly and reads as its own part (finding K-08, R3-01);
+                                    the rest stay on the drawing. --redo first removes the
+                                    references an earlier silk-refs placed, then places again
 
 A route may also rotate a footprint in place: ('ROT', REF, degrees). The reference and
 value texts keep their board position and angle, and the tracks on the swapped pads are
@@ -43,6 +45,7 @@ Sources of the geometry:
                 F-05). A B.Cu GND pour under the In2 run is added by the zone step.
 """
 import hashlib
+import math
 import re
 import shutil
 import subprocess
@@ -316,6 +319,19 @@ def r141_flip():
 
 ROUTES['r141_flip'] = r141_flip()
 
+# Re-review R3-03: the SPI_SCLK via moved out of R41 pad 2 (K-04) kept only 0.069 mm from its
+# drill edge to that pad's mask opening (pad_to_mask_clearance is 0). Widening the R41-R42 gap
+# would push R42 into the ADS_CS1_N and BUF_SPI_MOSI runs above it, so the via moves up within
+# the gap to 0.205 mm from R42.2 (other net): its drill edge is then 0.145 mm from the R41.2
+# opening, as at R141 (0.150 mm).
+ROUTES['r41_via_up'] = (
+    remove('SPI_SCLK', 'F.Cu', (114.9559, 87.2811), (114.9559, 86.3811)) +
+    remove('SPI_SCLK', 'B.Cu', (114.9559, 87.9811), (114.9559, 86.3811)) +
+    remove_via('SPI_SCLK', (114.9559, 86.3811)) +
+    via('SPI_SCLK', (114.9559, 86.305)) +
+    seg('SPI_SCLK', 'F.Cu', 0.2, (114.9559, 87.2811), (114.9559, 86.305)) +
+    seg('SPI_SCLK', 'B.Cu', 0.2, (114.9559, 87.9811), (114.9559, 86.305)))
+
 
 # B.Cu GND pour under the In2 run of BIASINV_U6 (architecture C3, review b F-05): at least
 # 1.5 mm each side of the In2 trace, which is 0.21 mm above B.Cu (JLC04161H-7628 prepreg),
@@ -476,13 +492,50 @@ def contained_pieces(b):
 # style), so the bare board showed no designator for any resistor, capacitor or clamp.
 # silk-refs adds a '${REFERENCE}' text on F.SilkS to each such footprint where one fits
 # cleanly, and leaves the rest to the assembly drawing. A label must keep 0.2 mm from every
-# pad, 0.05 mm from every via ring, stay outside every courtyard (so it stays readable after assembly), keep 0.15 mm from
-# other silkscreen and 0.6 mm inside the board edge. Size 0.8 x 1.0 mm, stroke 0.15 mm
+# pad (0.25 mm in the search), 0.05 mm from every via ring, stay outside every other part's
+# courtyard and off its own body outline (so it stays readable after assembly), keep 0.15 mm
+# from other silkscreen and 0.6 mm inside the board edge. Size 0.8 x 1.0 mm, stroke 0.15 mm
 # (JLCPCB's recorded minimum height, check_jlc_a06.py).
-SILK_REF_SIZE, SILK_REF_STROKE = (0.8, 1.0), 0.15
+# Re-review R3-01: clearance alone let a label land midway between two parts in a column
+# (C1 at 2.02 mm from C1 and 1.98 mm from C2). A label must now also read as its own part:
+# the distance from its centre to its own pads' bounding box may be at most
+# SILK_REF_ASSOC times the distance to any other footprint's pads, and the candidate with
+# the clearest association is chosen.
+SILK_REF_SIZE, SILK_REF_STROKE, SILK_REF_ASSOC = (0.8, 1.0), 0.15, 0.6
 
 
-def silk_refs(b):
+def pad_box(fp):
+    bbs = [p.GetBoundingBox() for p in fp.Pads()]
+    if not bbs:
+        return None
+    return (min(k.ToMM(q.GetLeft()) for q in bbs), min(k.ToMM(q.GetTop()) for q in bbs),
+            max(k.ToMM(q.GetRight()) for q in bbs), max(k.ToMM(q.GetBottom()) for q in bbs))
+
+
+def box_dist(c, r):
+    return math.hypot(max(r[0] - c[0], 0.0, c[0] - r[2]), max(r[1] - c[1], 0.0, c[1] - r[3]))
+
+
+def placed_silk_refs(b):
+    """The '${REFERENCE}' F.SilkS texts that silk-refs added (footprint reference on F.Fab)."""
+    return [(fp, g) for fp in b.GetFootprints() if fp.Reference().GetLayer() == k.F_Fab
+            for g in fp.GraphicalItems()
+            if isinstance(g, k.PCB_TEXT) and g.GetLayer() == k.F_SilkS and g.GetText() == '${REFERENCE}']
+
+
+def silk_assoc(b):
+    """(ratio, ref, own mm, nearest other ref, other mm) for every placed reference."""
+    boxes = {fp.GetReference(): pad_box(fp) for fp in b.GetFootprints() if pad_box(fp)}
+    rows = []
+    for fp, g in placed_silk_refs(b):
+        c = (k.ToMM(g.GetPosition().x), k.ToMM(g.GetPosition().y))
+        own = box_dist(c, boxes[fp.GetReference()])
+        other, oref = min((box_dist(c, bx), r) for r, bx in boxes.items() if r != fp.GetReference())
+        rows.append((own / max(other, 1e-3), fp.GetReference(), own, oref, other))
+    return sorted(rows, reverse=True)
+
+
+def silk_refs(b, redo=False):
     def box(bb, grow=0.0):
         return (k.ToMM(bb.GetLeft()) - grow, k.ToMM(bb.GetTop()) - grow,
                 k.ToMM(bb.GetRight()) + grow, k.ToMM(bb.GetBottom()) + grow)
@@ -490,13 +543,19 @@ def silk_refs(b):
     def hit(r, rects):
         return any(r[0] < q[2] and q[0] < r[2] and r[1] < q[3] and q[1] < r[3] for q in rects)
 
+    if redo:
+        old = placed_silk_refs(b)
+        for fp, g in old:
+            fp.Remove(g); GRAVE.append(g)
+        print(f'silk-refs --redo: removed {len(old)} earlier references')
+    boxes = {fp.GetReference(): pad_box(fp) for fp in b.GetFootprints() if pad_box(fp)}
     edge = box(b.GetBoardEdgesBoundingBox(), -0.6)
-    pads, silk, yards, todo = [], [], [], []
+    pads, silk, yards, todo = [], [], {}, []
     for fp in b.GetFootprints():
         fp.BuildCourtyardCaches()
         cy = fp.GetCourtyard(k.F_CrtYd)
         if cy.OutlineCount():
-            yards.append(box(cy.BBox()))
+            yards[fp.GetReference()] = box(cy.BBox())
         for p in fp.Pads():
             pads.append(box(p.GetBoundingBox(), 0.2))
         for g in fp.GraphicalItems():
@@ -516,19 +575,29 @@ def silk_refs(b):
             pads.append(box(v.GetBoundingBox(), 0.05))
     placed, skipped = [], []
     for fp in sorted(todo, key=lambda f: (f.GetPosition().x, f.GetPosition().y)):
-        cy = fp.GetCourtyard(k.F_CrtYd)
-        x0, y0, x1, y1 = box(cy.BBox()) if cy.OutlineCount() else box(fp.GetBoundingBox(False, False))
+        # The label may use its own courtyard margin but never the body (F.Fab outline), so
+        # it stays readable once the part is fitted; other parts' courtyards stay excluded.
+        fab = [box(g.GetBoundingBox()) for g in fp.GraphicalItems()
+               if g.GetLayer() == k.F_Fab and isinstance(g, k.PCB_SHAPE)]
+        marks = [box(g.GetBoundingBox()) for g in fp.GraphicalItems()
+                 if g.GetLayer() == k.F_SilkS and isinstance(g, k.PCB_SHAPE)]
+        part = [boxes[fp.GetReference()]] + fab + marks
+        x0, y0 = min(q[0] for q in part), min(q[1] for q in part)
+        x1, y1 = max(q[2] for q in part), max(q[3] for q in part)
         cx, cyy = (x0 + x1) / 2, (y0 + y1) / 2
+        body = [(q[0] - 0.1, q[1] - 0.1, q[2] + 0.1, q[3] + 0.1) for q in fab]
+        others = [q for r_, q in yards.items() if r_ != fp.GetReference()]
         t = k.PCB_TEXT(fp)
         t.SetText(fp.GetReference()); t.SetLayer(k.F_SilkS)
         t.SetTextSize(k.VECTOR2I(mm(SILK_REF_SIZE[0]), mm(SILK_REF_SIZE[1]))); t.SetTextThickness(mm(SILK_REF_STROKE))
         t.SetHorizJustify(k.GR_TEXT_H_ALIGN_CENTER); t.SetVertJustify(k.GR_TEXT_V_ALIGN_CENTER)
         t.SetKeepUpright(True)
-        found = None
+        ref = fp.GetReference()
+        cands = []
         for angle in (0.0, 90.0):
             t.SetTextAngle(k.EDA_ANGLE(angle, k.DEGREES_T)); t.SetPosition(pt((cx, cyy)))
             w, h = (lambda r: (r[2] - r[0], r[3] - r[1]))(box(t.GetBoundingBox()))
-            g = 0.15
+            g = 0.25  # 0.2 mm pad clearance plus a margin, so float rounding cannot touch a pad
             sides = [(cx, y0 - g - h / 2, 'x'), (cx, y1 + g + h / 2, 'x'),
                      (x1 + g + w / 2, cyy, 'y'), (x0 - g - w / 2, cyy, 'y')]
             for shift in (0.0, 0.5, -0.5, 1.0, -1.0):
@@ -537,18 +606,18 @@ def silk_refs(b):
                     r = (at[0] - w / 2, at[1] - h / 2, at[0] + w / 2, at[1] + h / 2)
                     if r[0] < edge[0] or r[1] < edge[1] or r[2] > edge[2] or r[3] > edge[3]:
                         continue
-                    if hit(r, pads) or hit(r, silk) or hit(r, yards):
+                    if hit(r, pads) or hit(r, silk) or hit(r, others) or hit(r, body):
                         continue
-                    found = (at, angle, r)
-                    break
-                if found:
-                    break
-            if found:
-                break
-        if not found:
-            skipped.append(fp.GetReference())
+                    own = box_dist(at, boxes[ref])
+                    other = min(box_dist(at, bx) for q, bx in boxes.items() if q != ref)
+                    ratio = own / max(other, 1e-3)
+                    if ratio > SILK_REF_ASSOC:
+                        continue
+                    cands.append((ratio + 0.05 * abs(shift) + (0.02 if angle else 0.0), at, angle, r))
+        if not cands:
+            skipped.append(ref)
             continue
-        at, angle, r = found
+        _, at, angle, r = min(cands, key=lambda c: c[0])
         t.SetText('${REFERENCE}'); t.SetTextAngle(k.EDA_ANGLE(angle, k.DEGREES_T)); t.SetPosition(pt(at))
         fp.Add(t)
         silk.append((r[0] - 0.15, r[1] - 0.15, r[2] + 0.15, r[3] + 0.15))
@@ -564,7 +633,17 @@ def main():
                                                 'field', 'tidy-overlaps', 'silk-labels', 'silk-refs'):
         raise SystemExit(__doc__)
     if sys.argv[1] == 'silk-refs':
-        guarded_write(silk_refs, 'silk-refs')
+        redo = sys.argv[2:] == ['--redo']
+        if sys.argv[2:] not in ([], ['--redo']):
+            raise SystemExit('silk-refs takes only --redo')
+
+        def edit(b):
+            silk_refs(b, redo)
+            worst = silk_assoc(b)[:1]
+            if worst and worst[0][0] > SILK_REF_ASSOC + 1e-9:
+                raise SystemExit(f'Refusing: reference {worst[0][1]} reads as {worst[0][3]} ({worst[0]})')
+            print(f'silk-refs: worst association ratio {worst[0][0]:.2f} ({worst[0][1]})' if worst else '')
+        guarded_write(edit, 'silk-refs' + (' --redo' if redo else ''))
         return
     if sys.argv[1] == 'tidy-overlaps':
         def edit(b):

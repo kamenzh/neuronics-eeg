@@ -77,8 +77,8 @@
     }
   ],
   "tracks_mm_by_layer": {
-    "F.Cu": 2133.5,
-    "B.Cu": 498.0,
+    "F.Cu": 2133.6,
+    "B.Cu": 498.1,
     "In2.Cu": 632.6
   },
   "ref_match_estimate": {
@@ -1112,8 +1112,8 @@
     },
     "SPI_SCLK": {
       "length_mm": {
-        "F.Cu": 11.06,
-        "B.Cu": 11.83,
+        "F.Cu": 11.13,
+        "B.Cu": 11.91,
         "In2.Cu": 69.65
       },
       "vias": 6,

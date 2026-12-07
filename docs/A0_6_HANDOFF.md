@@ -27,7 +27,7 @@ purchase, an upload or powered work; each of those still needs Kamen's decision.
 **Bare-board fabrication: GO for supplier CAM review and a quote. Order boards only after "Before I order" items 1, 2 and 4.**
 - Review R's blocker (R-01, vias in pads) is fixed in `0397714` and checked on both the board and the Gerbers [repo].
 - Re-review R2 of `ad72048` recommends releasing the package for supplier CAM review. Its one medium finding, missing jack labels on the drawing, is fixed in `3053d28`, which changed no copper.
-- The two vias that R2 accepted inside resistor pads (R41.2, R141.2) were moved out in the 2026-12-07 board review (K-04, K-05). That review also straightened six detoured electrode links, turned three mirrored parts, removed stray track pieces and added silkscreen labels (K-01 to K-08). Its copper is in `9e5e2a6`, and a focused re-review is recorded in the board review.
+- The two vias that R2 accepted inside resistor pads (R41.2, R141.2) were moved out in the 2026-12-07 board review (K-04, K-05). That review also straightened six detoured electrode links, turned three mirrored parts, removed stray track pieces and added silkscreen labels (K-01 to K-08). Its copper is in `9e5e2a6`. Re-review R3 of that commit said "release with fixes"; its three findings (ambiguous labels, the R32 wording, one via's mask margin) were fixed afterwards, as recorded in the board review.
 - Plug fit and the J11 hole can change footprints, so settle them before paying for boards. The fabricator check covers current capabilities, the quote and the stack-up.
 - Uploading the package is Kamen's decision.
 
@@ -52,7 +52,7 @@ purchase, an upload or powered work; each of those still needs Kamen's decision.
 | Fabrication and assembly package | `hardware-a0.6/fabrication/A0.6/` | assembly drawing with enlarged detail pages; manifest verified (source hashes equal the Git blobs), Gerbonara re-read and Gerber via-in-mask check passed [repo] |
 | Bench plan, electrodes disconnected | `docs/A0_6_BENCH_PLAN.md` | numeric pass criteria; all results [pending] |
 | Firmware handoff (documentation only) | `docs/A0_6_ARCHITECTURE.md` §F, `hardware-a0.6/interface-a06.json` | no firmware was written or flashed in this run |
-| Board review of 2026-12-07 | `docs/A0_6_BOARD_REVIEW.md`, `docs/reviews/a0.6-m7-4290737/` | 11 layout findings (K) and 11 electrical findings (E2); fixes in `9e5e2a6` and the documents |
+| Board review of 2026-12-07 | `docs/A0_6_BOARD_REVIEW.md`, `docs/reviews/a0.6-m7-4290737/`, `docs/reviews/a0.6-r3-9e5e2a6/` | 11 layout findings (K), 11 electrical findings (E2) and 3 re-review findings (R3); fixes in `9e5e2a6`, the R3 commit and the documents |
 | A0.5 preserved | `hardware-a0.6/validation/a05-preservation.json` | 134 files identical to `2cc0529` [repo] |
 
 ## Before I order
@@ -73,10 +73,14 @@ Nothing has been ordered, carted, uploaded or submitted. Before any purchase:
    stock and lifecycle on the day. Buy C15's 10 pF C0G part although it is DNP
    (trim stock), plus C0G 0805 4.7 pF, 15 pF and 22 pF and one 220 pF C0G 1 %
    for the REF match (bench §7).
-7. **Supplier CAM review** of the bare-board package before paying. It may flag
-   the 14 via rings that partly meet a pad opening, each with its drill outside the
-   opening. They are accepted for this prototype (review R2-02, routing record). No
-   via drill lies inside a pad any more.
+7. **Supplier CAM review** of the bare-board package before paying. No via drill
+   lies inside a pad opening any more (`check_cam_via_mask_a06.py`). Ask JLCPCB to
+   confirm, with their registration and drill tolerance, the 15 tented vias whose
+   drill edge is close to an SMD pad opening (`pad_to_mask_clearance` is 0): 13
+   same-net vias from review R2-02 at 0.018–0.140 mm, and the SPI_SCLK via at R41.2
+   (0.145 mm) and the ADS_CS2_N via at R141.2 (0.150 mm) (re-review R3-03, routing
+   record). If they decline, the fallback is a per-pad mask expansion or a via move in
+   a later layout pass.
 
 ## Harness (review c A06-R8)
 
@@ -194,8 +198,14 @@ In short:
 - E2-08 changed one part: R32 is 3.3 kΩ (`RC0805FR-073K3L`).
 - E2-01 reordered the firmware start-up in architecture §F, and the other E2 findings
   changed the bench plan.
+- Re-review R3 of `9e5e2a6` (verbatim in `docs/reviews/a0.6-r3-9e5e2a6/`): the reference
+  labels were placed again so that each sits clearly nearest its own part (R3-01), the
+  R32 start-up low is now described as typical rather than guaranteed (R3-02), and the
+  R41 via moved for more mask margin, with the fabricator asked to confirm the remaining
+  margins (R3-03, "Before I order" item 7).
 - Still open for A0.7: a power-good signal (E2-02), J17 pin 1 negative-fault protection
-  (E2-07), and any shutdown discharge path the bench shows is needed (E2-03).
+  (E2-07), any shutdown discharge path the bench shows is needed (E2-03), and a PWDN
+  default that does not depend on Y1's OE pull-up (R3-02).
 
 ## Reproduce the checks
 

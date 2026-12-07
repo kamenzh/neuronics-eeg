@@ -13,10 +13,11 @@ has been uploaded or submitted, and the "Before I order" items in
 | `verify_cam.py` | Independent re-read of the extracted Gerbers and drills with Gerbonara 1.6.3 |
 
 Source: `hardware-a0.6/kicad/neuronic_a06.kicad_pcb`, SHA-256
-`1b0324b6fb6cd642ae3f4a3995d175f14c8f7f4a617fcfb611b8fbfc6ac5d3af` (commit `9e5e2a6`,
-after the 2026-12-07 board review: straight electrode links, three mirrored parts
-turned, no via in any pad, stray pieces removed, silkscreen references and legends,
-R32 3.3 kΩ; [board review](../../../docs/A0_6_BOARD_REVIEW.md)). Source hashes are
+`867f897bfabb03027c2526dca24e95178c0aec922961aeb45f84dede0eca66bf` (the commit after
+`9e5e2a6` that fixed re-review R3, after the 2026-12-07 board review: straight
+electrode links, three mirrored parts turned, no via in any pad, stray pieces
+removed, silkscreen references placed beside their own parts and legends, R32
+3.3 kΩ, the R41 via moved for mask margin; [board review](../../../docs/A0_6_BOARD_REVIEW.md)). Source hashes are
 of the file with CRLF folded to LF, which is the Git blob, so they do not depend on
 checkout line endings (review R-04). Plotted by
 `hardware-a0.6/tools/export_fab_a06.py` with `kicad-cli` 10.0.7. The tool refuses to
@@ -25,9 +26,12 @@ parity findings, and it checks that all 9 Gerbers and both drill files exist.
 
 ## Checks run (2026-12-07, on this board)
 
-Re-run on `9e5e2a6` after the board review: DRC gate 0 / 0 / 0; `verify_cam.py`
-passed with 286 plated round holes (251 vias), 28 slots, 4 NPTH and no In1 tracks;
-`check_cam_via_mask_a06.py` finds **no** via drill in any mask opening (251 scanned).
+Re-run on `9e5e2a6` after the board review, and again after the R3 fixes (silkscreen
+references placed again, R41 via moved 0.08 mm, three lines added to `Shop-notes.txt`
+asking the fabricator to confirm 15 via-to-mask margins): DRC gate 0 / 0 / 0;
+`verify_cam.py` passed with 286 plated round holes (251 vias), 28 slots, 4 NPTH and
+no In1 tracks; `check_cam_via_mask_a06.py` finds **no** via drill in any mask opening
+(251 scanned); all 8 source and 18 contained-file hashes match `manifest.json`.
 Track segments are now F.Cu 1028, In2.Cu 80, B.Cu 110 (1218). The paragraphs below
 are the Milestone 6 record and keep its numbers.
 

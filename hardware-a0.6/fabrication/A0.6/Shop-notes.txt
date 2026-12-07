@@ -19,6 +19,9 @@ J12: 2 plated 1.00 mm. J17: 3 plated 0.95 mm (JST XH 0.9 +0.1/-0 for 3+ circuits
 Vias: plated 0.30 mm drill, 0.60 mm pad, tented. Mechanical: 4 nonplated 2.70 mm.
 Minimum track 0.15 mm; design clearance 0.20 mm; copper to edge 0.50 mm.
 Mask expansion 0; review mask webs at U1 and U6 (0.30 mm openings on 0.50 mm pitch).
+Tented vias near SMD openings: 15 via drill edges lie 0.018-0.150 mm outside an
+SMD mask opening (each on the pad's own net; drill never inside an opening).
+Confirm against mask registration and drill tolerance, or advise a local change.
 Lead-free HASL or ENIG to be agreed for hand assembly of the 0.50 mm pitch ADCs.
 Board exceeds 100 x 100 mm: obtain a quote before any order. Return deviations
 for design review. No submission has been made.

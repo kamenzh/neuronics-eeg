@@ -53,7 +53,7 @@ Bench supply at J12, 9.0 V, current limit 80 mA. SW1 on (shunt fitted).
 | 2.2 | `AVDD_5V` at U1 and U6 AVDD pins | 5.00 V; TPS7A2450 ±1.25 % over temperature, ±0.25 % line, ±0.5 % load [DS TPS7A24 p.6] | 4.90–5.10 V (ADS1299 limit 4.75–5.25 V) |
 | 2.3 | `DVDD_3V3` at both DVDD pins | 3.30 V | 3.22–3.38 V (covers the NCV8730 substitute) |
 | 2.4 | AVDD and DVDD ripple, 20 MHz bandwidth, short ground spring | — | < 5 mV pk-pk [goal] |
-| 2.5 | Default logic levels at the ADC pins: CS1, CS2, PWDN, RESET, START, SCLK, DIN | all pulled low (TI §11.1). PWDN sits at about 0.12 V because R32 3.3 kΩ works against Y1's 87 kΩ OE pull-up [calc, review E2-08] | each < 0.3 V |
+| 2.5 | Default logic levels at the ADC pins: CS1, CS2, PWDN, RESET, START, SCLK, DIN | all pulled low (TI §11.1). PWDN sits at about 0.12 V because R32 3.3 kΩ works against Y1's 87 kΩ typical OE pull-up [calc, review E2-08]. SiTime states no minimum, so this step is the only check of PWDN on each board (re-review R3-02) | each < 0.3 V |
 | 2.6 | Y1 output at U1 pin 37 and U6 pin 37 with PWDN low | output disabled (OE low) | no clock; < 0.3 V or high-impedance |
 | 2.7 | **DOUT contention:** voltage across R54 and across R55 (1 kΩ each) | both CS low, PWDN low; TI does not state whether DOUT drives | record the voltage and the implied current (V / 1 kΩ); no pass limit is claimed. Anything above 0.1 V is reviewed before §3 |
 | 2.8 | Raise the supply to 10.2 V (fresh-pack maximum); U2 case temperature after 10 min | 0.27 W, T_J ≈ 85 °C at 40 °C ambient [calc §D2] | < 70 °C case at room temperature |
@@ -130,7 +130,7 @@ C15 balances the REF node against the 12 channel nodes (architecture §C2). The 
 | 8.3 | GPIO1 bit in U1 and U6 status words for 100 marker edges | same edge reaches both devices. An edge that arrives at the latch instant may land one sample apart on the two devices (the latch point is not stated by TI) | The bits never disagree while the marker is stable (no edge within ±2 samples). At transitions, the index is equal on U1 and U6 on at least 99 of 100 edges, and never more than one sample apart; record every split |
 | 8.4 | Marker latency: generator edge to J17 and, through a divider, to CH1 | latching point not stated by TI | Record GPIO-to-analog offset in samples |
 | 8.5 | J17 pin 2 driven to 10.2 V with the board **off** | DVDD ≤ 0.221 V [calc §D3] | DVDD < 0.25 V |
-| 8.6 | **Both polarities** (review E2-07). Through a 47 kΩ series resistor, drive J17 pin 1 to +10.2 V, then pin 1 to −10.2 V, then pin 2 to −10.2 V. Do each with the board off and then on. Never drive pin 1 negative without the series resistor (architecture §E) | Pin 1 negative: about 0.21 mA through D15 and R73; board off, DVDD ≈ −0.21 V across R51 [calc]. Pin 2 negative: D16 clamps U8 pin 2 near −0.6 V at about 0.1 mA | Board off: DVDD stays within −0.25 V to +0.25 V. Board on: DVDD 3.22–3.38 V. U8 pin 2 > −0.7 V. Record every current and voltage |
+| 8.6 | **Both polarities** (review E2-07). Through a 47 kΩ series resistor, drive J17 pin 1 to +10.2 V, then pin 1 to −10.2 V, then pin 2 to −10.2 V. Do each with the board off and then on. Never drive pin 1 negative without the series resistor (architecture §E) | Pin 1 negative: about 0.21 mA through D15 and R73; board off, DVDD ≈ −0.21 V across R51 [calc]. Pin 2 negative: `MARK_IN` ≈ −3.6 V across R74, and D16 clamps U8 pin 2 near −0.5 V at about 0.07 mA [calc] | Board off: DVDD stays within −0.25 V to +0.25 V. Board on: DVDD 3.22–3.38 V. U8 pin 2 > −0.7 V. Record every current and voltage |
 
 ## 9. Power-off injection (board off)
 
@@ -143,7 +143,7 @@ Use a 10.2 V current-limited source (≤ 1 mA) and the board switched off.
 
 ## 10. Bias (stays disabled until this section passes and is reviewed)
 
-**Loop fixture (review E2-04).** The 6.2 fixture leaves BIAS open, so it cannot show whether the closed loop is stable. For this section, connect all 14 jacks (CH1–CH12, REF and BIAS) through 10 kΩ each to one floating "body" node. Do not drive that node from the 2.5 V source. Couple it to bench ground through 220 pF in series with a 50 Hz, 1 Vpp generator; this stands in for the mains coupling of a body. Use the same USB-free setup as 6.6. The fixture is passive, and nothing here leads to body use.
+**Loop fixture (review E2-04).** The 6.2 fixture leaves BIAS open, so it cannot show whether the closed loop is stable. For this section, connect all 14 jacks (CH1–CH12, REF and BIAS) through 10 kΩ each to one floating "body" node. Do not drive that node from the 2.5 V source. Couple it to board GND through 220 pF in series with a 50 Hz, 1 Vpp battery-powered or isolated generator; this stands in for the mains coupling of a body. Use the same USB-free setup as 6.6. The fixture is passive, and nothing here leads to body use.
 
 | # | Measurement | Pass |
 | --- | --- | --- |
@@ -158,7 +158,7 @@ Use a 10.2 V current-limited source (≤ 1 mA) and the board switched off.
 | --- | --- | --- |
 | 11.1 | 10 min internal test signal over Wi-Fi to the recorder | Frames acquired = sent = received; zero duplicates, reorders, `PAIR_DROPPED`, `DRDY2_MISMATCH` |
 | 11.2 | Pull the EEG board supply during streaming and restore it. Scope AVDD, DVDD and IF_EN on one trigger (review E-05). Repeat three ways: opening SW1, collapsing the bench supply, and restoring the supply within 1 s. Then repeat with the probes on VBAT, AVDD, VREFP (U1 pin 24) and VREFP_U6 (U6 pin 24) (review E2-03) | Firmware drops IF_EN, reports, recovers both devices together and starts a new acquisition epoch (architecture §F). With the P4 still running, AVDD and DVDD fall below 0.1 V and stay there until the supply returns; record the IF_EN delay. At every instant AVDD − VBAT ≤ 0.3 V, DVDD − VBAT ≤ 0.3 V [DS TPS7A24 §6.1] and VREFP − AVDD ≤ 0.3 V on both devices [DS ADS1299 §7.1]; record the worst value of each. A crossing goes to review before more power cycling |
-| 11.3 | **Slow sag** (review E2-02): while streaming the internal test signal, ramp the bench supply from 9.0 V down to 5.5 V over 60 s, then back up. Log AVDD on a DMM or scope against host time | A0.6 has no power-good signal; DVDD, IDs and headers may stay valid while AVDD is below 4.75 V | Record the host time and frame at which AVDD falls below 4.75 V, and which checks (if any) flagged it. The end-of-recording MVDD check marks the recording invalid (architecture §D5) |
+| 11.3 | **Slow sag** (review E2-02): while streaming the internal test signal, ramp the bench supply from 9.0 V down to 5.5 V over 60 s, then back up. Log AVDD on a DMM or scope against host time. A0.6 has no power-good signal, so DVDD, IDs and headers may stay valid while AVDD is below 4.75 V | Record the host time and frame at which AVDD falls below 4.75 V, and which checks (if any) flagged it. The end-of-recording MVDD check marks the recording invalid (architecture §D5) |
 
 ## Measurement record template
 
