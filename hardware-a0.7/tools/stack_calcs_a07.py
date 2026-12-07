@@ -216,8 +216,29 @@ for name, (vit, acc, hyst, rail_min, fall_req) in SUP.items():
     if fall_req:
         line += f'; trips above {fall_req} V (SiT8008 -33 minimum): {"yes" if fall_lo > fall_req else "NO"}'
     print(line)
-print('  The AVDD flag misses a sag that stays between the trip point (4.58-4.72 V) and the ADS1299 '
-      'minimum of 4.75 V; the start and end MVDD checks (A0.6 D5) still apply')
+print('  The AVDD supervisor alone cannot guarantee 4.75 V: its trip point is 4.58-4.72 V')
+# VBAT supervisor: TPS3808G01, SENSE 0.405 V +-2 % (-40..125 C), hysteresis <= 3 % [SBVS050N 6.5]
+r_top, r_bot = 130e3, 10e3
+vit = 0.405 * (r_top + r_bot) / r_bot
+div_tol = 0.002                         # two 0.1 % resistors
+fall_lo, fall_hi = vit * (1 - 0.02 - div_tol), vit * (1 + 0.02 + div_tol)
+rise_hi = fall_hi * 1.03
+avdd_set_max = 5.0 * (1 + 0.0125 + 0.0025)      # worst-high set point plus line, before load
+need = avdd_set_max + 0.16                       # TPS7A24 dropout <= 160 mV at 100 mA
+vbat_fresh = 7.2 - 0.6 - 0.45                    # 7.2 V pack minus PTC R1max x 0.1 A and SS14
+print(f'  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips {fall_lo:.2f}-{fall_hi:.2f} V, '
+      f'releases <= {rise_hi:.2f} V; AVDD regulators need VBAT >= {need:.2f} V -> margin '
+      f'{fall_lo - need:.2f} V; a 7.2 V pack gives about {vbat_fresh:.2f} V on VBAT at 100 mA '
+      f'({"releases" if vbat_fresh > rise_hi else "does NOT release"})')
+print(f'  SENSE leakage 25 nA x {r_top * r_bot / (r_top + r_bot) / 1e3:.1f} k = '
+      f'{25e-9 * r_top * r_bot / (r_top + r_bot) * 1e3:.2f} mV '
+      f'({25e-9 * r_top * r_bot / (r_top + r_bot) / 0.405 * 100:.2f} % of 0.405 V)')
+c_avdd, i_mod = 20e-6, 28e-3
+print(f'  Ride-through after the clock stops: {c_avdd * 1e6:.0f} uF of module AVDD at {i_mod * 1e3:.0f} mA falls '
+      f'4.90 -> 4.75 V in {c_avdd * 0.15 / i_mod * 1e6:.0f} us [assume capacitance]; supervisor '
+      f'SENSE-to-RESET 20 us max [SBVS050N 6.6]')
+print(f'  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA [verify] = <= 0.72 V '
+      f'against SiT8008 OE VIL 0.99 V (30 % of 3.3 V)')
 
 section('10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]')
 for n in (1, 2, 3):

@@ -97,11 +97,11 @@ only after the base streams clean data.
 | 2 | Base at the **top** of the stack; expansions plug in underneath | §2.3 |
 | 3 | Samtec **ESQ** stack-through sockets, lead style **-13**, board gap **11.05 mm**: J18 2×12 digital and power, J19 2×6 analog | §3 |
 | 4 | Cascaded SPI. Each module selects its chip select (CS1/CS2/CS3) with one 0 Ω link, and its slot code with 1 kΩ straps on GPIO3/GPIO4 | §4 |
-| 5 | One 2.048 MHz oscillator on the base clocks every ADC. Its output enable comes from a **DVDD + base AVDD power-good** with a 12–28 ms delay, not from PWDN | §5 |
+| 5 | One 2.048 MHz oscillator on the base clocks every ADC. Its output enable is a **stack-wide power-good interlock** (DVDD, VBAT and every module's AVDD) with a 12–28 ms delay, not PWDN | §5 |
 | 6 | **Buffered reference.** On the base, the REF chain is identical to a channel chain and feeds an OPA376 buffer. Each module takes `REF_BUF` through 10 kΩ + 470 pF to its INxN pins. Matching is independent of stack height; the buffer can be bypassed without a respin | §6 |
 | 7 | Only the **base bias amplifier** runs, sensing the base's 6 P + 6 N inputs (loop gain ≈ 55). Expansions power theirs down. An optional BIASINV bus pin allows TI's Figure 39 join later | §7 |
 | 8 | VBAT shared through the stack; **each module has its own AVDD regulator** and two 499 Ω bleeds; **DVDD comes from the base** | §8 |
-| 9 | Each module's **AVDD power-good** (TPS3808G50) appears in every frame through GPIO2 | §8.6 |
+| 9 | Each module's **AVDD power-good** (TPS3808G50) reaches its GPIO2 and the interlock. A **VBAT monitor** stops the clock before any regulator can drop out | §8.6 |
 | 10 | Marker J17 becomes a **two-wire** input with the pull-up on the board (base only); the marker reaches every module's GPIO1 | §9 |
 | 11 | J11 keeps A0.6 pins 1–13; **pin 14 changes from DRDY2 to CS3** | §4.6 |
 | 12 | F1 becomes **MF-MSMF020-2** (101.5 mA worst case for three modules) | §8.3 |
@@ -124,7 +124,7 @@ whether a board is the base or an expansion.
 | Analog supply | U2 TPS7A2450 from VBAT, 2 × 499 Ω bleeds, U9 AVDD supervisor | — |
 | Digital supply | Local DVDD decoupling | U3 TPS7A2433 and R51 1 kΩ bleed |
 | Battery entry | — | J12, F1, D10 SS14, SW1 |
-| Clock | CLKSEL 10 kΩ to GND, R72 (DNP, internal-oscillator fallback) | Y1 SiT8008, R70, R71, U10 DVDD supervisor, R92, R93 |
+| Clock | CLKSEL 10 kΩ to GND, R72 (DNP, internal-oscillator fallback), D18 into the `STACK_PG` interlock | Y1 SiT8008, R70, R71, R92 `STACK_PG` pull-up, U10 DVDD supervisor, U12 VBAT supervisor with R99/R100 |
 | Host interface | DOUT 1 kΩ (R54), DRDY 100 kΩ pull-up and test point, CS link and slot straps | J11, U4/U5/U7 TXU0304, host-side series resistors, bus pull-downs and source resistors |
 | Marker | GPIO1 through 1 kΩ, 100 kΩ pull-down | J17, U8, its pull-up and protection network |
 | Stack | J18, J19, four M3 holes | — |
@@ -170,7 +170,13 @@ through the whole stack [DS Samtec F-226 rev 16JUN26; print ESQ-1XX rev CN].
 
 Other ESQ facts [DS F-226]: 2.54 mm pitch, 0.64 mm square tail, 5.7 A per pin, 515 VAC
 rating, recommended PCB hole Ø1.02 mm (0.040") [DS ESQ-SDT]. "Lead-Free Solderable: No,
-Lead Wave only": hand soldering is the intended process here; do not reflow these parts.
+Lead Wave only". Read this as: the plastic is not rated for lead-free reflow
+temperatures, and Samtec qualifies tin-lead wave soldering. Hand soldering is not
+listed. **V-08:** confirm a hand-solder process with Samtec. Otherwise qualify it on a
+spare bare board before the real build: 63/37 tin-lead solder, a temperature-controlled
+iron, no visible softening or tilt, and full pin retention after five mate/unmate
+cycles. Record the iron temperature and time per pin. Until then the process is
+[assume].
 Samtec notes that some lengths are non-standard and non-returnable.
 
 **[verify] before schematic:** `ESQ-112-13-G-D` (2×12) and `ESQ-106-13-G-D` (2×6) are
@@ -190,7 +196,7 @@ Odd pins are one row, even pins the other.
 | 1 | 1 VBAT | 2 VBAT |
 | 2 | 3 GND | 4 GND |
 | 3 | 5 DVDD_3V3 | 6 DVDD_3V3 |
-| 4 | 7 GND | 8 GND |
+| 4 | 7 GND | 8 STACK_PG |
 | 5 | 9 ADS_START | 10 ADS_RESET_N |
 | 6 | 11 ADS_PWDN_N | 12 MARK |
 | 7 | 13 ADS_CS1_N | 14 ADS_CS2_N |
@@ -200,9 +206,12 @@ Odd pins are one row, even pins the other.
 | 11 | 21 GND | 22 GND |
 | 12 | 23 ADS_CLK | 24 GND |
 
-Rules behind the map: VBAT has only GND neighbours, so one column of offset cannot put
-battery voltage on DVDD. SCLK and CLK have GND on every side. Slow control lines sit
-together. Nine GND pins carry the return currents.
+Rules behind the map:
+- VBAT has only GND neighbours, so one column of offset cannot put battery voltage on
+  DVDD.
+- SCLK and CLK have GND on every side.
+- Slow control lines, including the static `STACK_PG` interlock (§5), sit together.
+- Eight GND pins carry the return currents.
 
 **J19, analog, 2×6** (placed on the analog side between U11's position and the ADC's
 INxN pins, away from J18):
@@ -279,7 +288,10 @@ own. Daisy-chain mode is rejected because then "the BIAS driver cannot be shared
 [DS §10.1.4]. DAISY_IN goes to GND on every module [DS §10.1.4.2].
 
 Each module's DOUT goes through its own R54 1 kΩ to `SPI_MISO`. If two devices ever drive
-at once, the current is limited to 3.3 V / 2 kΩ = 1.7 mA, as on A0.6 [A0.6 §B6].
+at once, the current is limited by the resistors: worst case one device high against two
+low is 3.3 V / 1.5 kΩ = 2.2 mA through the lone driver [calc]. TI gives no output
+contention rating, so bench step P-08 measures the voltage across each R54 at power-up
+with IF_EN low, when all three CS lines are low (as A0.6 bench did for two devices).
 
 ### 4.2 Chip select and slot straps
 
@@ -385,30 +397,41 @@ would break the "all CS low at power-up" default. It is out of scope.
   ≤ 5 ms, no runt pulses) [A0.6 §B2]. It feeds R70 (100 Ω start value) and the `ADS_CLK`
   bus. R71 100 kΩ holds CLK low while Y1 is disabled. Every module has CLKSEL pulled low
   through 10 kΩ, a test point on its CLK pin, and a CLK stub shorter than 30 mm.
-- **Output enable, the R3-02 fix:** Y1 OE = `CLK_EN`, a wired-AND of two open-drain
-  supervisors on the base with a 10 kΩ pull-up to DVDD:
-  - U10 `TPS3808G33DBVR` watches DVDD;
-  - the base's U9 `TPS3808G50DBVR` watches the base AVDD, joined through R93 0 Ω,
-    which is fitted on the base only.
-  - Each releases 12–28 ms after its rail is good (CT open) [DS TPS3808 SBVS050N §6.6].
-  - VOL ≤ 0.4 V at 1 mA [DS §6.5], so OE is held firmly low, below its VIL of 0.99 V, with
-    no reliance on Y1's internal pull-up.
+- **Output enable, the R3-02 fix: a stack-wide power-good interlock.** Y1 OE = `STACK_PG`,
+  a bus line on J18 pin 8 with R92 10 kΩ to DVDD on the base. Open-drain supervisors
+  pull it low:
+  - U10 `TPS3808G33DBVR` (base) watches DVDD and drives `STACK_PG` directly.
+  - U12 `TPS3808G01DBVR` (base) watches `VBAT` through R99 130 kΩ / R100 10 kΩ (0.1 %),
+    drives `STACK_PG` directly, and is described in §8.6.
+  - **Every module's** U9 `TPS3808G50DBVR` (AVDD) drives its own `PG_LOCAL`, which pulls
+    `STACK_PG` low through D18 BAT54 (anode on `STACK_PG`, cathode on `PG_LOCAL`).
+  - The diode lets any module stop the clock, but one module's fault cannot pull another
+    module's `PG_LOCAL` low. So each GPIO2 still reports its own AVDD.
+  - Each supervisor releases 12–28 ms after its rail is good (CT open) [DS TPS3808
+    SBVS050N §6.6].
+  - Low level: VOL ≤ 0.4 V at 1 mA [DS §6.5], plus BAT54 VF ≤ 0.32 V at 1 mA [verify on
+    the BAT54 sheet], is ≤ 0.72 V. That is below Y1's OE VIL of 0.99 V [calc §9], with no
+    reliance on Y1's internal pull-up.
   - PWDN no longer touches Y1.
 - **Why this order:** TI asks for the supplies to settle *before* the master clock starts,
-  then tPOR, then a reset [DS §11.1]. The supervisors do exactly that for the base. With
-  battery power, the expansions' regulators start from the same VBAT at the same time.
-  On a slowly ramping bench supply they may lag. So the firmware checks every module's
-  power-good bit before its reset pulse (§11 step 4).
+  then tPOR, then a reset [DS §11.1, Figure 76]. With every module's AVDD, the shared DVDD
+  and VBAT in the interlock, CLK stays low (R71) until every fitted module's rails are in
+  regulation, on any ramp. Bench P-05 is a pass/fail gate: on a 0.1 V/s ramp, CLK must
+  not toggle until every module's AVDD exceeds 4.75 V.
 - **Thresholds** [calc §9, DS SBVS050N Table 4-1, §6.5]:
   - DVDD (G33): trips at 3.03–3.11 V. That is above the oscillator's 2.97 V minimum.
     It releases at ≤ 3.19 V, below the regulator's worst-case 3.23 V.
   - AVDD (G50): trips at 4.58–4.72 V and releases at ≤ 4.84 V, below the regulator's
-    worst-case 4.90 V. So neither supervisor can stay stuck low on a healthy board.
-- **A clock that stops is a fault signal.** If DVDD or the base AVDD sags during a
-  recording, the clock stops and DRDY stops. The host treats a DRDY timeout as a lost
-  epoch (§11).
+    worst-case 4.90 V.
+  - VBAT (G01): trips at 5.55–5.79 V and releases at ≤ 5.97 V (§8.6).
+  - No supervisor can stay stuck low on a healthy board with a pack above about 7 V.
+- **A clock that stops is a fault signal.** If any rail sags during a recording, the clock
+  stops within about 20 µs (SENSE to RESET [DS §6.6]) and DRDY stops. The host treats a
+  DRDY timeout as a lost epoch and discards the frame before it (§11).
+- **Diagnosing a stack that will not clock:** every module has a PG test point. Removing
+  one module's D18 takes that module out of the interlock for fault-finding (bench only).
 - **Fallback (no Y1):** fit R72 (10 kΩ CLKSEL pull-up) on the base only. Leave Y1 and
-  R70 off. The base ADC then drives `ADS_CLK` with CLK_EN = 1, using A0.6's
+  R70 off. The base ADC then drives `ADS_CLK` with the CONFIG1 register bit CLK_EN = 1, using A0.6's
   master-first sequence [A0.6 §F fallback]. Accuracy drops to ±0.5 % at 25 °C.
 
 ---
@@ -620,8 +643,10 @@ supply branch (pending carrier).
   - The A0.6 `MF-MSMF014` would be at 85 %, and over its 0.10 A hold at 50 °C.
 - Regulator heat at 10.2 V: each AVDD regulator 0.15 W; DVDD 0.14 W [calc].
 - Low battery: PTC R1max × 0.1 A = 0.6 V, plus about 0.45 V for SS14, plus 0.16 V dropout
-  [DS TPS7A24 at 100 mA]. AVDD stays regulated down to a pack of about 6.3 V with three
-  modules [calc, assume diode drop]; A0.6 needed about 6.1 V.
+  [DS TPS7A24 at 100 mA]. AVDD would stay regulated down to a pack of about 6.3 V with
+  three modules [calc, assume diode drop]. In practice U12 stops the stack earlier, when
+  `VBAT` reaches 5.55–5.79 V, which is a pack of about 6.6–6.8 V at full load (§8.6).
+  A0.6 needed about 6.1 V and had no monitor.
 
 ### 8.4 Power-off injection bound [calc §2]
 
@@ -651,21 +676,48 @@ supply branch (pending carrier).
 - Fit it only if the bench §11.2-style capture shows the crossing. It stays unfitted
   until then, because its leakage sits on the reference node.
 
-### 8.6 Power-good in every frame (A0.6 E2-02)
+### 8.6 Power-good and the 4.75 V question (A0.6 E2-02)
 
-- Every module has U9 `TPS3808G50DBVR`, connected as follows:
-  - VDD = DVDD, with 0.1 µF;
-  - SENSE = local AVDD;
-  - MR tied to VDD;
-  - CT open;
-  - RESET → `PG_LOCAL` with a 10 kΩ pull-up to DVDD, → R85 1 kΩ → GPIO2.
-- GPIO2 reads 1 when AVDD ≥ 4.84 V (worst-case release) and 0 below 4.58–4.72 V
+**Per module:** U9 `TPS3808G50DBVR` is connected as follows:
+- VDD = DVDD, with 0.1 µF;
+- SENSE = local AVDD (the fixed versions allow SENSE up to 6.5 V with VDD at 3.3 V
+  [DS §6.3]);
+- MR tied to VDD;
+- CT open;
+- RESET → `PG_LOCAL`, with R87 10 kΩ to DVDD, → R85 1 kΩ → GPIO2, and → D18 → `STACK_PG`.
+
+GPIO2 reads 1 when AVDD ≥ 4.84 V (worst-case release). Because the same signal stops
+the clock (§5), no frame is ever produced while a module's AVDD is below its trip point.
+
+**Why a fixed AVDD threshold cannot guarantee 4.75 V on its own:**
+- The regulator's worst-case output is 4.90 V (TPS7A24: 1.25 % + 0.25 % line + 0.5 %
+  load).
+- A supervisor that always trips above 4.75 V and always releases below 4.90 V needs
+  threshold tolerance plus hysteresis within about 3 %. The TPS3808 gives ±1.5 % to ±2 %
+  plus up to 2.5–3 % hysteresis [DS §6.5].
+- A tighter threshold would risk a supervisor that never releases, which would leave
+  the board with no clock.
+
+**So A0.7 watches the cause instead.**
+- In a battery instrument, AVDD sags below specification only when the regulator input
+  falls into dropout (or the regulator itself fails).
+- U12 watches `VBAT`. Its trip point of 5.55–5.79 V lies 0.31–0.56 V above the 5.23 V
+  that AVDD needs (5.08 V worst-case set point plus 0.16 V dropout at 100 mA [DS TPS7A24])
   [calc §9].
-- The bit is in every status word, so a sagging module marks its own samples.
-- **Gap stated plainly:** a sag that stays between the trip point and the ADS1299's 4.75 V
-  minimum is not flagged. The A0.6 start-of-recording and end-of-recording MVDD checks
-  stay [A0.6 §D5].
-- On the base, R93 also ties `PG_LOCAL` into `CLK_EN` (§5).
+- The clock therefore stops while every AVDD is still in regulation. Each module's 20 µF
+  of AVDD capacitance then rides through the last conversion: about 0.1 ms to fall from
+  4.90 to 4.75 V at 28 mA [calc §9].
+- U12 releases at ≤ 5.97 V, so a fresh pack (≥ 7.2 V, about 6.15 V on `VBAT` at 100 mA)
+  runs normally. A pack near end of life stops the stack instead of recording out of
+  specification.
+- The divider is 130 kΩ / 10 kΩ, about 41 µA. Its 9.3 kΩ source impedance makes the 25 nA
+  SENSE leakage negligible, at 0.06 % [DS §6.5].
+- The base keeps 10 µF on `VBAT` [assume] so that an abrupt cut is caught by U12 before
+  any regulator drops out.
+
+**What remains** is a regulator failing *in regulation* at 4.72–4.75 V. That is not a
+dropout case and would be very unusual. The A0.6 MVDD checks at the start and end of a
+recording still cover it [A0.6 §D5].
 
 ---
 
@@ -718,8 +770,10 @@ A0.6's second ADC (U6, the 1xx series) do not exist.
 | R98 | 0 Ω REF_FILTERED → REF_BUF buffer bypass | DNP (fallback, §6.6) |
 | TP | REF_BUF test point | all |
 | R58 | 0 Ω BIASINV → BIASINV_OPT | DNP (option) |
-| R92 | 10 kΩ CLK_EN pull-up | base |
-| R93 | 0 Ω PG_LOCAL → CLK_EN | base |
+| R92 | 10 kΩ `STACK_PG` pull-up | base |
+| D18 | BAT54, `STACK_PG` (anode) → `PG_LOCAL` (cathode) | all |
+| U12 | TPS3808G01DBVR VBAT supervisor, VDD = DVDD | base |
+| R99, R100 | 130 kΩ / 10 kΩ 0.1 % VBAT divider for U12 SENSE | base |
 | U10 | TPS3808G33DBVR DVDD supervisor | base |
 | R41–R46, R141 | A0.6's B-side series resistors (SCLK, MOSI, CS1, RESET, START, PWDN, CS2), raised from 33 Ω to 100 Ω as source resistors (§4.4) | base |
 | R142, R95 | 100 Ω source resistors for CS3 (U7 B2) and MARK (U8 output) | base |
@@ -738,7 +792,7 @@ two CS low at once. Changes:
    - Pull-downs on GPIO22 (MISO) and GPIO28 (DRDY).
    - GPIO49 stays an input with a pull-up.
    - CS1, CS2 high; START, RESET, PWDN, SCLK, MOSI low; then IF_EN high.
-2. PWDN high, RESET high. Y1 has run since CLK_EN released. Wait tPOR and the VCAP1 rise,
+2. PWDN high, RESET high. Y1 has run since `STACK_PG` released. Wait tPOR and the VCAP1 rise,
    3 s until the bench measures them (A0.6 rule).
 3. Pulse RESET, then send SDATAC on CS1 and read ID and the GPIO register.
    - ID 0x1E: A0.5.
@@ -800,14 +854,16 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 | V-04 | C0G 1 % 430 pF 0805 (C9) stock; OPA376AIDBVR stock, its V− pin number and the capacitive-load figure that sets R96 | DigiKey/Mouser, TI SBOS406G |
 | V-05 | JST XH 2-circuit hole diameter | JST eXH drawing |
 | V-06 | MF-MSMF020-2 suffix, footprint, availability | Bourns/DigiKey |
-| V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1) | Calipers on a real lead |
+| V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1). **Required before M3 can pass**; until measured, fabrication is NO-GO | Calipers on a real lead |
+| V-08 | ESQ hand-solder process (§3.1) | Samtec answer or a qualified coupon |
 | P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
 | P-02 | CM rejection with 1, 2, 3 modules (expected not to change with N), and with the buffer bypassed | Bench passive loop fixture |
 | P-03 | VREFP vs AVDD at shutdown (fit D17?) | Bench capture |
 | P-04 | Bus edges at the farthest ADC; source resistor values | Bench |
-| P-05 | Expansion AVDD rise vs CLK_EN on a slow ramp | Bench |
+| P-05 | **Gate:** on a 0.1 V/s ramp and on an abrupt cut, CLK never toggles unless every module's AVDD > 4.75 V; record the VBAT, AVDD, `STACK_PG` and CLK traces | Bench |
 | P-06 | DRDY skew between modules (test points) | Bench |
 | P-07 | REF buffer: added noise against an unbuffered reading, oscillation on `REF_BUF`, body common-mode range with bias on and off, bus short behaviour | Bench |
+| P-08 | Power-up MISO contention: voltage across each R54 with IF_EN low and three modules | Bench |
 
 ## 14. Precedents and sources read for this record
 

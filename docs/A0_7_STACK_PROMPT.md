@@ -152,7 +152,10 @@ milestone: fix the cause, or stop and report.
    - the C0G 430 pF part, and the OPA376 (stock, V− pin, the capacitive-load figure
      that sets R96);
    - the JST 2-circuit hole;
-   - the MF-MSMF020-2.
+   - the MF-MSMF020-2;
+   - the BAT54 forward voltage at 1 mA used in the `STACK_PG` low level;
+   - V-08, the ESQ hand-solder process (Samtec's answer, or a coupon test on a spare
+     board during M7).
 
    V-07, plug grip, stays open for Kamen's calipers. Record each answer, its evidence tag
    and the source page in the architecture record.
@@ -178,7 +181,8 @@ reruns clean.
 
 1. Copy the A0.6 schematic into `hardware-a0.7/kicad/` and adapt it:
    - delete the second ADC (U6, `inputs_u6`, the 1xx-series parts);
-   - add a `stack` sheet with J18, J19, the CS links, slot straps, PG and CLK_EN;
+   - add a `stack` sheet with J18, J19, the CS links, slot straps, the supervisors and
+     the `STACK_PG` interlock;
    - apply every change in architecture §2–§10;
    - use the designators in §10, or record the renumbering.
 2. Give every part a `Variant` field: `ALL`, `BASE` or `DNP`. Slot-dependent parts
@@ -199,6 +203,8 @@ reruns clean.
        +IN and R98. `REF_BUF` connects only to U11 through R96, J19.3, R97, R98 and its
        test point. `REF_MOD` connects only to R97, C90 and the six INxN pins.
        `BIASINV_OPT` connects only to J19.11 and R58.
+     - `STACK_PG` connects only to J18.8, each module's D18 anode and, on the base, R92,
+       U10 RESET, U12 RESET and Y1 OE. D18's cathode is on `PG_LOCAL`, never reversed.
    - Variant check:
      - the base BOM contains every base-only part;
      - the expansion BOMs contain none of them;
@@ -208,6 +214,8 @@ reruns clean.
      - ESQ (both);
      - the TPS3808 DBV pinout (1 RESET, 2 GND, 3 MR, 4 CT, 5 SENSE, 6 VDD per SBVS050N
        §5);
+     - the OPA376 DBV pinout (1 OUT, 2 V−, 3 +IN, 4 −IN, 5 V+; confirm V− in SBOS406G
+       §5) and the OPA388 alternate on the same footprint;
      - the JST 2-pin, the jacks, the TXU0304, the SiT8008, the SN74LVC1G17, the BAT54
        and the BAV199.
 
@@ -225,7 +233,8 @@ reruns clean.
 
 1. Outline ≤ 100 × 100 mm (target 90 × 90). Place in this order:
    - jacks at 10.0 mm pitch on one edge, in the order BIAS, CH6 … CH1, REF;
-   - J19 at the jack-zone edge next to J9's position, signal row toward the jacks;
+   - the base REF chain beside J9, laid out like a channel chain, with U11 at its end;
+   - J19 on the analog side between U11 and the ADC's INxN pins, away from J18;
    - J18 on the digital side;
    - four M3 holes at symmetric corners;
    - ADC, analog, then base-only parts.
@@ -242,7 +251,11 @@ reruns clean.
    KiCad's 3D viewer or drawn to scale from the height table. Review them yourself and
    with one reviewer before routing.
 
-**Gate M3:** mechanical checks pass. Preview review findings are dispositioned.
+**Gate M3:** mechanical checks pass and preview review findings are dispositioned.
+**Plug fit (V-07)** must be measured by Kamen, as widest grip and length, and checked
+against the 10 mm pitch before M3 passes. If it is still unmeasured, continue the run.
+But M3 stays "passed with V-07 open", and the handoff's fabrication verdict is NO-GO
+until it is closed.
 
 ### M4. Routing
 
@@ -259,7 +272,8 @@ reruns clean.
    0 parity**.
 4. Run the JLCPCB capability check with the A0.6 limits: 0.15 mm silkscreen strokes,
    hole and annular limits, via-to-mask.
-5. Recompute C9 + C15 from the routed REF copper (A0.6 method) and record it.
+5. Recompute C9 + C15 from the routed copper and record it (A0.6 method, calculator
+   §1a). Use the base `REF_FILTERED` stray and the module `REF_MOD` stray.
 6. Inspect the copper and record the result:
    - return paths;
    - In1 continuity under the bus;
@@ -304,7 +318,10 @@ until a re-review returns no blocker or major finding.
    Include:
    - CS-link and strap continuity before power;
    - PG thresholds on a variable supply;
-   - CLK_EN timing against DVDD and AVDD on a slow ramp (P-05);
+   - **pass/fail gate P-05:** on a 0.1 V/s ramp and an abrupt cut, CLK never toggles
+     unless every module's AVDD is above 4.75 V; capture VBAT, every AVDD, `STACK_PG`
+     and CLK;
+   - power-up MISO contention across each R54 with three modules (P-08);
    - edges at the farthest ADC (P-04);
    - DRDY skew (P-06);
    - slot codes in frames;
@@ -350,6 +367,7 @@ until a re-review returns no blocker or major finding.
 | 20 | Injection bound (A0.6 D3) | Per-module worst case < 0.25 V |
 | 21 | Reference and bias net isolation (new) | The `REF_FILTERED`, `REF_BUF`, `REF_MOD` and `BIASINV_OPT` connection lists in M2, checked on the schematic and the board |
 | 22 | Source resistors (new) | Each of the ten driven bus nets has its series resistor within 3 mm of the driver pin |
+| 23 | Power-good interlock (new) | Netlist: the `STACK_PG` list in M2 and D18's orientation on every board. Calculator §9: every supervisor "always releases", the VBAT margin is > 0.2 V, and the `STACK_PG` low level is < 0.99 V |
 
 Each check prints PASS or FAIL with numbers, exits non-zero on FAIL, and has a recorded
 mutation test that shows it fails.
@@ -434,7 +452,7 @@ End with the following, in this order:
 1. The four verdicts.
 2. Checks with pass counts at the final commit and the KiCad version.
 3. Review IDs and their dispositions.
-4. What remains unverified (V-07, P-01 to P-07, and anything new).
+4. What remains unverified (V-07, V-08, P-01 to P-08, and anything new).
 5. The "Before I order" list.
 6. The branch and commit.
 
