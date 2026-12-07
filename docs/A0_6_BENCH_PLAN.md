@@ -21,7 +21,7 @@ Datasheets cited: TI SBAS499C (ADS1299-x), TI TPS7A24 (SBVS…, fixed-output tab
 | 0.2 | Fit one 8R003661901F jack and one plug of the chosen lead in two adjacent positions (10.0 mm pitch) | Both plugs seat fully at the same time; widest grip ≤ 9.6 mm (calipers) |
 | 0.3 | Fit the 2 × 7 Würth 61301421121 header: pins enter the 1.10 mm holes without force, shroud key toward pad 2 | Fits; record measured pin diagonal |
 | 0.4 | Check the SiT8008 marking and the BAT54 (D15) and BAV199 orientation against the assembly drawing | Pin 1 marks match F.Fab |
-| 0.5 | R41 pad 2 (SPI_SCLK) and R141 pad 2 (ADS_CS2_N) each have a via inside the pad (review R-01, the two accepted exceptions). Before placing each resistor, tin pad 2 until the via hole fills and stays filled, then solder the part | Both holes filled; after soldering, a full fillet on pad 2 under ×10 magnification |
+| 0.5 | R41 pad 2 (SPI_SCLK) and R141 pad 2 (ADS_CS2_N) each have a via inside the pad (review R-01, the two accepted exceptions). Before placing each resistor, tin pad 2 until the via hole fills and stays filled, then solder the part | Both holes filled; after soldering, a full fillet on pad 2 under ×10 magnification. A fillet alone does not prove the joint (review R2-02): step 1.11 and §4 read-back must also pass. Record any rework |
 
 ## 1. Unpowered checks (after assembly)
 
@@ -39,6 +39,7 @@ Use a DMM; let capacitors settle for 10 s before reading a resistance.
 | 1.8 | U6 pin 61 to U1 pin 61 (through R58 0 Ω) | joined BIASINV | < 1 Ω |
 | 1.9 | J11 continuity to the harness table in the [handoff](A0_6_HANDOFF.md#harness-table) | pin 1 GND; pin 2 isolated | Pin 2 > 10 MΩ to every other pin; every other pin as tabled |
 | 1.10 | REF_FILTERED to each of the 12 INxN pins (U1 and U6 pins 5, 7, 9, 11, 13, 15) | one net | < 1 Ω each |
+| 1.11 | Through each resistor and both its joints, including the filled-via pad (step 0.5): R41 pad 1 to U1 pin 40 and to U6 pin 40 (SPI_SCLK); R141 pad 1 to U6 pin 39 (ADS_CS2_N). Then R41 pad 2 and R141 pad 2 to GND | 33 Ω (R41, R141 1 %); each net has a 10 kΩ pull-down (R34, R130) | 32–35 Ω each; > 1 kΩ to GND (no solder short to C45 or C48) |
 
 ## 2. First power, controller absent (J11 open)
 

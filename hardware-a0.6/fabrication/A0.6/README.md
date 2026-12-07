@@ -65,8 +65,8 @@ parity findings, and it checks that all 9 Gerbers and both drill files exist.
 - R72 is DNP (internal-clock fallback only).
 - **R41 and R141 pad 2 each contain a via** (SPI_SCLK, ADS_CS2_N; the two
   accepted exceptions of review R-01). Tin each pad until the via hole fills
-  before placing the resistor, then check for a full fillet (bench plan steps 0.5
-  and 1.1).
+  before placing the resistor. Then check for a full fillet and measure through
+  each resistor to its ADC pin (bench plan steps 0.5, 1.1 and 1.11).
 - Polarity and orientation for every polarized part are in `Polarity-notes.txt`;
   the drawing marks pin 1 with a black dot.
 

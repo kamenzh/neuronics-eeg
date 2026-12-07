@@ -18,29 +18,29 @@
  },
  "source_hash_convention": "SHA-256 of each source file with CRLF line ends folded to LF, which is the Git blob content; independent of checkout line endings (review R-04). Archive, CAM and assembly hashes are of the exact bytes.",
  "archives": {
-  "Neuronic-A0.6-bare-board-review.zip": "974cb34c864725a7afdfd8d0a101f8f1fbbc37f1f0fa567eee81dc352006f52e",
-  "Neuronic-A0.6-hand-assembly.zip": "a41442f90f7fafb0bc4c7ed1f6b170c286817acf8fe19447e9fd7f98e8dbceba"
+  "Neuronic-A0.6-bare-board-review.zip": "0f7d2c582404435f5c9039b304eb9964781a3beb7eb32f43933fde1cbaa32c63",
+  "Neuronic-A0.6-hand-assembly.zip": "192de39b7ea7511e255c5cc534b277169898b54a4a42d22db0d00f62beee4152"
  },
  "cam_files": {
-  "neuronic_a06-B_Cu.gbr": "7da31a55646fc62235ce3bc246df9ce316e0f84e847539f5d0344e694b8d4667",
-  "neuronic_a06-B_Mask.gbr": "085ea9ef977baecb3ae9ebb55ebf825ba5f2a2905758ecebf0f535fe81b161bb",
-  "neuronic_a06-B_Silkscreen.gbr": "4c264cb47da5e4f403232c09183db28cf097ad24b33c6b7e07db63d006e0b4b3",
-  "neuronic_a06-Edge_Cuts.gbr": "01893a575e99b861f134c4c7a63f620f1cbfca9650a449bcf92fce6c38a76505",
-  "neuronic_a06-F_Cu.gbr": "a400dec3c9c21df2629141e190d1f333d367716a9b2e438d9d64f215a279913c",
-  "neuronic_a06-F_Mask.gbr": "efd51741a8212a5d68d4b98000bd1484795085c6102bd1c901a95df1795a0dad",
-  "neuronic_a06-F_Silkscreen.gbr": "412e11c223ad4583abd1734b57d831c2e652648a432eec47233db6f4e4ee5129",
-  "neuronic_a06-In1_Cu.gbr": "0c172b1480f8f864a0c026aeeb4ea23f2dd999c3dbb2a527709e4287b9ff90c9",
-  "neuronic_a06-In2_Cu.gbr": "d2137130fe617e425ca6cc7494c64a4a7ac211faebeef88b45fa657ee7ccc148",
-  "neuronic_a06-NPTH.drl": "3ba9c57d5d501f164a4b22608933ce8841419731dc31cb3746ff9d8725036822",
-  "neuronic_a06-PTH.drl": "d397bb0737b01d46b143b433e1bfed91022a92e63191db1b4f1ec0808be16bf8",
+  "neuronic_a06-B_Cu.gbr": "99b20b61ed031f3613d842c24af4504fd7de8c9539237518ead95fdfe382837f",
+  "neuronic_a06-B_Mask.gbr": "4a5b2420d50bc1caec6032b09b88089cf9b62d5bcc66af56dc59c26fe415e22e",
+  "neuronic_a06-B_Silkscreen.gbr": "7f9480f2b95ca0053a93aa7d8bec6019768d8dc596d3ad3be6889331a0bd1b80",
+  "neuronic_a06-Edge_Cuts.gbr": "453c4180715d23688705711c57417c45c443123926cada619681d2d5f366a149",
+  "neuronic_a06-F_Cu.gbr": "63a6701a4c53040e9502f894b5cc1c23a86a208a4d7063377147eb86a5c7c2d4",
+  "neuronic_a06-F_Mask.gbr": "e1b0467de83888068d66db89feb8715cadbb2b530629b8d4d8d3729152aa653c",
+  "neuronic_a06-F_Silkscreen.gbr": "7efeebc3e02f4a93997012833bf6254a4f525c00314b058daf015156f6a54083",
+  "neuronic_a06-In1_Cu.gbr": "36341446de0f6b14367b8b733d8ed5bfe72906734afe6b12477b4dc21d05ff00",
+  "neuronic_a06-In2_Cu.gbr": "92947ba80410c4d1e01f36e60f73e7bc521b6d7e838609ea358af5678a248ba5",
+  "neuronic_a06-NPTH.drl": "9b31c494ace862cea05099a55c1046e2a342fa3923e02dc415c1e5378bd06803",
+  "neuronic_a06-PTH.drl": "9bb99deef63029ecd286e201dc2b1fd28f5d81ba685b14953aff41d3b6c6f352",
   "Shop-notes.txt": "908a474d09183bbe338e30e2f586f5456f385db93634543c31615d0a6e3709c8"
  },
  "assembly_files": {
   "Placement-top.csv": "5b78d8e7c4bedb99603fa32a7b81dd3b9ada63fc0b81b6bd4dd1aeef22ac53ed",
   "BOM-grouped.csv": "1875ac8e707e66a28390b8fd052ea4ca35440d1c3d5a57538db3afea4427badc",
   "BOM-by-reference.csv": "eceebf3d464ffeabb0bd5981e51d0ee77da65f1a4c8ff8d0e01419355aeb0471",
-  "Assembly-top.pdf": "ee138ce15c4a0685b52f24d90bb731d22b611258b8c630395959b8b355135a38",
-  "Assembly-top-kicad-fab.pdf": "211c26a4bfd406e9344b2bf8b3de9c419d932d36fb90057d56f7913c573ba76a",
+  "Assembly-top.pdf": "2cd77248825af8da36e5c6f29c91bba22fb112132898f29d8f1dc7e619f92ad0",
+  "Assembly-top-kicad-fab.pdf": "9679fdbf68c21db350f5bae3d158316f3ca5cdde82212705f1585a195373d7e6",
   "Polarity-notes.txt": "a3af0ac2147002159b7f4ea735bd4d22ce881e7b82a4b40659f38ba09430eda1"
  },
  "note": "Engineering review candidate. Not submitted to any fabricator. Gerber dates differ per plot; compare hashes only against this manifest."

@@ -26,7 +26,7 @@ KICAD_PY = 'C:/Program Files/KiCad/10.0/bin/python.exe'
 
 # (title, x0, y0, x1, y1) in board millimetres.
 PAGES = [
-    ('Whole board, top side', 49.0, 50.0, 141.0, 194.0),
+    ('Whole board, top side', 48.0, 50.0, 141.0, 194.0),  # jack bodies reach x = 48.97 mm
     ('Detail A: U1 (CH1-CH6, REF, bias) and its input column', 64.0, 55.0, 114.0, 121.0),
     ('Detail B: U6 (CH7-CH12) and its input column', 64.0, 124.0, 114.0, 190.0),
     ('Detail C: supplies, J11 host buffers, J12 battery', 101.0, 52.0, 141.0, 126.0),
@@ -92,6 +92,7 @@ def plot(src, out):
     png = str(out).endswith('.png')
     meta = {'Title': 'Neuronic A0.6 assembly drawing, top side', 'Creator': 'assembly_drawing_a06.py',
             'Producer': None, 'CreationDate': None, 'ModDate': None}
+    labelled = set()  # references drawn on the board page
     with contextlib.nullcontext() if png else PdfPages(out, metadata=meta) as pdf:
         for page, (title, x0, y0, x1, y1) in enumerate(PAGES, 1):
             w, h = x1 - x0, y1 - y0
@@ -144,11 +145,12 @@ def plot(src, out):
                 if len(ref) > 3:
                     size_mm *= 0.85
                 pt = max(size_mm / 0.3528, 3.0)
-                keep_inside(ax.text((bx0 + bx1) / 2, (by0 + by1) / 2, ref, ha='center', va='center', fontsize=pt,
-                                    color='black', fontweight='bold', zorder=5,
-                                    rotation=90 if (by1 - by0) > 1.6 * (bx1 - bx0) else 0,
-                                    bbox=dict(boxstyle='square,pad=0.05', fc='white', ec='none',
-                                              alpha=1.0 if p['dnp'] else 0.75)))
+                if keep_inside(ax.text((bx0 + bx1) / 2, (by0 + by1) / 2, ref, ha='center', va='center', fontsize=pt,
+                                       color='black', fontweight='bold', zorder=5,
+                                       rotation=90 if (by1 - by0) > 1.6 * (bx1 - bx0) else 0,
+                                       bbox=dict(boxstyle='square,pad=0.05', fc='white', ec='none',
+                                                 alpha=1.0 if p['dnp'] else 0.75))) and page == 1:
+                    labelled.add(ref)
                 if p['dnp']:
                     for x, ha in ((bx1, 'left'), (bx0, 'right')):  # beside the body, whichever side fits
                         if keep_inside(ax.text(x, by0, ' DNP ', color='#d00000', fontsize=max(pt * 0.8, 3.0),
@@ -166,6 +168,11 @@ def plot(src, out):
             else:
                 pdf.savefig(fig)
             plt.close(fig)
+            if page == 1:
+                # Review R2-01: the board page must carry every reference, whole.
+                missing = sorted({p['ref'] for p in d['parts']} - labelled)
+                if missing:
+                    raise SystemExit(f'Board page lacks references {missing}; widen PAGES[0]')
 
 
 if __name__ == '__main__':

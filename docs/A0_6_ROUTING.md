@@ -133,9 +133,20 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   the BUF_ADS_CS2_N track that wraps the pad and by C48.2. In both cases the
   via must also clear the In2 SPI_MISO run. Both are 0805 series resistors on
   logic nets, soldered by hand. Bench step 0.5 fills each via with solder before
-  the part goes on, step 1.1 inspects the fillet, and §4 register read-back
-  exercises both nets. Moving them would mean re-routing BUF_ADS_CS2_N,
-  BUF_SPI_MOSI or SPI_MISO; that is left for a later layout pass.
+  the part goes on. Step 1.1 inspects the fillet, step 1.11 measures through each
+  resistor and its joints, and §4 register read-back exercises both nets.
+  Review R2 confirmed the search result and accepted the exceptions for a
+  hand-built prototype (R2-02). Moving the two vias needs a re-route of
+  BUF_ADS_CS2_N, BUF_SPI_MOSI or SPI_MISO; that is left for a later layout pass.
+  Separately, 13 vias have only part of their ring inside a front-mask opening,
+  with the drill outside it, so the tent still covers the hole. Eleven are GND
+  fanout vias at decoupling capacitors, one is the AVDD via at (97.61, 150.48)
+  beside C135.1, and one is at U5 pin 11. They are accepted; review R2 listed
+  them as a note.
+- **Overlapping stubs** (review R2-03). Two `move_*` stubs lie along existing
+  same-net tracks: 0.50 mm on F.Cu at R44.2 (ADS_RESET_N) and 0.70 mm on B.Cu
+  at the BUF_SPI_SCLK route. The copper is doubled there and connectivity is
+  unchanged. DRC passes. Merge them in a later routing cleanup.
 - **Dead copper removed** (`tidy_dangling`): the C39 (DVDD) and C35 (AVDD) vias
   were seeded A0.5 stubs whose B.Cu continuations were not seeded. A0.6 reaches
   the nearest U1 supply pins over the same paths as A0.5: C35 → U1 pin 59 6.49 mm
