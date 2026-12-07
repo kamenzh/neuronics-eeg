@@ -1,10 +1,10 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
   "milestone": "M3",
-  "commit": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-  "working_tree_clean_at_start": false,
+  "commit": "89e3dc267a1628f94cd4f10b6e89b8827e2a3477",
+  "working_tree_clean_at_start": true,
   "kicad": "10.0.7",
-  "utc": "2026-12-07T18:52Z",
+  "utc": "2026-12-07T19:05Z",
   "counts": {
     "PASS": 14,
     "FAIL": 0,
@@ -43,7 +43,8 @@
         "calculator-stale-output",
         "calculator-avdd-window",
         "calculator-cs-pulldown",
-        "calculator-standoff"
+        "calculator-standoff",
+        "calculator-vbat-margin"
       ]
     },
     {
@@ -68,7 +69,8 @@
       "summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
       "mutations": [
         "erc-no-vbat-flag",
-        "erc-extra-ignored-rule"
+        "erc-extra-ignored-rule",
+        "erc-cli-fails-stale-report"
       ]
     },
     {
@@ -174,7 +176,8 @@
         "placement-hole-symmetric",
         "placement-jacks-swapped",
         "placement-bottom-side",
-        "placement-courtyard-overlap"
+        "placement-courtyard-overlap",
+        "placement-drc-fails-stale-report"
       ]
     },
     {

@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T19:05Z |
+| Heartbeat | 2026-12-07T19:07Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -104,6 +104,7 @@ delegate is recorded here with provider, model and task ID.
 | M0 | this commit | Preservation check PASS: 418 protected blobs equal the baseline at `a18c3e5`, nothing changed outside the A0.7 paths. Mutations detected 5/5: an edit to `hardware-a0.6/design-a06.json`, an untracked `tools/` file, a committed `firmware/README.md` change, a deleted A0.5 board and a `docs/STATUS.md` edit without `--m7`. Each ran in a disposable `git worktree add --detach` copy that was removed afterwards. Calculator output unchanged from the architecture record |
 | M1 | this commit | Every finding has one disposition (architecture §17). The 41 review findings: 34 fixed, 4 accepted (A-08, A-09, S-04, S-14, all minor, each carried to a bench step or M7) and 3 rejected with evidence (A-02, A-05, the B-07 bus case); no major is left accepted. Lead findings: LD-01, LD-02 and LD-04 fixed, LD-03 (minor) carried to V-08. `run_checks_a07.py --milestone M1`: preservation, calculator and pin-table PASS (3/3). The calculator reruns clean and its saved output is fresh; its 7 mutations are all detected (`validation/mutations-a07.json`) |
 | M2 | checks at `837cec8` (clean tree), recorded in the gate commit | `run_checks_a07.py --milestone M2` at `837cec8`, working tree clean at start, KiCad 10.0.7: 10/10 PASS (preservation, calculator, pin-table, erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection worst 0.213 V base / 0.182 V expansion, padmap 132/132), each proven by a detected mutation. `mutations_a07.py` at `08abc0d`: 36/36 detected (5 preservation, 7 calculator, 1 pin-table, 23 M2; `validation/mutations-a07.json`, committed in `837cec8`). Second-agent report saved and every finding dispositioned |
+| M3 | checks at `89e3dc2` (clean tree), recorded in the gate commit | **Passed with V-07 open** (plug grip and adjacent-plug fit need Kamen's calipers; fabrication stays NO-GO until then). `run_checks_a07.py --milestone M3` at `89e3dc2`, working tree clean at start, KiCad 10.0.7: 14/14 PASS, each proven by a detected mutation. Results: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7, plus the ten M0–M2 checks. Mutations 59/59 detected (`validation/mutations-a07.json`). Copilot review of `15b29f0`: MR-01..MR-03 dispositioned (MR-03 fixed in `89e3dc2`). Lead review SR-01..SR-03 accepted with reasons. The gate run rewrote only timestamps in the validation outputs |
 
 ## Primary sources in hand
 
@@ -257,12 +258,9 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
 
 ## Exact next action
 
-M3 gate. The review dispositions and the 59/59 mutation record are committed with this
-heartbeat. Next:
+M4, routing. M3 passed with V-07 open (gate row above). Next:
 
-1. Run `python hardware-a0.7/tools/run_checks_a07.py --milestone M3` on the clean tree at that
-   commit, then commit the gate row "passed with V-07 open" and push.
-2. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 14, 15 and 16, 21, 23 on the copper;
+1. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 14, 15 and 16, 21, 23 on the copper;
    11 and 22 already run in the silk and placement checks), then `handroute_a07.py` (zones and
    seeded copper as named operations) and `route_a07.py` (guarded Freerouting import). Freerouting
    v2.1.0 is in the scratchpad (`fr-jar/`), SHA-256 `2c07d58f…5def`, which matches the A0.5 record.
