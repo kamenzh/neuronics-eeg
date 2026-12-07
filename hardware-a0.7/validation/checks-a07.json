@@ -1,0 +1,59 @@
+{
+  "tool": "hardware-a0.7/tools/run_checks_a07.py",
+  "milestone": "M1",
+  "commit": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+  "working_tree_clean": false,
+  "kicad": "10.0.7",
+  "utc": "2026-12-07T12:16Z",
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "UNPROVEN": 0,
+    "MISSING": 0
+  },
+  "checks": [
+    {
+      "id": "preservation",
+      "description": "A0.5/A0.6 and every protected path unchanged",
+      "from": "M0",
+      "tool": "check_preserved_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutations": [
+        "preservation-a06-edit",
+        "preservation-untracked-tools",
+        "preservation-commit-firmware",
+        "preservation-delete-a05",
+        "preservation-status-before-m7"
+      ]
+    },
+    {
+      "id": "calculator",
+      "description": "stack_calcs_a07.py: every supervisor releases, injection < 0.25 V, STACK_PG low < 0.99 V",
+      "from": "M1",
+      "tool": "check_calcs_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutations": [
+        "calculator-vbat-divider",
+        "calculator-bleed",
+        "calculator-bat54",
+        "calculator-stale-output"
+      ]
+    },
+    {
+      "id": "pin-table",
+      "description": "ADS1299-6 64-pin table equals SBAS499C and A0.6 names",
+      "from": "M1",
+      "tool": "ads_pin_table_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 64/64 equal; A0.7 nets defined for 64/64 pins: PASS",
+      "mutations": [
+        "pin-table-wrong-name"
+      ]
+    }
+  ]
+}

@@ -70,7 +70,46 @@ def _status_file_without_m7(root):
     p.write_text(p.read_text(encoding='utf-8') + '\nmutation\n', encoding='utf-8')
 
 
+def _replace_in(root, rel, old, new):
+    p = root / rel
+    s = p.read_text(encoding='utf-8')
+    if s.count(old) != 1:
+        raise RuntimeError(f'mutation anchor not unique in {rel}: {old!r}')
+    p.write_text(s.replace(old, new), encoding='utf-8', newline='\n')
+
+
+CALC = 'hardware-a0.7/tools/stack_calcs_a07.py'
+
+
+def _calc_vbat_divider(root):
+    # 120 k top resistor: the VBAT trip point falls toward the regulators' need (margin < 0.2 V).
+    _replace_in(root, CALC, 'r_top, r_bot = 130e3, 10e3', 'r_top, r_bot = 120e3, 10e3')
+
+
+def _calc_one_bleed(root):
+    # a 1 k bleed instead of 499 ohm: the power-off injection bound exceeds 0.25 V.
+    _replace_in(root, CALC, 'R_BLEED_HIGH = 509.0', 'R_BLEED_HIGH = 1020.0')
+
+
+def _calc_bat54_vf(root):
+    # a 0.6 V diode: STACK_PG low reaches 1.0 V, above the oscillator's OE VIL.
+    _replace_in(root, CALC, 'BAT54_VF_1MA = 0.32', 'BAT54_VF_1MA = 0.60')
+
+
+def _calc_stale_saved_output(root):
+    p = root / 'hardware-a0.7' / 'validation' / 'stack-calcs-a07.txt'
+    p.write_text(p.read_text(encoding='utf-8').replace('0.213 V', '0.203 V'), encoding='utf-8', newline='\n')
+
+
+def _pins_rename(root):
+    # a wrong pin name in the typed TI table (DOUT on pin 44) must be caught against A0.6.
+    _replace_in(root, 'hardware-a0.7/tools/ads_pin_table_a07.py',
+                "44: ('GPIO2', 'Digital input/output', 6)", "44: ('DOUT', 'Digital input/output', 6)")
+
+
 PRESERVE = ['hardware-a0.7/tools/check_preserved_a07.py']
+CALC_CHECK = ['hardware-a0.7/tools/check_calcs_a07.py']
+PINS = ['hardware-a0.7/tools/ads_pin_table_a07.py']
 MUTATIONS = {
     'preservation-a06-edit': ('preservation', PRESERVE, _edit_a06_file,
                               'append one space to hardware-a0.6/design-a06.json (working tree)'),
@@ -82,6 +121,16 @@ MUTATIONS = {
                                 'delete hardware/kicad/neuronic.kicad_pcb (A0.5 board)'),
     'preservation-status-before-m7': ('preservation', PRESERVE, _status_file_without_m7,
                                       'edit docs/STATUS.md without --m7'),
+    'calculator-vbat-divider': ('calculator', CALC_CHECK, _calc_vbat_divider,
+                                'VBAT divider top 130 k -> 120 k (margin below 0.2 V)'),
+    'calculator-bleed': ('calculator', CALC_CHECK, _calc_one_bleed,
+                         '499 ohm bleeds -> 1 k (injection bound above 0.25 V)'),
+    'calculator-bat54': ('calculator', CALC_CHECK, _calc_bat54_vf,
+                         'BAT54 VF 0.32 -> 0.60 V (STACK_PG low reaches 1.0 V)'),
+    'calculator-stale-output': ('calculator', CALC_CHECK, _calc_stale_saved_output,
+                                'saved calculator output edited (0.213 -> 0.203 V)'),
+    'pin-table-wrong-name': ('pin-table', PINS, _pins_rename,
+                             'typed TI name for pin 44 changed to DOUT'),
 }
 
 

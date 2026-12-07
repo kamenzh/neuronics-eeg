@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T11:58Z |
-| Heartbeat | 2026-12-07T12:15Z |
+| Heartbeat | 2026-12-07T12:17Z |
 | Run state | RUNNING |
 
 ## Baseline and authorization

@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""One runner for every A0.7 check (prompt section 6, "One runner").
+
+Runs every check that applies at the given milestone plus the preservation check, writes
+hardware-a0.7/validation/checks-a07.json (commit, KiCad version, each check's numbers and
+result) and prints a one-line table. A check passes only if its tool exits 0 AND a failing
+mutation is recorded for it in validation/mutations-a07.json; otherwise it is UNPROVEN.
+
+Usage:  python hardware-a0.7/tools/run_checks_a07.py --milestone M2 [--m7]
+Exit status 0 only if every applicable check is PASS.
+
+Check entries name a tool under hardware-a0.7/tools/. Tools that run inside KiCad's bundled
+Python (pcbnew) set kicad=True. Every tool prints one summary line containing PASS or FAIL
+and exits non-zero on FAIL.
+"""
+import argparse
+import datetime
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+A07 = Path(__file__).resolve().parents[1]
+ROOT = A07.parent
+TOOLS = A07 / 'tools'
+KICAD_PY = 'C:/Program Files/KiCad/10.0/bin/python.exe'
+KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+ORDER = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7']
+
+# id: (description, first milestone, tool and arguments, needs KiCad Python)
+# Ids "C<n>" are the numbered checks of prompt section 6; others are run-plan checks.
+CHECKS = {
+    'preservation': ('A0.5/A0.6 and every protected path unchanged', 'M0',
+                     ['check_preserved_a07.py'], False),
+    'calculator': ('stack_calcs_a07.py: every supervisor releases, injection < 0.25 V, STACK_PG low < 0.99 V',
+                   'M1', ['check_calcs_a07.py'], False),
+    'pin-table': ('ADS1299-6 64-pin table equals SBAS499C and A0.6 names', 'M1',
+                  ['ads_pin_table_a07.py'], False),
+}
+
+
+def git(*args):
+    return subprocess.run(['git', '-C', str(ROOT), *args], capture_output=True, text=True,
+                          encoding='utf-8').stdout.strip()
+
+
+def kicad_version():
+    try:
+        return subprocess.run([KICAD_CLI, 'version'], capture_output=True, text=True).stdout.strip()
+    except OSError:
+        return 'not found'
+
+
+def run_tool(args, kicad):
+    tool = TOOLS / args[0]
+    if not tool.exists():
+        return None, [f'tool missing: {args[0]}']
+    py = KICAD_PY if kicad else sys.executable
+    p = subprocess.run([py, str(tool), *args[1:]], cwd=str(ROOT), capture_output=True, text=True,
+                       encoding='utf-8', errors='replace')
+    return p.returncode, (p.stdout + p.stderr).strip().splitlines()
+
+
+def summary_line(lines):
+    for line in reversed(lines):
+        if 'PASS' in line or 'FAIL' in line:
+            return line.strip()
+    return lines[-1].strip() if lines else ''
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--milestone', required=True, choices=ORDER)
+    ap.add_argument('--m7', action='store_true', help='preservation in M7 mode (status files may differ)')
+    a = ap.parse_args()
+    upto = ORDER.index(a.milestone)
+    mutations = {}
+    mpath = A07 / 'validation' / 'mutations-a07.json'
+    if mpath.exists():
+        for name, t in json.loads(mpath.read_text(encoding='utf-8')).get('tests', {}).items():
+            if t.get('result') == 'mutation detected':
+                mutations.setdefault(t['check'], []).append(name)
+    results = []
+    for cid, (desc, first, args, kicad) in CHECKS.items():
+        if ORDER.index(first) > upto:
+            continue
+        args = list(args)
+        if cid == 'preservation' and (a.m7 or a.milestone == 'M7'):
+            args.append('--m7')
+        rc, lines = run_tool(args, kicad)
+        proven = cid in mutations
+        if rc is None:
+            result = 'MISSING'
+        elif rc != 0:
+            result = 'FAIL'
+        else:
+            result = 'PASS' if proven else 'UNPROVEN'
+        results.append({'id': cid, 'description': desc, 'from': first, 'tool': ' '.join(args),
+                        'exit': rc, 'result': result, 'summary': summary_line(lines),
+                        'mutations': mutations.get(cid, [])})
+    record = {
+        'tool': 'hardware-a0.7/tools/run_checks_a07.py',
+        'milestone': a.milestone,
+        'commit': git('rev-parse', 'HEAD'),
+        'working_tree_clean': not git('status', '--porcelain'),
+        'kicad': kicad_version(),
+        'utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+        'counts': {k: sum(r['result'] == k for r in results) for k in ('PASS', 'FAIL', 'UNPROVEN', 'MISSING')},
+        'checks': results,
+    }
+    out = A07 / 'validation' / 'checks-a07.json'
+    out.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8', newline='\n')
+    print(' | '.join(f'{r["id"]} {r["result"]}' for r in results))
+    print(f'{a.milestone} at {record["commit"][:7]} (KiCad {record["kicad"]}): '
+          f'{record["counts"]["PASS"]}/{len(results)} PASS, {record["counts"]["FAIL"]} FAIL, '
+          f'{record["counts"]["UNPROVEN"]} UNPROVEN, {record["counts"]["MISSING"]} MISSING')
+    for r in results:
+        if r['result'] != 'PASS':
+            print(f'  {r["id"]}: {r["result"]}: {r["summary"]}')
+    return 0 if all(r['result'] == 'PASS' for r in results) else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

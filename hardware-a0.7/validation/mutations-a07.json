@@ -70,6 +70,76 @@
       "mutated_first_problem": "   working tree differs: docs/STATUS.md",
       "result": "mutation detected",
       "utc": "2026-12-07T11:58Z"
+    },
+    "calculator-vbat-divider": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "VBAT divider top 130 k -> 120 k (margin below 0.2 V)",
+      "head": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin -0.09 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   VBAT margin -0.09 V (need > 0.2) or pack does not release",
+      "result": "mutation detected",
+      "utc": "2026-12-07T12:16Z"
+    },
+    "calculator-bleed": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "499 ohm bleeds -> 1 k (injection bound above 0.25 V)",
+      "head": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.417 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   injection cases 6/6, worst 0.417 V (need < 0.25)",
+      "result": "mutation detected",
+      "utc": "2026-12-07T12:16Z"
+    },
+    "calculator-bat54": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "BAT54 VF 0.32 -> 0.60 V (STACK_PG low reaches 1.0 V)",
+      "head": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 1.0 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   STACK_PG low 1.0 V (need < 0.99)",
+      "result": "mutation detected",
+      "utc": "2026-12-07T12:16Z"
+    },
+    "calculator-stale-output": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "saved calculator output edited (0.213 -> 0.203 V)",
+      "head": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   validation/stack-calcs-a07.txt is stale: rerun and save the calculator output",
+      "result": "mutation detected",
+      "utc": "2026-12-07T12:16Z"
+    },
+    "pin-table-wrong-name": {
+      "check": "pin-table",
+      "command": "hardware-a0.7/tools/ads_pin_table_a07.py",
+      "mutation": "typed TI name for pin 44 changed to DOUT",
+      "head": "f009860973078c74c0797d746cbc6f8a4ab79d9d",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 64/64 equal; A0.7 nets defined for 64/64 pins: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 63/64 equal; A0.7 nets defined for 64/64 pins: FAIL",
+      "mutated_first_problem": "  pin 44: TI DOUT vs A0.6 GPIO2",
+      "result": "mutation detected",
+      "utc": "2026-12-07T12:16Z"
     }
   }
 }
