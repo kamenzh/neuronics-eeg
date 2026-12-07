@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T11:58Z |
-| Heartbeat | 2026-12-07T12:13Z |
+| Heartbeat | 2026-12-07T12:15Z |
 | Run state | RUNNING |
 
 ## Baseline and authorization
@@ -59,14 +59,17 @@ delegate is recorded here with provider, model and task ID.
 
 | Task | Milestone | Provider / model | Task ID | State |
 | --- | --- | --- | --- | --- |
-| — | — | — | — | none yet |
+| M1 review (a) stack bus, read-only, of `7317af0` | M1 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A50164496-30ca-41e9-9247-3303e2f31a35` | running |
+| M1 review (b) analog, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3Aaf001a11-a92d-4de9-95b0-62de28c55c20` | running |
+| M1 review (c) mechanics and manufacturing, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A095088aa-bd48-4c9a-9405-219eff0e8dba` | running |
+| M1 review (b2) analog second opinion (other model family), read-only, of `7317af0` | M1 | Claude `claudeAgent` / `claude-sonnet-5-5` | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A1336a77a-70ca-4f6c-aa5c-a3594794bdd5` | running |
 
 ## Milestones
 
 | # | Milestone | State |
 | --- | --- | --- |
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
-| 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | next |
+| 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | in progress: closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` running |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | pending |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
@@ -133,7 +136,8 @@ None yet (M2).
 
 ## Exact next action
 
-M1 step 1: download the primary sources listed in prompt §4 into the session scratchpad,
-each into its own new directory, and record their SHA-256 here. Start with the Samtec ESQ
-catalog page, the ESQ-1XX print and ESQ-SDT (V-01), then TPS3808, OPA376, BAT54 and the
-others.
+M1 step 4: when the four review delegates above return, save each report verbatim under
+`docs/reviews/a0.7-architecture-7317af0/` and disposition every finding (plus LD-01..LD-03) in a
+new architecture §17. If this session ended before they returned, read each child thread's result
+with `task_status` on the task IDs above; if a result is missing or incomplete, start a new
+`delegate_task` with the same brief and the gap stated.
