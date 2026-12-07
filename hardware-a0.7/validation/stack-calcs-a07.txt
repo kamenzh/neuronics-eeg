@@ -1,0 +1,110 @@
+
+1a. Buffered REF (chosen): base REF chain identical to a channel, then a buffer [calc]
+--------------------------------------------------------------------------------------
+channel: 200 k into 493.4 pF, tau 98.68 us
+module REF node: R_MOD 10 k into C_MOD 470 pF + 6 pins + 5 pF stray, tau 5.95 us (same on every module, any N)
+base REF node must be 463.7 pF so the two delays add up to the channel: C9 + C15 = 445.7 pF after 13 pF buffer input and 5 pF stray (start C9 430 pF C0G 1 % + C15 trim)
+The REF electrode now drives exactly one channel-like load: the stack term is zero for any N
+  residual, module pin spread, 6 x 5 pF coherent: 9.4e-05 (-81 dB)
+  residual, C_MOD 1 % tolerance: 1.5e-05 (-97 dB)
+  residual, C9 1 % tolerance: 2.7e-04 (-71 dB)
+  residual, channel pin spread, 5 pF on one INxP: 3.1e-04 (-70 dB)
+  OPA376 open-loop gain >= 120 dB: buffer gain error <= 1e-6 (-120 dB) [DS SBOS406G 6.7]
+
+1b. Unbuffered alternatives, for comparison [calc]
+--------------------------------------------------
+channel node 493.4 pF through 200 kohm; w*R*C = 0.0310
+Per-module passive REF networks fed by a raw REF bus (first proposal): extra term (N-1) * Ze_ref * w * C, common to all channels
+  Ze_ref    5 kohm  N=1: none   N=2: 7.75e-04 (-62 dB)   N=3: 1.55e-03 (-56 dB)
+  Ze_ref   10 kohm  N=1: none   N=2: 1.55e-03 (-56 dB)   N=3: 3.10e-03 (-50 dB)
+  Ze_ref   20 kohm  N=1: none   N=2: 3.10e-03 (-50 dB)   N=3: 6.20e-03 (-44 dB)
+Per-module pin-capacitance spread, untrimmed: 5 x 5 pF on the REF node -> 1.57e-03 (-56 dB), common to that module's 6 channels
+Electrode mismatch term, present in every topology: |Ze_ch - Ze_ref| * w * C
+  mismatch 2 kohm -> 3.10e-04 (-70 dB)
+  mismatch 5 kohm -> 7.75e-04 (-62 dB)
+  mismatch 10 kohm -> 1.55e-03 (-56 dB)
+Shared filtered REF across modules (A0.6 style), capacitor needed on the base for a match:
+  N=1: REF pins 120 pF, stray ~10 pF -> C9 = 363 pF; pin-spread uncertainty 30 pF
+  N=2: REF pins 240 pF, stray ~18 pF -> C9 = 235 pF; pin-spread uncertainty 60 pF
+  N=3: REF pins 360 pF, stray ~26 pF -> C9 = 107 pF; pin-spread uncertainty 90 pF
+  N=4: REF pins 480 pF, stray ~34 pF -> C9 = -21 pF  (impossible); pin-spread uncertainty 120 pF
+Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 1 % + C15 trim position)
+
+2. Power-off injection bound per module, 2 x 499 ohm bleeds [calc, A0.6 D3 method]
+----------------------------------------------------------------------------------
+  Expansions have 6 contact paths (REF arrives buffered through 10 k); the base has 6 + REF + BIAS
+  Base powered, expansion AVDD dead: REF_BUF at mid-supply into its 6 INxN pins through 10 k -> 0.25 mA (ADS1299 limit 10 mA), its AVDD rises to 0.064 V
+  expansion 6 paths: G = 30.6 uS, both bleeds: AVDD = 0.079 V (pass)
+  expansion 6 paths: G = 30.6 uS, one bleed open: AVDD = 0.156 V (pass)
+  expansion double fault (one 100 k shorted + one bleed open): AVDD = 0.182 V (pass)
+  base      7 paths + BIAS: G = 36.7 uS, both bleeds: AVDD = 0.094 V (pass)
+  base      7 paths + BIAS: G = 36.7 uS, one bleed open: AVDD = 0.187 V (pass)
+  base      double fault (one 100 k shorted + one bleed open): AVDD = 0.213 V (pass)
+
+3. Battery current and fuse margin [calc]
+-----------------------------------------
+  N=1 typ  : AVDD  28.0 mA + DVDD 11.3 mA =  39.3 mA   MF-MSMF014 33 % of 40 C hold  MF-MSMF020 23 % of 40 C hold
+  N=1 worst: AVDD  28.5 mA + DVDD 17.3 mA =  45.8 mA   MF-MSMF014 38 % of 40 C hold  MF-MSMF020 27 % of 40 C hold
+  N=2 typ  : AVDD  54.0 mA + DVDD 12.6 mA =  66.6 mA   MF-MSMF014 56 % of 40 C hold  MF-MSMF020 39 % of 40 C hold
+  N=2 worst: AVDD  55.1 mA + DVDD 18.6 mA =  73.7 mA   MF-MSMF014 61 % of 40 C hold  MF-MSMF020 43 % of 40 C hold
+  N=3 typ  : AVDD  80.0 mA + DVDD 13.9 mA =  93.9 mA   MF-MSMF014 78 % of 40 C hold  MF-MSMF020 55 % of 40 C hold
+  N=3 worst: AVDD  81.6 mA + DVDD 19.9 mA = 101.5 mA   MF-MSMF014 85 % of 40 C hold  MF-MSMF020 60 % of 40 C hold
+
+4. SPI read time per conversion, cascaded mode [calc]
+-----------------------------------------------------
+  1 MHz: N=1  173 us ( 4.3 % of 250 SPS, 17.3 % of 1000 SPS); N=2  346 us ( 8.6 % of 250 SPS, 34.6 % of 1000 SPS); N=3  519 us (13.0 % of 250 SPS, 51.9 % of 1000 SPS)
+  2 MHz: N=1   89 us ( 2.2 % of 250 SPS,  8.9 % of 1000 SPS); N=2  178 us ( 4.5 % of 250 SPS, 17.8 % of 1000 SPS); N=3  267 us ( 6.7 % of 250 SPS, 26.7 % of 1000 SPS)
+  4 MHz: N=1   47 us ( 1.2 % of 250 SPS,  4.7 % of 1000 SPS); N=2   94 us ( 2.3 % of 250 SPS,  9.4 % of 1000 SPS); N=3  141 us ( 3.5 % of 250 SPS, 14.1 % of 1000 SPS)
+  MISO bus: 1 kohm DOUT resistor x ~35 pF [assume] -> tau 35 ns, 70 % in 42 ns (half period 250 ns at 2 MHz)
+
+5. Logic defaults on the shared bus [calc]
+------------------------------------------
+  PWDN low, 10 k pull-down, 3 ADC inputs at 10 uA + buffer input 5 uA: 0.35 V (ADS1299 VIL 0.66 V at DVDD 3.3 V)
+  CS low with base 10 k pull-down against the module 100 k pull-up: 0.30 V
+  ADS_CLK: 120 ohm source resistor x ~25 pF bus [assume] -> tau 3.0 ns (period 488 ns)
+
+6. Mechanics with Samtec ESQ stacking sockets [calc]
+----------------------------------------------------
+  ESQ-13: tail 7.36 mm, body 11.05 mm. Upper board rests on the socket: gap 11.05 mm, insertion 5.76 mm (allowed 3.68-6.35)
+  ESQ-14: tail 12.19 mm, body 11.05 mm. Needs standoffs: gap 15.29-17.96 mm for the allowed insertion (PC/104 uses 15.24 mm)
+  Jack clearance at ESQ-13: 11.05 - 6.4 (jack body) - 2.4 (unclipped jack pins of the board above) = 2.25 mm
+  Vertical plug pitch 12.65 mm against an assumed 9.6 mm plug grip: 3.05 mm between plugs
+  N=1: board stack 1.6 mm from bottom board underside to base top surface
+  N=2: board stack 14.2 mm from bottom board underside to base top surface
+  N=3: board stack 26.9 mm from bottom board underside to base top surface
+
+7. Bias loop gain with base-only sensing [calc]
+-----------------------------------------------
+   6 sensed inputs -> DC loop gain  27.3
+  12 sensed inputs -> DC loop gain  54.5
+  24 sensed inputs -> DC loop gain 109.1
+  36 sensed inputs -> DC loop gain 163.6
+
+8. Marker input J17 (two-wire, base only) fault bounds [calc]
+-------------------------------------------------------------
+  +10.2 V on J17.1, board off: R75 + D16 path into DVDD -> 0.212 V (pull-up path blocked by its series BAT54)
+  -10.2 V on J17.1, board off: pull-up path (BAT54 forward + 47 k) -> -0.212 V (TPS7A24 limit -0.3 V)
+  Lit sensor must pull MARK_IN below 0.78 V: sink >= (3.3 - 0.3 - 0.78) / 47 k = 47 uA; dark leakage must keep it above 2.31 V: <= 15 uA (active-low marker)
+
+9. Power-good supervisors, TI TPS3808 (SBVS050N, Aug 2026, Table 4-1 and 6.5) [calc]
+------------------------------------------------------------------------------------
+  TPS3808G50 on AVDD (every module): falling 4.580-4.720 V, rising <= 4.838 V; regulator minimum 4.900 V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> always releases
+  TPS3808G33 on DVDD (base, gates Y1): falling 3.032-3.108 V, rising <= 3.186 V; regulator minimum 3.234 V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> always releases; trips above 2.97 V (SiT8008 -33 minimum): yes
+  The AVDD supervisor alone cannot guarantee 4.75 V: its trip point is 4.58-4.72 V
+  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips 5.55-5.79 V, releases <= 5.97 V; AVDD regulators need VBAT >= 5.23 V -> margin 0.31 V; a 7.2 V pack gives about 6.15 V on VBAT at 100 mA (releases)
+  SENSE leakage 25 nA x 9.3 k = 0.23 mV (0.06 % of 0.405 V)
+  Ride-through after the clock stops: 20 uF of module AVDD at 28 mA falls 4.90 -> 4.75 V in 107 us [assume capacitance]; supervisor SENSE-to-RESET 20 us max [SBVS050N 6.6]
+  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA [verify] = <= 0.72 V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V)
+
+10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]
+----------------------------------------------------------------------------------------------
+  N=1: C9 + C15 = 358 pF (assumed REF stray 10 pF; recompute from the routed copper)
+  N=2: C9 + C15 = 225 pF (assumed REF stray 18 pF; recompute from the routed copper)
+  N=3: C9 + C15 = 92 pF (assumed REF stray 26 pF; recompute from the routed copper)
+
+11. Noise in the REF path, 0.5-40 Hz [calc]
+-------------------------------------------
+  200 k thermal 57.6 nV/rtHz -> 0.362 uV rms; R_MOD 12.9 nV/rtHz -> 0.081 uV rms
+  OPA376: 1/f about 0.118 uV rms (from 0.8 uVpp / 6.6), white 0.047, current noise x 200 k 2.51 nV rms
+  REF path: 0.362 uV rms unbuffered -> 0.392 uV rms buffered (+8 %)
+  One channel, resistor + buffer noise: 0.512 -> 0.533 uV rms (+4.3 %), before the ADC's own noise; the REF part is common to the channels of a module

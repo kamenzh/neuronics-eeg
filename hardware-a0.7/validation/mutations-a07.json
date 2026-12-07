@@ -1,0 +1,75 @@
+{
+  "tool": "hardware-a0.7/tools/mutations_a07.py",
+  "tests": {
+    "preservation-a06-edit": {
+      "check": "preservation",
+      "command": "hardware-a0.7/tools/check_preserved_a07.py",
+      "mutation": "append one space to hardware-a0.6/design-a06.json (working tree)",
+      "head": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
+      "mutated_first_problem": "   working tree differs: hardware-a0.6/design-a06.json",
+      "result": "mutation detected",
+      "utc": "2026-12-07T11:58Z"
+    },
+    "preservation-untracked-tools": {
+      "check": "preservation",
+      "command": "hardware-a0.7/tools/check_preserved_a07.py",
+      "mutation": "add untracked tools/mutation_probe.txt",
+      "head": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (1 differences)",
+      "mutated_first_problem": "   changed outside the A0.7 paths: tools/mutation_probe.txt",
+      "result": "mutation detected",
+      "utc": "2026-12-07T11:58Z"
+    },
+    "preservation-commit-firmware": {
+      "check": "preservation",
+      "command": "hardware-a0.7/tools/check_preserved_a07.py",
+      "mutation": "commit a change to firmware/README.md",
+      "head": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (3 differences)",
+      "mutated_first_problem": "   HEAD differs: firmware/README.md baseline ('100644', '0e8ab9b70292cb92cdf8287a81ae747bc7b49951') head ('100644', 'a4f0acd585ed74d3d1154e127a30f7acb2f54e91')",
+      "result": "mutation detected",
+      "utc": "2026-12-07T11:58Z"
+    },
+    "preservation-delete-a05": {
+      "check": "preservation",
+      "command": "hardware-a0.7/tools/check_preserved_a07.py",
+      "mutation": "delete hardware/kicad/neuronic.kicad_pcb (A0.5 board)",
+      "head": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
+      "mutated_first_problem": "   working tree differs: hardware/kicad/neuronic.kicad_pcb (missing)",
+      "result": "mutation detected",
+      "utc": "2026-12-07T11:58Z"
+    },
+    "preservation-status-before-m7": {
+      "check": "preservation",
+      "command": "hardware-a0.7/tools/check_preserved_a07.py",
+      "mutation": "edit docs/STATUS.md without --m7",
+      "head": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
+      "mutated_first_problem": "   working tree differs: docs/STATUS.md",
+      "result": "mutation detected",
+      "utc": "2026-12-07T11:58Z"
+    }
+  }
+}
