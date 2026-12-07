@@ -23,6 +23,8 @@ R_ISO = 100.0                       # ohm, R96 from U11 OUT to the REF_BUF bus (
 C_BUS = (30e-12, 50e-12)            # F, REF_BUF copper through a 3-module stack [assume; recompute after routing]
 IB_ADS = 300e-12                    # A, ADS1299 input bias current, typical at 25 C [DS SBAS499C p.9]
 IB_BUF_MAX_25C = 10e-12             # A, OPA376 input bias current, max at 25 C [DS SBOS406G p.8]
+CMRR_BUF_DB = (76.0, 90.0)          # dB, OPA376 CMRR min / typ for VCM < (V+) - 1.3 V [DS SBOS406G p.8]
+Z_IN_ADS = 1e9                      # ohm, ADS1299 DC input impedance, typical only, per pin [DS SBAS499C p.9]
 EN_BUF = 7.5e-9                     # V/rtHz, OPA376 at 1 kHz [DS SBOS406G 6.7]
 EN_BUF_PP_01_10 = 0.8e-6            # Vpp, OPA376 0.1-10 Hz [DS SBOS406G 6.7]
 IN_BUF = 2e-15                      # A/rtHz, OPA376 [DS SBOS406G 6.7]
@@ -46,6 +48,13 @@ PTC_HOLD = {                        # A at 23 / 40 / 50 C [Bourns MF-MSMF datash
 PTC_R1MAX = 5.0                     # ohm, MF-MSMF020/33X one hour after trip [Bourns MF-MSMF p.1]
 SS14_VF = 0.45                      # V at 0.1 A, assumed (A0.6 D2)
 BAT54_VF_1MA = 0.32                 # V max at 1 mA, 25 C [DS Nexperia BAT54 series rev 5, Table 7]
+R86_PULLUP = 47e3                   # ohm, module CS pull-up to DVDD (M1 change C-05; was 100 k)
+R_CS_PULLDOWN = 2.7e3               # ohm, base CS1-CS3 bus pull-downs (M1 change C-05; was 10 k)
+I_DIG_LEAK = 10e-6                  # A, ADS1299 digital input current, max [DS SBAS499C p.10]
+DVDD_MIN, DVDD_MAX = 3.3 * (1 - 0.0125 - 0.0025 - 0.005), 3.3 * 1.02   # TPS7A2433 worst case [DS TPS7A24]
+STANDOFF = 12.0                     # mm, M3 hex standoff between boards: the spacing datum (M1 change C-04)
+FOOT = 10.0                         # mm, M3 hex standoffs used as feet under the bottom board (C-04)
+NUT_SPACER = 2.4                    # mm, M3 nut used as the jig spacer (section 3.5 of the record)
 BITS_PER_DEVICE = 24 + 6 * 24       # 168 bits, ADS1299-6 RDATAC frame (A0.6 A3, bench-confirmed later)
 PER_DEVICE_OVERHEAD_S = 5e-6        # CS setup/hold the A0.5 driver inserts (3 us + 2 us)
 ESQ = {                             # Samtec ESQ lead styles, catalog F-226 rev 16JUN26: (tail A, body B) mm
@@ -105,6 +114,22 @@ for n in (1, 2, 3):
 d13 = r96_terms[3][1] - r96_terms[1][0]
 print(f'  R96 term change from N=1 to N=3: <= {d13 * 1e6:.3f} us ({db(w * d13):.0f} dB) if C15 is nulled at N=1 '
       '-> the REF match is nominal, not exact, and stays below -85 dB without a re-trim')
+tau_base = tau_ch - tau_mod
+k2 = w * w * tau_base * tau_mod
+print(f'  Second-order term of the two cascaded poles: w^2 x {tau_base * 1e6:.2f} us x {tau_mod * 1e6:.2f} us = '
+      f'{k2:.1e} ({db(k2):.0f} dB), in phase, not trimmable by C15 (review S-03)')
+k_cmrr = [10 ** (-d / 20) for d in CMRR_BUF_DB]
+print(f'  OPA376 CMRR {CMRR_BUF_DB[0]:.0f} dB min, {CMRR_BUF_DB[1]:.0f} dB typ: {k_cmrr[0]:.1e} to {k_cmrr[1]:.1e} '
+      f'({-CMRR_BUF_DB[0]:.0f} to {-CMRR_BUF_DB[1]:.0f} dB), in phase; the AOL term above is only the gain error')
+k_zp = RS / Z_IN_ADS
+k_zn = R_MOD / (Z_IN_ADS / PINS_PER_MODULE)
+k_z6 = RS / (Z_IN_ADS / (2 * PINS_PER_MODULE))
+print(f'  ADC input impedance {Z_IN_ADS / 1e9:.0f} G typical: P path {k_zp:.1e}, N path {k_zn:.1e}, net '
+      f'{k_zp - k_zn:.1e} ({db(k_zp - k_zn):.0f} dB), in phase (A0.6, 12 pins on 200 k: {k_z6:.1e}, '
+      f'{db(k_z6 - k_zp):.0f} dB)')
+k_inph = k2 + k_cmrr[0] + (k_zp - k_zn)
+print(f'  Untrimmable in-phase terms added at their worst: {k_inph:.1e} ({db(k_inph):.0f} dB), better than the '
+      '60 dB goal and than A0.5/A0.6')
 
 section('1b. Unbuffered alternatives, for comparison [calc]')
 print(f'channel node {c_node * 1e12:.1f} pF through {RS / 1e3:.0f} kohm; w*R*C = {w * RS * c_node:.4f}')
@@ -166,7 +191,7 @@ for n in (1, 2, 3):
     for label, i in (('typ', 0), ('worst', 1)):
         avdd = n * (ADC_AVDD_MA[i] + 2 * BLEED_MA + PG_MA) + 1.0 + 0.95  # base: bias amp < 1 mA,
         # OPA376 REF buffer 0.95 mA max [DS SBOS406G 6.7]
-        dvdd = DVDD_BASE_MA[i] + n * DVDD_PER_MODULE_MA
+        dvdd = DVDD_BASE_MA[i] + 3 * 3.3 / R_CS_PULLDOWN * 1e3 + n * DVDD_PER_MODULE_MA  # + 3 CS lines held high
         tot = avdd + dvdd
         marg = '  '.join(f'{p} {tot / 1e3 / h[1] * 100:.0f} % of 40 C hold' for p, h in PTC_HOLD.items())
         print(f'  N={n} {label:5s}: AVDD {avdd:5.1f} mA + DVDD {dvdd:4.1f} mA = {tot:5.1f} mA   {marg}')
@@ -187,8 +212,19 @@ section('5. Logic defaults on the shared bus [calc]')
 v_pwdn = 10e3 * (3 * 10e-6 + 5e-6)
 print(f'  PWDN low, 10 k pull-down, 3 ADC inputs at 10 uA + buffer input 5 uA: {v_pwdn:.2f} V '
       f'(ADS1299 VIL 0.66 V at DVDD 3.3 V)')
-v_cs = 3.3 * 10e3 / (10e3 + 100e3)
-print(f'  CS low with base 10 k pull-down against the module 100 k pull-up: {v_cs:.2f} V')
+def cs_low(n_up, dvdd):
+    r_up = R86_PULLUP * 0.99 / n_up                 # n_up module pull-ups on one CS line, -1 %
+    r_dn = R_CS_PULLDOWN * 1.01                     # +1 %
+    return dvdd * r_dn / (r_dn + r_up) + n_up * I_DIG_LEAK * (r_dn * r_up / (r_dn + r_up))
+for n_up, label in ((1, 'one module (correct assembly)'), (3, 'three modules on one CS (misassembly)')):
+    v = max(cs_low(n_up, DVDD_MIN), cs_low(n_up, DVDD_MAX))
+    vil = 0.2 * DVDD_MIN
+    print(f'  CS power-up low, {R_CS_PULLDOWN / 1e3:.1f} k pull-down vs {label}: <= {v:.2f} V with '
+          f'{n_up} x 10 uA leakage; VIL {vil:.2f} V: {"pass" if v < vil else "FAIL"}')
+v_unconf = DVDD_MIN - I_DIG_LEAK * R86_PULLUP * 1.01
+print(f'  Unconfigured module (no CS link): CS held at >= {v_unconf:.2f} V by {R86_PULLUP / 1e3:.0f} k against '
+      f'10 uA leakage; VIH {0.8 * DVDD_MIN:.2f} V: {"pass" if v_unconf > 0.8 * DVDD_MIN else "FAIL"}')
+print(f'  Cost: {3 * 3.3 / R_CS_PULLDOWN * 1e3:.1f} mA from the base DVDD while the host holds CS1-CS3 high')
 c_clk = 25e-12
 print(f'  ADS_CLK: 120 ohm source resistor x ~{c_clk * 1e12:.0f} pF bus [assume] -> tau {120 * c_clk * 1e9:.1f} ns '
       f'(period 488 ns)')
@@ -206,15 +242,27 @@ for style, (a, b) in ESQ.items():
         hi = below + b - ESQ_INSERTION[0]
         print(f'  ESQ{style}: tail {a} mm, body {b} mm. Needs standoffs: gap {lo:.2f}-{hi:.2f} mm '
               f'for the allowed insertion (PC/104 uses 15.24 mm)')
-gap = ESQ['-13'][1]
+gap = STANDOFF
+a13, b13 = ESQ['-13']
+ins = a13 - PCB_T - (gap - b13)
+print(f'  Chosen datum: M3 x {STANDOFF:.0f} mm standoffs set the gap ({gap:.2f} mm). The upper board clears the '
+      f'socket body below by {gap - b13:.2f} mm for its bottom-side fillets; insertion {ins:.2f} mm '
+      f'(allowed {ESQ_INSERTION[0]}-{ESQ_INSERTION[1]}): {"pass" if ESQ_INSERTION[0] < ins < ESQ_INSERTION[1] else "FAIL"}')
+ins_min = ins - 0.16 - 0.1 - 0.13
+print(f'  Insertion with board -0.16 mm, standoff +0.1 mm and tail -0.13 mm [assume tolerances]: '
+      f'{ins_min:.2f} mm (min {ESQ_INSERTION[0]})')
 clear = gap - JACK_H - (JACK_PIN_BELOW_BODY - PCB_T)
-print(f'  Jack clearance at ESQ-13: {gap} - {JACK_H} (jack body) - {JACK_PIN_BELOW_BODY - PCB_T:.1f} '
+print(f'  Jack clearance: {gap} - {JACK_H} (jack body) - {JACK_PIN_BELOW_BODY - PCB_T:.1f} '
       f'(unclipped jack pins of the board above) = {clear:.2f} mm')
+print(f'  Feet: M3 x {FOOT:.0f} mm standoffs under the bottom board leave {FOOT - (a13 - PCB_T):.2f} mm below '
+      f'the {a13 - PCB_T:.2f} mm tails')
+print(f'  Jig: a spare bare board on M3 nuts ({NUT_SPACER} mm) takes {NUT_SPACER + PCB_T:.1f} mm of the '
+      f'{a13 - PCB_T:.2f} mm tails; {a13 - PCB_T - NUT_SPACER - PCB_T:.2f} mm protrude below it')
 pitch = gap + PCB_T
 print(f'  Vertical plug pitch {pitch:.2f} mm against an assumed {PLUG_GRIP_MAX} mm plug grip: '
       f'{pitch - PLUG_GRIP_MAX:.2f} mm between plugs')
 for n in (1, 2, 3):
-    print(f'  N={n}: board stack {(n - 1) * pitch + PCB_T:.1f} mm from bottom board underside to base top surface')
+    print(f'  N={n}: board stack {(n - 1) * pitch + PCB_T:.2f} mm from bottom board underside to base top surface')
 
 section('7. Bias loop gain with base-only sensing [calc]')
 for n_inputs in (6, 12, 24, 36):
@@ -234,9 +282,8 @@ print(f'  Lit sensor must pull MARK_IN below {v_low:.2f} V: sink >= (3.3 - 0.3 -
       f'{(3.3 - 0.3 - v_low) / rpu * 1e6:.0f} uA; dark leakage must keep it above {v_high:.2f} V: '
       f'<= {(3.3 - 0.3 - v_high) / rpu * 1e6:.0f} uA (active-low marker)')
 
-section('9. Power-good supervisors, TI TPS3808 (SBVS050N, Aug 2026, Table 4-1 and 6.5) [calc]')
+section('9. Power-good supervisors: TI TPS3808 (SBVS050N Table 4-1, 6.5) and TPS3702 (SBVS251A 5.5, Table 10-2) [calc]')
 SUP = {  # name: (VIT nominal, accuracy -40..85 C, hysteresis max, rail minimum, required falling minimum)
-    'TPS3808G50 on AVDD (every module)': (4.65, 0.015, 0.025, 5.0 * (1 - 0.0125 - 0.0025 - 0.005), None),
     'TPS3808G33 on DVDD (base, gates Y1)': (3.07, 0.0125, 0.025, 3.3 * (1 - 0.0125 - 0.0025 - 0.005), 2.97),
 }
 for name, (vit, acc, hyst, rail_min, fall_req) in SUP.items():
@@ -249,26 +296,45 @@ for name, (vit, acc, hyst, rail_min, fall_req) in SUP.items():
     if fall_req:
         line += f'; trips above {fall_req} V (SiT8008 -33 minimum): {"yes" if fall_lo > fall_req else "NO"}'
     print(line)
-print('  The AVDD supervisor alone cannot guarantee 4.75 V: its trip point is 4.58-4.72 V')
+# AVDD window monitor on every module (M1 change C-03): TPS3702CX50, SET high: UV 4.80 V, OV 5.20 V nominal
+# [DS SBVS251A Table 10-2], accuracy +-0.9 %, hysteresis 0.3-0.8 % of the nominal trip point (-40..125 C, 5.5)
+UV_NOM, OV_NOM, W_ACC, W_HYS = 4.80, 5.20, 0.009, (0.003, 0.008)
+avdd_min = 5.0 * (1 - 0.0125 - 0.0025 - 0.005)
+avdd_max = 5.0 * (1 + 0.0125 + 0.0025 + 0.005)
+uv_lo, uv_hi = UV_NOM * (1 - W_ACC), UV_NOM * (1 + W_ACC)
+uv_rise_lo, uv_rise_hi = uv_lo + W_HYS[0] * UV_NOM, uv_hi + W_HYS[1] * UV_NOM
+ov_lo, ov_hi = OV_NOM * (1 - W_ACC), OV_NOM * (1 + W_ACC)
+ov_fall_lo = ov_lo - W_HYS[1] * OV_NOM
+print(f'  TPS3702CX50 on AVDD (every module): UV falling {uv_lo:.3f}-{uv_hi:.3f} V, rising {uv_rise_lo:.3f}-'
+      f'{uv_rise_hi:.3f} V; regulator minimum {avdd_min:.3f} V -> '
+      f'{"always releases" if uv_rise_hi < avdd_min else "MAY NEVER RELEASE"}; '
+      f'trips above 4.75 V (ADS1299 AVDD minimum): {"yes" if uv_lo > 4.75 else "NO"}')
+print(f'  TPS3702CX50 OV: rising {ov_lo:.3f}-{ov_hi:.3f} V, falling >= {ov_fall_lo:.3f} V; regulator maximum '
+      f'{avdd_max:.3f} V -> OV never trips on a healthy regulator: {"yes" if ov_fall_lo > avdd_max else "NO"}; '
+      f'trips at or below 5.25 V (ADS1299 recommended maximum): {"yes" if ov_hi <= 5.25 else "NO"}')
+fall_rate = 28e-3 / 20e-6                       # V/s, module AVDD 20 uF at 28 mA [assume capacitance]
+print(f'  Fast fault: AVDD falls {fall_rate:.0f} V/s; in the 19 us nominal TPS3702 delay [DS 5.6] that is '
+      f'{fall_rate * 19e-6 * 1e3:.0f} mV, so the host discards the frame before every DRDY timeout')
 # VBAT supervisor: TPS3808G01, SENSE 0.405 V +-2 % (-40..125 C), hysteresis <= 3 % [SBVS050N 6.5]
-r_top, r_bot = 130e3, 10e3
+r_top, r_bot = 121e3, 10e3                      # retuned in M1 (change C-08); was 130 k / 10 k
 vit = 0.405 * (r_top + r_bot) / r_bot
 div_tol = 0.002                         # two 0.1 % resistors
 fall_lo, fall_hi = vit * (1 - 0.02 - div_tol), vit * (1 + 0.02 + div_tol)
 rise_hi = fall_hi * 1.03
 avdd_set_max = 5.0 * (1 + 0.0125 + 0.0025)      # worst-high set point plus line, before load
-need = avdd_set_max + 0.16                       # TPS7A24 dropout <= 160 mV at 100 mA
+dropout_28ma = 0.16 * 28 / 100                  # TPS7A24 160 mV at 100 mA, scaled to the real 28 mA [assume linear]
+need = avdd_set_max + dropout_28ma
 vbat_fresh = 7.2 - PTC_R1MAX * 0.1 - SS14_VF    # 7.2 V pack minus PTC R1max x 0.1 A and SS14
-print(f'  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips {fall_lo:.2f}-{fall_hi:.2f} V, '
-      f'releases <= {rise_hi:.2f} V; AVDD regulators need VBAT >= {need:.2f} V -> margin '
+print(f'  VBAT supervisor TPS3808G01, divider {r_top / 1e3:.0f} k / {r_bot / 1e3:.0f} k: trips {fall_lo:.2f}-{fall_hi:.2f} V, '
+      f'releases <= {rise_hi:.2f} V; AVDD regulators stay in regulation at 28 mA down to VBAT {need:.2f} V -> margin '
       f'{fall_lo - need:.2f} V; a 7.2 V pack gives about {vbat_fresh:.2f} V on VBAT at 100 mA '
-      f'({"releases" if vbat_fresh > rise_hi else "does NOT release"})')
+      f'({"releases" if vbat_fresh > rise_hi else "does NOT release"}), headroom {vbat_fresh - fall_hi:.2f}-'
+      f'{vbat_fresh - fall_lo:.2f} V for host-induced sag')
 entry_drop = PTC_R1MAX * 0.1 + SS14_VF           # pack to VBAT at 100 mA
 print(f'  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = {entry_drop:.2f} V): AVDD stays regulated down to '
       f'a pack of {need + entry_drop:.2f} V; U12 stops the stack at a pack of '
       f'{fall_lo + entry_drop:.2f}-{fall_hi + entry_drop:.2f} V')
-print('  A local AVDD fault with VBAT healthy is caught only by that module\'s G50, so the clock can run '
-      'while AVDD is between the G50 trip and 4.75 V (review B-03); the MVDD checks cover it after the fact')
+print('  Host sag allowance: pack + wiring <= 1.5 ohm and host peak <= 0.5 A -> <= 0.75 V (carrier requirement)')
 print(f'  SENSE leakage 25 nA x {r_top * r_bot / (r_top + r_bot) / 1e3:.1f} k = '
       f'{25e-9 * r_top * r_bot / (r_top + r_bot) * 1e3:.2f} mV '
       f'({25e-9 * r_top * r_bot / (r_top + r_bot) / 0.405 * 100:.2f} % of 0.405 V)')
@@ -276,9 +342,10 @@ c_avdd, i_mod = 20e-6, 28e-3
 print(f'  Ride-through after the clock stops: {c_avdd * 1e6:.0f} uF of module AVDD at {i_mod * 1e3:.0f} mA falls '
       f'4.90 -> 4.75 V in {c_avdd * 0.15 / i_mod * 1e6:.0f} us [assume capacitance]; supervisor '
       f'SENSE-to-RESET 20 us max [SBVS050N 6.6]')
-print(f'  STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= {BAT54_VF_1MA:.2f} V at 1 mA, 25 C '
-      f'[DS] = <= {0.40 + BAT54_VF_1MA:.2f} V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V); '
-      f'{"pass" if 0.40 + BAT54_VF_1MA < 0.99 else "FAIL"} (margin {0.99 - 0.40 - BAT54_VF_1MA:.2f} V for '
+pg_low = max(0.40, 0.25 + BAT54_VF_1MA)         # U10/U12 direct (TPS3808 VOL), or U9 TPS3702 VOL + D18
+print(f'  STACK_PG low: max(TPS3808 VOL 0.40 V at 1 mA direct, TPS3702 VOL 0.25 V at 3 mA [DS SBVS251A 5.5] + '
+      f'BAT54 VF <= {BAT54_VF_1MA:.2f} V at 1 mA, 25 C) [DS] = <= {pg_low:.2f} V against SiT8008 OE VIL 0.99 V '
+      f'(30 % of 3.3 V); {"pass" if pg_low < 0.99 else "FAIL"} (margin {0.99 - pg_low:.2f} V for '
       f'the VF rise below 25 C)')
 
 section('10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]')

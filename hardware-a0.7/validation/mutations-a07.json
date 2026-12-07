@@ -74,58 +74,58 @@
     "calculator-vbat-divider": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
-      "mutation": "VBAT divider top 130 k -> 120 k (margin below 0.2 V)",
-      "head": "05e336949c4beade142b8dcd427708d47efd6fd7",
+      "mutation": "VBAT divider top 121 k -> 140 k (host-sag headroom below 0.75 V)",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin -0.09 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
-      "mutated_first_problem": "   VBAT margin -0.09 V (need > 0.2) or pack does not release",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.82 V, headroom 0.04 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   VBAT margin 0.82 V (need > 0), headroom 0.04 V (need >= 0.75) or pack does not release",
       "result": "mutation detected",
-      "utc": "2026-12-07T12:29Z"
+      "utc": "2026-12-07T15:08Z"
     },
     "calculator-bleed": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "499 ohm bleeds -> 1 k (injection bound above 0.25 V)",
-      "head": "05e336949c4beade142b8dcd427708d47efd6fd7",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.417 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.417 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   injection cases 6/6, worst 0.417 V (need < 0.25)",
       "result": "mutation detected",
-      "utc": "2026-12-07T12:29Z"
+      "utc": "2026-12-07T15:08Z"
     },
     "calculator-bat54": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
-      "mutation": "BAT54 VF 0.32 -> 0.60 V (STACK_PG low reaches 1.0 V)",
-      "head": "05e336949c4beade142b8dcd427708d47efd6fd7",
+      "mutation": "BAT54 VF 0.32 -> 0.80 V (STACK_PG low reaches 1.05 V)",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 1.0 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
-      "mutated_first_problem": "   STACK_PG low 1.0 V (need < 0.99)",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 1.05 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   STACK_PG low 1.05 V (need < 0.99)",
       "result": "mutation detected",
-      "utc": "2026-12-07T12:29Z"
+      "utc": "2026-12-07T15:08Z"
     },
     "calculator-stale-output": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "saved calculator output edited (0.213 -> 0.203 V)",
-      "head": "05e336949c4beade142b8dcd427708d47efd6fd7",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, STACK_PG low 0.72 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   validation/stack-calcs-a07.txt is stale: rerun and save the calculator output",
       "result": "mutation detected",
-      "utc": "2026-12-07T12:30Z"
+      "utc": "2026-12-07T15:08Z"
     },
     "pin-table-wrong-name": {
       "check": "pin-table",
@@ -140,6 +140,48 @@
       "mutated_first_problem": "  pin 44: TI DOUT vs A0.6 GPIO2",
       "result": "mutation detected",
       "utc": "2026-12-07T12:16Z"
+    },
+    "calculator-avdd-window": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "TPS3702 UV nominal 4.80 -> 4.75 V (can trip below 4.75 V)",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   TPS3702 UV can trip below 4.75 V",
+      "result": "mutation detected",
+      "utc": "2026-12-07T15:08Z"
+    },
+    "calculator-cs-pulldown": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "CS bus pull-down 2.7 k -> 10 k (three duplicate links above VIL)",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 1/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   CS defaults [('VIL 0.65 V', 'FAIL'), ('VIL 0.65 V', 'FAIL'), ('VIH 2.59 V', 'pass')] (need 3 x pass)",
+      "result": "mutation detected",
+      "utc": "2026-12-07T15:09Z"
+    },
+    "calculator-standoff": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "standoffs 12 -> 14 mm (ESQ insertion below 3.68 mm)",
+      "head": "2517c6f47af582209a66283d02a533a0eb435ece",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   ESQ insertion at the chosen standoff: insertion 2.81 mm (allowed 3.68-6.35): FAIL",
+      "result": "mutation detected",
+      "utc": "2026-12-07T15:09Z"
     }
   }
 }

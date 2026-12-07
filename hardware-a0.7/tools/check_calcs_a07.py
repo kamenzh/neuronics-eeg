@@ -2,8 +2,12 @@
 """Check the A0.7 calculator results that the design depends on (prompt §6 checks 20 and 23).
 
 Runs hardware-a0.7/tools/stack_calcs_a07.py and asserts:
-  - both fixed supervisors (AVDD G50, DVDD G33) "always release" and the G33 trips above 2.97 V;
-  - the VBAT supervisor margin above the AVDD regulators' need is > 0.2 V and a 7.2 V pack releases it;
+  - the DVDD G33 and the AVDD TPS3702 window "always release"; the G33 trips above 2.97 V; the TPS3702
+    UV always trips above 4.75 V, its OV never trips on a healthy regulator and trips at or below 5.25 V;
+  - the VBAT supervisor trips above the AVDD regulators' need (margin > 0), a 7.2 V pack releases it,
+    and the headroom left for host-induced sag is >= 0.75 V;
+  - the CS power-up defaults (one module, three duplicate links, unconfigured module) all pass;
+  - the ESQ insertion at the chosen standoff length is inside Samtec's range;
   - the STACK_PG low level is < 0.99 V (SiT8008 OE VIL);
   - every power-off injection case is < 0.25 V (check 20 threshold) and marked pass;
   - hardware-a0.7/validation/stack-calcs-a07.txt equals the current output (saved output is fresh).
@@ -26,10 +30,24 @@ def main():
         fails.append(f'fixed supervisors releasing: {releases}/2')
     if 'SiT8008 -33 minimum): yes' not in out:
         fails.append('G33 does not trip above 2.97 V')
-    m = re.search(r'-> margin (-?\d+\.\d+) V; a 7\.2 V pack gives about (\d+\.\d+) V on VBAT at 100 mA \((releases|does NOT release)\)', out)
+    for phrase, what in (('trips above 4.75 V (ADS1299 AVDD minimum): yes', 'TPS3702 UV can trip below 4.75 V'),
+                         ('OV never trips on a healthy regulator: yes', 'TPS3702 OV can trip on a healthy regulator'),
+                         ('trips at or below 5.25 V (ADS1299 recommended maximum): yes', 'TPS3702 OV above 5.25 V')):
+        if phrase not in out:
+            fails.append(what)
+    m = re.search(r'-> margin (-?\d+\.\d+) V; a 7\.2 V pack gives about (\d+\.\d+) V on VBAT at 100 mA '
+                  r'\((releases|does NOT release)\), headroom (-?\d+\.\d+)-(-?\d+\.\d+) V', out)
     vbat_margin = float(m.group(1)) if m else None
-    if not m or vbat_margin <= 0.2 or m.group(3) != 'releases':
-        fails.append(f'VBAT margin {vbat_margin} V (need > 0.2) or pack does not release')
+    headroom = float(m.group(4)) if m else None
+    if not m or vbat_margin <= 0 or m.group(3) != 'releases' or headroom < 0.75:
+        fails.append(f'VBAT margin {vbat_margin} V (need > 0), headroom {headroom} V (need >= 0.75) '
+                     'or pack does not release')
+    cs = re.findall(r'(VIL \d+\.\d+ V|VIH \d+\.\d+ V): (pass|FAIL)', out)
+    if len(cs) != 3 or any(v != 'pass' for _, v in cs):
+        fails.append(f'CS defaults {cs} (need 3 x pass)')
+    m = re.search(r'insertion (\d+\.\d+) mm \(allowed [\d.]+-[\d.]+\): (pass|FAIL)', out)
+    if not m or m.group(2) != 'pass':
+        fails.append(f'ESQ insertion at the chosen standoff: {m.group(0) if m else "missing"}')
     m = re.search(r'= <= (\d+\.\d+) V against SiT8008 OE VIL 0\.99 V', out)
     pg_low = float(m.group(1)) if m else None
     if pg_low is None or pg_low >= 0.99:
@@ -41,7 +59,8 @@ def main():
     saved = (A07 / 'validation' / 'stack-calcs-a07.txt').read_text(encoding='utf-8').replace('\r\n', '\n')
     if saved != out.replace('\r\n', '\n'):
         fails.append('validation/stack-calcs-a07.txt is stale: rerun and save the calculator output')
-    print(f'calculator: supervisors releasing {releases}/2, VBAT margin {vbat_margin} V, STACK_PG low '
+    print(f'calculator: supervisors releasing {releases}/2, VBAT margin {vbat_margin} V, headroom {headroom} V, '
+          f'CS defaults {sum(v == "pass" for _, v in cs)}/3, STACK_PG low '
           f'{pg_low} V, injection worst {worst} V over {len(inj)} cases, saved output '
           f'{"fresh" if "stale" not in " ".join(fails) else "stale"}: {"PASS" if not fails else "FAIL"}')
     for f in fails:

@@ -82,8 +82,23 @@ CALC = 'hardware-a0.7/tools/stack_calcs_a07.py'
 
 
 def _calc_vbat_divider(root):
-    # 120 k top resistor: the VBAT trip point falls toward the regulators' need (margin < 0.2 V).
-    _replace_in(root, CALC, 'r_top, r_bot = 130e3, 10e3', 'r_top, r_bot = 120e3, 10e3')
+    # 140 k top resistor: the VBAT trip rises to 5.94-6.21 V, leaving < 0.75 V for host-induced sag.
+    _replace_in(root, CALC, 'r_top, r_bot = 121e3, 10e3', 'r_top, r_bot = 140e3, 10e3')
+
+
+def _calc_avdd_window(root):
+    # a 4.75 V UV threshold: the TPS3702 could trip below the ADS1299's 4.75 V minimum.
+    _replace_in(root, CALC, 'UV_NOM, OV_NOM, W_ACC, W_HYS = 4.80,', 'UV_NOM, OV_NOM, W_ACC, W_HYS = 4.75,')
+
+
+def _calc_cs_pulldown(root):
+    # back to a 10 k CS pull-down: three duplicate links leave CS above VIL at power-up.
+    _replace_in(root, CALC, 'R_CS_PULLDOWN = 2.7e3', 'R_CS_PULLDOWN = 10e3')
+
+
+def _calc_standoff(root):
+    # 14 mm standoffs: the ESQ tails engage the socket below by less than the 3.68 mm minimum.
+    _replace_in(root, CALC, 'STANDOFF = 12.0', 'STANDOFF = 14.0')
 
 
 def _calc_one_bleed(root):
@@ -92,8 +107,8 @@ def _calc_one_bleed(root):
 
 
 def _calc_bat54_vf(root):
-    # a 0.6 V diode: STACK_PG low reaches 1.0 V, above the oscillator's OE VIL.
-    _replace_in(root, CALC, 'BAT54_VF_1MA = 0.32', 'BAT54_VF_1MA = 0.60')
+    # a 0.8 V diode: STACK_PG low reaches 1.05 V (TPS3702 VOL + VF), above the oscillator's OE VIL.
+    _replace_in(root, CALC, 'BAT54_VF_1MA = 0.32', 'BAT54_VF_1MA = 0.80')
 
 
 def _calc_stale_saved_output(root):
@@ -122,11 +137,17 @@ MUTATIONS = {
     'preservation-status-before-m7': ('preservation', PRESERVE, _status_file_without_m7,
                                       'edit docs/STATUS.md without --m7'),
     'calculator-vbat-divider': ('calculator', CALC_CHECK, _calc_vbat_divider,
-                                'VBAT divider top 130 k -> 120 k (margin below 0.2 V)'),
+                                'VBAT divider top 121 k -> 140 k (host-sag headroom below 0.75 V)'),
+    'calculator-avdd-window': ('calculator', CALC_CHECK, _calc_avdd_window,
+                               'TPS3702 UV nominal 4.80 -> 4.75 V (can trip below 4.75 V)'),
+    'calculator-cs-pulldown': ('calculator', CALC_CHECK, _calc_cs_pulldown,
+                               'CS bus pull-down 2.7 k -> 10 k (three duplicate links above VIL)'),
+    'calculator-standoff': ('calculator', CALC_CHECK, _calc_standoff,
+                            'standoffs 12 -> 14 mm (ESQ insertion below 3.68 mm)'),
     'calculator-bleed': ('calculator', CALC_CHECK, _calc_one_bleed,
                          '499 ohm bleeds -> 1 k (injection bound above 0.25 V)'),
     'calculator-bat54': ('calculator', CALC_CHECK, _calc_bat54_vf,
-                         'BAT54 VF 0.32 -> 0.60 V (STACK_PG low reaches 1.0 V)'),
+                         'BAT54 VF 0.32 -> 0.80 V (STACK_PG low reaches 1.05 V)'),
     'calculator-stale-output': ('calculator', CALC_CHECK, _calc_stale_saved_output,
                                 'saved calculator output edited (0.213 -> 0.203 V)'),
     'pin-table-wrong-name': ('pin-table', PINS, _pins_rename,

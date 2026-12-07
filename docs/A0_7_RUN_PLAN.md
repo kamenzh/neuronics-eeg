@@ -18,9 +18,9 @@ or BLOCKED deletes the resume schedule below and exits.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Scheduled resume run (Claude Opus 5.5, `claude-opus-5-5`), scheduled task `c6036d46-0c58-4929-b171-fd1e3acd1234`, session `97d4545a-b22b-4901-9765-35207bd57e77` |
-| Acquired | 2026-12-07T15:00Z (takeover) |
-| Heartbeat | 2026-12-07T15:00Z |
+| Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
+| Acquired | 2026-12-07T15:15Z (handback, see below) |
+| Heartbeat | 2026-12-07T15:19Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -29,6 +29,12 @@ is `failed` after "5-hour limit" at 12:57Z. At 15:00:02Z the heartbeat was 150 m
 lock check found no A0.7 file changed in 60 min. It left uncommitted work, kept as found: reviews
 (a) and (c) saved under `docs/reviews/a0.7-architecture-7317af0/` and a calculator edit
 (C-04 standoff datum, C-05 CS pull values) in `stack_calcs_a07.py`.
+
+Handback record, 2026-12-07T15:15Z: the lead session resumed after its usage limit. The scheduled run had
+saved review (b2) verbatim at 15:01Z and was reading, when Kamen interrupted it at 15:04Z. Its
+last turn (15:05Z) says it stopped and made no further edits, and its thread is idle, so no
+other run is working. The lead session holds the M1 disposition work in progress, so it took
+the lock back. Scheduled runs keep following the overlap rule below.
 
 ## Baseline and authorization
 
@@ -66,17 +72,17 @@ delegate is recorded here with provider, model and task ID.
 
 | Task | Milestone | Provider / model | Task ID | State |
 | --- | --- | --- | --- | --- |
-| M1 review (a) stack bus, read-only, of `7317af0` | M1 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A50164496-30ca-41e9-9247-3303e2f31a35` | running |
+| M1 review (a) stack bus, read-only, of `7317af0` | M1 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A50164496-30ca-41e9-9247-3303e2f31a35` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-a-stack-bus-copilot.md`, dispositioned in architecture §17.3 |
 | M1 review (b) analog, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3Aaf001a11-a92d-4de9-95b0-62de28c55c20` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-b-analog-copilot.md`, dispositioned in architecture §17.1 |
-| M1 review (c) mechanics and manufacturing, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A095088aa-bd48-4c9a-9405-219eff0e8dba` | running |
-| M1 review (b2) analog second opinion (other model family), read-only, of `7317af0` | M1 | Claude `claudeAgent` / `claude-sonnet-5-5` | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A1336a77a-70ca-4f6c-aa5c-a3594794bdd5` | running |
+| M1 review (c) mechanics and manufacturing, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A095088aa-bd48-4c9a-9405-219eff0e8dba` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-c-mechanics-copilot.md`, dispositioned in architecture §17.4 |
+| M1 review (b2) analog second opinion (other model family), read-only, of `7317af0` | M1 | Claude `claudeAgent` / `claude-sonnet-5-5` | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A1336a77a-70ca-4f6c-aa5c-a3594794bdd5` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-b2-analog-sonnet.md`, dispositioned in architecture §17.5 |
 
 ## Milestones
 
 | # | Milestone | State |
 | --- | --- | --- |
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
-| 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | in progress: closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` requested; (b) returned and dispositioned (§17.1), with LD-02 and LD-03 (§17.2); (a), (c) and (b2) running |
+| 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | pending |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
@@ -89,6 +95,7 @@ delegate is recorded here with provider, model and task ID.
 | Gate | Commit | Result |
 | --- | --- | --- |
 | M0 | this commit | Preservation check PASS: 418 protected blobs equal the baseline at `a18c3e5`, nothing changed outside the A0.7 paths. Mutations detected 5/5: an edit to `hardware-a0.6/design-a06.json`, an untracked `tools/` file, a committed `firmware/README.md` change, a deleted A0.5 board and a `docs/STATUS.md` edit without `--m7`. Each ran in a disposable `git worktree add --detach` copy that was removed afterwards. Calculator output unchanged from the architecture record |
+| M1 | this commit | Every finding has one disposition (architecture §17). The 41 review findings: 34 fixed, 4 accepted (A-08, A-09, S-04, S-14, all minor, each carried to a bench step or M7) and 3 rejected with evidence (A-02, A-05, the B-07 bus case); no major is left accepted. Lead findings: LD-01, LD-02 and LD-04 fixed, LD-03 (minor) carried to V-08. `run_checks_a07.py --milestone M1`: preservation, calculator and pin-table PASS (3/3). The calculator reruns clean and its saved output is fresh; its 7 mutations are all detected (`validation/mutations-a07.json`) |
 
 ## Primary sources in hand
 
@@ -103,6 +110,8 @@ Scratchpad root: `C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e
 | --- | --- | --- |
 | TI SBAS499C ADS1299/-4/-6 (Rev. C, Jan 2017), ti.com symlink | `ads1299/ads1299.pdf` | `9ef667389897f02dae8d94e8c3daecbe8cbd2ab45f4d62e1db1c474544180075` (equals the A0.6 copy) |
 | TI SBVS050N TPS3808 (rev. Aug 2026) | `tps3808/tps3808.pdf` | `b25476cfb25be6ec75733b5a468123cc01a57996e4d75981cef11523876b0c83` |
+| TI SBVS251A TPS3702 (Feb 2024), the C-03 AVDD window monitor | `tps3702/tps3702.pdf` | `3f1fb9255cfa9b220938447e903cc6d72eae2abe228393bcb8f1afcb4adb52c8` |
+| TI SBVS249B TPS3703 (Nov 2020), considered for C-03 and rejected | `tps3703/tps3703.pdf` | `cc65714774e50c97dca9a1bf094489b17350cc70fa16068880e108e320f8a6ea` |
 | TI SBOS406G OPA376 (Dec 2015) | `opa376/opa376.pdf` | `3c28e2d74508a2295882ebbe8e15439639aea4c620fe58ec263a516fd37f537f` |
 | TI OPA388 (SBOS777D) | `opa388/opa388.pdf` | `6e572bcf93ca0e497692d33fa7d0917fa291e7c902689067816553b40364a108` |
 | TI TPS7A24 | `tps7a24/tps7a24.pdf` | `9feb7ada6d99c66aba9d6d2c79119656a4b0906af90ec1e0a553f833fa457e05` (equals the A0.6 copy) |
@@ -129,13 +138,14 @@ The architecture's open items are in [§13 and §15](A0_7_STACK_ARCHITECTURE.md)
 and the BAT54 figure closed in M1; V-07 (plug grip) and V-08 (ESQ hand-solder coupon) stay open.
 
 Lead observations held back from the M1 review briefs, so that reviewers start unprompted.
-Each is dispositioned in architecture §17 together with the review findings:
+All four are dispositioned in architecture §17.2 (LD-01 fixed by C-04, LD-02 fixed, LD-03 carried to V-08, LD-04 fixed by C-05):
 
 | ID | Observation | Proposed handling |
 | --- | --- | --- |
 | LD-01 | With lead style -13 the upper board rests on the lower socket body (§3.3). The solder fillets of the upper board's ESQ tails are on its underside, so they bear on the top face of the socket below. The real gap is 11.05 mm plus the fillet height, and M3 × 11 mm standoffs would clamp the boards against the joints | Set the standoff length from a measured stack (expect 11.5–12 mm hex, or washers), keep fillets low, and add a check of insertion depth (≥ 3.68 mm) at the chosen gap. Bench plan item |
 | LD-02 | Bourns says hand soldering is not recommended for MF-MSMF parts (also true of A0.5/A0.6 F1) | Assembly note: F1 by hot air or hotplate; "Before I order" note |
 | LD-03 | The ESQ insulator material differs between catalog (glass-filled polyester) and print (LCP) | Part of the V-08 coupon test; incoming inspection |
+| LD-04 | Found while answering review A-04: with the ADS1299's 10 µA maximum input current, R86 100 kΩ could leave an unconfigured CS at 2.3 V, in neither logic band | R86 47 kΩ (§16 C-05) |
 
 ## ERC warnings justified
 
@@ -143,10 +153,18 @@ None yet (M2).
 
 ## Exact next action
 
-M1 step 4: review (b) is saved and dispositioned (architecture §17.1, calculator §1a, §1c and
-§9 extended). LD-01 waits for review (c), which covers the same mechanics. When the remaining
-review delegates above return, save each report verbatim under
-`docs/reviews/a0.7-architecture-7317af0/` and disposition every finding (plus LD-01..LD-03) in a
-new architecture §17. If this session ended before they returned, read each child thread's result
-with `task_status` on the task IDs above; if a result is missing or incomplete, start a new
-`delegate_task` with the same brief and the gap stated.
+M2, schematic from data. Gate M1 passed in this commit; the M1 design changes are in
+architecture §16 (C-03..C-08). Do these steps in order, each with its mutation tests:
+
+1. Write `hardware-a0.7/design-a07.json` (nets, parts, variants) and `parts-a07.json` (MPNs,
+   footprints, pinouts) from architecture §10 and Appendix A. Include C-03 (U9 TPS3702CX50DDCR,
+   DDC pinout 1 UV, 2 GND, 3 SENSE, 4 SET, 5 VDD, 6 OV), C-05 (R86 47 kΩ, CS pull-downs 2.7 kΩ,
+   CS3 A-side pull-up 10 kΩ), C-07 (D17 fitted, D19 DNP) and C-08 (R99 121 kΩ).
+2. Write `generate_a07.py` (reads the JSON; writes the KiCad 10 schematic),
+   `make_footprints_a07.py` (ESQ 2×12 and 2×6 with Ø1.02 mm holes, the TPS3702 SOT-23-6) and
+   `bom_variants_a07.py`. Run ERC and justify any warnings here.
+3. Write the checks: `check_a07_netlist.py` (imports `A07_NETS`), the variant check (DNP in
+   every output: R58, R72, R98, D19; C15 fitted with its M4 value; D17 fitted, which deviates
+   from the prompt's list and is flagged for Kamen), the pad-map check (ADS1299-6, TPS3808 DBV,
+   TPS3702 DDC) and `check_contact_faults_a07.py` (with the S-12 combined case).
+4. Ask a second agent of another family for the pin and pad-map check.
