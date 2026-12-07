@@ -18,7 +18,7 @@ from the worktree root). Otherwise exit without writing anything.
 | Status | HELD |
 | Holder | Scheduled resume session (Claude Opus 5.5, scheduled task c2b17d3e-1e43-40ea-b908-12d584afc28a), took over a stale lock (previous holder: interactive lead session, T3 thread 359b156d) |
 | Acquired | 2026-12-07T03:07Z |
-| Heartbeat | 2026-12-07T03:26Z |
+| Heartbeat | 2026-12-07T03:28Z |
 | Run state | IN PROGRESS |
 
 ## Baseline and authorization
@@ -53,7 +53,7 @@ from the worktree root). Otherwise exit without writing anything.
 | 2 | Schematic, ERC, netlist, ADC pin check, pad maps, BOM | done: ERC 0, netlist 503/503, second-agent check 128/128 pins (`docs/reviews/a0.6-m2-pin-padmap-2f52e2b/`), J17 drill fixed, BOM reconciliation 1138/1138 |
 | 3 | Placement and outline, previews | done: 90 x 142 mm, DRC 0 violations, parity 0, 421 unrouted (expected), `validation/pcb-placement.png` |
 | 4 | Routing, zone fill, DRC, JLCPCB check | done: full-parity DRC 0 errors, 0 warnings, 0 unconnected, parity 0; routing checks 8/8 (one bounded deviation, ADS_START); JLC limits met except library silkscreen 0.12 mm (as A0.5); record in [A0_6_ROUTING.md](A0_6_ROUTING.md) |
-| 5 | Fabrication outputs and Gerber re-read | pending |
+| 5 | Fabrication outputs and Gerber re-read | done: `export_fab_a06.py` (fixed: KiCad 10 Protel extensions had dropped all Gerbers; now `--no-protel-ext` and a file-count check), manifest verified, `verify_cam.py` (Gerbonara 1.6.3) passed, copper Gerbers rendered and inspected; [fabrication README](../hardware-a0.6/fabrication/A0.6/README.md) |
 | 6 | Final independent review and fixes | pending |
 | 7 | Bench plan and handoff | pending |
 
@@ -90,4 +90,4 @@ Routing items for the Milestone 6 review (details in [A0_6_ROUTING.md](A0_6_ROUT
 
 ## Exact next action
 
-Milestone 5: run `hardware-a0.6/tools/export_fab_a06.py` with KiCad's Python (it refuses unless parity DRC is clean) to write `hardware-a0.6/fabrication/A0.6/` (bare-board ZIP, hand-assembly ZIP, `manifest.json`), then `verify_cam.py` there. Then an independent Gerber re-read: render or parse the Gerbers and drills (Gerbonara 1.6.3 in a scratch venv, or a delegate with an approved model) and compare layer count, outline, drill counts and sizes, copper on In1 (plane only) and pad counts with the board; record results in `A0_6_ROUTING.md` or a fabrication README. The routed board is locked and final for this milestone: board SHA-256 `abdce71285ff98effe80d1ed91a6f52de5c562c999e9acbe70bb121b7c977de9` (commit `cb350f3`). Never regenerate it.
+Milestone 6: commission a fresh independent review of the finished schematic and saved PCB at the Milestone 5 commit, read-only, with an approved model through T3 `delegate_task` (Sonnet 5.5 or GPT-6.1 Terra; Copilot Auto as a second opinion if useful). Brief: the mission file, `A0_6_ARCHITECTURE.md`, `A0_6_ROUTING.md`, the fabrication README and the five routing items under "Open findings"; ask for findings with severity, evidence and a concrete fix, checked against the CAD and datasheets, not against this run's conclusions. Disposition every finding in a new section of `A0_6_ROUTING.md` (or `docs/reviews/a0.6-m6-*/`), fix through the guarded tools, rerun DRC, routing, JLC and CAM checks, re-plot, and re-review if copper or connectivity changed. Then Milestone 7: update `A0_6_BENCH_PLAN.md` and write `A0_6_HANDOFF.md` with verdicts for component ordering, bare-board fabrication, first bench power-up and synchronized 12-channel acquisition.

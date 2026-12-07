@@ -91,7 +91,8 @@ Y1  SiT8008 5032: pin 1 (OE) bottom-left as drawn; dot on the package to pin 1.
 J11  Wurth 61301421121 2x7 box header: key notch toward pad 2; pad 2 isolated (keyed, unwired).
 J12, J17  JST XH: latch side toward the board outline as on the silkscreen; J17 BENCH ONLY.
 R72  DNP (fallback clock option). TP1-TP6 are bare pads.
-C15  fitted value per hardware-a0.6/validation/routing-checks-a06.json and the bench CMRR null.
+C15  LEAVE OFF at first assembly: the routed-copper estimate is -4.3 pF
+     (validation/routing-checks-a06.json); bench plan section 7 trims C15 (and C9 if needed).
 """
 
 
@@ -101,11 +102,14 @@ def main():
         tmp = Path(t)
         counts = gate(tmp)
         cam = tmp / 'cam'; cam.mkdir()
-        run('pcb', 'export', 'gerbers', '--layers', ','.join(LAYERS), '--subtract-soldermask',
+        # --no-protel-ext: KiCad 10 otherwise names plots .gtl/.g2/... and they would be skipped below.
+        run('pcb', 'export', 'gerbers', '--layers', ','.join(LAYERS), '--subtract-soldermask', '--no-protel-ext',
             '-o', str(cam) + '/', str(PCB))
         run('pcb', 'export', 'drill', '--format', 'excellon', '--excellon-separate-th', '--excellon-units', 'mm',
             '--excellon-zeros-format', 'decimal', '--drill-origin', 'absolute', '-o', str(cam) + '/', str(PCB))
         files = {p.name: p.read_bytes() for p in sorted(cam.iterdir()) if p.suffix in {'.gbr', '.drl'}}
+        if len(files) != len(LAYERS) + 2:
+            raise SystemExit(f'Expected {len(LAYERS)} Gerbers and 2 drill files, got {sorted(files)}')
         notes = (OUT / 'Shop-notes.txt')
         if not notes.exists():
             raise SystemExit('Write hardware-a0.6/fabrication/A0.6/Shop-notes.txt first')

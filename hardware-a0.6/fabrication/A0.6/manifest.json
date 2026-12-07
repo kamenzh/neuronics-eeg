@@ -1,0 +1,45 @@
+{
+ "revision": "A0.6",
+ "tool": "10.0.7",
+ "drc_gate": {
+  "violations": 0,
+  "unconnected_items": 0,
+  "schematic_parity": 0
+ },
+ "source_sha256": {
+  "hardware-a0.6/kicad/inputs_u1.kicad_sch": "11a71bafb13886a27c28706f56b5304acd11bae078b2f090c64b30f070e9015b",
+  "hardware-a0.6/kicad/inputs_u6.kicad_sch": "57301142e42056eb69371b33709ef2a3c4e1a4fb9ff526b9cb0ba538f6b38cd0",
+  "hardware-a0.6/kicad/interface.kicad_sch": "ba73a99abde758183e05a0afa48376c425762f6324f66f72a47d5476847eb381",
+  "hardware-a0.6/kicad/marker.kicad_sch": "414a4e28abd5c4ba46d3f04eeebd4c640286485762caf3575cc91e2fc3476eeb",
+  "hardware-a0.6/kicad/neuronic_a06.kicad_pcb": "abdce71285ff98effe80d1ed91a6f52de5c562c999e9acbe70bb121b7c977de9",
+  "hardware-a0.6/kicad/neuronic_a06.kicad_pro": "ccd654279461b510ece8fa8c9ab767af0b660e978b3cebfe5486cdef55d92537",
+  "hardware-a0.6/kicad/neuronic_a06.kicad_sch": "f11852a48002338923f0c8f2b8a2dbc87058a377be18ad1e6dfbe075a34e12d0",
+  "hardware-a0.6/kicad/power.kicad_sch": "4a7b70d9325caa0aa6fcb54b40c56f7091b6016c86530e18b60217150f9eea4b"
+ },
+ "archives": {
+  "Neuronic-A0.6-bare-board-review.zip": "8c3973f635e9844da8d662b4071db5f49300cba3438c3c545718d6f9d1826d1c",
+  "Neuronic-A0.6-hand-assembly.zip": "80932ecaed9386221453ee19ab27afdb1b09167501cac255ed16192b5649bb3b"
+ },
+ "cam_files": {
+  "neuronic_a06-B_Cu.gbr": "8f75a00c9a23f04ce3f90e08fb95af370dba582b0204e51d2c4a853319391e09",
+  "neuronic_a06-B_Mask.gbr": "56683b95e42b22873e6b1ae56283e071121e5679c801f48b5a26563913551331",
+  "neuronic_a06-B_Silkscreen.gbr": "89f6e3ebd7db1cd4db7100f48f100cb7eb63633363e0db9a14b5f60084593813",
+  "neuronic_a06-Edge_Cuts.gbr": "5eac2c98b49d3b4e109d902e886c2423c8928d3065014ef6e37fca27294135cd",
+  "neuronic_a06-F_Cu.gbr": "c41801150d0ef0db9091553dc5ebf11353a3533f8f2421c398496228e58b987e",
+  "neuronic_a06-F_Mask.gbr": "00b1a59196e84e29eaadae18ee7b1d9286bbfdf619d30e3188650511fedf9f2a",
+  "neuronic_a06-F_Silkscreen.gbr": "798e5ee75aa65cdf7f42a37a0373599a42622efc0b966101c65a06feb873e2d7",
+  "neuronic_a06-In1_Cu.gbr": "3d3f900f0e22917dbd0c30e1d44d1879f18768287524686dede6d886f374cccc",
+  "neuronic_a06-In2_Cu.gbr": "16d4567f26d4ea6d06de94de7411dc81550f21718ccc86ab0e1ffcbcc522f9e8",
+  "neuronic_a06-NPTH.drl": "84f69f214cf677b50233842d5ce752b076da4c9dbec0c4ea0ade7e723cec63a7",
+  "neuronic_a06-PTH.drl": "f276a8db98db656716fd7d053e9848533901d591d84014b5339f207c04391578",
+  "Shop-notes.txt": "908a474d09183bbe338e30e2f586f5456f385db93634543c31615d0a6e3709c8"
+ },
+ "assembly_files": {
+  "Placement-top.csv": "8c00a9ae5a58b1599f3c77476914b0553de5e0bd86f5e38db484ddf4a9582599",
+  "BOM-grouped.csv": "20597c9440c11c51dc40613294652ab77cf79438ebcefce70c91e05b70e29d3d",
+  "BOM-by-reference.csv": "a84934eacaceaa4c85117062c1bfa4173340e5508f83b70ed3856e288962000b",
+  "Assembly-top.pdf": "d64fc43a00c7a1b7c75537a0396cd594004535994b148c3c0f58e8d01653e5ae",
+  "Polarity-notes.txt": "ed7f29e1ef9ef5e96b14af6902003ea66107e244deb5f46102543ea8d771b134"
+ },
+ "note": "Engineering review candidate. Not submitted to any fabricator. Gerber dates differ per plot; compare hashes only against this manifest."
+}
