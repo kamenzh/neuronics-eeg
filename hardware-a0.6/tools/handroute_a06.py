@@ -19,6 +19,8 @@ of the previous board is kept beside it. It refuses to add a route twice.
                                     change; the schematic symbol must carry the same flag)
   python handroute_a06.py silk-min  raise footprint silkscreen strokes below 0.15 mm to 0.15 mm,
                                     in Neuronic.pretty and on the board (review L-05)
+  python handroute_a06.py field REF NAME VALUE  set one footprint field, e.g. Candidate_MPN
+                                    (no copper change; keep the schematic field equal)
 
 Sources of the geometry:
   biasinv_u1    A0.5 U1 pin 61 -> R20 route, copied verbatim (same coordinates in A0.6).
@@ -296,7 +298,7 @@ def guarded_write(edit, label):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp', 'silk-min'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp', 'silk-min', 'field'):
         raise SystemExit(__doc__)
     if sys.argv[1] == 'dnp':
         if len(sys.argv) != 3:
@@ -309,6 +311,19 @@ def main():
             fp.SetAttributes(fp.GetAttributes() | k.FP_DNP)
             print('marked', sys.argv[2], 'DNP')
         guarded_write(edit, 'dnp ' + sys.argv[2])
+        return
+    if sys.argv[1] == 'field':
+        if len(sys.argv) != 5:
+            raise SystemExit('field needs REF NAME VALUE')
+        ref, name, value = sys.argv[2:5]
+
+        def edit(b):
+            fp = b.FindFootprintByReference(ref)
+            if fp is None or not fp.HasField(name):
+                raise SystemExit(f'No field {name} on {ref}')
+            print(ref, name, fp.GetFieldText(name), '->', value)
+            fp.SetField(name, value)
+        guarded_write(edit, f'field {ref} {name}')
         return
     if sys.argv[1] == 'silk-min':
         # Review L-05: raise footprint silkscreen strokes to the legend minimum, in the bundled

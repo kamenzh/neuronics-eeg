@@ -13,17 +13,18 @@ has been uploaded or submitted, and the "Before I order" items in
 | `verify_cam.py` | Independent re-read of the extracted Gerbers and drills with Gerbonara 1.6.3 |
 
 Source: `hardware-a0.6/kicad/neuronic_a06.kicad_pcb`, SHA-256
-`b6cf29a75cf876817b499546e93bcca2ce15ccf3335d4cab541470791e0e4033` (commit `f21fc47`,
-after the Milestone 6 review fixes), plotted by
+`dfe8578e60157d5edf1fa3014e2a28f5ae73a83a6c8328142fc132103e908ed8` (after the
+Milestone 6 fixes: copper as at `f21fc47`, plus the C15 part-number field of review E-01), plotted by
 `hardware-a0.6/tools/export_fab_a06.py` with `kicad-cli` 10.0.7. The tool refuses to
 plot unless schematic-parity DRC reports 0 violations, 0 unconnected items and 0
 parity findings, and it checks that all 9 Gerbers and both drill files exist.
 
-## Checks run (2026-12-07, at `f21fc47`)
+## Checks run (2026-12-07, on this board)
 
 - **DRC gate:** 0 / 0 / 0 [repo]. Full `--severity-all` DRC on a copy: 0 errors,
   0 warnings, 0 unconnected, 0 parity.
-- **Manifest:** all 12 files of the extracted bare-board ZIP match `manifest.json`.
+- **Manifest:** all 12 files of the extracted bare-board ZIP and all 6 files of the
+  hand-assembly ZIP match `manifest.json`.
 - **`verify_cam.py`** on the extracted bare-board ZIP passed. It found 9 X2 plots
   with layer order L1–L4 and project A0.6, and a closed 90 × 142 mm outline. It
   found 293 plated round holes (258 vias of 0.30 mm), 28 plated jack slots and 4

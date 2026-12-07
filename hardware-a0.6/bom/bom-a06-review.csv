@@ -13,7 +13,7 @@ C11,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input f
 C12,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
 C13,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
 C14,470pF C0G,Neuronic:C_0805_2012Metric,C0805C471F5GACTU,no,yes,Matched input filter capacitors.
-C15,10pF C0G,Neuronic:C_0805_2012Metric,C0805C100D5GACTU,yes,yes,Reference-node trim in parallel with C9 (review b F-01). Not fitted at first build: the routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json; review L-03). Keep as trim stock; the bench common-mode null (A0_6_BENCH_PLAN.md section 7) decides whether to fit it. MPN availability unverified.
+C15,10pF C0G,Neuronic:C_0805_2012Metric,C0805C100J5GACTU,yes,yes,Reference-node trim in parallel with C9 (review b F-01). Not fitted at first build: the routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json; review L-03). Keep as trim stock; the bench common-mode null (A0_6_BENCH_PLAN.md section 7) decides whether to fit it. MPN availability unverified.
 C20,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
 C21,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.
 C22,4.7uF 25V,Neuronic:C_0805_2012Metric,C0805C475K3RACTU,no,yes,Regulator input/output.

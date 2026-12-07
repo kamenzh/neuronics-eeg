@@ -2,7 +2,7 @@
 <export version="E">
   <design>
     <source>C:\Users\MSI\.t3\worktrees\neuronics-eeg\a06-dual-ads1299-6\hardware-a0.6\kicad\neuronic_a06.kicad_sch</source>
-    <date>2026-12-07T05:47:20</date>
+    <date>2026-12-07T06:00:23</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.6</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -1136,13 +1136,13 @@
       <value>10pF C0G</value>
       <footprint>Neuronic:C_0805_2012Metric</footprint>
       <fields>
-        <field name="Candidate_MPN">C0805C100D5GACTU</field>
+        <field name="Candidate_MPN">C0805C100J5GACTU</field>
         <field name="Footprint">Neuronic:C_0805_2012Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="C" description="Unpolarized capacitor"/>
-      <property name="Candidate_MPN" value="C0805C100D5GACTU"/>
+      <property name="Candidate_MPN" value="C0805C100J5GACTU"/>
       <property name="Sheetname" value="CH1-CH6 + REF (U1)"/>
       <property name="Sheetfile" value="inputs_u1.kicad_sch"/>
       <property name="dnp"/>

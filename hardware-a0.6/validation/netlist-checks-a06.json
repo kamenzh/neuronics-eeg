@@ -1697,7 +1697,7 @@
   {
    "check": "C15 catalog match",
    "ok": true,
-   "detail": "10pF C0G|Neuronic:C_0805_2012Metric|C0805C100D5GACTU vs 10pF C0G|Neuronic:C_0805_2012Metric|C0805C100D5GACTU"
+   "detail": "10pF C0G|Neuronic:C_0805_2012Metric|C0805C100J5GACTU vs 10pF C0G|Neuronic:C_0805_2012Metric|C0805C100J5GACTU"
   },
   {
    "check": "C2 catalog match",

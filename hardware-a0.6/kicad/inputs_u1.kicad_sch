@@ -795,7 +795,7 @@
 (property "Reference" "C15" (at 292.1 237.49 0) (effects (font (size 1.016 1.016)) (justify left)))
 (property "Value" "10pF C0G" (at 292.1 240.03 0) (effects (font (size 1.016 1.016)) (justify left)))
 (property "Footprint" "Neuronic:C_0805_2012Metric" (at 289.56 240.03 0) (effects (font (size 1.016 1.016)) hide))
-(property "Candidate_MPN" "C0805C100D5GACTU" (at 289.56 240.03 0) (effects (font (size 1.016 1.016)) hide))
+(property "Candidate_MPN" "C0805C100J5GACTU" (at 289.56 240.03 0) (effects (font (size 1.016 1.016)) hide))
 (instances (project "neuronic_a06" (path "/6041032c-61cc-55bc-8318-024161a27bdc/11657f70-da24-5c86-b9c8-458995603e9e" (reference "C15") (unit 1)))))
 (wire (pts (xy 289.56 236.22) (xy 289.56 231.14)) (stroke (width 0) (type default)) (uuid f039c723-f679-5e89-882d-b0499ac89647))
 (wire (pts (xy 289.56 231.14) (xy 284.48 231.14)) (stroke (width 0) (type default)) (uuid 9ce5125f-fd58-5d3b-8c75-82d473856954))

@@ -308,12 +308,12 @@
       "references": [
         "C15"
       ],
-      "mpn": "C0805C100D5GACTU",
+      "mpn": "C0805C100J5GACTU",
       "manufacturer": "KEMET",
       "value": "10pF C0G",
       "footprint": "Neuronic:C_0805_2012Metric",
-      "specification": "10 pF, +/-0.5 pF, 50 V, C0G, 0805",
-      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C100D5GACTU",
+      "specification": "10 pF, +/-5 % (= +/-0.5 pF), 50 V, C0G, 0805. Tolerance code J: KEMET lists B/C/D (absolute pF) codes for values below 10 pF (review E-01)",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C100J5GACTU",
       "origin": "new",
       "dnp": true,
       "review": "Reference-node trim in parallel with C9 (review b F-01). Not fitted at first build: the routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json; review L-03). Keep as trim stock; the bench common-mode null (A0_6_BENCH_PLAN.md section 7) decides whether to fit it. MPN availability unverified."

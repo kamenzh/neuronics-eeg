@@ -43171,7 +43171,7 @@
 				)
 			)
 		)
-		(property "Candidate_MPN" "C0805C100D5GACTU"
+		(property "Candidate_MPN" "C0805C100J5GACTU"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)

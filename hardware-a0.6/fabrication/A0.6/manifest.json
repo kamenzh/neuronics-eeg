@@ -7,39 +7,39 @@
   "schematic_parity": 0
  },
  "source_sha256": {
-  "hardware-a0.6/kicad/inputs_u1.kicad_sch": "b96f2723a7a90063ef1b604b37bb9d09daaa147e257ab4c81c9ed2d4a3a2c725",
+  "hardware-a0.6/kicad/inputs_u1.kicad_sch": "567077850a5943df25782afdf9bea3d0047ae2c33fea22daba3f50f707405ef8",
   "hardware-a0.6/kicad/inputs_u6.kicad_sch": "57301142e42056eb69371b33709ef2a3c4e1a4fb9ff526b9cb0ba538f6b38cd0",
   "hardware-a0.6/kicad/interface.kicad_sch": "ba73a99abde758183e05a0afa48376c425762f6324f66f72a47d5476847eb381",
   "hardware-a0.6/kicad/marker.kicad_sch": "414a4e28abd5c4ba46d3f04eeebd4c640286485762caf3575cc91e2fc3476eeb",
-  "hardware-a0.6/kicad/neuronic_a06.kicad_pcb": "b6cf29a75cf876817b499546e93bcca2ce15ccf3335d4cab541470791e0e4033",
+  "hardware-a0.6/kicad/neuronic_a06.kicad_pcb": "dfe8578e60157d5edf1fa3014e2a28f5ae73a83a6c8328142fc132103e908ed8",
   "hardware-a0.6/kicad/neuronic_a06.kicad_pro": "ccd654279461b510ece8fa8c9ab767af0b660e978b3cebfe5486cdef55d92537",
   "hardware-a0.6/kicad/neuronic_a06.kicad_sch": "f11852a48002338923f0c8f2b8a2dbc87058a377be18ad1e6dfbe075a34e12d0",
   "hardware-a0.6/kicad/power.kicad_sch": "4a7b70d9325caa0aa6fcb54b40c56f7091b6016c86530e18b60217150f9eea4b"
  },
  "archives": {
-  "Neuronic-A0.6-bare-board-review.zip": "423e986f0eff44cfc093d9447b7bd9b71ecb542064508f30ae0f11c9f61aa7b9",
-  "Neuronic-A0.6-hand-assembly.zip": "74256921e6fcdd1ceb7fb1e525bcef70b6800f3427363571c53a791cf91a4f99"
+  "Neuronic-A0.6-bare-board-review.zip": "054c5f0311217218a01bb14d062c40fc5e67a1e3dc5480d016d2d84d7cd11fb2",
+  "Neuronic-A0.6-hand-assembly.zip": "594946cf7ca9de92587d2b82cba0c7be650f88b9fbc72f4557c6ea209e83042a"
  },
  "cam_files": {
-  "neuronic_a06-B_Cu.gbr": "2b4be0fe89824c5d3e227792d71bae1b5364285e2f6cca5d4bcb755a8f6f68ff",
-  "neuronic_a06-B_Mask.gbr": "ce49dfc072c70a1f156fa49a6d69a36dce441080f3dad73c9664afbe29d04dd5",
-  "neuronic_a06-B_Silkscreen.gbr": "bc61f411b889c3f616a542c0b96a0294fdd0ef7898fcf177bf95dd25171d2b83",
-  "neuronic_a06-Edge_Cuts.gbr": "c889877f23606e51abb3556eaee96b2c15d670dd92a1e897e3b83e0f771c6066",
-  "neuronic_a06-F_Cu.gbr": "622d59b8632dca03a1669e24915e41746f25afc6a37a1626435095f141d38e99",
-  "neuronic_a06-F_Mask.gbr": "2061f40f40ca0a05f867f615859b9548a093a78c82f368748a0030528ad7016e",
-  "neuronic_a06-F_Silkscreen.gbr": "d88bcb89d2417a4efb5ed5e6977f49fb3d0f1be03649ae81b7e38d15fc3e1ede",
-  "neuronic_a06-In1_Cu.gbr": "219e574036fe3eea07ccce2c825785c00188a75f8268fd807820f588b08dc976",
-  "neuronic_a06-In2_Cu.gbr": "2c8cb6b14ee2e876705cc7b6387618c565cbdccd95d5380dca5c825d51e662cd",
-  "neuronic_a06-NPTH.drl": "2777edd9e5da803c40f4b2ed4fb9554d5fb6cddb257d5f7489d45fb3bf93d8ec",
-  "neuronic_a06-PTH.drl": "6e924be3b5d95088b84c2baf8685e96fd7fd9f4abd16c2e57507b668ad831763",
+  "neuronic_a06-B_Cu.gbr": "727742ed8911037e2e50c549ddaa5043f16a3b0da14e6de9b90288ce84aba553",
+  "neuronic_a06-B_Mask.gbr": "9fd13e6d703fa094c068be04d87e15b7105e4ec348277d14defebb4396d34ef9",
+  "neuronic_a06-B_Silkscreen.gbr": "d922599c695e37df7ef86b077d916e5ba340a6b63e674120c7adfa80f21a6e95",
+  "neuronic_a06-Edge_Cuts.gbr": "737023270935509df7102fbae8a0b1f0f2c86ff55c3fcf7d6c5631657dbf1e37",
+  "neuronic_a06-F_Cu.gbr": "a439120ce9cff86f03be3a181f36465ec9e8cc130f57b57815184da35a814748",
+  "neuronic_a06-F_Mask.gbr": "aabf85ab7eeef87f06fb94c565c3600871f43f67d574ab08db80925c141fa14c",
+  "neuronic_a06-F_Silkscreen.gbr": "0d142f584b30075a0969997d57e9026a24c44d8b7a9f43491444c6a0111aa72e",
+  "neuronic_a06-In1_Cu.gbr": "2b6d3f3ece1d01482f6bfff2228a89d70eb4ab3a07f3b2ce8cc315d00939abad",
+  "neuronic_a06-In2_Cu.gbr": "f295d77d3e3d7649963c647305ff59835d08f31c10a2abf2196858aec8c46427",
+  "neuronic_a06-NPTH.drl": "a179fb72159a35970b5982a0e83e36908667dcde6c64f64cdec5a80df1a41fbb",
+  "neuronic_a06-PTH.drl": "1180a467ab2700cad8591b118983aa08a71c330815667a7832b849ec6a58cefd",
   "Shop-notes.txt": "908a474d09183bbe338e30e2f586f5456f385db93634543c31615d0a6e3709c8"
  },
  "assembly_files": {
   "Placement-top.csv": "5b78d8e7c4bedb99603fa32a7b81dd3b9ada63fc0b81b6bd4dd1aeef22ac53ed",
-  "BOM-grouped.csv": "a73549f787b34102b99b64835a6b11d6e7e787735d9268c50dec0c43e15dd1eb",
-  "BOM-by-reference.csv": "bf3eb3716aa47ca40ce0cd865920c6f0063700fd9236f6460c507d2f6ed86165",
+  "BOM-grouped.csv": "1875ac8e707e66a28390b8fd052ea4ca35440d1c3d5a57538db3afea4427badc",
+  "BOM-by-reference.csv": "eceebf3d464ffeabb0bd5981e51d0ee77da65f1a4c8ff8d0e01419355aeb0471",
   "Assembly-top.pdf": "6a10f6c137a514cde09087804aa7ef25e95b2751d7a0f642db249ba9b19a8e31",
-  "Assembly-top-kicad-fab.pdf": "f490edde761dd5cba7a249cc9bddc4c19f5f1c59e6f81491d06c4a7129dbb0eb",
+  "Assembly-top-kicad-fab.pdf": "3454e9b3358ba94b4519c48bfc59fa1a0dc612b1df3b6dfaa4e10fbacc105b0a",
   "Polarity-notes.txt": "a3af0ac2147002159b7f4ea735bd4d22ce881e7b82a4b40659f38ba09430eda1"
  },
  "note": "Engineering review candidate. Not submitted to any fabricator. Gerber dates differ per plot; compare hashes only against this manifest."
