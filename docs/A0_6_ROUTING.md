@@ -1,4 +1,4 @@
-# A0.6 routing record (Milestones 4 and 6)
+# A0.6 routing record (Milestones 4 and 6, board review of 2026-12-07)
 
 How the A0.6 copper was made and checked. The saved board
 `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` is authoritative and now holds
@@ -15,14 +15,15 @@ Evidence tags: **[repo]** measured from the saved CAD by a committed tool,
 | Check | Result | Tool |
 | --- | --- | --- |
 | Full schematic-parity DRC (`kicad-cli` 10.0.7, `--severity-all`) | 0 errors, 0 warnings, 0 unconnected, 0 parity findings [repo] | `kicad-cli pcb drc --schematic-parity` on a scratch copy |
-| Layout rules | 10/10 [repo], one bounded deviation (ADS_START) and two listed via-in-pad exceptions (R41.2, R141.2), below | `tools/check_routing_a06.py` → `validation/routing-checks-a06.json` |
+| Layout rules | 10/10 [repo], one bounded deviation (ADS_START), below. No via-in-pad exceptions since the board review (K-04, K-05) | `tools/check_routing_a06.py` → `validation/routing-checks-a06.json` |
 | JLCPCB published limits | all copper, drill, mask, plane and silkscreen items inside the limits (silkscreen strokes raised to 0.15 mm in Milestone 6) [repo] | `tools/check_jlc_a06.py` → `validation/jlc-capability-a06.json` |
 | A0.5 preserved | 134 files identical to `2cc0529`, no change outside `hardware-a0.6/` and `docs/` [repo] | `tools/check_a05_preserved.py` |
 | Preview | `validation/pcb-routed.png` (F.Cu, In2.Cu, B.Cu) | `tools/preview_routed_a06.py` |
 
-Board inventory after Milestone 6: 90.05 × 142.05 mm, 4 layers, 1263 tracks (F.Cu
-2159 mm, In2.Cu 633 mm, B.Cu 516 mm, In1.Cu none), 259 vias of 0.3/0.6 mm, track
-widths 0.15/0.2/0.25/0.3 mm. Zones: In1.Cu solid GND plane, In2.Cu GND pour, B.Cu GND
+Board inventory after the 2026-12-07 board review: 90.05 × 142.05 mm, 4 layers,
+1218 tracks (F.Cu 2133.5 mm, In2.Cu 632.6 mm, B.Cu 498.0 mm, In1.Cu none), 251 vias of
+0.3/0.6 mm, track widths 0.15/0.2/0.25/0.3 mm. After Milestone 6 it had 1263 tracks
+(F.Cu 2159 mm, B.Cu 516 mm) and 259 vias. Zones: In1.Cu solid GND plane, In2.Cu GND pour, B.Cu GND
 guard under `BIASINV_U6`.
 
 ## Method
@@ -64,6 +65,13 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
 | `twin2_AVDD_5V_94.90_99.45`, `twin2_AVDD_5V_94.90_169.45` | Remove the two L-01 twins that had landed inside the C31.1 and C131.1 pads, with their stubs, and place them again 0.80 mm away outside every mask opening (`maze_a06.py twin --replace`; review R-01) | `0397714` |
 | `move_*` (5, in the JSON) | Move five router vias out of the pads they sat in (C30.2 GND, R31.1 and R44.2 ADS_RESET_N, R41.1 BUF_SPI_SCLK, R46.1 BUF_ADS_PWDN_N): a new via 0.5–1.8 mm away, a stub from the old position on every layer it served, the old via removed (`maze_a06.py twin --move`; review R-01) | `0397714` |
 | `twin_AVDD_5V_134.93_139.10` | Second via for the TP5 test-point branch (review R-02) | `0397714` |
+| `jack_inputs_direct` | Six contact links (CONTACT_3, 8, 9, 11, 12 and REF) had detoured through vias, CONTACT_9 in a 15 mm loop. All 14 jack-to-resistor links are now straight 3.06 mm F.Cu tracks (board review K-01) | `9e5e2a6` |
+| `bias_resistors_flip`, `fuse_flip` | R21/R22 and F1 were placed mirrored, so their traces crossed. Each part is rotated 180° in place and its two connections re-made directly (K-02, K-03) | `9e5e2a6` |
+| `k_r41_via_out` | The SPI_SCLK via inside R41 pad 2 moved 1.6 mm up, out of the pad, with an F.Cu and a B.Cu stub (K-04; was review R-01's first exception) | `9e5e2a6` |
+| `r141_flip` (`k_r141_buf`, `k_r141_ads`) | R141 rotated 180°, so BUF_ADS_CS2_N no longer wraps it (6.9 → 3.4 mm) and the ADS_CS2_N via leaves pad 2. ADS_CS2_N re-routed with 4 vias instead of 6 (`maze_a06.py route --res 0.05`; K-05, was the second exception) | `9e5e2a6` |
+| `k_buf_sclk_stub` + `tidy-overlaps` | Replaces the BUF_SPI_SCLK overshoot stub with one straight piece (R2-03), then removes 23 track pieces lying wholly inside a same-net track or of zero length (K-06) | `9e5e2a6` |
+| `silk-labels`, `silk-refs` | Legends for the test points and the SW1 power jumper; reference designators on F.Silk for the 119 parts where one fits clear of pads, vias and other silkscreen (K-07, K-08) | `9e5e2a6` |
+| `field R32 …` | R32 value 10k → 3.3k (footprint field only, matching the schematic; review E2-08) | `9e5e2a6` |
 
 4. `handroute_a06.py lock` (all copper locked), then `guard-zone` (B.Cu GND pour).
 
@@ -117,7 +125,7 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   the pour clearance at its vias and crossings) [repo]. Longest stacked runs now:
   IF_EN over GPIO4_PD 4.78 mm (both static: an enable set once and a pulled-down
   ADC GPIO), SPI_MOSI over ADS_PWDN_N 1.41 mm (crossings) [repo].
-- **Vias in pads** (review R-01). A via whose drill lies inside an SMD pad's
+- **Vias in pads** (review R-01; closed by the board review, K-04 and K-05). A via whose drill lies inside an SMD pad's
   solder-mask opening lets solder wick down the barrel; the board tents vias,
   but no tent covers a hole inside an opening, and DRC does not flag a same-net
   via in a pad. Review R found two of the L-01 twins inside the C31.1 and
@@ -136,17 +144,24 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   the part goes on. Step 1.1 inspects the fillet, step 1.11 measures through each
   resistor and its joints, and §4 register read-back exercises both nets.
   Review R2 confirmed the search result and accepted the exceptions for a
-  hand-built prototype (R2-02). Moving the two vias needs a re-route of
-  BUF_ADS_CS2_N, BUF_SPI_MOSI or SPI_MISO; that is left for a later layout pass.
-  Separately, 13 vias have only part of their ring inside a front-mask opening,
-  with the drill outside it, so the tent still covers the hole. Eleven are GND
-  fanout vias at decoupling capacitors, one is the AVDD via at (97.61, 150.48)
-  beside C135.1, and one is at U5 pin 11. They are accepted; review R2 listed
-  them as a note.
-- **Overlapping stubs** (review R2-03). Two `move_*` stubs lie along existing
+  hand-built prototype (R2-02). The 2026-12-07 board review removed both. The
+  R41.2 via moved straight up out of the pad to (114.956, 86.381) (`k_r41_via_out`).
+  R141 was rotated so the BUF_ADS_CS2_N track no longer wraps it, which freed a
+  re-route of ADS_CS2_N from pad 2 (`r141_flip`). Check 10 now has no exceptions,
+  and the Gerber-level check finds no drill in any opening [repo].
+  Separately, 14 vias have only part of their ring inside a mask opening, with
+  the drill outside it, so the tent still covers the hole. Eleven are GND fanout
+  vias at decoupling capacitors, one is the AVDD via at (97.61, 150.48) beside
+  C135.1, one is at U5 pin 11, and one is the new SPI_SCLK via beside R41 pad 2
+  (drill edge 0.07 mm outside the opening, inside the 0.02–0.14 mm range of the
+  other 13). The first 13 were accepted as a note in review R2; the fourteenth is
+  on the same net as its pad [repo, scan of the saved board].
+- **Overlapping stubs** (review R2-03; closed by the board review, K-06). Two `move_*` stubs lay along existing
   same-net tracks: 0.50 mm on F.Cu at R44.2 (ADS_RESET_N) and 0.70 mm on B.Cu
-  at the BUF_SPI_SCLK route. The copper is doubled there and connectivity is
-  unchanged. DRC passes. Merge them in a later routing cleanup.
+  at the BUF_SPI_SCLK route. `k_buf_sclk_stub` replaced the second, and
+  `tidy-overlaps` removed the first along with 22 other pieces that lay wholly
+  inside a same-net track or had zero length. A scan of collinear same-net pieces
+  finds 15 overlaps at `4290737` and none now; DRC passes [repo].
 - **Dead copper removed** (`tidy_dangling`): the C39 (DVDD) and C35 (AVDD) vias
   were seeded A0.5 stubs whose B.Cu continuations were not seeded. A0.6 reaches
   the nearest U1 supply pins over the same paths as A0.5: C35 → U1 pin 59 6.49 mm
@@ -176,14 +191,14 @@ order.
 | Item | A0.6 | Published limit |
 | --- | --- | --- |
 | Track width / clearance rule | 0.15 mm / 0.20 mm | 0.09 / 0.09 mm |
-| Vias | 259 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm |
+| Vias | 251 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm |
 | PTH annular ring | 0.30 mm (J11) | 0.15 mm, 0.20 recommended |
 | Plated slots | 28 × 2.1 × 4.2 mm (length 2 × width) | width ≥ 0.5 mm, length ≥ 2 × width |
-| Hole gaps | pad–pad 0.72 mm, via–via 0.259 mm, via–pad 0.93 mm | 0.45 mm pad, 0.2 mm via |
+| Hole gaps | pad–pad 0.72 mm, via–via 0.259 mm, via–pad 1.77 mm (0.93 mm before K-01 removed the jack detour vias) | 0.45 mm pad, 0.2 mm via |
 | Copper to edge | 2.86 mm measured, 0.5 mm rule | 0.2 mm |
 | In1 plane to holes | 0.55 mm PTH, 0.50 mm NPTH, 0.40 mm via | 0.3 mm PTH, 0.2 mm via |
 | Mask web | 0.20 mm (ADS1299 pins) | 0.10 mm green |
-| Silkscreen | 0.15 mm footprint strokes (0.12 mm before Milestone 6); board text 1.0 mm / 0.15 mm | 0.15 mm line, 1.0 mm text |
+| Silkscreen | 0.15 mm footprint strokes (0.12 mm before Milestone 6); board text, legends and the 119 reference designators 1.0 mm high, 0.15 mm stroke | 0.15 mm line, 1.0 mm text |
 
 The footprint silkscreen strokes came from the A0.5 library copies at 0.12 mm.
 Review L-05 asked for the supplier minimum, so `handroute_a06.py silk-min`

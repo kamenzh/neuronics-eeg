@@ -2,7 +2,8 @@
 
 Owner brief: [A0_6_MISSION.md](A0_6_MISSION.md). Decisions: [A0_6_ARCHITECTURE.md](A0_6_ARCHITECTURE.md).
 Routing: [A0_6_ROUTING.md](A0_6_ROUTING.md). Bench: [A0_6_BENCH_PLAN.md](A0_6_BENCH_PLAN.md).
-Run history: [A0_6_RUN_PLAN.md](A0_6_RUN_PLAN.md).
+Run history: [A0_6_RUN_PLAN.md](A0_6_RUN_PLAN.md). Board review of 2026-12-07:
+[A0_6_BOARD_REVIEW.md](A0_6_BOARD_REVIEW.md).
 
 **Safety.** This is a bench prototype. The shared-ground buffers give no galvanic
 isolation. Keep electrodes off people on this assembly. Before any body contact, all
@@ -26,18 +27,18 @@ purchase, an upload or powered work; each of those still needs Kamen's decision.
 **Bare-board fabrication: GO for supplier CAM review and a quote. Order boards only after "Before I order" items 1, 2 and 4.**
 - Review R's blocker (R-01, vias in pads) is fixed in `0397714` and checked on both the board and the Gerbers [repo].
 - Re-review R2 of `ad72048` recommends releasing the package for supplier CAM review. Its one medium finding, missing jack labels on the drawing, is fixed in `3053d28`, which changed no copper.
-- Two vias stay inside resistor pads (R41.2, R141.2). R2 accepts them for a hand-built prototype, using bench steps 0.5, 1.1 and 1.11.
+- The two vias that R2 accepted inside resistor pads (R41.2, R141.2) were moved out in the 2026-12-07 board review (K-04, K-05). That review also straightened six detoured electrode links, turned three mirrored parts, removed stray track pieces and added silkscreen labels (K-01 to K-08). Its copper is in `9e5e2a6`, and a focused re-review is recorded in the board review.
 - Plug fit and the J11 hole can change footprints, so settle them before paying for boards. The fabricator check covers current capabilities, the quote and the stack-up.
 - Uploading the package is Kamen's decision.
 
 **First bench power-up, electrodes disconnected: GO with conditions.**
-- Follow [the bench plan](A0_6_BENCH_PLAN.md) in order: §0 before soldering (including step 0.5 for the R41 and R141 vias), the §1 unpowered checks (including 1.11), then §2 from a current-limited supply with J11 open and every jack and J17 empty.
+- Follow [the bench plan](A0_6_BENCH_PLAN.md) in order: §0 before soldering (including 0.6, the SW1 shunt), the §1 unpowered checks (including 1.11 and 1.12), then §2 from a current-limited supply with J11 open and every jack and J17 empty.
 - Connect the controller only at §3, under the P4 power and ground rule, after the §3.0a back-feed and §3.0b ramp checks.
 - No electrode and no person at any step.
 
 **Synchronized 12-channel acquisition: supported by the design, not demonstrated.**
 - Both devices share the 2.048 MHz clock, START, RESET and PWDN, and each has its own CS and DRDY line (architecture §B2, §B3, §F).
-- The evidence must come from the bench: §4 register read-back on both devices, §5.4 DRDY agreement, the §5.7 external step seen on CH1 (U1) and CH7 (U6) together, and the §11 streaming-integrity run.
+- The evidence must come from the bench: §4 register read-back on both devices, §5.4 DRDY agreement, the §6.6 external step seen on CH1 (U1) and CH7 (U6) together, and the §11 streaming-integrity run.
 - These need an A0.6 firmware build. None was written or flashed in this run.
 
 ## What was delivered
@@ -46,11 +47,12 @@ purchase, an upload or powered work; each of those still needs Kamen's decision.
 | --- | --- | --- |
 | Architecture record, 30 review findings dispositioned | `docs/A0_6_ARCHITECTURE.md`, `docs/reviews/a0.6-architecture-a15266b/` | three independent reviews (Milestone 1) |
 | Schematic (6 sheets), ERC, netlist | `hardware-a0.6/kicad/*.kicad_sch`, `validation/erc-a06.rpt`, `validation/neuronic_a06.net.xml` | ERC 0 [repo]; netlist checks 504/504 [repo]; second-agent pin and pad-map check 128/128 (`docs/reviews/a0.6-m2-pin-padmap-2f52e2b/`) |
-| BOM | `hardware-a0.6/bom/bom-a06-review.csv` | 181 fitted positions, 34 distinct fitted MPNs; R72 and C15 DNP (C15's 10 pF part kept as trim stock); catalog, BOM, netlist and PCB reconciliation 1138/1138 [repo] |
-| Routed board, 90 × 142 mm, 4 layers | `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` | parity DRC 0/0/0/0, routing checks 10/10 (two listed via-in-pad exceptions, R41.2 and R141.2), all recorded JLCPCB limits met [repo] |
+| BOM | `hardware-a0.6/bom/bom-a06-review.csv` | 181 fitted positions, 35 distinct fitted MPNs (R32 3.3k added one, review E2-08); R72 and C15 DNP (C15's 10 pF part kept as trim stock); catalog, BOM, netlist and PCB reconciliation 1138/1138 [repo] |
+| Routed board, 90 × 142 mm, 4 layers | `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` | parity DRC 0/0/0/0, routing checks 10/10 with no via-in-pad exceptions (removed by board review K-04, K-05), all recorded JLCPCB limits met [repo] |
 | Fabrication and assembly package | `hardware-a0.6/fabrication/A0.6/` | assembly drawing with enlarged detail pages; manifest verified (source hashes equal the Git blobs), Gerbonara re-read and Gerber via-in-mask check passed [repo] |
 | Bench plan, electrodes disconnected | `docs/A0_6_BENCH_PLAN.md` | numeric pass criteria; all results [pending] |
 | Firmware handoff (documentation only) | `docs/A0_6_ARCHITECTURE.md` §F, `hardware-a0.6/interface-a06.json` | no firmware was written or flashed in this run |
+| Board review of 2026-12-07 | `docs/A0_6_BOARD_REVIEW.md`, `docs/reviews/a0.6-m7-4290737/` | 11 layout findings (K) and 11 electrical findings (E2); fixes in `9e5e2a6` and the documents |
 | A0.5 preserved | `hardware-a0.6/validation/a05-preservation.json` | 134 files identical to `2cc0529` [repo] |
 
 ## Before I order
@@ -65,15 +67,16 @@ Nothing has been ordered, carted, uploaded or submitted. Before any purchase:
 4. **Fabricator:** re-read JLCPCB's current capabilities. Get a quote, because the
    board is over 100 × 100 mm. Confirm the JLC04161H-7628 stack-up (the REF and
    bias estimates assume it), and choose ENIG or lead-free HASL for the 0.5 mm-pitch ADCs.
-5. **Bench items outside the BOM** (review E-13): JST XH 3-pin housing and crimps for J17, a phototransistor for the marker, the touchproof plugs (Sino-k `SGE117DN`) for the fixtures, the J11 harness parts with its P4 end, and the 6 × AA pack and holder.
+5. **Bench items outside the BOM** (review E-13): JST XH 3-pin housing and crimps for J17, a phototransistor for the marker, the touchproof plugs (Sino-k `SGE117DN`) for the fixtures, the J11 harness parts with its P4 end, the 6 × AA pack and holder, and a 2.54 mm jumper shunt (or a wired switch) for SW1, which is only a bare 2-pin header in the BOM (review E2-11).
 6. **Parts:** `ADS1299-6PAG` (tray; Mouser 389 in stock on 2026-12-06 [conv]),
    `SIT8008BI-33-33E-2.048000` (DigiKey DE 7,891 on 2026-12-07 [conv]); recheck
    stock and lifecycle on the day. Buy C15's 10 pF C0G part although it is DNP
    (trim stock), plus C0G 0805 4.7 pF, 15 pF and 22 pF and one 220 pF C0G 1 %
    for the REF match (bench §7).
 7. **Supplier CAM review** of the bare-board package before paying. It may flag
-   the two vias inside the R41 and R141 pads or the 13 via rings that partly meet a
-   pad opening. All 15 are accepted for this prototype (review R2-02, routing record).
+   the 14 via rings that partly meet a pad opening, each with its drill outside the
+   opening. They are accepted for this prototype (review R2-02, routing record). No
+   via drill lies inside a pad any more.
 
 ## Harness (review c A06-R8)
 
@@ -107,8 +110,9 @@ Inspect the finished cable against this table and do a pin-to-pin continuity tes
 
 The board needs an A0.6 build: two devices on CS1/CS2, ID `0x1D`, 21 bytes per device
 per conversion, a shared START edge, both DRDY lines, and the two-device recovery
-(architecture §F). Start-up reads the supplies through MVDD on both devices at gain 1
-(§F step 7), waits 1 s for the reference (step 9), and reads the marker as status-word
+(architecture §F). Start-up writes CONFIG3 `0xE8` and waits 1 s for the reference
+(§F step 7), then reads the supplies through MVDD on both devices at gain 1 with a
+per-device correction (step 8, reviews E2-01 and E2-02), and reads the marker as status-word
 bit 0 (`GPIO1`, mask `0x01` of byte 2). `CONFIG1 = 0x96` has DAISY_EN = 0, which the
 register map defines as daisy-chain mode; with DAISY_IN grounded the 21-byte read holds. Bias and lead-off stay disabled by default. The raw recorder must
 keep signed codes, both status words, counters and the configuration per epoch.
@@ -176,6 +180,23 @@ release the bare-board package for supplier CAM review.
 No copper or connectivity changed after R2; only the drawing, the bench plan and the
 records did. Milestone 6 is closed.
 
+## Board review of 2026-12-07
+
+After Milestone 7, Kamen reported that the board looked wrong in KiCad. The review that
+followed found 11 layout issues (K-01 to K-11) and commissioned an independent
+electrical review (E2-01 to E2-11, verbatim in `docs/reviews/a0.6-m7-4290737/`). Every
+finding, its disposition and the checks are in [A0_6_BOARD_REVIEW.md](A0_6_BOARD_REVIEW.md).
+In short:
+
+- K-04 and K-05 supersede R2-02: neither via remains in a pad, and bench step 0.5 is now
+  a check that no drill lies in either pad.
+- K-06 closes R2-03: no same-net overlaps remain.
+- E2-08 changed one part: R32 is 3.3 kΩ (`RC0805FR-073K3L`).
+- E2-01 reordered the firmware start-up in architecture §F, and the other E2 findings
+  changed the bench plan.
+- Still open for A0.7: a power-good signal (E2-02), J17 pin 1 negative-fault protection
+  (E2-07), and any shutdown discharge path the bench shows is needed (E2-03).
+
 ## Reproduce the checks
 
 ```powershell
@@ -197,8 +218,7 @@ read-only review, run them in a disposable copy.
 
 ## Integration
 
-This branch changes only `hardware-a0.6/` and `docs/A0_6_*` (plus the review records under
-`docs/reviews/`); `check_a05_preserved.py` confirms that. It does not update
-`docs/STATUS.md`, `docs/DECISIONS.md` or `docs/CONTEXT.md`, because the owner's decision
-worktree holds uncommitted edits to `docs/STATUS.md`. Update those three files when the
-branch is merged. Nothing was pushed.
+This branch changes only `hardware-a0.6/` and `docs/` (the A0.6 records, the review
+records under `docs/reviews/`, and short A0.6 entries in `docs/STATUS.md`,
+`docs/DECISIONS.md` and `docs/CONTEXT.md` added at the board review);
+`check_a05_preserved.py` confirms that nothing outside those changed.

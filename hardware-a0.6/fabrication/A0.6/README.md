@@ -7,14 +7,16 @@ has been uploaded or submitted, and the "Before I order" items in
 | File | Contents |
 | --- | --- |
 | `Neuronic-A0.6-bare-board-review.zip` | 9 X2 Gerbers (F.Cu, In1.Cu, In2.Cu, B.Cu, both masks, both legends, Edge.Cuts), separate PTH and NPTH Excellon files in absolute mm, `Shop-notes.txt` |
-| `Neuronic-A0.6-hand-assembly.zip` | `Placement-top.csv` (181 placements; DNP C15 and R72 excluded), `BOM-grouped.csv` (36 groups, 183 parts, 181 fitted), `BOM-by-reference.csv`, `Assembly-top.pdf` (whole board plus four enlarged detail pages), `Assembly-top-kicad-fab.pdf` (KiCad's own F.Fab plot, as a cross-check), `Polarity-notes.txt` |
+| `Neuronic-A0.6-hand-assembly.zip` | `Placement-top.csv` (181 placements; DNP C15 and R72 excluded), `BOM-grouped.csv` (37 groups, 183 parts, 181 fitted), `BOM-by-reference.csv`, `Assembly-top.pdf` (whole board plus four enlarged detail pages), `Assembly-top-kicad-fab.pdf` (KiCad's own F.Fab plot, as a cross-check), `Polarity-notes.txt` |
 | `manifest.json` | SHA-256 of the board, schematics and project (as Git stores them, LF line ends), both archives and every file inside them (exact bytes) |
 | `Shop-notes.txt` | Stack-up proposal, finished hole sizes, slots, tenting, finish and quote notes |
 | `verify_cam.py` | Independent re-read of the extracted Gerbers and drills with Gerbonara 1.6.3 |
 
 Source: `hardware-a0.6/kicad/neuronic_a06.kicad_pcb`, SHA-256
-`03553f75924390d6e1c7415442188ac21afe6c68872e3b088d25a8ef7e7a5378` (after all Milestone 6
-fixes, including review R: vias moved out of pads, a second TP5 via). Source hashes are
+`1b0324b6fb6cd642ae3f4a3995d175f14c8f7f4a617fcfb611b8fbfc6ac5d3af` (commit `9e5e2a6`,
+after the 2026-12-07 board review: straight electrode links, three mirrored parts
+turned, no via in any pad, stray pieces removed, silkscreen references and legends,
+R32 3.3 kΩ; [board review](../../../docs/A0_6_BOARD_REVIEW.md)). Source hashes are
 of the file with CRLF folded to LF, which is the Git blob, so they do not depend on
 checkout line endings (review R-04). Plotted by
 `hardware-a0.6/tools/export_fab_a06.py` with `kicad-cli` 10.0.7. The tool refuses to
@@ -22,6 +24,13 @@ plot unless schematic-parity DRC reports 0 violations, 0 unconnected items and 0
 parity findings, and it checks that all 9 Gerbers and both drill files exist.
 
 ## Checks run (2026-12-07, on this board)
+
+Re-run on `9e5e2a6` after the board review: DRC gate 0 / 0 / 0; `verify_cam.py`
+passed with 286 plated round holes (251 vias), 28 slots, 4 NPTH and no In1 tracks;
+`check_cam_via_mask_a06.py` finds **no** via drill in any mask opening (251 scanned).
+Track segments are now F.Cu 1028, In2.Cu 80, B.Cu 110 (1218). The paragraphs below
+are the Milestone 6 record and keep its numbers.
+
 
 - **DRC gate:** 0 / 0 / 0 [repo]. Full `--severity-all` DRC on a copy: 0 errors,
   0 warnings, 0 unconnected, 0 parity.
@@ -63,10 +72,11 @@ parity findings, and it checks that all 9 Gerbers and both drill files exist.
   estimate is −4.3 pF; keep the part as trim stock. Bench plan §7 decides C15
   and, if needed, C9 220 pF ([routing record](../../../docs/A0_6_ROUTING.md)).
 - R72 is DNP (internal-clock fallback only).
-- **R41 and R141 pad 2 each contain a via** (SPI_SCLK, ADS_CS2_N; the two
-  accepted exceptions of review R-01). Tin each pad until the via hole fills
-  before placing the resistor. Then check for a full fillet and measure through
-  each resistor to its ADC pin (bench plan steps 0.5, 1.1 and 1.11).
+- No via lies inside any pad. The vias formerly in R41 and R141 pad 2 were moved
+  out by the board review (K-04, K-05); bench step 0.5 only confirms it, and step
+  1.11 still measures through each resistor to its ADC pin.
+- **SW1 is a bare 2-pin header**: fit a 2.54 mm jumper shunt (or a wired switch)
+  to connect the battery (review E2-11; bench steps 0.6 and 1.12).
 - Polarity and orientation for every polarized part are in `Polarity-notes.txt`;
   the drawing marks pin 1 with a black dot.
 

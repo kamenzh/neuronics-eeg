@@ -2,7 +2,7 @@
 B.Mask opening? Independent of KiCad: rasterises the extracted mask plots and the PTH drill
 plot on the same bounds (1200 dpi, about 0.02 mm per pixel) and tests a 0.15 mm radius
 around each via centre. check_routing_a06.py check 10 is the board-side test; the two
-should list the same vias (the accepted exceptions R41.2 and R141.2).
+should list the same vias (none since board review K-04/K-05; before it, R41.2 and R141.2).
 
 usage: python -I check_cam_via_mask_a06.py <extracted bare-board directory> <scratch dir>
 needs gerbonara==1.6.3 and pymupdf; writes only SVG files into the scratch directory.
