@@ -145,7 +145,7 @@ Base-only parts that are left off on an expansion are marked DNP in the expansio
 | 1 | Base | CS1 (R80 fitted) | 0 1 | CH1–CH6 |
 | 2 | Expansion | CS2 (R81 fitted) | 1 0 | CH7–CH12 |
 | 3 | Expansion | CS3 (R82 fitted) | 1 1 | CH13–CH18 |
-| — | Unconfigured (no link fitted) | none: a local 100 kΩ pull-up keeps CS high | 0 0 | firmware refuses |
+| — | Unconfigured (no link fitted) | none: the local 47 kΩ pull-up R86 keeps CS high | 0 0 | firmware refuses |
 
 Firmware numbers channels by slot, not by physical position. Put slot 2 directly under
 the base and slot 3 at the bottom, so the jack rows read CH1–6, CH7–12, CH13–18 from the
@@ -376,8 +376,7 @@ three CS lines are low (as A0.6 bench did for two devices).
 
 START, RESET_N and PWDN_N are shared by all modules, driven by U5 on the base, as on
 A0.6. The base pulls each of them, SCLK and MOSI low through 10 kΩ, and CS1–CS3 through
-2.7 kΩ (§4.2). **PWDN goes
-back to 10 kΩ**, because Y1's output enable no longer hangs on it (§5): worst case 3 ADC
+2.7 kΩ (§4.2). **PWDN goes back to 10 kΩ**, because Y1's output enable no longer hangs on it (§5): worst case 3 ADC
 inputs at 10 µA plus buffer leakage gives 0.35 V, below 0.66 V [calc].
 
 ### 4.4 Edges on a longer bus
@@ -1224,7 +1223,7 @@ Channel numbers in the table are module-local; firmware numbers them by slot (§
 | 21 | AVDD | 6 | `AVDD_5V` | same on every module |
 | 22 | AVDD | 6 | `AVDD_5V` | same on every module |
 | 23 | AVSS | 6 | `GND` | same on every module |
-| 24 | VREFP | 7 | `VREFP` | local VREFP decoupling; D17 (DNP) to AVDD |
+| 24 | VREFP | 7 | `VREFP` | local VREFP decoupling; D17 BAT54 to AVDD, fitted (§16 C-07) |
 | 25 | VREFN | 7 | `GND` | VREFN |
 | 26 | VCAP4 | 7 | `VCAP4` | same on every module |
 | 27 | NC | 6 | no connection | same on every module |

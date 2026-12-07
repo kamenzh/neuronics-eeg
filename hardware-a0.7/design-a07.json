@@ -1,0 +1,3101 @@
+{
+ "revision": "A0.7",
+ "note": "Topology, schematic placement and assembly variants. Values, footprints and MPNs come from parts-a07.json. Edit this file and regenerate with tools/generate_a07.py; never hand-edit sheets.",
+ "variants": {
+  "ALL": "every board",
+  "BASE": "base (slot 1) only; DNP on expansions",
+  "DNP": "not fitted on any board",
+  "SLOT1/SLOT2/SLOT3": "fitted on the listed slots only"
+ },
+ "sheets": [
+  {
+   "name": "neuronic_a07",
+   "title": "01 - ADS1299-6 module: ADC, clock, defaults and host header",
+   "page": 1
+  },
+  {
+   "name": "inputs",
+   "title": "02 - CH1-CH6 inputs, REF chain and REF buffer",
+   "page": 2
+  },
+  {
+   "name": "power",
+   "title": "03 - Battery, regulators, decoupling, bias, VREFP clamp",
+   "page": 3
+  },
+  {
+   "name": "interface",
+   "title": "04 - Power-off protected host interface (base only)",
+   "page": 4
+  },
+  {
+   "name": "marker",
+   "title": "05 - Flicker marker (base only) and test points",
+   "page": 5
+  },
+  {
+   "name": "stack",
+   "title": "06 - Stack connectors, chip select, slot straps, power-good interlock",
+   "page": 6
+  }
+ ],
+ "texts": [
+  {
+   "sheet": "neuronic_a07",
+   "text": "NEURONIC / A0.7 STACKABLE MODULE - one ADS1299-6, 6 channels per board, up to 3 boards",
+   "xy": [
+    20,
+    18
+   ],
+   "size": 2
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Every board has the same copper. The Variant field says what is fitted: ALL, BASE (slot 1, top of the stack), DNP, or a SLOT list (R80-R84).",
+   "xy": [
+    20,
+    56
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Cascaded SPI: shared SCLK/DIN/DOUT and one CS per board (TI Figure 70a). IN7/IN8 (pins 1-4) tied to AVDD (SBAS499C p.6 note 2). INxN = REF_MOD.",
+   "xy": [
+    20,
+    61
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "U1: base runs the bias amplifier; expansions keep it powered down (CONFIG3 0xE8) with BIASOUT/BIASINV floating.",
+   "xy": [
+    40,
+    176
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "J11 2x7 (base only): pins 1-13 as A0.6; pin 14 is now CS3 (host -> board), was DRDY2.",
+   "xy": [
+    300,
+    105
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Pin 2 keyed: pad isolated, post removed, cavity blocked. A0.7 J11 contract: interface-a07.json (M7).",
+   "xy": [
+    300,
+    110
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Y1 OE = STACK_PG: the clock runs only while every AVDD, the DVDD and VBAT are good (architecture 5).",
+   "xy": [
+    300,
+    155
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Fallback: omit Y1/R70, fit R72 on the base -> U1 internal clock; architecture 6.6.",
+   "xy": [
+    300,
+    160
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "Base defaults (SBAS499C 11.1): CS1-CS3 low through 2.7k (R30, R130, R89; architecture 4.2), RESET, PWDN, START, SCLK, MOSI low through 10k.",
+   "xy": [
+    20,
+    276
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "neuronic_a07",
+   "text": "R54 1k limits DOUT contention if two CS are low. Firmware never asserts two CS together. R70 is the ADS_CLK source resistor (100R start value).",
+   "xy": [
+    20,
+    281
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "INPUT NETWORKS: P1 36619 touchproof jacks at 10.0 mm pitch (plug fit V-07 pending)",
+   "xy": [
+    18,
+    16
+   ],
+   "size": 1.8
+  },
+  {
+   "sheet": "inputs",
+   "text": "Each contact: 2 x 100k 0.1% then 470pF C0G 1% and BAV199 to AVDD/GND (A0.5 chain). Bounded bench faults only; no body use.",
+   "xy": [
+    18,
+    24
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH1 (module-local; slot CH1/7/13)",
+   "xy": [
+    18,
+    39
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH2 (module-local; slot CH2/8/14)",
+   "xy": [
+    18,
+    67
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH3 (module-local; slot CH3/9/15)",
+   "xy": [
+    18,
+    95
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH4 (module-local; slot CH4/10/16)",
+   "xy": [
+    18,
+    123
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH5 (module-local; slot CH5/11/17)",
+   "xy": [
+    18,
+    151
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "CH6 (module-local; slot CH6/12/18)",
+   "xy": [
+    18,
+    179
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "REFERENCE CHAIN (base only): identical to a channel, then the U11 buffer",
+   "xy": [
+    18,
+    207
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "U11 OPA376 unity-gain buffer (base): REF_FILTERED -> R96 100R 1206 -> REF_BUF (J19.3). R98 0R DNP bypasses the buffer (fallback, 6.6).",
+   "xy": [
+    270,
+    40
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "Every module: REF_BUF -> R97 10k 0.1% -> REF_MOD, C90 470pF C0G 1% -> the six INxN pins (5.95 us, independent of N).",
+   "xy": [
+    270,
+    185
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "C9 430pF 1% + C15 = 445.7 pF nominal (13 pF U11 input, 5 pF copper assumed). C15 is fitted at first assembly with the M4 value (review S-05).",
+   "xy": [
+    18,
+    262
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "inputs",
+   "text": "REF_FILTERED has no test point (200k node). REF_BUF has TP7. On expansions J9, R17, R18, C9, C15, D9, U11, R96 are not fitted.",
+   "xy": [
+    18,
+    267
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "power",
+   "text": "BENCH POWER: 6 x AA (7.2-10.2 V) on the base -> VBAT (J18.1-2) -> every module. AVDD local per module, DVDD from the base (J18.5-6).",
+   "xy": [
+    18,
+    17
+   ],
+   "size": 1.8
+  },
+  {
+   "sheet": "power",
+   "text": "F1 MF-MSMF020/33X-2: hot air or hotplate only, never an iron (Bourns p.13). Two 499R AVDD bleeds per module keep the power-off injection bound.",
+   "xy": [
+    18,
+    25
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "power",
+   "text": "U1 decoupling C24-C42 per SBAS499C Figure 77. C20/C21 regulator caps on every module; C22 (U3 input) base only; C23 4.7uF DVDD on every module.",
+   "xy": [
+    18,
+    108
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "power",
+   "text": "D17 BAT54 VREFP -> AVDD fitted on every module (C-07): VREFP > AVDD + 0.3 V at every power-off. D19 AVDD -> VBAT DNP (TPS7A24 Fig 8-1; P-03 decides).",
+   "xy": [
+    18,
+    195
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "power",
+   "text": "Bias (base only): BIASOUT -> R20 1M || C10 1.5nF -> BIASINV; BIASOUT -> R21 -> R22 (499k each) -> J10. R58 0R DNP joins BIASINV to J19.11 (all or none).",
+   "xy": [
+    18,
+    236
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "power",
+   "text": "Bias is not protective earth. Bias and lead-off stay disabled by default.",
+   "xy": [
+    18,
+    282
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "interface",
+   "text": "A0.7 POWER-OFF BUFFERING (base only) - SHARED GROUND, NOT GALVANIC ISOLATION",
+   "xy": [
+    18,
+    18
+   ],
+   "size": 1.8
+  },
+  {
+   "sheet": "interface",
+   "text": "J11.11 = host 3V3 (VCCA). J11.12 = IF_EN, default low (R49). U4/U5 as A0.6; U7 carries CS2 (A1->B1) and CS3 (A2->B2).",
+   "xy": [
+    18,
+    26
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "interface",
+   "text": "Every signal driven onto the stack leaves through a 100R source resistor within 3 mm of the driver (architecture 4.4): R41-R46, R141, R142.",
+   "xy": [
+    18,
+    33
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "interface",
+   "text": "U7: A3 and B4 (unused inputs) tied to GND (TXU0304 SCES935A p.6 note 3); A4Y and B3Y (unused outputs) open.",
+   "xy": [
+    18,
+    265
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "interface",
+   "text": "R90 10k holds host-side CS3 high against the P4 45k internal pull-down (2.70 V; review A-06). R56/R57 100k hold CS1/CS2 high.",
+   "xy": [
+    18,
+    270
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "interface",
+   "text": "No USB or grounded instruments during any body-connected use. No body use approved for this prototype.",
+   "xy": [
+    18,
+    278
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "marker",
+   "text": "FLICKER MARKER (BENCH ONLY, base): phototransistor collector on J17.1, emitter on J17.2; lit = 0 (active low)",
+   "xy": [
+    18,
+    18
+   ],
+   "size": 1.8
+  },
+  {
+   "sheet": "marker",
+   "text": "Shared EEG ground, not isolated: never connect J17 while electrodes are on a person. Silkscreen \"J17 MARKER BENCH ONLY\".",
+   "xy": [
+    18,
+    26
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "marker",
+   "text": "U8 -> R95 100R -> MARK (J18.12) -> each module R76 1k -> GPIO1; the level appears in every status word (SBAS499C 9.4.4).",
+   "xy": [
+    18,
+    33
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "marker",
+   "text": "Pull-up DVDD -> D15 -> R74 47k -> MARK_IN; R75 47k + D16 bound J17.1 faults to +/-0.21 V on DVDD with the board off (architecture 9).",
+   "xy": [
+    18,
+    135
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "marker",
+   "text": "TEST POINTS on every module (bare pads, not in BOM): GND, CLK, DRDY, AVDD, DVDD, REF_BUF, PG_LOCAL, STACK_PG",
+   "xy": [
+    18,
+    150
+   ],
+   "size": 1.5
+  },
+  {
+   "sheet": "stack",
+   "text": "STACK (every board): Samtec ESQ-112-13-G-D (J18) and ESQ-106-13-G-D (J19); pin maps = architecture 3.2. Stack only with power off.",
+   "xy": [
+    18,
+    16
+   ],
+   "size": 1.8
+  },
+  {
+   "sheet": "stack",
+   "text": "Board gap 12.0 mm set by M3 x 12 mm standoffs (C-04). Base on top. Slot table: slot 1 R80 + R83; slot 2 R81 + R84; slot 3 R82 + R83 + R84.",
+   "xy": [
+    18,
+    24
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "stack",
+   "text": "CS link: fit exactly one of R80/R81/R82. R86 47k keeps an unconfigured module deselected (C-05). Straps: GPIO4 GPIO3 = slot code.",
+   "xy": [
+    140,
+    40
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "stack",
+   "text": "U9 TPS3702CX50 window (every module, C-03): SENSE = AVDD, SET = DVDD (+/-4 %): UV 4.757-4.843 V, OV 5.153-5.247 V; UV and OV open drain to PG_LOCAL.",
+   "xy": [
+    140,
+    120
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "stack",
+   "text": "D18 BAT54: anode STACK_PG, cathode PG_LOCAL. Any module stops the clock; one module cannot pull another module PG_LOCAL low.",
+   "xy": [
+    140,
+    175
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "stack",
+   "text": "Base only: U10 TPS3808G33 on DVDD and U12 TPS3808G01 on VBAT (R99 121k / R100 10k 0.1 %: trip 5.19-5.42 V, C-08); CT open (12-28 ms), MR open.",
+   "xy": [
+    18,
+    262
+   ],
+   "size": 1.27
+  },
+  {
+   "sheet": "stack",
+   "text": "R92 10k pulls STACK_PG (J18.8) up to DVDD on the base. STACK_PG low <= 0.57 V against Y1 OE VIL 0.99 V (calculator 9).",
+   "xy": [
+    18,
+    268
+   ],
+   "size": 1.27
+  }
+ ],
+ "flags": [
+  {
+   "sheet": "power",
+   "net": "VBAT",
+   "xy": [
+    330,
+    48
+   ]
+  },
+  {
+   "sheet": "power",
+   "net": "GND",
+   "xy": [
+    365,
+    48
+   ]
+  },
+  {
+   "sheet": "interface",
+   "net": "HOST_3V3",
+   "xy": [
+    30,
+    70
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "ref": "U1",
+   "lib": "Neuronic:ADS1299-6PAG",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "AVDD_5V",
+    "3": "AVDD_5V",
+    "4": "AVDD_5V",
+    "5": "REF_MOD",
+    "6": "EEG6",
+    "7": "REF_MOD",
+    "8": "EEG5",
+    "9": "REF_MOD",
+    "10": "EEG4",
+    "11": "REF_MOD",
+    "12": "EEG3",
+    "13": "REF_MOD",
+    "14": "EEG2",
+    "15": "REF_MOD",
+    "16": "EEG1",
+    "17": null,
+    "18": null,
+    "19": "AVDD_5V",
+    "20": "GND",
+    "21": "AVDD_5V",
+    "22": "AVDD_5V",
+    "23": "GND",
+    "24": "VREFP",
+    "25": "GND",
+    "26": "VCAP4",
+    "27": null,
+    "28": "VCAP1",
+    "29": null,
+    "30": "VCAP2",
+    "31": "GND",
+    "32": "GND",
+    "33": "GND",
+    "34": "SPI_MOSI",
+    "35": "ADS_PWDN_N",
+    "36": "ADS_RESET_N",
+    "37": "ADS_CLK",
+    "38": "ADS_START",
+    "39": "ADS_CS_LOCAL_N",
+    "40": "SPI_SCLK",
+    "41": "GND",
+    "42": "GPIO1_MARK",
+    "43": "ADS_DOUT",
+    "44": "GPIO2_PG",
+    "45": "GPIO3_SLOT",
+    "46": "GPIO4_SLOT",
+    "47": "ADS_DRDY_N",
+    "48": "DVDD_3V3",
+    "49": "GND",
+    "50": "DVDD_3V3",
+    "51": "GND",
+    "52": "CLKSEL",
+    "53": "GND",
+    "54": "AVDD_5V",
+    "55": "VCAP3",
+    "56": "AVDD_5V",
+    "57": "GND",
+    "58": "GND",
+    "59": "AVDD_5V",
+    "60": null,
+    "61": "BIASINV",
+    "62": "GND",
+    "63": "BIASOUT",
+    "64": null
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    95,
+    125,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J11",
+   "lib": "Connector_Generic:Conn_02x07_Odd_Even",
+   "nets": {
+    "1": "GND",
+    "2": null,
+    "3": "HOST_SPI_SCLK",
+    "4": "HOST_SPI_MOSI",
+    "5": "HOST_SPI_MISO",
+    "6": "HOST_ADS_CS1_N",
+    "7": "HOST_ADS_DRDY_N",
+    "8": "HOST_ADS_RESET_N",
+    "9": "HOST_ADS_START",
+    "10": "HOST_ADS_PWDN_N",
+    "11": "HOST_3V3",
+    "12": "IF_EN",
+    "13": "HOST_ADS_CS2_N",
+    "14": "HOST_ADS_CS3_N"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    340,
+    82,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "Y1",
+   "lib": "Neuronic:SIT8008_OE",
+   "nets": {
+    "1": "STACK_PG",
+    "2": "GND",
+    "3": "Y1_OUT",
+    "4": "DVDD_3V3"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    340,
+    140,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R30",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS1_N",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    30,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R130",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS2_N",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    82,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R89",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS3_N",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    134,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R31",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_RESET_N",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    186,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R32",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_PWDN_N",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    238,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R33",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_START",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    290,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R34",
+   "lib": "Device:R",
+   "nets": {
+    "1": "SPI_SCLK",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    342,
+    200,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R35",
+   "lib": "Device:R",
+   "nets": {
+    "1": "SPI_MOSI",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    30,
+    224,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R70",
+   "lib": "Device:R",
+   "nets": {
+    "1": "Y1_OUT",
+    "2": "ADS_CLK"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    82,
+    224,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R71",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CLK",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    134,
+    224,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C70",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    186,
+    224,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R36",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CLKSEL",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    238,
+    224,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R72",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CLKSEL",
+    "2": "DVDD_3V3"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    290,
+    224,
+    0
+   ],
+   "variant": "DNP"
+  },
+  {
+   "ref": "R37",
+   "lib": "Device:R",
+   "nets": {
+    "1": "GPIO1_MARK",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    342,
+    224,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R39",
+   "lib": "Device:R",
+   "nets": {
+    "1": "GPIO3_SLOT",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    30,
+    248,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R40",
+   "lib": "Device:R",
+   "nets": {
+    "1": "GPIO4_SLOT",
+    "2": "GND"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    82,
+    248,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R54",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_DOUT",
+    "2": "SPI_MISO"
+   },
+   "sheet": "neuronic_a07",
+   "sch": [
+    134,
+    248,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J1",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_1"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    45,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R1",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_1",
+    "2": "INPUT_RMID_1"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    45,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R2",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_1",
+    "2": "EEG1"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    45,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C1",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG1",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    45,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D1",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG1"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    45,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J2",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_2"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    73,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R3",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_2",
+    "2": "INPUT_RMID_2"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    73,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R4",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_2",
+    "2": "EEG2"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    73,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C2",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG2",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    73,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D2",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG2"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    73,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J3",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_3"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    101,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R5",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_3",
+    "2": "INPUT_RMID_3"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    101,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R6",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_3",
+    "2": "EEG3"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    101,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C3",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG3",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    101,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D3",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG3"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    101,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J4",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_4"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    129,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R7",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_4",
+    "2": "INPUT_RMID_4"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    129,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R8",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_4",
+    "2": "EEG4"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    129,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C4",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG4",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    129,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D4",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG4"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    129,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J5",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_5"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    157,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R9",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_5",
+    "2": "INPUT_RMID_5"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    157,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R10",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_5",
+    "2": "EEG5"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    157,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C5",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG5",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    157,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D5",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG5"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    157,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J6",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_6"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    185,
+    180
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R11",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_6",
+    "2": "INPUT_RMID_6"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    185,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R12",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_6",
+    "2": "EEG6"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    185,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C6",
+   "lib": "Device:R",
+   "nets": {
+    "1": "EEG6",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    185,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D6",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "EEG6"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    185,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J9",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_REF"
+   },
+   "sheet": "inputs",
+   "sch": [
+    40,
+    213,
+    180
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R17",
+   "lib": "Device:R",
+   "nets": {
+    "1": "CONTACT_REF",
+    "2": "INPUT_RMID_REF"
+   },
+   "sheet": "inputs",
+   "sch": [
+    85,
+    213,
+    90
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R18",
+   "lib": "Device:R",
+   "nets": {
+    "1": "INPUT_RMID_REF",
+    "2": "REF_FILTERED"
+   },
+   "sheet": "inputs",
+   "sch": [
+    140,
+    213,
+    90
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C9",
+   "lib": "Device:C",
+   "nets": {
+    "1": "REF_FILTERED",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    190,
+    213,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "D9",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "AVDD_5V",
+    "3": "REF_FILTERED"
+   },
+   "sheet": "inputs",
+   "sch": [
+    235,
+    213,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C15",
+   "lib": "Device:C",
+   "nets": {
+    "1": "REF_FILTERED",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    275,
+    213,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U11",
+   "lib": "Neuronic:OPA376_DBV",
+   "nets": {
+    "1": "REF_BUF_DRV",
+    "2": "GND",
+    "3": "REF_FILTERED",
+    "4": "REF_BUF_DRV",
+    "5": "AVDD_5V"
+   },
+   "sheet": "inputs",
+   "sch": [
+    330,
+    70,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C91",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    375,
+    70,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R96",
+   "lib": "Device:R",
+   "nets": {
+    "1": "REF_BUF_DRV",
+    "2": "REF_BUF"
+   },
+   "sheet": "inputs",
+   "sch": [
+    330,
+    100,
+    90
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R98",
+   "lib": "Device:R",
+   "nets": {
+    "1": "REF_FILTERED",
+    "2": "REF_BUF"
+   },
+   "sheet": "inputs",
+   "sch": [
+    330,
+    125,
+    90
+   ],
+   "variant": "DNP"
+  },
+  {
+   "ref": "R97",
+   "lib": "Device:R",
+   "nets": {
+    "1": "REF_BUF",
+    "2": "REF_MOD"
+   },
+   "sheet": "inputs",
+   "sch": [
+    330,
+    160,
+    90
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C90",
+   "lib": "Device:C",
+   "nets": {
+    "1": "REF_MOD",
+    "2": "GND"
+   },
+   "sheet": "inputs",
+   "sch": [
+    375,
+    160,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J12",
+   "lib": "Connector_Generic:Conn_01x02",
+   "nets": {
+    "1": "VBAT_RAW",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    40,
+    48,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "F1",
+   "lib": "Device:Polyfuse",
+   "nets": {
+    "1": "VBAT_RAW",
+    "2": "VBAT_FUSED"
+   },
+   "sheet": "power",
+   "sch": [
+    100,
+    48,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "D10",
+   "lib": "Device:D_Schottky",
+   "nets": {
+    "2": "VBAT_FUSED",
+    "1": "VBAT_DIODE"
+   },
+   "sheet": "power",
+   "sch": [
+    162,
+    48,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "SW1",
+   "lib": "Switch:SW_SPST",
+   "nets": {
+    "1": "VBAT_DIODE",
+    "2": "VBAT"
+   },
+   "sheet": "power",
+   "sch": [
+    220,
+    48,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U2",
+   "lib": "Neuronic:TPS7A24_FIXED",
+   "nets": {
+    "1": "VBAT",
+    "2": "GND",
+    "3": "VBAT",
+    "4": "GND",
+    "5": "AVDD_5V"
+   },
+   "sheet": "power",
+   "sch": [
+    95,
+    86,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "U3",
+   "lib": "Neuronic:TPS7A24_FIXED",
+   "nets": {
+    "1": "VBAT",
+    "2": "GND",
+    "3": "VBAT",
+    "4": "GND",
+    "5": "DVDD_3V3"
+   },
+   "sheet": "power",
+   "sch": [
+    250,
+    86,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R50",
+   "lib": "Device:R",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    320,
+    76,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R52",
+   "lib": "Device:R",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    345,
+    76,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R51",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    370,
+    76,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C20",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VBAT",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    30,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C21",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    78,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C22",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VBAT",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    126,
+    118,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C23",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    174,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C24",
+   "lib": "Device:C_Polarized",
+   "nets": {
+    "1": "VCAP1",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    222,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C25",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VCAP2",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    270,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C26",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VCAP3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    318,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C27",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VCAP3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    366,
+    118,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C28",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VCAP4",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    30,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C29",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VREFP",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    78,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C42",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VREFP",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    126,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C30",
+   "lib": "Device:C",
+   "nets": {
+    "1": "VREFP",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    174,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C31",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    222,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C32",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    270,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C33",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    318,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C34",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    366,
+    142,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C35",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    30,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C36",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    78,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C37",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    126,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C38",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    174,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C39",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    222,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C40",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    270,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C41",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "power",
+   "sch": [
+    318,
+    166,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D17",
+   "lib": "Neuronic:BAT54_SOT23",
+   "nets": {
+    "1": "VREFP",
+    "2": null,
+    "3": "AVDD_5V"
+   },
+   "sheet": "power",
+   "sch": [
+    60,
+    205,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D19",
+   "lib": "Neuronic:BAT54_SOT23",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": null,
+    "3": "VBAT"
+   },
+   "sheet": "power",
+   "sch": [
+    140,
+    205,
+    0
+   ],
+   "variant": "DNP"
+  },
+  {
+   "ref": "R20",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BIASOUT",
+    "2": "BIASINV"
+   },
+   "sheet": "power",
+   "sch": [
+    40,
+    255,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C10",
+   "lib": "Device:C",
+   "nets": {
+    "1": "BIASOUT",
+    "2": "BIASINV"
+   },
+   "sheet": "power",
+   "sch": [
+    90,
+    255,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R21",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BIASOUT",
+    "2": "BIAS_LIMIT_MID"
+   },
+   "sheet": "power",
+   "sch": [
+    140,
+    255,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R22",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BIAS_LIMIT_MID",
+    "2": "CONTACT_BIAS"
+   },
+   "sheet": "power",
+   "sch": [
+    190,
+    255,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R58",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BIASINV",
+    "2": "BIASINV_OPT"
+   },
+   "sheet": "power",
+   "sch": [
+    240,
+    255,
+    0
+   ],
+   "variant": "DNP"
+  },
+  {
+   "ref": "J10",
+   "lib": "Connector_Generic:Conn_01x01",
+   "nets": {
+    "1": "CONTACT_BIAS"
+   },
+   "sheet": "power",
+   "sch": [
+    300,
+    255,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U4",
+   "lib": "Neuronic:TXU0304_PW",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "HOST_SPI_SCLK",
+    "3": "HOST_SPI_MOSI",
+    "4": "HOST_ADS_CS1_N",
+    "5": "BUF_HOST_SPI_MISO",
+    "6": null,
+    "7": "GND",
+    "8": "IF_EN",
+    "9": null,
+    "10": "SPI_MISO",
+    "11": "BUF_ADS_CS1_N",
+    "12": "BUF_SPI_MOSI",
+    "13": "BUF_SPI_SCLK",
+    "14": "DVDD_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    80,
+    85,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R41",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_SPI_SCLK",
+    "2": "SPI_SCLK"
+   },
+   "sheet": "interface",
+   "sch": [
+    40,
+    150,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R42",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_SPI_MOSI",
+    "2": "SPI_MOSI"
+   },
+   "sheet": "interface",
+   "sch": [
+    100,
+    150,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R43",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_CS1_N",
+    "2": "ADS_CS1_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    160,
+    150,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R47",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_HOST_SPI_MISO",
+    "2": "HOST_SPI_MISO"
+   },
+   "sheet": "interface",
+   "sch": [
+    220,
+    150,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U5",
+   "lib": "Neuronic:TXU0304_PW",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "HOST_ADS_RESET_N",
+    "3": "HOST_ADS_START",
+    "4": "HOST_ADS_PWDN_N",
+    "5": "BUF_HOST_ADS_DRDY_N",
+    "6": null,
+    "7": "GND",
+    "8": "IF_EN",
+    "9": null,
+    "10": "ADS_DRDY_N",
+    "11": "BUF_ADS_PWDN_N",
+    "12": "BUF_ADS_START",
+    "13": "BUF_ADS_RESET_N",
+    "14": "DVDD_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    210,
+    85,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R44",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_RESET_N",
+    "2": "ADS_RESET_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    40,
+    175,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R45",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_START",
+    "2": "ADS_START"
+   },
+   "sheet": "interface",
+   "sch": [
+    100,
+    175,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R46",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_PWDN_N",
+    "2": "ADS_PWDN_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    160,
+    175,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R48",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_HOST_ADS_DRDY_N",
+    "2": "HOST_ADS_DRDY_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    280,
+    175,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U7",
+   "lib": "Neuronic:TXU0304_PW",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "HOST_ADS_CS2_N",
+    "3": "HOST_ADS_CS3_N",
+    "4": "GND",
+    "5": null,
+    "6": null,
+    "7": "GND",
+    "8": "IF_EN",
+    "9": null,
+    "10": "GND",
+    "11": null,
+    "12": "BUF_ADS_CS3_N",
+    "13": "BUF_ADS_CS2_N",
+    "14": "DVDD_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    340,
+    85,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R141",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_CS2_N",
+    "2": "ADS_CS2_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    40,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R142",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BUF_ADS_CS3_N",
+    "2": "ADS_CS3_N"
+   },
+   "sheet": "interface",
+   "sch": [
+    100,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R49",
+   "lib": "Device:R",
+   "nets": {
+    "1": "IF_EN",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    160,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R56",
+   "lib": "Device:R",
+   "nets": {
+    "1": "HOST_ADS_CS1_N",
+    "2": "HOST_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    220,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R57",
+   "lib": "Device:R",
+   "nets": {
+    "1": "HOST_ADS_CS2_N",
+    "2": "HOST_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    280,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R90",
+   "lib": "Device:R",
+   "nets": {
+    "1": "HOST_ADS_CS3_N",
+    "2": "HOST_3V3"
+   },
+   "sheet": "interface",
+   "sch": [
+    340,
+    205,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C43",
+   "lib": "Device:C",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    40,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C44",
+   "lib": "Device:C",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    100,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C47",
+   "lib": "Device:C",
+   "nets": {
+    "1": "HOST_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    160,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C45",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    220,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C46",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    280,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C48",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "interface",
+   "sch": [
+    340,
+    240,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "J17",
+   "lib": "Connector_Generic:Conn_01x02",
+   "nets": {
+    "1": "MARK_IN",
+    "2": "GND"
+   },
+   "sheet": "marker",
+   "sch": [
+    40,
+    70,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "D15",
+   "lib": "Neuronic:BAT54_SOT23",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": null,
+    "3": "MARK_PU"
+   },
+   "sheet": "marker",
+   "sch": [
+    100,
+    50,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R74",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MARK_PU",
+    "2": "MARK_IN"
+   },
+   "sheet": "marker",
+   "sch": [
+    100,
+    90,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R75",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MARK_IN",
+    "2": "MARK_SCHMITT"
+   },
+   "sheet": "marker",
+   "sch": [
+    150,
+    90,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "D16",
+   "lib": "Neuronic:BAV199",
+   "nets": {
+    "1": "GND",
+    "2": "DVDD_3V3",
+    "3": "MARK_SCHMITT"
+   },
+   "sheet": "marker",
+   "sch": [
+    180,
+    110,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U8",
+   "lib": "Neuronic:SN74LVC1G17_DBV",
+   "nets": {
+    "1": null,
+    "2": "MARK_SCHMITT",
+    "3": "GND",
+    "4": "MARK_OUT",
+    "5": "DVDD_3V3"
+   },
+   "sheet": "marker",
+   "sch": [
+    215,
+    75,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C71",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "marker",
+   "sch": [
+    215,
+    115,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R95",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MARK_OUT",
+    "2": "MARK"
+   },
+   "sheet": "marker",
+   "sch": [
+    270,
+    65,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R76",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MARK",
+    "2": "GPIO1_MARK"
+   },
+   "sheet": "marker",
+   "sch": [
+    320,
+    65,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP1",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "GND"
+   },
+   "sheet": "marker",
+   "sch": [
+    40,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP2",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "ADS_CLK"
+   },
+   "sheet": "marker",
+   "sch": [
+    85,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP3",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "ADS_DRDY_N"
+   },
+   "sheet": "marker",
+   "sch": [
+    130,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP5",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "AVDD_5V"
+   },
+   "sheet": "marker",
+   "sch": [
+    175,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP6",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "DVDD_3V3"
+   },
+   "sheet": "marker",
+   "sch": [
+    220,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP7",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "REF_BUF"
+   },
+   "sheet": "marker",
+   "sch": [
+    265,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP8",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "PG_LOCAL"
+   },
+   "sheet": "marker",
+   "sch": [
+    310,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "TP9",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "STACK_PG"
+   },
+   "sheet": "marker",
+   "sch": [
+    355,
+    175,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J18",
+   "lib": "Connector_Generic:Conn_02x12_Odd_Even",
+   "nets": {
+    "1": "VBAT",
+    "2": "VBAT",
+    "3": "GND",
+    "4": "GND",
+    "5": "DVDD_3V3",
+    "6": "DVDD_3V3",
+    "7": "GND",
+    "8": "STACK_PG",
+    "9": "ADS_START",
+    "10": "ADS_RESET_N",
+    "11": "ADS_PWDN_N",
+    "12": "MARK",
+    "13": "ADS_CS1_N",
+    "14": "ADS_CS2_N",
+    "15": "ADS_CS3_N",
+    "16": "SPI_MISO",
+    "17": "SPI_MOSI",
+    "18": "GND",
+    "19": "GND",
+    "20": "SPI_SCLK",
+    "21": "GND",
+    "22": "GND",
+    "23": "ADS_CLK",
+    "24": "GND"
+   },
+   "sheet": "stack",
+   "sch": [
+    60,
+    110,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "J19",
+   "lib": "Connector_Generic:Conn_02x06_Odd_Even",
+   "nets": {
+    "1": "GND",
+    "2": "GND",
+    "3": "REF_BUF",
+    "4": "GND",
+    "5": "GND",
+    "6": "GND",
+    "7": "GND",
+    "8": "GND",
+    "9": "GND",
+    "10": "GND",
+    "11": "BIASINV_OPT",
+    "12": "GND"
+   },
+   "sheet": "stack",
+   "sch": [
+    60,
+    215,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R80",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS1_N",
+    "2": "ADS_CS_LOCAL_N"
+   },
+   "sheet": "stack",
+   "sch": [
+    140,
+    55,
+    0
+   ],
+   "variant": [
+    "SLOT1"
+   ]
+  },
+  {
+   "ref": "R81",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS2_N",
+    "2": "ADS_CS_LOCAL_N"
+   },
+   "sheet": "stack",
+   "sch": [
+    195,
+    55,
+    0
+   ],
+   "variant": [
+    "SLOT2"
+   ]
+  },
+  {
+   "ref": "R82",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS3_N",
+    "2": "ADS_CS_LOCAL_N"
+   },
+   "sheet": "stack",
+   "sch": [
+    250,
+    55,
+    0
+   ],
+   "variant": [
+    "SLOT3"
+   ]
+  },
+  {
+   "ref": "R86",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS_LOCAL_N",
+    "2": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    305,
+    55,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R83",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GPIO3_SLOT"
+   },
+   "sheet": "stack",
+   "sch": [
+    140,
+    79,
+    0
+   ],
+   "variant": [
+    "SLOT1",
+    "SLOT3"
+   ]
+  },
+  {
+   "ref": "R84",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GPIO4_SLOT"
+   },
+   "sheet": "stack",
+   "sch": [
+    195,
+    79,
+    0
+   ],
+   "variant": [
+    "SLOT2",
+    "SLOT3"
+   ]
+  },
+  {
+   "ref": "R88",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_DRDY_N",
+    "2": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    250,
+    79,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "U9",
+   "lib": "Neuronic:TPS3702_DDC",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "GND",
+    "3": "AVDD_5V",
+    "4": "DVDD_3V3",
+    "5": "DVDD_3V3",
+    "6": "PG_LOCAL"
+   },
+   "sheet": "stack",
+   "sch": [
+    170,
+    150,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "C92",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "stack",
+   "sch": [
+    220,
+    140,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R87",
+   "lib": "Device:R",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    265,
+    140,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "R85",
+   "lib": "Device:R",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "GPIO2_PG"
+   },
+   "sheet": "stack",
+   "sch": [
+    310,
+    140,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "D18",
+   "lib": "Neuronic:BAT54_SOT23",
+   "nets": {
+    "1": "STACK_PG",
+    "2": null,
+    "3": "PG_LOCAL"
+   },
+   "sheet": "stack",
+   "sch": [
+    360,
+    150,
+    0
+   ],
+   "variant": "ALL"
+  },
+  {
+   "ref": "U10",
+   "lib": "Neuronic:TPS3808_DBV",
+   "nets": {
+    "1": "STACK_PG",
+    "2": "GND",
+    "3": null,
+    "4": null,
+    "5": "DVDD_3V3",
+    "6": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    170,
+    225,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "U12",
+   "lib": "Neuronic:TPS3808_DBV",
+   "nets": {
+    "1": "STACK_PG",
+    "2": "GND",
+    "3": null,
+    "4": null,
+    "5": "VBAT_SENSE",
+    "6": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    260,
+    225,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R92",
+   "lib": "Device:R",
+   "nets": {
+    "1": "STACK_PG",
+    "2": "DVDD_3V3"
+   },
+   "sheet": "stack",
+   "sch": [
+    320,
+    215,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R99",
+   "lib": "Device:R",
+   "nets": {
+    "1": "VBAT",
+    "2": "VBAT_SENSE"
+   },
+   "sheet": "stack",
+   "sch": [
+    365,
+    215,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "R100",
+   "lib": "Device:R",
+   "nets": {
+    "1": "VBAT_SENSE",
+    "2": "GND"
+   },
+   "sheet": "stack",
+   "sch": [
+    320,
+    239,
+    0
+   ],
+   "variant": "BASE"
+  },
+  {
+   "ref": "C93",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sheet": "stack",
+   "sch": [
+    365,
+    239,
+    0
+   ],
+   "variant": "BASE"
+  }
+ ]
+}

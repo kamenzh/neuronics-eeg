@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T15:19Z |
+| Heartbeat | 2026-12-07T15:32Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -83,7 +83,7 @@ delegate is recorded here with provider, model and task ID.
 | --- | --- | --- |
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
-| 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | pending |
+| 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | in progress: data derived (`tools/derive_data_a07.py`: 162 parts, 6 sheets), generator `generate_a07.py` reads `design-a07.json` + `parts-a07.json`, ESQ footprints from `make_footprints_a07.py`, schematic generated, ERC 0 errors 0 warnings (`validation/erc-a07.rpt`) |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
@@ -153,16 +153,19 @@ None yet (M2).
 
 ## Exact next action
 
-M2, schematic from data. Gate M1 passed in this commit; the M1 design changes are in
-architecture §16 (C-03..C-08). Do these steps in order, each with its mutation tests:
+M2, schematic from data. Gate M1 passed (`3c09506`). Done in M2 so far: the data
+(`design-a07.json` topology, schematic placement and variants; `parts-a07.json` catalog), the
+generator and the ESQ footprints, the generated schematic and ERC 0/0. The derivation script
+refuses to rerun: edit the JSON and run `python hardware-a0.7/tools/generate_a07.py --overwrite`.
+Renumbering against architecture §10 (to be recorded there): R89 CS3 bus pull-down 2.7 kΩ, R90
+CS3 A-side pull-up 10 kΩ, C91 U11 V+ 0.1 µF, C92 U9 VDD 0.1 µF, C93 U10/U12 VDD 0.1 µF, TP7
+REF_BUF, TP8 PG_LOCAL, TP9 STACK_PG; R53, R73, TP4 and every U6-side part removed.
 
-1. Write `hardware-a0.7/design-a07.json` (nets, parts, variants) and `parts-a07.json` (MPNs,
-   footprints, pinouts) from architecture §10 and Appendix A. Include C-03 (U9 TPS3702CX50DDCR,
-   DDC pinout 1 UV, 2 GND, 3 SENSE, 4 SET, 5 VDD, 6 OV), C-05 (R86 47 kΩ, CS pull-downs 2.7 kΩ,
-   CS3 A-side pull-up 10 kΩ), C-07 (D17 fitted, D19 DNP) and C-08 (R99 121 kΩ).
-2. Write `generate_a07.py` (reads the JSON; writes the KiCad 10 schematic),
-   `make_footprints_a07.py` (ESQ 2×12 and 2×6 with Ø1.02 mm holes, the TPS3702 SOT-23-6) and
-   `bom_variants_a07.py`. Run ERC and justify any warnings here.
+Remaining steps, each with its mutation tests:
+
+1. `bom_variants_a07.py`: three BOMs (base/slot 1, slot 2, slot 3) and the combined purchasing
+   view from the data; placement files once M3 places the board.
+2. `run_checks_a07.py` entries for ERC and the M2 checks.
 3. Write the checks: `check_a07_netlist.py` (imports `A07_NETS`), the variant check (DNP in
    every output: R58, R72, R98, D19; C15 fitted with its M4 value; D17 fitted, which deviates
    from the prompt's list and is flagged for Kamen), the pad-map check (ADS1299-6, TPS3808 DBV,
