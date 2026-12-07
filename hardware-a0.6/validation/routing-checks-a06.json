@@ -6,7 +6,7 @@
     {
       "name": "Tracks and vias exist",
       "passed": true,
-      "detail": "1250 tracks, 258 vias"
+      "detail": "1252 tracks, 258 vias"
     },
     {
       "name": "In1.Cu carries no tracks",
@@ -39,12 +39,17 @@
       "detail": "51 AVDD pads (test points excluded) reach the bleeds; 15 AVDD vias, single-via cuts: none; R50.2 GND: 2 via(s) within 3 mm; R52.2 GND: 1 via(s) within 3 mm; R53.2 GND: 1 via(s) within 3 mm"
     },
     {
+      "name": "No fast digital net runs stacked over or under another signal between B.Cu and In2 for more than 2 mm (review L-02)",
+      "passed": true,
+      "detail": "longest stacked runs (mm): IF_EN over GPIO4_PD 4.78, SPI_MOSI over ADS_PWDN_N 1.41, GPIO2_PD over SPI_MISO 1.18, ADS_DRDY1_N over SPI_MOSI 0.86"
+    },
+    {
       "name": "BIASINV_U6 routed; any In2 length has B.Cu GND below it",
       "passed": true,
       "detail": "layers {'F.Cu': 7.082073826174524, 'In2.Cu': 83.696}, B.Cu cover of In2 length 0.96996996996997"
     }
   ],
-  "tracks": 1250,
+  "tracks": 1252,
   "vias": 258,
   "zones": [
     {
@@ -68,7 +73,7 @@
   ],
   "tracks_mm_by_layer": {
     "F.Cu": 2153.5,
-    "B.Cu": 510.1,
+    "B.Cu": 510.7,
     "In2.Cu": 632.6
   },
   "ref_match_estimate": {
@@ -827,7 +832,7 @@
     "HOST_ADS_RESET_N": {
       "length_mm": {
         "F.Cu": 2.18,
-        "B.Cu": 17.98
+        "B.Cu": 17.03
       },
       "vias": 1,
       "x_range_mm": [
@@ -1097,7 +1102,7 @@
     "SPI_MOSI": {
       "length_mm": {
         "F.Cu": 55.69,
-        "B.Cu": 32.47,
+        "B.Cu": 34.08,
         "In2.Cu": 9.57
       },
       "vias": 5,

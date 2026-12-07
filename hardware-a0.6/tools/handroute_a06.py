@@ -142,6 +142,22 @@ ROUTES = {
         remove('ADS_CS2_N', 'F.Cu', (108.1157, 163.9212), (107.9584, 163.9212)) +
         remove_via('ADS_CS2_N', (107.4412, 164.4384)) +
         remove_via('GPIO3_PD', (105.8567, 111.6312))),
+    # Review L-02 (milestone 6): the 13.8 mm B.Cu MOSI run at x = 107.9625 sat 0.21 mm above
+    # ADS_PWDN_N on In2 (x = 107.887) instead of over the In2 GND pour. Move it 1.94 mm east,
+    # over the pour, between the DVDD_3V3 via (108.663, 152.518) and the GND via (110.95, 146.725).
+    'mosi_off_pwdn': (
+        remove('SPI_MOSI', 'B.Cu', (107.9625, 154.75), (107.9625, 140.95)) +
+        seg('SPI_MOSI', 'B.Cu', 0.2, (107.9625, 154.75), (109.9, 152.8125), (109.9, 142.8875),
+            (107.9625, 140.95))),
+    # Same check, J11: B.Cu HOST_ADS_RESET_N shared the channel between the J11 pin columns
+    # (x = 134.27) with In2 HOST_ADS_CS1_N for 2.45 mm. Leave the channel at once, between
+    # J11.7 and J11.9, and rejoin the existing run at x = 129.31.
+    'reset_off_cs1': (
+        remove('HOST_ADS_RESET_N', 'B.Cu', (134.27, 96.89), (134.27, 98.5188)) +
+        remove('HOST_ADS_RESET_N', 'B.Cu', (134.27, 98.5188), (133.4771, 99.3117)) +
+        remove('HOST_ADS_RESET_N', 'B.Cu', (133.4771, 99.3117), (125.312, 99.3117)) +
+        seg('HOST_ADS_RESET_N', 'B.Cu', 0.2, (134.27, 96.89), (131.7283, 96.89), (129.3066, 99.3117),
+            (125.312, 99.3117))),
 }
 
 

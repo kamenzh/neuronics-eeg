@@ -196,6 +196,39 @@ def main():
     ok &= not any(c > 1 for c in seen.values())
     check('No single via failure cuts an AVDD pad off the bleeds R50/R52/R53 (review b F-09, L-01)', ok, '; '.join(detail))
 
+    # Review L-02: a fast digital net must not run stacked (centre lines within 0.3 mm in
+    # plan, 0.21 mm apart in depth) over or under another signal net between B.Cu and In2.
+    # Perpendicular crossings measure about 0.4-0.6 mm by this test; 2 mm admits them only.
+    def samples(t, step=0.05):
+        s, e = t.GetStart(), t.GetEnd()
+        a, c = (mm(s.x), mm(s.y)), (mm(e.x), mm(e.y))
+        n = max(1, int(math.dist(a, c) / step))
+        return [((a[0] + (c[0] - a[0]) * (i + 0.5) / n, a[1] + (c[1] - a[1]) * (i + 0.5) / n), math.dist(a, c) / n)
+                for i in range(n)]
+    grid = collections.defaultdict(list)
+    for t in tracks:
+        if t.GetLayer() == k.In2_Cu and t.GetNetname() != 'GND':
+            s, e = t.GetStart(), t.GetEnd()
+            ends = ((mm(s.x), mm(s.y)), (mm(e.x), mm(e.y)))
+            for gx in range(int(min(mm(s.x), mm(e.x))) - 1, int(max(mm(s.x), mm(e.x))) + 2):
+                for gy in range(int(min(mm(s.y), mm(e.y))) - 1, int(max(mm(s.y), mm(e.y))) + 2):
+                    grid[(gx, gy)].append((t.GetNetname(), ends))
+    stacked = collections.Counter()
+    for t in tracks:
+        if t.GetLayer() != k.B_Cu or t.GetNetname() == 'GND':
+            continue
+        for p, dl in samples(t):
+            for net2, (a, c) in grid[(int(p[0]), int(p[1]))]:
+                if net2 != t.GetNetname() and seg_dist(p, a, c) <= 0.3:
+                    stacked[(t.GetNetname(), net2)] += dl
+                    break
+    fast = re.compile(r'SPI_|ADS_CLK|ADS_CS|ADS_DRDY|ADS_DOUT')
+    bad = {p: v for p, v in stacked.items() if v > 2.0 and (fast.search(p[0]) or fast.search(p[1]))}
+    worst = ', '.join(f'{a} over {c} {v:.2f}' for (a, c), v in stacked.most_common(4))
+    check('No fast digital net runs stacked over or under another signal between B.Cu and In2 for more than 2 mm '
+          '(review L-02)', not bad,
+          (f'over the limit: {bad}; ' if bad else '') + f'longest stacked runs (mm): {worst}')
+
     # BIASINV_U6 routing and B.Cu GND coverage below In2 segments.
     bi = nets.get('BIASINV_U6')
     cover = None
