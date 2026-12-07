@@ -19,6 +19,10 @@ C_MOD = 470e-12                     # F, per-module REF node capacitor (same C0G
 C_STRAY_MOD = 5e-12                 # F, module REF node copper [assume; recompute after routing]
 C_BUF_IN = 13e-12                   # F, OPA376 common-mode input capacitance [DS SBOS406G 6.7]
 C_STRAY_REF_BASE = 5e-12            # F, base REF node copper [assume; recompute after routing]
+R_ISO = 100.0                       # ohm, R96 from U11 OUT to the REF_BUF bus (record section 6.2)
+C_BUS = (30e-12, 50e-12)            # F, REF_BUF copper through a 3-module stack [assume; recompute after routing]
+IB_ADS = 300e-12                    # A, ADS1299 input bias current, typical at 25 C [DS SBAS499C p.9]
+IB_BUF_MAX_25C = 10e-12             # A, OPA376 input bias current, max at 25 C [DS SBOS406G p.8]
 EN_BUF = 7.5e-9                     # V/rtHz, OPA376 at 1 kHz [DS SBOS406G 6.7]
 EN_BUF_PP_01_10 = 0.8e-6            # Vpp, OPA376 0.1-10 Hz [DS SBOS406G 6.7]
 IN_BUF = 2e-15                      # A/rtHz, OPA376 [DS SBOS406G 6.7]
@@ -79,7 +83,8 @@ print(f'module REF node: R_MOD {R_MOD / 1e3:.0f} k into C_MOD {C_MOD * 1e12:.0f}
 print(f'base REF node must be {c_ref_node * 1e12:.1f} pF so the two delays add up to the channel: '
       f'C9 + C15 = {c9_c15 * 1e12:.1f} pF after {C_BUF_IN * 1e12:.0f} pF buffer input and '
       f'{C_STRAY_REF_BASE * 1e12:.0f} pF stray (start C9 430 pF C0G 1 % + C15 trim)')
-print('The REF electrode now drives exactly one channel-like load: the stack term is zero for any N')
+print('The REF electrode now drives exactly one channel-like load: its loading term is zero for any N '
+      '(R96 adds its own small N-dependent term, below)')
 for label, dtau in (('module pin spread, 6 x 5 pF coherent', R_MOD * 6 * C_PIN_SPREAD),
                     ('C_MOD 1 % tolerance', R_MOD * 0.01 * C_MOD),
                     ('C9 1 % tolerance', RS * 0.01 * 430e-12),
@@ -87,6 +92,19 @@ for label, dtau in (('module pin spread, 6 x 5 pF coherent', R_MOD * 6 * C_PIN_S
     k = w * dtau
     print(f'  residual, {label}: {k:.1e} ({db(k):.0f} dB)')
 print('  OPA376 open-loop gain >= 120 dB: buffer gain error <= 1e-6 (-120 dB) [DS SBOS406G 6.7]')
+print('  The 5 pF pin spread is an assumption: TI gives the 20 pF input capacitance as typical only')
+# R96 carries the 50 Hz charging current of every module's REF network, so its delay grows with N
+# (Elmore sum: R96 times all capacitance downstream of it). Added in M1 for review finding B-01.
+tau_mod_c = C_MOD + PINS_PER_MODULE * C_PIN + C_STRAY_MOD
+r96_terms = {}
+for n in (1, 2, 3):
+    lo, hi = (R_ISO * (cb + n * tau_mod_c) for cb in C_BUS)
+    r96_terms[n] = (lo, hi)
+    print(f'  R96 {R_ISO:.0f} ohm term, N={n}: {lo * 1e6:.3f}-{hi * 1e6:.3f} us '
+          f'({db(w * hi):.0f} dB at the high end) with {C_BUS[0] * 1e12:.0f}-{C_BUS[1] * 1e12:.0f} pF bus copper')
+d13 = r96_terms[3][1] - r96_terms[1][0]
+print(f'  R96 term change from N=1 to N=3: <= {d13 * 1e6:.3f} us ({db(w * d13):.0f} dB) if C15 is nulled at N=1 '
+      '-> the REF match is nominal, not exact, and stays below -85 dB without a re-trim')
 
 section('1b. Unbuffered alternatives, for comparison [calc]')
 print(f'channel node {c_node * 1e12:.1f} pF through {RS / 1e3:.0f} kohm; w*R*C = {w * RS * c_node:.4f}')
@@ -115,6 +133,17 @@ for n in (1, 2, 3, 4):
 c9_module = c_node - PINS_PER_MODULE * C_PIN - 6e-12
 print(f'Per-module REF node: C9 + C15 = {c9_module * 1e12:.0f} pF with ~6 pF local stray '
       f'(start 360 pF C0G 1 % + C15 trim position)')
+
+section('1c. DC offset on the module REF node, estimate [calc]')
+v_ads = PINS_PER_MODULE * IB_ADS * R_MOD
+v_buf = IB_BUF_MAX_25C * RS
+print(f'  6 INxN bias currents x R_MOD: 6 x {IB_ADS * 1e12:.0f} pA x {R_MOD / 1e3:.0f} k = {v_ads * 1e6:.0f} uV '
+      '(TI gives 300 pA as typical at 25 C, not a limit)')
+print(f'  OPA376 input bias x 200 k: {IB_BUF_MAX_25C * 1e12:.0f} pA max at 25 C -> {v_buf * 1e6:.0f} uV '
+      '(no limit over temperature; TI gives a typical curve)')
+print(f'  Sum {(v_ads + v_buf) * 1e6:.0f} uV. Not counted: BAV199 leakage on REF_FILTERED (3 pA typical; '
+      'the 5 nA maximum is specified at 75 V, not at the 2.5 V the diodes see). The channel nodes carry '
+      'the same clamps, so much of it is common. Measure on the bench; DC offset is removed in software')
 
 section('2. Power-off injection bound per module, 2 x 499 ohm bleeds [calc, A0.6 D3 method]')
 print('  Expansions have 6 contact paths (REF arrives buffered through 10 k); the base has 6 + REF + BIAS')
@@ -234,6 +263,12 @@ print(f'  VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips {fall_lo:.2f}-
       f'releases <= {rise_hi:.2f} V; AVDD regulators need VBAT >= {need:.2f} V -> margin '
       f'{fall_lo - need:.2f} V; a 7.2 V pack gives about {vbat_fresh:.2f} V on VBAT at 100 mA '
       f'({"releases" if vbat_fresh > rise_hi else "does NOT release"})')
+entry_drop = PTC_R1MAX * 0.1 + SS14_VF           # pack to VBAT at 100 mA
+print(f'  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = {entry_drop:.2f} V): AVDD stays regulated down to '
+      f'a pack of {need + entry_drop:.2f} V; U12 stops the stack at a pack of '
+      f'{fall_lo + entry_drop:.2f}-{fall_hi + entry_drop:.2f} V')
+print('  A local AVDD fault with VBAT healthy is caught only by that module\'s G50, so the clock can run '
+      'while AVDD is between the G50 trip and 4.75 V (review B-03); the MVDD checks cover it after the fact')
 print(f'  SENSE leakage 25 nA x {r_top * r_bot / (r_top + r_bot) / 1e3:.1f} k = '
       f'{25e-9 * r_top * r_bot / (r_top + r_bot) * 1e3:.2f} mV '
       f'({25e-9 * r_top * r_bot / (r_top + r_bot) / 0.405 * 100:.2f} % of 0.405 V)')

@@ -4,12 +4,17 @@
 channel: 200 k into 493.4 pF, tau 98.68 us
 module REF node: R_MOD 10 k into C_MOD 470 pF + 6 pins + 5 pF stray, tau 5.95 us (same on every module, any N)
 base REF node must be 463.7 pF so the two delays add up to the channel: C9 + C15 = 445.7 pF after 13 pF buffer input and 5 pF stray (start C9 430 pF C0G 1 % + C15 trim)
-The REF electrode now drives exactly one channel-like load: the stack term is zero for any N
+The REF electrode now drives exactly one channel-like load: its loading term is zero for any N (R96 adds its own small N-dependent term, below)
   residual, module pin spread, 6 x 5 pF coherent: 9.4e-05 (-81 dB)
   residual, C_MOD 1 % tolerance: 1.5e-05 (-97 dB)
   residual, C9 1 % tolerance: 2.7e-04 (-71 dB)
   residual, channel pin spread, 5 pF on one INxP: 3.1e-04 (-70 dB)
   OPA376 open-loop gain >= 120 dB: buffer gain error <= 1e-6 (-120 dB) [DS SBOS406G 6.7]
+  The 5 pF pin spread is an assumption: TI gives the 20 pF input capacitance as typical only
+  R96 100 ohm term, N=1: 0.062-0.065 us (-94 dB at the high end) with 30-50 pF bus copper
+  R96 100 ohm term, N=2: 0.122-0.124 us (-88 dB at the high end) with 30-50 pF bus copper
+  R96 100 ohm term, N=3: 0.181-0.183 us (-85 dB at the high end) with 30-50 pF bus copper
+  R96 term change from N=1 to N=3: <= 0.121 us (-88 dB) if C15 is nulled at N=1 -> the REF match is nominal, not exact, and stays below -85 dB without a re-trim
 
 1b. Unbuffered alternatives, for comparison [calc]
 --------------------------------------------------
@@ -29,6 +34,12 @@ Shared filtered REF across modules (A0.6 style), capacitor needed on the base fo
   N=3: REF pins 360 pF, stray ~26 pF -> C9 = 107 pF; pin-spread uncertainty 90 pF
   N=4: REF pins 480 pF, stray ~34 pF -> C9 = -21 pF  (impossible); pin-spread uncertainty 120 pF
 Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 1 % + C15 trim position)
+
+1c. DC offset on the module REF node, estimate [calc]
+-----------------------------------------------------
+  6 INxN bias currents x R_MOD: 6 x 300 pA x 10 k = 18 uV (TI gives 300 pA as typical at 25 C, not a limit)
+  OPA376 input bias x 200 k: 10 pA max at 25 C -> 2 uV (no limit over temperature; TI gives a typical curve)
+  Sum 20 uV. Not counted: BAV199 leakage on REF_FILTERED (3 pA typical; the 5 nA maximum is specified at 75 V, not at the 2.5 V the diodes see). The channel nodes carry the same clamps, so much of it is common. Measure on the bench; DC offset is removed in software
 
 2. Power-off injection bound per module, 2 x 499 ohm bleeds [calc, A0.6 D3 method]
 ----------------------------------------------------------------------------------
@@ -92,6 +103,8 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
   TPS3808G33 on DVDD (base, gates Y1): falling 3.032-3.108 V, rising <= 3.186 V; regulator minimum 3.234 V (TPS7A24 1.25 % + 0.25 % line + 0.5 % load) -> always releases; trips above 2.97 V (SiT8008 -33 minimum): yes
   The AVDD supervisor alone cannot guarantee 4.75 V: its trip point is 4.58-4.72 V
   VBAT supervisor TPS3808G01, divider 130 k / 10 k: trips 5.55-5.79 V, releases <= 5.97 V; AVDD regulators need VBAT >= 5.23 V -> margin 0.31 V; a 7.2 V pack gives about 6.25 V on VBAT at 100 mA (releases)
+  Pack voltages at 100 mA (PTC R1max x 0.1 A + SS14 = 0.95 V): AVDD stays regulated down to a pack of 6.18 V; U12 stops the stack at a pack of 6.50-6.74 V
+  A local AVDD fault with VBAT healthy is caught only by that module's G50, so the clock can run while AVDD is between the G50 trip and 4.75 V (review B-03); the MVDD checks cover it after the fact
   SENSE leakage 25 nA x 9.3 k = 0.23 mV (0.06 % of 0.405 V)
   Ride-through after the clock stops: 20 uF of module AVDD at 28 mA falls 4.90 -> 4.75 V in 107 us [assume capacitance]; supervisor SENSE-to-RESET 20 us max [SBVS050N 6.6]
   STACK_PG low: TPS3808 VOL <= 0.40 V at 1 mA + BAT54 VF <= 0.32 V at 1 mA, 25 C [DS] = <= 0.72 V against SiT8008 OE VIL 0.99 V (30 % of 3.3 V); pass (margin 0.27 V for the VF rise below 25 C)
