@@ -1,0 +1,1682 @@
+{
+ "tool": "hardware-a0.7/tools/check_mech_a07.py",
+ "board": "neuronic_a07.kicad_pcb",
+ "limits_mm": {
+  "standoff_min": 11.9,
+  "standoff_max": 12.1,
+  "pcb_min": 1.4400000000000002,
+  "pcb_max": 1.76,
+  "esq_body": [
+   10.8,
+   11.3
+  ],
+  "esq_tail": [
+   6.86,
+   7.86
+  ],
+  "stud_capture": 0.4,
+  "hole_keepout": 3.48
+ },
+ "stack_heights_mm": [
+  1.6,
+  15.2,
+  28.8
+ ],
+ "results": [
+  {
+   "rule": "height table",
+   "ok": true,
+   "detail": "154 footprints with a sourced height; missing none; entries without a part none; clipped leads off the base none; ESQ rows off the print limits none"
+  },
+  {
+   "rule": "heights SLOT2 under SLOT1",
+   "ok": true,
+   "detail": "76 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+  },
+  {
+   "rule": "heights SLOT3 under SLOT2",
+   "ok": true,
+   "detail": "77 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+  },
+  {
+   "rule": "heights under lead ends",
+   "ok": true,
+   "detail": "parts under a lead end of the board above (least slack first): J1 under J1 slack 1.87; J2 under J2 slack 1.87; J3 under J3 slack 1.87"
+  },
+  {
+   "rule": "ESQ mating",
+   "ok": true,
+   "detail": "insertion 4.81 mm nominal, 3.80-5.82 mm worst case (allowed 3.68-6.35); fillet room 0.60 mm worst case (fillets <= 0.5 mm)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx -2.54 dy -2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx -2.54 dy +0.00: 32 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx -2.54 dy +2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx +0.00 dy -2.54: 18 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx +0.00 dy +2.54: 18 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx +2.54 dy -2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx +2.54 dy +0.00: 32 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying offset",
+   "ok": true,
+   "detail": "unrotated dx +2.54 dy +2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx -2.54 dy -2.54: nearest tail 46.93 mm from a contact (>= 1.27); worst stud misses its hole by 5.20 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx -2.54 dy +0.00: nearest tail 44.42 mm from a contact (>= 1.27); worst stud misses its hole by 4.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx -2.54 dy +2.54: nearest tail 41.90 mm from a contact (>= 1.27); worst stud misses its hole by 5.20 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +0.00 dy -2.54: nearest tail 47.33 mm from a contact (>= 1.27); worst stud misses its hole by 3.23 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +0.00 dy +0.00: nearest tail 44.83 mm from a contact (>= 1.27); worst stud misses its hole by 2.00 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +0.00 dy +2.54: nearest tail 42.34 mm from a contact (>= 1.27); worst stud misses its hole by 3.23 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +2.54 dy -2.54: nearest tail 47.85 mm from a contact (>= 1.27); worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +2.54 dy +0.00: nearest tail 45.39 mm from a contact (>= 1.27); worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying rotated",
+   "ok": true,
+   "detail": "rotated 180 dx +2.54 dy +2.54: nearest tail 42.93 mm from a contact (>= 1.27); worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+  },
+  {
+   "rule": "keying guard lead",
+   "ok": true,
+   "detail": "studs (6.0 mm) reach the upper board 1.19 mm before the tails reach a socket entry face (nominal), 0.68 mm root-sum-square, -0.02 mm linear worst case"
+  },
+  {
+   "rule": "standoff keepout",
+   "ok": true,
+   "detail": "H1 at (56.0, 54.0): nearest courtyard or pad J10 at 6.91 mm (>= 3.48: hex 5.5 mm across flats)"
+  },
+  {
+   "rule": "standoff keepout",
+   "ok": true,
+   "detail": "H2 at (140.0, 54.0): nearest courtyard or pad J12 at 16.72 mm (>= 3.48: hex 5.5 mm across flats)"
+  },
+  {
+   "rule": "standoff keepout",
+   "ok": true,
+   "detail": "H3 at (140.0, 146.0): nearest courtyard or pad TP9 at 5.95 mm (>= 3.48: hex 5.5 mm across flats)"
+  },
+  {
+   "rule": "standoff keepout",
+   "ok": true,
+   "detail": "H4 at (54.0, 146.0): nearest courtyard or pad J9 at 6.91 mm (>= 3.48: hex 5.5 mm across flats)"
+  },
+  {
+   "rule": "feet",
+   "ok": true,
+   "detail": "1 board(s), bottom board SLOT1: longest lead end J19 6.42 mm + 0.5 mm <= foot 9.90 mm (slack 2.98)"
+  },
+  {
+   "rule": "feet",
+   "ok": true,
+   "detail": "2 board(s), bottom board SLOT2: longest lead end J19 6.42 mm + 0.5 mm <= foot 9.90 mm (slack 2.98)"
+  },
+  {
+   "rule": "feet",
+   "ok": true,
+   "detail": "3 board(s), bottom board SLOT3: longest lead end J19 6.42 mm + 0.5 mm <= foot 9.90 mm (slack 2.98)"
+  },
+  {
+   "rule": "jig",
+   "ok": true,
+   "detail": "shortest tail protrusion 5.10 mm >= nut 2.4 mm + gauge board 1.76 mm = 4.16 mm; the gauge is a bare board of this design, so its hole pattern is identical"
+  }
+ ],
+ "poses": [
+  {
+   "pose": "unrotated dx -2.54 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx -2.54 dy +0.00",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 32,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx -2.54 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx +0.00 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 18,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx +0.00 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 18,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx +2.54 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx +2.54 dy +0.00",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 32,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "unrotated dx +2.54 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx -2.54 dy -2.54",
+   "nearest_tail_mm": 46.93,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 5.2,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx -2.54 dy +0.00",
+   "nearest_tail_mm": 44.42,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 4.54,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx -2.54 dy +2.54",
+   "nearest_tail_mm": 41.9,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 5.2,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +0.00 dy -2.54",
+   "nearest_tail_mm": 47.33,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 3.23,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +0.00 dy +0.00",
+   "nearest_tail_mm": 44.83,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 2.0,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +0.00 dy +2.54",
+   "nearest_tail_mm": 42.34,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 3.23,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +2.54 dy -2.54",
+   "nearest_tail_mm": 47.85,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +2.54 dy +0.00",
+   "nearest_tail_mm": 45.39,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "rotated 180 dx +2.54 dy +2.54",
+   "nearest_tail_mm": 42.93,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  }
+ ],
+ "heights": [
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C1",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C2",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C20",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C21",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C23",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C24",
+   "mpn": "T491B107M006AT",
+   "h": 2.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C25",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C26",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C27",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C28",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C29",
+   "mpn": "C1210C226K3RACTU",
+   "h": 2.8,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 8.6
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C3",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C30",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C31",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C32",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C33",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C34",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C35",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C36",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C37",
+   "mpn": "C0805C106K3PACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C38",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C39",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C4",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C40",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C41",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C42",
+   "mpn": "C1210C226K3RACTU",
+   "h": 2.8,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 8.6
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C5",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C6",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C90",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "C92",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D1",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D17",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D18",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D2",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D3",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D4",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D5",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D6",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J1",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J1",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J18",
+   "mpn": "ESQ-112-13-G-D",
+   "h": 11.3,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 0.1
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J19",
+   "mpn": "ESQ-106-13-G-D",
+   "h": 11.3,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 0.1
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J2",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J2",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J3",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J3",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J4",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J4",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J5",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J5",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "J6",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J6",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R1",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R10",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R11",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R12",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R2",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R3",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R36",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R37",
+   "mpn": "RC0805FR-07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R39",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R4",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R40",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R5",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R50",
+   "mpn": "RC0805FR-07499RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R52",
+   "mpn": "RC0805FR-07499RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R54",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R6",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R7",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R76",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R8",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R81",
+   "mpn": "RC0805JR-070RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R84",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R85",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R86",
+   "mpn": "RC0805FR-0747KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R87",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R88",
+   "mpn": "RC0805FR-07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R9",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "R97",
+   "mpn": "RT0805BRD0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "U1",
+   "mpn": "ADS1299-6PAG",
+   "h": 1.2,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "U2",
+   "mpn": "TPS7A2450DBVR",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "U9",
+   "mpn": "TPS3702CX50DDCR",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C1",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C2",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C20",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C21",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C23",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C24",
+   "mpn": "T491B107M006AT",
+   "h": 2.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C25",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C26",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C27",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C28",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C29",
+   "mpn": "C1210C226K3RACTU",
+   "h": 2.8,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 8.6
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C3",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C30",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C31",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C32",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C33",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C34",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C35",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C36",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C37",
+   "mpn": "C0805C106K3PACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C38",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C39",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C4",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C40",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C41",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C42",
+   "mpn": "C1210C226K3RACTU",
+   "h": 2.8,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 8.6
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C5",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C6",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C90",
+   "mpn": "C0805C471F5GACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "C92",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.52
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D1",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D17",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D18",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D2",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D3",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D4",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D5",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D6",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J1",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J1",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J18",
+   "mpn": "ESQ-112-13-G-D",
+   "h": 11.3,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 0.1
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J19",
+   "mpn": "ESQ-106-13-G-D",
+   "h": 11.3,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 0.1
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J2",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J2",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J3",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J3",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J4",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J4",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J5",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J5",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "J6",
+   "mpn": "8R003661901F",
+   "h": 6.65,
+   "above": "J6",
+   "protrusion": 2.88,
+   "slack": 1.87
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R1",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R10",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R11",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R12",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R2",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R3",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R36",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R37",
+   "mpn": "RC0805FR-07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R39",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R4",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R40",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R5",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R50",
+   "mpn": "RC0805FR-07499RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R52",
+   "mpn": "RC0805FR-07499RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R54",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R6",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R7",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R76",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R8",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R82",
+   "mpn": "RC0805JR-070RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R83",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R84",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R85",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R86",
+   "mpn": "RC0805FR-0747KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R87",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R88",
+   "mpn": "RC0805FR-07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R9",
+   "mpn": "RT0805BRD07100KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "R97",
+   "mpn": "RT0805BRD0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.8
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "U1",
+   "mpn": "ADS1299-6PAG",
+   "h": 1.2,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "U2",
+   "mpn": "TPS7A2450DBVR",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.95
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "U9",
+   "mpn": "TPS3702CX50DDCR",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  }
+ ]
+}

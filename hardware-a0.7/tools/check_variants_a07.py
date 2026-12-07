@@ -17,11 +17,13 @@ Assertions:
     from the prompt's DNP list and are flagged for Kamen in the run plan);
   - purchasing quantities equal the per-slot BOM sums;
   - from milestone M3 (once the board exists) the three placement files list exactly the
-    fitted parts of each slot.
+    fitted parts of each slot, and every board footprint carries the data's Variant field,
+    with KiCad's DNP attribute set exactly on the DNP parts (check 9 on the board).
 
 Usage:  python hardware-a0.7/tools/check_variants_a07.py
 """
 import csv
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -188,6 +190,22 @@ def main():
             check('placement', refs == want, f'{name}: {len(refs)} parts, fitted {len(want)}; '
                   f'extra {sorted(refs - want)[:5]}, missing {sorted(want - refs)[:5]}')
         placement = 'placement checked'
+        # 9. the board: Variant field and DNP attribute per footprint
+        text = (A07 / 'kicad/neuronic_a07.kicad_pcb').read_text(encoding='utf-8')
+        board = {}
+        for m in re.finditer(r'\n\t\(footprint "[^"]+"(.*?)\n\t\)', text, re.S):
+            body = m.group(1)
+            ref = re.search(r'\(property "Reference" "([^"]+)"', body)
+            var = re.search(r'\(property "Variant" "([^"]*)"', body)
+            attr = re.search(r'\n\t\t\(attr([^)]*)\)', body)
+            if ref and not ref.group(1).startswith('H'):
+                board[ref.group(1)] = (var.group(1) if var else None, bool(attr and 'dnp' in attr.group(1).split()))
+        check('board', set(board) == set(parts), f'board footprints {len(board)}, data parts {len(parts)}; '
+              f'extra {sorted(set(board) - set(parts))[:5]}, missing {sorted(set(parts) - set(board))[:5]}')
+        wrong = [r for r, (v, dnp) in board.items() if r in parts and (v != vtext(parts[r]) or dnp != (parts[r] == 'DNP'))]
+        check('board', not wrong, f'Variant field and DNP attribute equal the data on {len(board) - len(wrong)}/{len(board)} '
+              f'footprints{"; differ: " + ", ".join(wrong[:6]) if wrong else ""}; board DNP: '
+              f'{sorted(r for r, (v, dnp) in board.items() if dnp)}')
     else:
         placement = 'placement files pending M3'
 

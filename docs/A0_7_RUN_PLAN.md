@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T16:25Z |
+| Heartbeat | 2026-12-07T17:05Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -85,7 +85,7 @@ delegate is recorded here with provider, model and task ID.
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
-| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | pending (V-07 needs Kamen's calipers) |
+| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | in progress: placement 29/29, silk 69/69, mech 31/31, variants 101/101, bom-fresh 7/7 on the unrouted board (94 × 100 mm, DRC clean before routing); mutations, previews, review and record pending (V-07 needs Kamen's calipers) |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
@@ -133,6 +133,18 @@ Scratchpad root: `C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e
 | Bourns MF-MSMF datasheet | `mfmsmf/mf-msmf.pdf` | `50d80228581842471d563e28ba0f1b67ab095ee95dfac4079f4a49f7f7bbf3c8` |
 | Espressif ESP32-P4 datasheet pre-release v0.7 | `esp32p4/esp32-p4_datasheet_en.pdf` | `fb4f3e91cc2ac519ec08cdec3dac9cb62b546cf5402ead1c5b83595a21bb6bc6` |
 | Waveshare ESP32-P4-WIFI6-DB schematic V1.0 (GitHub raw) | `p4db/ESP32-P4-WIFI6-DB-Schematic-V1.0.pdf` | `63244863dca7e054c72a0b0e16a3947d4983a455d03af784e00009f340f88977` |
+| KEMET C0805C104K5RACTU spec sheet (M3 heights) | `kemet104/C0805C104K5RACTU.pdf` | `5a5736b687b1aa5cf37978cd899cd26876daee557160d416060d4e8f692d0c9b` |
+| KEMET C0805C105K3RACTU spec sheet | `kemet105/C0805C105K3RACTU.pdf` | `37ccda127faacf61696a4c97c8f9717c2ad8d08b6ae9ece9d46d78b7147908bb` |
+| KEMET C0805C106K3PACTU spec sheet | `kemet106/C0805C106K3PACTU.pdf` | `ab13382fb6eb613e2a146855eeb0bbb425cb0447ab20c6acfd836a65dcf103bf` |
+| KEMET C0805C150J5GACTU spec sheet | `kemet150/C0805C150J5GACTU.pdf` | `806f539b52eb74784afdda17eeb2e4c621833832981dccd19bd92d76290421b4` |
+| KEMET C0805C152J5GACTU spec sheet | `kemet152/C0805C152J5GACTU.pdf` | `78dd55ea159ee79139344ab93abc1eeedf23c21650b0ff3f13cc70e7f0d9642c` |
+| KEMET C1210C226K3RACTU spec sheet | `kemet226/C1210C226K3RACTU.pdf` | `21d1d765df5faf8f4de7f41e2369d61fa0c81c95f212f9cda74de1efdd0bbc90` |
+| KEMET C0805C471F5GACTU spec sheet | `kemet471/C0805C471F5GACTU.pdf` | `bc62c7242052e1bde7ecf251a26590878ccbc565e48c480ab79914e46bfa349d` |
+| KEMET C0805C475K3RACTU spec sheet | `kemet475/C0805C475K3RACTU.pdf` | `1b2699a651121e98bc557fd061450b03f15373d9b9e0cb48a86536036a758233` |
+| KEMET T491B107M006AT spec sheet | `kemett491/T491B107M006AT.pdf` | `833d38cf4853d4381089ee5a1ccc52e73cb218c50bb3116cd92f42ae07ac382e` |
+| Vishay SS12-SS16 (SMA package outline p.4) | `vishayss14/ss12.pdf` | `b32a2d93d2d2cf9f48d6cf678ab03713956b7501029c0424c6a554425df562da` |
+| Yageo RT series V.1 (May 2004), DigiKey mirror; the RC sheet could not be downloaded (Yageo and Mouser return HTML) | `yageort/RT.pdf` | `5d7ddc33859cec8e4d495f53c6f8df86498a3553de21c14e425d540dde5fc1dd` |
+| Wurth WR-PHD 6130XX21121 sheet (Farnell); a 3D view only, no dimensions | `wurthphd/farnell-1442412.pdf` | `3f91b1879f4a7c5d7a901e13d76f55229180f053f5dc58cdbb7cf3886a3a02fa` |
 
 ## Open findings
 
@@ -185,18 +197,25 @@ ignored by KiCad's defaults, as on A0.6. `check_erc_a07.py` fails if any other r
 
 ## Exact next action
 
-M3, placement, outline and mechanics. Gate M2 passed (checks at `837cec8`). Work in
-progress, kept out of the M2 gate commits: `tools/place_a07.py` (placement editor for the
-`pcb` keys and the `board` section of `design-a07.json`) and `generate_a07.py --board` (builds the
-unrouted board from the data). A scratch board builds with 162 footprints on a 94 × 100 mm outline.
+M3, placement, outline and mechanics. Gate M2 passed (checks at `837cec8`).
+
+Done (checkpoint commit after this heartbeat): `tools/place_a07.py` writes the `pcb` keys and
+the `board` section of `design-a07.json`; `generate_a07.py --board` builds the unrouted board
+(162 footprints, 94 × 100 mm, four M3 holes with H1 2.0 mm off the symmetric pattern). New checks,
+all passing on that board: `check_placement_a07.py` (29/29), `check_silk_a07.py` (69/69, checks 5,
+6 and 11), `check_mech_a07.py` (31/31: height table from `mechanics-a07.json`, slot pairs, ESQ
+mating, keying poses, guard lead, standoff keepout, feet, jig), `check_variants_a07.py` section 9
+(board Variant and DNP attributes, 101/101), `bom_variants_a07.py` per-slot placement files (7/7).
 
 Next:
 
-1. Finish placement: clear the DRC courtyard and silkscreen overlaps; place each source
-   resistor within 3 mm of its driver pin (check 22), R54 within 3 mm of DOUT, R97/C90 within
-   5 mm of the INxN pins; offset one M3 hole by 2.0 mm (C-06); legends (check 5).
-2. Scripted checks with mutation tests: placement rules and DRC overlaps, keying (rotated and
-   ±2.54 mm offsets), heights from datasheets, standoff and feet clearance, jig, legends
-   (check 5), reference ambiguity (check 6), placement files per slot (check 9).
+1. Record: §3.2 keying as checked (rotated poses disjoint; unrotated pitch offsets always land
+   tails in contacts on a two-row grid, so the guard is mechanical); §16 C-09 male-female M3
+   standoffs (studs pass through the board above before any tail reaches a socket); §3.3 height
+   table result and the worst-case figures; §3.4 outline 94 × 100 mm and why; §3.5 jig used
+   as a gauge, not a fixture (LD-05: a board 2.4 mm below blocks the iron); calculator §6 wording
+   ("board +0.16 mm", i.e. thick).
+2. Mutation tests for placement, silk, mech, variants-board and the placement files; runner
+   entries for M3 (KiCad Python).
 3. Previews (top, bottom, three-board stack), reviewed by the lead session and one reviewer
    (Copilot first). V-07 needs Kamen's calipers; M3 then passes "with V-07 open".

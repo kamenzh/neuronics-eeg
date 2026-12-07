@@ -9,7 +9,10 @@ Writes hardware-a0.7/bom/:
   bom-a07-slot1-base.csv, bom-a07-slot2.csv, bom-a07-slot3.csv   one row per reference, FIT/DNP
   bom-a07-purchasing.csv                                          one row per MPN, quantities per
                                                                    slot and per stack size
-Placement files (pick-and-place per slot) come from the board, which exists from milestone M3.
+From milestone M3, once the board exists, also
+  pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv      placement per slot: KiCad's front
+                                                                   position export (mm), filtered
+                                                                   to that slot's fitted references
 
 Usage:  python hardware-a0.7/tools/bom_variants_a07.py           write the files
         python hardware-a0.7/tools/bom_variants_a07.py --check   compare with the saved files
@@ -18,11 +21,13 @@ Usage:  python hardware-a0.7/tools/bom_variants_a07.py           write the files
 import argparse
 import csv
 import io
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from a07_common import A07, SLOTS, catalog, design, fitted  # noqa: E402
+from a07_common import A07, KICAD_CLI, SLOTS, catalog, design, fitted  # noqa: E402
 
 BOM = A07 / 'bom'
 SLOT_FILES = {'SLOT1': 'bom-a07-slot1-base.csv', 'SLOT2': 'bom-a07-slot2.csv', 'SLOT3': 'bom-a07-slot3.csv'}
@@ -93,6 +98,25 @@ def build():
                   q1, q2, q3, q1, q1 + q2, q1 + q2 + q3, ' '.join(e['refs']), ' '.join(e['dnp']),
                   e['g'].get('substitute', '')])
     files[PURCHASING] = render(t)
+    board = A07 / 'kicad/neuronic_a07.kicad_pcb'
+    if board.exists():
+        files.update(placement(board, parts))
+    return files
+
+
+def placement(board, parts):
+    """Per-slot placement files: KiCad's front-side position export, rows of fitted parts only."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / 'pos.csv'
+        subprocess.run([KICAD_CLI, 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'front',
+                        '-o', str(out), str(board)], check=True, capture_output=True)
+        table = list(csv.reader(out.read_text(encoding='utf-8').splitlines()))
+    head, body = table[0], table[1:]
+    variant = {ref: v for ref, g, v in parts}
+    files = {}
+    for slot, name in PLACEMENT.items():
+        keep = [r for r in body if r[0] in variant and fitted(variant[r[0]], slot)]
+        files[name] = render([head] + sorted(keep, key=lambda r: natural(r[0])))
     return files
 
 
@@ -102,26 +126,21 @@ def main():
     a = ap.parse_args()
     files = build()
     board = A07 / 'kicad/neuronic_a07.kicad_pcb'
-    placement = 'placement files: pending M3 (no board yet)' if not board.exists() else \
-        'placement files: ' + ', '.join(PLACEMENT.values())
+    note = ('placement files: ' + ', '.join(PLACEMENT.values())) if board.exists() else \
+        'placement files: pending M3 (no board yet)'
     if a.check:
-        stale = []
-        for name, text in files.items():
-            path = BOM / name
-            if not path.exists() or path.read_text(encoding='utf-8') != text:
-                stale.append(name)
-        if board.exists():
-            stale += [n for n in PLACEMENT.values() if not (BOM / n).exists()]
+        stale = [name for name, text in files.items()
+                 if not (BOM / name).exists() or (BOM / name).read_text(encoding='utf-8') != text]
         n = len(files)
         if stale:
-            print(f'bom-variants FAIL: {len(stale)} of {n} BOM files stale or missing: {", ".join(stale)}; {placement}')
+            print(f'bom-variants FAIL: {len(stale)} of {n} BOM and placement files stale or missing: {", ".join(stale)}; {note}')
             return 1
-        print(f'bom-variants PASS: {n}/{n} BOM files equal a fresh build from the data; {placement}')
+        print(f'bom-variants PASS: {n}/{n} BOM and placement files equal a fresh build from the data and board; {note}')
         return 0
     BOM.mkdir(exist_ok=True)
     for name, text in files.items():
         (BOM / name).write_text(text, encoding='utf-8', newline='\n')
-    print(f'bom-variants: wrote {len(files)} files to {BOM}; {placement}')
+    print(f'bom-variants: wrote {len(files)} files to {BOM}; {note}')
     return 0
 
 
