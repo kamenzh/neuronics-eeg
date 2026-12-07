@@ -254,6 +254,13 @@ Both analog signals have GND on all sides.
     That margin is 0.68 mm with the tolerances combined as root-sum-square. With every
     tolerance at its limit it is −0.02 mm: the tail tips just reach the entry face, short
     of any contact.
+  - The stack has six independent terms: standoff, stud, the upper ESQ's overall height and
+    body (which set its tail), the board thickness, and the **lower** ESQ's body (which sets
+    the entry face). The two body heights belong to different parts, so they do not cancel
+    (review MR-01, rejected). The check passes when the nominal lead is ≥ 0.5 mm and the
+    root-sum-square lead is > 0. The linear worst case is printed but does not gate,
+    because at −0.02 mm the tips touch only the plastic entry face. A misaligned stud
+    still stops the board from seating, and stacking is done with power off.
 - One M3 hole is moved 2.0 mm off the symmetric pattern (§16 C-06), so a rotated board
   cannot pass the studs.
 - Silkscreen on every board: an arrow at the jack edge, "▲ JACKS THIS SIDE". All jacks of

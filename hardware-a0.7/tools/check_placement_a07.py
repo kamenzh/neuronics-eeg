@@ -216,10 +216,16 @@ def main():
         check('bench test points', open_d <= 10.0 and jd >= 5.0 and hd >= 6.0,
               f'{name} {tp[0]}: open edge {open_d:.1f} mm (<= 10), jack courtyards {jd:.1f} mm (>= 5), holes {hd:.1f} mm (>= 6)')
 
-    # DRC at placement stage
-    subprocess.run([KICAD_CLI, 'pcb', 'drc', '--format', 'json', '--severity-all', '--schematic-parity',
-                    '-o', str(DRC), str(PCB)], capture_output=True)
-    rep = json.loads(DRC.read_text(encoding='utf-8'))
+    # DRC at placement stage. The old report is deleted first and the exit status checked, so a
+    # failed kicad-cli run can never leave a stale clean report to be read (review MR-03).
+    DRC.unlink(missing_ok=True)
+    p = subprocess.run([KICAD_CLI, 'pcb', 'drc', '--format', 'json', '--severity-all', '--schematic-parity',
+                        '-o', str(DRC), str(PCB)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    rep = json.loads(DRC.read_text(encoding='utf-8')) if p.returncode == 0 and DRC.exists() else {}
+    if not rep or rep.get('source') != PCB.name:
+        check('DRC placement', False, f'kicad-cli drc exit {p.returncode}, report '
+              f'{"source " + repr(rep.get("source")) if rep else "missing"}: {(p.stdout + p.stderr).strip()[:200]}')
+        rep = {'violations': [{'type': 'no_fresh_report'}]}
     bad = [v for v in rep.get('violations', []) if v['type'] != 'unconnected_items']
     parity = rep.get('schematic_parity', [])
     types = dict(Counter(v['type'] for v in bad))

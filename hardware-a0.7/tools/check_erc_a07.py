@@ -39,9 +39,10 @@ def main():
     a = ap.parse_args()
     rpt = Path(a.report)
     rpt.parent.mkdir(parents=True, exist_ok=True)
+    rpt.unlink(missing_ok=True)   # never read a stale report after a failed run (review MR-03)
     p = subprocess.run([KICAD_CLI, 'sch', 'erc', '--severity-all', '--format', 'report', '-o', str(rpt), str(SCH)],
                        capture_output=True, text=True, encoding='utf-8', errors='replace')
-    if not rpt.exists():
+    if p.returncode != 0 or not rpt.exists():
         print(f'erc FAIL: kicad-cli wrote no report (exit {p.returncode}): {(p.stdout + p.stderr).strip()[:300]}')
         return 1
     text = rpt.read_text(encoding='utf-8', errors='replace')

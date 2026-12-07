@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
 | Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T18:55Z |
+| Heartbeat | 2026-12-07T19:05Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -82,6 +82,7 @@ delegate is recorded here with provider, model and task ID.
 | M1 review (c) mechanics and manufacturing, read-only, of `7317af0` | M1 | GitHub Copilot / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A095088aa-bd48-4c9a-9405-219eff0e8dba` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-c-mechanics-copilot.md`, dispositioned in architecture §17.4 |
 | M1 review (b2) analog second opinion (other model family), read-only, of `7317af0` | M1 | Claude `claudeAgent` / `claude-sonnet-5-5` | `node:delegated-task:command%3Amcp%3Ab67896e7-685d-4e7a-926a-78ba6e3a78ee%3Adelegate-task%3A1336a77a-70ca-4f6c-aa5c-a3594794bdd5` | returned; saved as `docs/reviews/a0.7-architecture-7317af0/review-b2-analog-sonnet.md`, dispositioned in architecture §17.5 |
 | M2 second-agent ADC pin and pad-map check, read-only, of `23f2750` | M2 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Aea9acbed-a97c-46a0-b966-76eb6cdc75c6%3Adelegate-task%3Ade2667cf-beb3-49fb-bba0-b75045cb33fa` | returned by 16:20Z; saved as `docs/reviews/a0.7-m2-pin-padmap-23f2750/report-copilot.md`: 64/64 ADC pins and every pin-to-net entry match; 3 findings (PM-01, PM-02 major; PM-03 minor), all rejected with evidence in that folder's README; PM-01's keying limit carried as V-09 |
+| M3 preview and mechanics review, read-only, of `15b29f0` | M3 | GitHub Copilot `acpRegistry_github_copilot` / `auto` (agent mode, allow_all auto) | `node:delegated-task:command%3Amcp%3Ae3550ac9-0dda-4544-91c2-b966dd719df5%3Adelegate-task%3A1272c5cf-87ca-4586-8ac8-e2a3df245f47` | returned 18:59Z; saved as `docs/reviews/a0.7-m3-15b29f0/report-copilot.md`. LD-05..LD-09 and SR-01..SR-03 were already in the record at that commit. 3 findings: MR-03 (major) fixed, MR-02 (minor) accepted and carried to M5 and M7, MR-01 (minor) rejected with evidence (folder README) |
 
 ## Milestones
 
@@ -90,7 +91,7 @@ delegate is recorded here with provider, model and task ID.
 | 0 | Setup: run plan, lock, baseline, preservation check and its mutation tests, folder layout, calculator output | done (this commit): preservation PASS on 418 blobs; 5/5 mutations detected (`validation/mutations-a07.json`); `validation/stack-calcs-a07.txt` saved |
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
-| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | in progress: `run_checks_a07.py --milestone M3` 14/14 PASS on the working tree (placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7); 21 M3 mutations detected; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); preview review and gate pending (V-07 needs Kamen's calipers) |
+| 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | done, gate below: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); Copilot review MR-01..MR-03 dispositioned; full mutation suite 59/59 detected. V-07 still needs Kamen's calipers |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | pending |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
@@ -233,14 +234,35 @@ ignored by KiCad's defaults, as on A0.6. `check_erc_a07.py` fails if any other r
 Observations that needed no change: nothing on the bottom side; every legend readable at 1.0 mm;
 H1 visibly offset; slot table and FIT marks per slot match the variant data.
 
+- **Independent review** (GitHub Copilot `auto`, of `15b29f0`, saved in
+  `docs/reviews/a0.7-m3-15b29f0/`). It recomputed the heights, insertion (3.80–5.82 mm), fillet
+  room, gauge and C-10 figures and found them consistent. It also tried 90°, 270° and
+  mirrored poses: the nearest came 5.57 mm from a contact, and its studs miss. Findings:
+  - MR-03, major, **fixed**: the placement check read the DRC report without checking
+    kicad-cli's exit status, so a failed run could leave a stale clean report to be read. The ERC
+    check had the same flaw. Both now delete the old report, check the exit status and, for DRC,
+    the report's `source`. New mutations `placement-drc-fails-stale-report` and
+    `erc-cli-fails-stale-report` are detected. The five other placement mutations and both other
+    ERC mutations were rerun against the fixed tools and are detected.
+  - MR-02, minor, **accepted** for the draft: the drawing check proves that every reference is
+    present, not that the drawing is readable. M5's `export_fab_a07.py` asserts a minimum printed
+    text height and scale, and the M7 bench plan adds a full-size print review per slot.
+  - MR-01, minor, **rejected**: the reviewer's +0.48 mm worst case assumed that the two ESQ body
+    heights cancel, but they belong to different parts (upper tail, lower entry face).
+    −0.02 mm stands. The pass rule (nominal ≥ 0.5 mm, root-sum-square > 0) and its reason are
+    now in architecture §3.2.
+- **Mutation suite** at `15b29f0` plus the working-tree tools: 57/57 detected (5 preservation,
+  8 calculator including the new calculator-vbat-margin, 1 pin-table, 23 M2, 20 M3; run 18:54–19:00Z).
+  The two MR-03 mutations then made 59/59 (`validation/mutations-a07.json`).
+
 ## Exact next action
 
-M3, placement, outline and mechanics. Placement, checks, mutations, previews, the lead
-review and the record are done (commit after this heartbeat). Next:
+M3 gate. The review dispositions and the 59/59 mutation record are committed with this
+heartbeat. Next:
 
-1. Delegate the read-only M3 preview review to GitHub Copilot (`auto`) at that commit; save it
-   under `docs/reviews/a0.7-m3-<sha>/` and disposition every finding.
-2. Rerun the whole mutation suite (all checks M0–M3) at the commit, then
-   `run_checks_a07.py --milestone M3` on a clean tree; gate row "passed with V-07 open".
-3. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 11, 14, 15, 22 and 16, 21, 23 on the
-   copper) with its mutations, then route with a replayable script, A0.6 style.
+1. Run `python hardware-a0.7/tools/run_checks_a07.py --milestone M3` on the clean tree at that
+   commit, then commit the gate row "passed with V-07 open" and push.
+2. M4: write `check_routing_a07.py` first (checks 1–4, 7, 8, 14, 15 and 16, 21, 23 on the copper;
+   11 and 22 already run in the silk and placement checks), then `handroute_a07.py` (zones and
+   seeded copper as named operations) and `route_a07.py` (guarded Freerouting import). Freerouting
+   v2.1.0 is in the scratchpad (`fr-jar/`), SHA-256 `2c07d58f…5def`, which matches the A0.5 record.

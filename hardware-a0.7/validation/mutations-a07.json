@@ -5,7 +5,7 @@
       "check": "preservation",
       "command": "hardware-a0.7/tools/check_preserved_a07.py",
       "mutation": "append one space to hardware-a0.6/design-a06.json (working tree)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
@@ -13,13 +13,13 @@
       "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
       "mutated_first_problem": "   working tree differs: hardware-a0.6/design-a06.json",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:54Z"
     },
     "preservation-untracked-tools": {
       "check": "preservation",
       "command": "hardware-a0.7/tools/check_preserved_a07.py",
       "mutation": "add untracked tools/mutation_probe.txt",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
@@ -27,13 +27,13 @@
       "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (1 differences)",
       "mutated_first_problem": "   changed outside the A0.7 paths: tools/mutation_probe.txt",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:54Z"
     },
     "preservation-commit-firmware": {
       "check": "preservation",
       "command": "hardware-a0.7/tools/check_preserved_a07.py",
       "mutation": "commit a change to firmware/README.md",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
@@ -41,13 +41,13 @@
       "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (3 differences)",
       "mutated_first_problem": "   HEAD differs: firmware/README.md baseline ('100644', '0e8ab9b70292cb92cdf8287a81ae747bc7b49951') head ('100644', 'a4f0acd585ed74d3d1154e127a30f7acb2f54e91')",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:54Z"
     },
     "preservation-delete-a05": {
       "check": "preservation",
       "command": "hardware-a0.7/tools/check_preserved_a07.py",
       "mutation": "delete hardware/kicad/neuronic.kicad_pcb (A0.5 board)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
@@ -55,13 +55,13 @@
       "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
       "mutated_first_problem": "   working tree differs: hardware/kicad/neuronic.kicad_pcb (missing)",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:54Z"
     },
     "preservation-status-before-m7": {
       "check": "preservation",
       "command": "hardware-a0.7/tools/check_preserved_a07.py",
       "mutation": "edit docs/STATUS.md without --m7",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
@@ -69,69 +69,69 @@
       "mutated_summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: FAIL (2 differences)",
       "mutated_first_problem": "   working tree differs: docs/STATUS.md",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-vbat-divider": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
-      "mutation": "VBAT divider top 121 k -> 140 k (host-sag headroom below 0.75 V)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "mutation": "VBAT divider top 127 k -> 140 k (host-sag headroom below 0.55 V)",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
       "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.82 V, headroom 0.04 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
-      "mutated_first_problem": "   VBAT margin 0.82 V (need > 0), headroom 0.04 V (need >= 0.75) or pack does not release",
+      "mutated_first_problem": "   VBAT margin 0.82 V (need > 0.2), headroom 0.04 V (need >= 0.55) or pack does not release",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-bleed": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "499 ohm bleeds -> 1 k (injection bound above 0.25 V)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.417 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.417 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   injection cases 6/6, worst 0.417 V (need < 0.25)",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-bat54": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "BAT54 VF 0.32 -> 0.80 V (STACK_PG low reaches 1.05 V)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 1.05 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 1.05 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   STACK_PG low 1.05 V (need < 0.99)",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-stale-output": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "saved calculator output edited (0.213 -> 0.203 V)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   validation/stack-calcs-a07.txt is stale: rerun and save the calculator output",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "pin-table-wrong-name": {
       "check": "pin-table",
       "command": "hardware-a0.7/tools/ads_pin_table_a07.py",
       "mutation": "typed TI name for pin 44 changed to DOUT",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 64/64 equal; A0.7 nets defined for 64/64 pins: PASS",
@@ -139,83 +139,83 @@
       "mutated_summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 63/64 equal; A0.7 nets defined for 64/64 pins: FAIL",
       "mutated_first_problem": "  pin 44: TI DOUT vs A0.6 GPIO2",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-avdd-window": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "TPS3702 UV nominal 4.80 -> 4.75 V (can trip below 4.75 V)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   TPS3702 UV can trip below 4.75 V",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-cs-pulldown": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "CS bus pull-down 2.7 k -> 10 k (three duplicate links above VIL)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 1/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 1/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   CS defaults [('VIL 0.65 V', 'FAIL'), ('VIL 0.65 V', 'FAIL'), ('VIH 2.59 V', 'pass')] (need 3 x pass)",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "calculator-standoff": {
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "standoffs 12 -> 14 mm (ESQ insertion below 3.68 mm)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.07 V, headroom 0.83 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
       "mutated_first_problem": "   ESQ insertion at the chosen standoff: insertion 2.81 mm (allowed 3.68-6.35): FAIL",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:22Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "erc-no-vbat-flag": {
       "check": "erc",
       "command": "hardware-a0.7/tools/check_erc_a07.py",
       "mutation": "VBAT PWR_FLAG removed from the data, schematic regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
-      "a07_tree_uncommitted": false,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
       "mutated_exit": 1,
       "mutated_summary": "erc FAIL: 1 errors, 0 warnings (1 messages)",
       "mutated_first_problem": "  [power_pin_not_driven]: Input Power pin not driven by any Output Power pins",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T19:02Z"
     },
     "erc-extra-ignored-rule": {
       "check": "erc",
       "command": "hardware-a0.7/tools/check_erc_a07.py",
       "mutation": "project file sets power_pin_not_driven to ignore",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
-      "a07_tree_uncommitted": false,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
       "mutated_exit": 1,
       "mutated_summary": "erc FAIL: unjustified ignored ERC rules: Input Power pin not driven by any Output Power pins",
       "mutated_first_problem": "",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T19:02Z"
     },
     "fresh-hand-edit": {
       "check": "fresh",
       "command": "hardware-a0.7/tools/check_fresh_a07.py",
       "mutation": "R96 value hand-edited in inputs.kicad_sch",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "fresh PASS: 35/35 saved schematic, library and footprint files equal a fresh build from the data",
@@ -223,13 +223,13 @@
       "mutated_summary": "fresh FAIL: 1 of 35 generated files out of date",
       "mutated_first_problem": "  differs: inputs.kicad_sch",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "fresh-data-not-regenerated": {
       "check": "fresh",
       "command": "hardware-a0.7/tools/check_fresh_a07.py",
       "mutation": "R96 value changed in parts-a07.json, schematic not regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "fresh PASS: 35/35 saved schematic, library and footprint files equal a fresh build from the data",
@@ -237,41 +237,41 @@
       "mutated_summary": "fresh FAIL: 1 of 35 generated files out of date",
       "mutated_first_problem": "  differs: inputs.kicad_sch",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "bom-stale": {
       "check": "bom-fresh",
       "command": "hardware-a0.7/tools/bom_variants_a07.py --check",
       "mutation": "R83 variant changed in the data, BOMs not regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "bom-variants PASS: 4/4 BOM files equal a fresh build from the data; placement files: pending M3 (no board yet)",
+      "clean_summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_exit": 1,
-      "mutated_summary": "bom-variants FAIL: 4 of 4 BOM files stale or missing: bom-a07-slot1-base.csv, bom-a07-slot2.csv, bom-a07-slot3.csv, bom-a07-purchasing.csv; placement files: pending M3 (no board yet)",
+      "mutated_summary": "bom-variants FAIL: 5 of 7 BOM and placement files stale or missing: bom-a07-slot1-base.csv, bom-a07-slot2.csv, bom-a07-slot3.csv, bom-a07-purchasing.csv, pos-a07-slot3.csv; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_first_problem": "",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:55Z"
     },
     "bom-hand-edit": {
       "check": "bom-fresh",
       "command": "hardware-a0.7/tools/bom_variants_a07.py --check",
       "mutation": "slot 2 BOM hand-edited: R81 FIT -> DNP",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "bom-variants PASS: 4/4 BOM files equal a fresh build from the data; placement files: pending M3 (no board yet)",
+      "clean_summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_exit": 1,
-      "mutated_summary": "bom-variants FAIL: 1 of 4 BOM files stale or missing: bom-a07-slot2.csv; placement files: pending M3 (no board yet)",
+      "mutated_summary": "bom-variants FAIL: 1 of 7 BOM and placement files stale or missing: bom-a07-slot2.csv; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_first_problem": "",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "netlist-j18-miso-mosi": {
       "check": "C16+C21+C23-netlist",
       "command": "hardware-a0.7/tools/check_a07_netlist.py",
       "mutation": "J18 pins 16/17 (MISO/MOSI) swapped in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
@@ -279,13 +279,13 @@
       "mutated_summary": "netlist FAIL: 222/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 36/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
       "mutated_first_problem": "  [J18/J19 pin map (3.2)] J18.16: section 3.2 SPI_MISO, netlist SPI_MOSI",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "netlist-d18-reversed": {
       "check": "C16+C21+C23-netlist",
       "command": "hardware-a0.7/tools/check_a07_netlist.py",
       "mutation": "D18 anode and cathode swapped in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
@@ -293,13 +293,13 @@
       "mutated_summary": "netlist FAIL: 219/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 6/8; bus reach 24/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 33/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
       "mutated_first_problem": "  [exact lists (21, 23)] STACK_PG: 7 members; extra [('D18', '3')]; missing [('D18', '1')]",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "netlist-tp7-on-ref-mod": {
       "check": "C16+C21+C23-netlist",
       "command": "hardware-a0.7/tools/check_a07_netlist.py",
       "mutation": "TP7 moved from REF_BUF to REF_MOD in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
@@ -307,13 +307,13 @@
       "mutated_summary": "netlist FAIL: 222/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 6/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
       "mutated_first_problem": "  [exact lists (21, 23)] REF_BUF: 4 members; missing [('TP7', '1')]",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "netlist-u1-cs-sclk": {
       "check": "C16+C21+C23-netlist",
       "command": "hardware-a0.7/tools/check_a07_netlist.py",
       "mutation": "U1 pins 39/40 (CS/SCLK) swapped in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
@@ -321,13 +321,13 @@
       "mutated_summary": "netlist FAIL: 218/224 assertions (U1 pins (Appendix A) 62/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 21/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
       "mutated_first_problem": "  [U1 pins (Appendix A)] U1.39: expected ADS_CS_LOCAL_N, netlist SPI_SCLK",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "netlist-mark-no-source-r": {
       "check": "C16+C21+C23-netlist",
       "command": "hardware-a0.7/tools/check_a07_netlist.py",
       "mutation": "U8 output moved onto MARK (R95 bypassed) in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
@@ -335,83 +335,83 @@
       "mutated_summary": "netlist FAIL: 221/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 18/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 1/2; data equivalence 3/3)",
       "mutated_first_problem": "  [source resistors (22)] MARK: R95 far side MARK_OUT = driver []",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "variants-two-cs-links": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "R81 fitted on slot 1 too (two CS links), schematic and BOMs regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
-      "mutated_summary": "variants FAIL: 94/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 48/49; slots 26/27; DNP list 4/4; FIT list 2/2; purchasing 1/1)",
+      "mutated_summary": "variants FAIL: 98/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 48/49; slots 26/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 1/2)",
       "mutated_first_problem": "  [record 10] R81: section 10 one slot, data SLOT1,SLOT2",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "variants-strap-swap": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "R83/R84 slot lists swapped, schematic and BOMs regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
-      "mutated_summary": "variants FAIL: 92/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 23/27; DNP list 4/4; FIT list 2/2; purchasing 1/1)",
+      "mutated_summary": "variants FAIL: 96/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 23/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 1/2)",
       "mutated_first_problem": "  [slots] SLOT1: GPIO3 reads 0, section 2.2 1",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "variants-r72-fitted": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "R72 (record: DNP) fitted on all boards, schematic and BOMs regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
-      "mutated_summary": "variants FAIL: 95/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 3/4; FIT list 2/2; purchasing 1/1)",
+      "mutated_summary": "variants FAIL: 99/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 3/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 1/2)",
       "mutated_first_problem": "  [DNP list] R72: DNP in data, schematic and 3 BOMs: False",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "variants-bom-hand-edit": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "slot 2 BOM hand-edited: R81 FIT -> DNP",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
-      "mutated_summary": "variants FAIL: 93/96 assertions (schematic 1/1; BOM 8/9; base-only 3/3; record 10 49/49; slots 26/27; DNP list 4/4; FIT list 2/2; purchasing 0/1)",
+      "mutated_summary": "variants FAIL: 98/101 assertions (schematic 1/1; BOM 8/9; base-only 3/3; record 10 49/49; slots 26/27; DNP list 4/4; FIT list 2/2; purchasing 0/1; placement 3/3; board 2/2)",
       "mutated_first_problem": "  [BOM] bom-a07-slot2.csv: FIT/DNP equals the Variant for every row (1 differ: ['R81'])",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:23Z"
+      "utc": "2026-12-07T18:56Z"
     },
     "variants-record-10": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "architecture section 10 says U11 fitted on all boards",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
-      "clean_summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
-      "mutated_summary": "variants FAIL: 95/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 48/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1)",
+      "mutated_summary": "variants FAIL: 100/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 48/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2)",
       "mutated_first_problem": "  [record 10] U11: section 10 all, data BASE",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "injection-bleeds-1k": {
       "check": "C20-injection",
       "command": "hardware-a0.7/tools/check_contact_faults_a07.py",
       "mutation": "R50/R52 bleeds 499R -> 1k, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
@@ -419,13 +419,13 @@
       "mutated_summary": "contact-faults FAIL: base worst 0.417 V >= 0.25 V (CH1_R1_short+bleed_1_open, 8 driven, 10.2 V)",
       "mutated_first_problem": "  S-12 AVDD 0.3333 V >= 0.25 V",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "injection-series-47k": {
       "check": "C20-injection",
       "command": "hardware-a0.7/tools/check_contact_faults_a07.py",
       "mutation": "channel series resistors 100k -> 47k, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
@@ -433,13 +433,13 @@
       "mutated_summary": "contact-faults FAIL: base worst 0.437 V >= 0.25 V (CH1_R1_short+bleed_1_open, 8 driven, 10.2 V)",
       "mutated_first_problem": "  expansion worst 0.380 V (99 cases), base worst 0.437 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "injection-clamp-to-dvdd": {
       "check": "C20-injection",
       "command": "hardware-a0.7/tools/check_contact_faults_a07.py",
       "mutation": "D3 clamp moved from AVDD to DVDD in the data, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
@@ -447,13 +447,13 @@
       "mutated_summary": "contact-faults FAIL: netlist does not match the model (1 problems)",
       "mutated_first_problem": "  D3: clamp on EEG3 expected [GND, AVDD_5V, EEG3], netlist ['GND', 'DVDD_3V3', 'EEG3']",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "padmap-esq-drill": {
       "check": "padmap",
       "command": "hardware-a0.7/tools/check_padmap_a07.py",
       "mutation": "ESQ 2x12 pad 7 drill 1.02 -> 0.9 in the bundled footprint",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
@@ -461,13 +461,13 @@
       "mutated_summary": "padmap FAIL: 131/132 assertions (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 12/13; coverage 1/1; alternates 1/1)",
       "mutated_first_problem": "  [geometry] Samtec_ESQ-112-13-G-D_2x12_P2.54mm: ESQ pad 7: drill 0.9, expected 1.02 (ESQ-SDT)",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "padmap-jst-drill": {
       "check": "padmap",
       "command": "hardware-a0.7/tools/check_padmap_a07.py",
       "mutation": "J12/J17 XH pad 2 drill 1.0 -> 0.9 (V-05)",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
@@ -475,13 +475,13 @@
       "mutated_summary": "padmap FAIL: 131/132 assertions (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 12/13; coverage 1/1; alternates 1/1)",
       "mutated_first_problem": "  [geometry] JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical: XH pad 2: drill 0.9, V-05 requires 1.0 +0.1/0 for 2 circuits",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "padmap-sot23-6-mirror": {
       "check": "padmap",
       "command": "hardware-a0.7/tools/check_padmap_a07.py",
       "mutation": "SOT-23-6 pads 1 and 3 exchanged in the bundled footprint",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
@@ -489,13 +489,13 @@
       "mutated_summary": "padmap FAIL: 131/132 assertions (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 12/13; coverage 1/1; alternates 1/1)",
       "mutated_first_problem": "  [geometry] SOT-23-6: not counter-clockwise from pin 1 at top-left; pitch is not 0.95",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "padmap-tps3808-symbol": {
       "check": "padmap",
       "command": "hardware-a0.7/tools/check_padmap_a07.py",
       "mutation": "TPS3808 symbol pin names 5/6 swapped in the generator, regenerated",
-      "head": "08abc0d213910abd829c4c559523ec63cbadf306",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
@@ -503,13 +503,13 @@
       "mutated_summary": "padmap FAIL: 130/132 assertions (footprint 39/39; symbol vs datasheet 37/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
       "mutated_first_problem": "  [symbol vs datasheet] U10 TPS3808G33DBVR: 6 symbol pin names = TI SBVS050N, Figure 5-1 (DBV top view) and Table 5-1, p.4; differ ['5:VDD!=SENSE', '6:SENSE!=VDD']",
       "result": "mutation detected",
-      "utc": "2026-12-07T16:24Z"
+      "utc": "2026-12-07T18:57Z"
     },
     "placement-source-r-far": {
       "check": "C22-placement",
       "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
       "mutation": "R42 (MOSI source resistor) moved 3 mm away from U4 on the board (check 22)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
@@ -517,13 +517,13 @@
       "mutated_summary": "FAIL 22 source resistors | R42: BUF_SPI_MOSI pad to U4 pin 12 5.23 mm (limit 3.0)",
       "mutated_first_problem": "  FAIL DRC placement | DRC: 5 violations {'shorting_items': 1, 'courtyards_overlap': 1, 'solder_mask_bridge': 1, 'silk_over_copper': 2}, 0 parity errors, 374 unconnected items (expected before routing)",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:01Z"
+      "utc": "2026-12-07T19:02Z"
     },
     "placement-hole-symmetric": {
       "check": "C22-placement",
       "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
       "mutation": "H1 moved onto the symmetric pattern on the board (C-06 offset lost)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
@@ -531,13 +531,13 @@
       "mutated_summary": "FAIL holes | 4 holes [(54.0, 54.0), (54.0, 146.0), (140.0, 54.0), (140.0, 146.0)]; within 6 mm of the corners: True; (140.0, 146.0) is 0.000 mm off its symmetric spot (140.0, 146.0), the other three are symmetric about (97.00, 100.00) (C-06 wants 2.0 mm)",
       "mutated_first_problem": "placement FAIL: 28/29 assertions (outline 1/1; holes 0/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:01Z"
+      "utc": "2026-12-07T19:03Z"
     },
     "placement-jacks-swapped": {
       "check": "C22-placement",
       "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
       "mutation": "jacks J1 (CH1) and J2 (CH2) exchanged on the board (jack order)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
@@ -545,13 +545,13 @@
       "mutated_summary": "FAIL jacks | 8 jacks top to bottom: ['J10', 'J6', 'J5', 'J4', 'J3', 'J1', 'J2', 'J9'] = ['BIAS', '6', '5', '4', '3', '1', '2', 'REF']",
       "mutated_first_problem": "placement FAIL: 28/29 assertions (outline 1/1; holes 1/1; jacks 1/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:01Z"
+      "utc": "2026-12-07T19:03Z"
     },
     "placement-bottom-side": {
       "check": "C22-placement",
       "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
       "mutation": "R31 flipped to the bottom side on the board",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
@@ -559,13 +559,13 @@
       "mutated_summary": "FAIL top side only | 166 footprints; on the bottom side: ['R31']; bottom SMD pads: ['R31']",
       "mutated_first_problem": "placement FAIL: 28/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 0/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:01Z"
+      "utc": "2026-12-07T19:03Z"
     },
     "placement-courtyard-overlap": {
       "check": "C22-placement",
       "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
       "mutation": "C39 moved onto R54 on the board (DRC courtyard overlap)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
       "a07_tree_uncommitted": true,
       "clean_exit": 0,
       "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
@@ -573,217 +573,259 @@
       "mutated_summary": "FAIL DRC placement | DRC: 5 violations {'shorting_items': 2, 'courtyards_overlap': 1, 'solder_mask_bridge': 2}, 0 parity errors, 374 unconnected items (expected before routing)",
       "mutated_first_problem": "placement FAIL: 28/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 0/1); outline 94 x 100 mm",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T19:03Z"
     },
     "silk-legend-missing": {
       "check": "C5+C6+C11-silk",
       "command": "KIPY hardware-a0.7/tools/check_silk_a07.py",
       "mutation": "legend \"STACK ONLY WITH POWER OFF\" deleted from the board (check 5)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "mutated_exit": 1,
       "mutated_summary": "FAIL 5 required | 12/13 required legends (missing STACK ONLY WITH POWER OFF)",
       "mutated_first_problem": "silk FAIL: 68/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 0/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "silk-slot-table-wrong": {
       "check": "C5+C6+C11-silk",
       "command": "KIPY hardware-a0.7/tools/check_silk_a07.py",
       "mutation": "slot table row 2 strap cell R84 -> R83 on the board (check 5)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "mutated_exit": 1,
       "mutated_summary": "FAIL 5 slot table | slot 2: silkscreen row ['2', 'R81', 'R83'], architecture 2.2 gives CS R81, straps R84",
       "mutated_first_problem": "silk FAIL: 68/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 2/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "silk-reference-ambiguous": {
       "check": "C5+C6+C11-silk",
       "command": "KIPY hardware-a0.7/tools/check_silk_a07.py",
       "mutation": "R80 silkscreen reference moved beside R81 on the board (check 6)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "mutated_exit": 1,
       "mutated_summary": "FAIL 6 association | \"R80\" -> R80: own 1.51 mm, nearest other R81 0.78 mm, ratio 1.95 (limit 0.6)",
       "mutated_first_problem": "silk FAIL: 68/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 32/33); 135 references drawing-only",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "silk-small-text": {
       "check": "C5+C6+C11-silk",
       "command": "KIPY hardware-a0.7/tools/check_silk_a07.py",
       "mutation": "test-point legend GND 1.0 -> 0.8 mm high on the board (check 11)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "mutated_exit": 1,
       "mutated_summary": "FAIL 11 text height | 1 silkscreen texts under 1.0 mm: GND 0.80",
       "mutated_first_problem": "silk FAIL: 68/69 assertions (11 strokes 1/1; 11 text height 0/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "mech-height-missing": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "BAT54 row deleted from mechanics-a07.json (no sourced height)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL height table | 150 footprints with a sourced height; missing ['D15 (BAT54,215)', 'D17 (BAT54,215)', 'D18 (BAT54,215)', 'D19 (BAT54,215)']; entries without a part none; clipped leads off the base none; ESQ rows off the print limits none",
       "mutated_first_problem": "mech FAIL: 31/32 assertions (height table 0/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "mech-jack-taller": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "jack height 6.65 -> 9.0 mm in mechanics-a07.json (hits the pins of the jack above)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL heights SLOT2 under SLOT1 | 76 parts; least slack -0.48 mm at J1 (9.00 mm + J1 2.88 mm + 0.5 mm vs standoff 11.90 mm); violations ['J1 9.00 + J1 2.88', 'J2 9.00 + J2 2.88', 'J3 9.00 + J3 2.88', 'J4 9.00 + J4 2.88', 'J5 9.00 + J5 2.88', 'J6 9.00 + J6 2.88']",
       "mutated_first_problem": "  FAIL heights SLOT3 under SLOT2 | 77 parts; least slack -0.48 mm at J1 (9.00 mm + J1 2.88 mm + 0.5 mm vs standoff 11.90 mm); violations ['J1 9.00 + J1 2.88', 'J2 9.00 + J2 2.88', 'J3 9.00 + J3 2.88', 'J4 9.00 + J4 2.88', 'J5 9.00 + J5 2.88', 'J6 9.00 + J6 2.88']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "mech-standoff-11": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "standoffs 12 -> 11 mm in mechanics-a07.json (shorter than the ESQ body)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL heights SLOT2 under SLOT1 | 76 parts; least slack -0.90 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 10.90 mm); violations ['J18 11.30 + flat underside 0.00', 'J19 11.30 + flat underside 0.00']",
       "mutated_first_problem": "  FAIL heights SLOT3 under SLOT2 | 77 parts; least slack -0.90 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 10.90 mm); violations ['J18 11.30 + flat underside 0.00', 'J19 11.30 + flat underside 0.00']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:58Z"
     },
     "mech-holes-symmetric": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "H1 moved onto the symmetric pattern on the board (a rotated board passes the studs)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL keying rotated | rotated 180 dx +0.00 dy +0.00: nearest tail 44.83 mm from a contact (>= 1.27); worst stud misses its hole by 0.00 mm (blocked above 0.40)",
       "mutated_first_problem": "mech FAIL: 31/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 8/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "mech-part-at-standoff": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "TP9 moved within 3 mm of H3 on the board (standoff hex keepout)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL standoff keepout | H3 at (140.0, 146.0): nearest courtyard or pad TP9 at 1.84 mm (>= 3.48: hex 5.5 mm across flats)",
       "mutated_first_problem": "mech FAIL: 31/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 3/4; feet 3/3; jig 1/1)",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "mech-clip-on-expansion": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "jack leads marked clipped in mechanics-a07.json (jacks are on every board)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL height table | 154 footprints with a sourced height; missing none; entries without a part none; clipped leads off the base ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']; ESQ rows off the print limits none",
       "mutated_first_problem": "mech FAIL: 31/32 assertions (height table 0/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "mech-tall-part-under-lead": {
       "check": "C17+C18-mech",
       "command": "KIPY hardware-a0.7/tools/check_mech_a07.py",
       "mutation": "jack pins 4.32 -> 7.0 mm below the body in mechanics-a07.json (11.05 mm limit)",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
       "mutated_exit": 1,
       "mutated_summary": "FAIL heights SLOT2 under SLOT1 | 76 parts; least slack -0.81 mm at J1 (6.65 mm + J1 5.56 mm + 0.5 mm vs standoff 11.90 mm); violations ['J1 6.65 + J1 5.56', 'J2 6.65 + J2 5.56', 'J3 6.65 + J3 5.56', 'J4 6.65 + J4 5.56', 'J5 6.65 + J5 5.56', 'J6 6.65 + J6 5.56']",
       "mutated_first_problem": "  FAIL heights SLOT3 under SLOT2 | 77 parts; least slack -0.81 mm at J1 (6.65 mm + J1 5.56 mm + 0.5 mm vs standoff 11.90 mm); violations ['J1 6.65 + J1 5.56', 'J2 6.65 + J2 5.56', 'J3 6.65 + J3 5.56', 'J4 6.65 + J4 5.56', 'J5 6.65 + J5 5.56', 'J6 6.65 + J6 5.56']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "variants-board-dnp-attribute": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "R58 DNP attribute cleared on the board",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
       "mutated_summary": "variants FAIL: 100/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 1/2)",
       "mutated_first_problem": "  [board] Variant field and DNP attribute equal the data on 161/162 footprints; differ: R58; board DNP: ['D19', 'R72', 'R98']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "variants-board-variant-field": {
       "check": "C9+C19-variants",
       "command": "hardware-a0.7/tools/check_variants_a07.py",
       "mutation": "R81 Variant field SLOT2 -> SLOT1 on the board",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutated_exit": 1,
       "mutated_summary": "variants FAIL: 100/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 1/2)",
       "mutated_first_problem": "  [board] Variant field and DNP attribute equal the data on 161/162 footprints; differ: R81; board DNP: ['D19', 'R58', 'R72', 'R98']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "bom-placement-stale": {
       "check": "bom-fresh",
       "command": "hardware-a0.7/tools/bom_variants_a07.py --check",
       "mutation": "R31 moved 0.5 mm on the board, placement files not regenerated",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_exit": 1,
       "mutated_summary": "bom-variants FAIL: 1 of 7 BOM and placement files stale or missing: pos-a07-slot1.csv; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutated_first_problem": "",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:02Z"
+      "utc": "2026-12-07T18:59Z"
     },
     "assembly-page-cuts-jacks": {
       "check": "C10-assembly",
       "command": "hardware-a0.7/tools/assembly_drawing_a07.py",
       "mutation": "whole-board page starts at x 55 mm: jack labels cut",
-      "head": "4d9638723de6ad1c75de926e488a721b76c2db0b",
-      "a07_tree_uncommitted": true,
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
       "clean_exit": 0,
       "clean_summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
       "mutated_exit": 1,
       "mutated_summary": "FAIL SLOT1 board page lacks ['J1', 'J10', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9']",
       "mutated_first_problem": "  FAIL SLOT2 board page lacks ['J1', 'J10', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9']",
       "result": "mutation detected",
-      "utc": "2026-12-07T17:03Z"
+      "utc": "2026-12-07T18:59Z"
+    },
+    "calculator-vbat-margin": {
+      "check": "calculator",
+      "command": "hardware-a0.7/tools/check_calcs_a07.py",
+      "mutation": "VBAT divider top 127 k -> 124 k (margin 0.19 V, check 23 needs > 0.2 V)",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": false,
+      "clean_exit": 0,
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutated_exit": 1,
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.19 V, headroom 0.7 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   VBAT margin 0.19 V (need > 0.2), headroom 0.7 V (need >= 0.55) or pack does not release",
+      "result": "mutation detected",
+      "utc": "2026-12-07T18:55Z"
+    },
+    "erc-cli-fails-stale-report": {
+      "check": "erc",
+      "command": "hardware-a0.7/tools/check_erc_a07.py",
+      "mutation": "ERC run fails (CLI replaced by a command that exits 1) after the clean run left a clean report (review MR-03)",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
+      "mutated_exit": 1,
+      "mutated_summary": "erc FAIL: kicad-cli wrote no report (exit 1): git: 'sch' is not a git command. See 'git --help'.",
+      "mutated_first_problem": "",
+      "result": "mutation detected",
+      "utc": "2026-12-07T19:02Z"
+    },
+    "placement-drc-fails-stale-report": {
+      "check": "C22-placement",
+      "command": "KIPY hardware-a0.7/tools/check_placement_a07.py",
+      "mutation": "DRC run fails (CLI replaced by a command that exits 1) after the clean run left a clean report (review MR-03)",
+      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
+      "mutated_exit": 1,
+      "mutated_summary": "FAIL DRC placement | kicad-cli drc exit 1, report missing: git: 'pcb' is not a git command. See 'git --help'.",
+      "mutated_first_problem": "",
+      "result": "mutation detected",
+      "utc": "2026-12-07T19:02Z"
     }
   }
 }

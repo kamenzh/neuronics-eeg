@@ -338,6 +338,13 @@ MUTATIONS = {
                          'VBAT PWR_FLAG removed from the data, schematic regenerated'),
     'erc-extra-ignored-rule': ('erc', ['hardware-a0.7/tools/check_erc_a07.py'], _erc_extra_ignore,
                                'project file sets power_pin_not_driven to ignore'),
+    'erc-cli-fails-stale-report': ('erc', ['hardware-a0.7/tools/check_erc_a07.py'],
+                                   lambda root: _replace_in(root, 'hardware-a0.7/tools/check_erc_a07.py',
+                                                            'from a07_common import A07, KICAD_CLI, SCH  # noqa: E402',
+                                                            'from a07_common import A07, KICAD_CLI, SCH  # noqa: E402\n'
+                                                            "KICAD_CLI = 'git'"),
+                                   'ERC run fails (CLI replaced by a command that exits 1) after the clean run left a '
+                                   'clean report (review MR-03)'),
     'fresh-hand-edit': ('fresh', ['hardware-a0.7/tools/check_fresh_a07.py'], _fresh_hand_edit,
                         'R96 value hand-edited in inputs.kicad_sch'),
     'fresh-data-not-regenerated': ('fresh', ['hardware-a0.7/tools/check_fresh_a07.py'], _fresh_data_only,
@@ -390,6 +397,12 @@ MUTATIONS = {
     # ---- M3 ----
     'placement-source-r-far': ('C22-placement', PLACE, _board("fps['R42'].SetPosition(at(115.0, 96.6))"),
                                'R42 (MOSI source resistor) moved 3 mm away from U4 on the board (check 22)'),
+    'placement-drc-fails-stale-report': ('C22-placement', PLACE,
+                                         lambda root: _replace_in(root, 'hardware-a0.7/tools/check_placement_a07.py',
+                                                                  "KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'",
+                                                                  "KICAD_CLI = 'git'"),
+                                         'DRC run fails (CLI replaced by a command that exits 1) after the clean run '
+                                         'left a clean report (review MR-03)'),
     'placement-hole-symmetric': ('C22-placement', PLACE, _board("fps['H1'].SetPosition(at(54.0, 54.0))"),
                                  'H1 moved onto the symmetric pattern on the board (C-06 offset lost)'),
     'placement-jacks-swapped': ('C22-placement', PLACE,
