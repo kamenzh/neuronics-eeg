@@ -5,7 +5,8 @@ A0.6: two TI ADS1299-6 (12 EEG channels), shared external 2.048 MHz clock,
 2 x 7 host header J11, photodiode marker input J17. Not a manufacturing release.
 
 Derived from tools/generate_hardware.py (A0.5, MIT), which stays untouched. The
-A0.5 footprints are copied read-only from hardware/kicad/Neuronic.pretty.
+A0.5 footprints are copied from hardware/kicad/Neuronic.pretty (read only), with
+silkscreen strokes raised to 0.15 mm on the copy (review L-05).
 Outputs go to hardware-a0.6/ only.
 
 Usage (KiCad 10 bundled Python for --board, any Python 3.10+ otherwise):
@@ -577,6 +578,8 @@ def apply_placement():
 
 
 def bundle_libraries():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from make_footprints import widen_silk
     used = sorted({p['fp'].split(':')[1] for p in PARTS} | {'MountingHole_2.7mm_M2.5'})
     pretty = OUT / 'Neuronic.pretty'; pretty.mkdir(exist_ok=True)
     origins = {}
@@ -588,7 +591,9 @@ def bundle_libraries():
         if path.stem in used: origins[path.stem] = path
     for name in used:
         if name not in origins: raise FileNotFoundError(name)
-        shutil.copyfile(origins[name], pretty / f'{name}.kicad_mod')
+        # Copied with silkscreen strokes raised to the 0.15 mm legend minimum (review L-05).
+        (pretty / f'{name}.kicad_mod').write_text(widen_silk(origins[name].read_text(encoding='utf-8')),
+                                                 encoding='utf-8', newline='\n')
     libraries = sorted({key.split(':')[0] for key in LIB})
     for library in libraries:
         syms = '\n'.join(v.replace(f'(symbol "{library}:', '(symbol "', 1) for k, v in LIB.items() if k.startswith(library + ':'))

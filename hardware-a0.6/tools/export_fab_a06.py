@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Plot the A0.6 fabrication candidate into hardware-a0.6/fabrication/A0.6.
 
-Uses kicad-cli only (no board write). Produces, as for A0.5:
+Uses kicad-cli, plus KiCad's Python (read only) and matplotlib for the assembly drawing; never writes the
+board. Produces, as for A0.5:
   Neuronic-A0.6-bare-board-review.zip  9 X2 Gerbers, PTH/NPTH Excellon (mm), Shop-notes.txt
-  Neuronic-A0.6-hand-assembly.zip      top placement CSV, grouped BOM, assembly drawing PDF, polarity notes
+  Neuronic-A0.6-hand-assembly.zip      top placement CSV (DNP parts excluded), grouped and per-reference BOM,
+                                       assembly drawing (whole board + four enlarged detail pages, drawn by
+                                       assembly_drawing_a06.py), KiCad's own F.Fab plot, polarity notes
   manifest.json                        source, archive and per-file SHA-256
 Refuses to plot unless the saved board passes schematic-parity DRC with 0 violations
 and 0 unconnected items. Not an order: nothing is uploaded anywhere.
@@ -24,6 +27,7 @@ KICAD = A06 / 'kicad'
 PCB = KICAD / 'neuronic_a06.kicad_pcb'
 OUT = A06 / 'fabrication' / 'A0.6'
 CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+KICAD_PY = 'C:/Program Files/KiCad/10.0/bin/python.exe'
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts']
 STAMP = (2026, 12, 7, 0, 0, 0)
 
@@ -91,8 +95,11 @@ Y1  SiT8008 5032: pin 1 (OE) bottom-left as drawn; dot on the package to pin 1.
 J11  Wurth 61301421121 2x7 box header: key notch toward pad 2; pad 2 isolated (keyed, unwired).
 J12, J17  JST XH: latch side toward the board outline as on the silkscreen; J17 BENCH ONLY.
 R72  DNP (fallback clock option). TP1-TP6 are bare pads.
-C15  LEAVE OFF at first assembly: the routed-copper estimate is -4.3 pF
-     (validation/routing-checks-a06.json); bench plan section 7 trims C15 (and C9 if needed).
+C15  DNP at first assembly (crossed out on the drawing, absent from the placement file): the
+     routed-copper estimate is -4.3 pF (validation/routing-checks-a06.json). Keep the 10 pF part
+     as trim stock; bench plan section 7 decides C15 (and C9 if needed).
+Assembly-top.pdf: page 1 whole board, pages 2-5 enlarged detail views (U1, U6, supplies and
+     host buffers, clock and marker). Black dot = pin 1.
 """
 
 
@@ -119,12 +126,19 @@ def main():
         pos = tmp / 'pos.csv'
         run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'front', '--exclude-dnp',
             '-o', str(pos), str(PCB))
-        drawing = tmp / 'Assembly-top.pdf'
+        # Review L-04: enlarged, black-on-white drawing with detail pages; KiCad's plot kept as a cross-check.
+        drawing, geometry = tmp / 'Assembly-top.pdf', tmp / 'assembly.json'
+        tool = A06 / 'tools' / 'assembly_drawing_a06.py'
+        subprocess.run([KICAD_PY, str(tool), 'dump', str(geometry)], check=True, capture_output=True)
+        subprocess.run([sys.executable, str(tool), 'plot', str(geometry), str(drawing)], check=True, capture_output=True)
+        kicad_fab = tmp / 'Assembly-top-kicad-fab.pdf'
         run('pcb', 'export', 'pdf', '--mode-single', '--layers', 'F.Fab,F.Silkscreen,Edge.Cuts', '--include-border-title',
-            '--sketch-pads-on-fab-layers', '--crossout-DNP-footprints-on-fab-layers', '-o', str(drawing), str(PCB))
+            '--black-and-white', '--scale', '0', '--sketch-pads-on-fab-layers', '--crossout-DNP-footprints-on-fab-layers',
+            '-o', str(kicad_fab), str(PCB))
         assembly = {'Placement-top.csv': pos.read_bytes(), 'BOM-grouped.csv': grouped_bom(),
                     'BOM-by-reference.csv': (A06 / 'bom' / 'bom-a06-review.csv').read_bytes(),
-                    'Assembly-top.pdf': drawing.read_bytes(), 'Polarity-notes.txt': POLARITY.encode('utf-8')}
+                    'Assembly-top.pdf': drawing.read_bytes(), 'Assembly-top-kicad-fab.pdf': kicad_fab.read_bytes(),
+                    'Polarity-notes.txt': POLARITY.encode('utf-8')}
         hand = OUT / 'Neuronic-A0.6-hand-assembly.zip'
         write_zip(hand, assembly)
         sources = sorted(p for p in KICAD.glob('*') if p.suffix in {'.kicad_pcb', '.kicad_sch', '.kicad_pro'})

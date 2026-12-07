@@ -17,6 +17,8 @@ of the previous board is kept beside it. It refuses to add a route twice.
   python handroute_a06.py list
   python handroute_a06.py dnp REF   set the do-not-populate attribute on one footprint (no copper
                                     change; the schematic symbol must carry the same flag)
+  python handroute_a06.py silk-min  raise footprint silkscreen strokes below 0.15 mm to 0.15 mm,
+                                    in Neuronic.pretty and on the board (review L-05)
 
 Sources of the geometry:
   biasinv_u1    A0.5 U1 pin 61 -> R20 route, copied verbatim (same coordinates in A0.6).
@@ -294,7 +296,7 @@ def guarded_write(edit, label):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp'):
+    if len(sys.argv) < 2 or sys.argv[1] not in ('add', 'lock', 'unlock', 'list', 'guard-zone', 'dnp', 'silk-min'):
         raise SystemExit(__doc__)
     if sys.argv[1] == 'dnp':
         if len(sys.argv) != 3:
@@ -307,6 +309,29 @@ def main():
             fp.SetAttributes(fp.GetAttributes() | k.FP_DNP)
             print('marked', sys.argv[2], 'DNP')
         guarded_write(edit, 'dnp ' + sys.argv[2])
+        return
+    if sys.argv[1] == 'silk-min':
+        # Review L-05: raise footprint silkscreen strokes to the legend minimum, in the bundled
+        # library copies (text edit, so the files stay as reviewed) and on the board, together.
+        from make_footprints import SILK_MIN, widen_silk
+        saved = {p: p.read_bytes() for p in (PCB.parent / 'Neuronic.pretty').glob('*.kicad_mod')}
+        for p, data in saved.items():
+            p.write_bytes(widen_silk(data.decode('utf-8')).encode('utf-8'))
+
+        def edit(b):
+            n = 0
+            for fp in b.GetFootprints():
+                for g in fp.GraphicalItems():
+                    if (g.GetLayer() in (k.F_SilkS, k.B_SilkS) and isinstance(g, k.PCB_SHAPE)
+                            and 0 < g.GetWidth() < k.FromMM(SILK_MIN)):
+                        g.SetWidth(k.FromMM(SILK_MIN)); n += 1
+            print('widened', n, 'footprint silkscreen strokes to', SILK_MIN, 'mm')
+        try:
+            guarded_write(edit, 'silk-min')
+        except SystemExit:
+            for p, data in saved.items():
+                p.write_bytes(data)
+            raise
         return
     if sys.argv[1] == 'unlock':
         if len(sys.argv) != 3:

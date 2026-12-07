@@ -8,10 +8,38 @@ The A0.5 footprints are never modified; generate_a06.py copies them read-only.
   JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical     J17 marker connector
   Oscillator_SiT8008_5032_HandSolder         Y1 2.048 MHz oscillator
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'footprints'
+# JLCPCB legend minimum line width. Review L-05 (milestone 6) raised every footprint
+# silkscreen stroke from 0.12 mm; widen_silk() applies the same rule to the A0.5 copies.
+SILK_MIN = 0.15
+
+
+def widen_silk(text, minimum=SILK_MIN):
+    """Raise silkscreen stroke widths below `minimum` in footprint or board S-expression text."""
+    out, pos = [], 0
+    for m in re.finditer(r'\((fp_line|fp_rect|fp_arc|fp_circle|fp_poly)\b', text):
+        if m.start() < pos:
+            continue
+        depth, j = 0, m.start()
+        while True:
+            if text[j] == '(':
+                depth += 1
+            elif text[j] == ')':
+                depth -= 1
+                if depth == 0:
+                    break
+            j += 1
+        block = text[m.start():j + 1]
+        if re.search(r'\(layer "[FB]\.SilkS"\)', block):
+            block = re.sub(r'\(width ([0-9.]+)\)', lambda w: f'(width {minimum:g})'
+                           if 0 < float(w.group(1)) < minimum else w.group(0), block)
+        out += [text[pos:m.start()], block]
+        pos = j + 1
+    return ''.join(out) + text[pos:]
 
 
 def line(x1, y1, x2, y2, layer, width):
@@ -51,9 +79,9 @@ def header_2x7():
     body = [text('Reference', 'REF**', 1.27, -6.2, 'F.SilkS'),
             text('Value', 'PinHeader_2x07_P2.54mm_Vertical_KeyShroud', 1.27, 21.6, 'F.Fab')]
     cx, cy = 1.27, 7.62
-    body.append(rect(-1.38, -1.38, 3.92, 16.62, 'F.SilkS', 0.12))
-    body.append(line(-1.9, -1.9, -1.9, 0.0, 'F.SilkS', 0.12))
-    body.append(line(-1.9, -1.9, 0.0, -1.9, 'F.SilkS', 0.12))
+    body.append(rect(-1.38, -1.38, 3.92, 16.62, 'F.SilkS', SILK_MIN))
+    body.append(line(-1.9, -1.9, -1.9, 0.0, 'F.SilkS', SILK_MIN))
+    body.append(line(-1.9, -1.9, 0.0, -1.9, 'F.SilkS', SILK_MIN))
     body.append(rect(cx - 4.45, cy - 12.7, cx + 4.45, cy + 12.7, 'F.Fab', 0.1))
     body.append(rect(-1.27, -1.27, 3.81, 16.51, 'F.Fab', 0.1))
     body.append(rect(cx - 4.95, cy - 13.2, cx + 4.95, cy + 13.2, 'F.CrtYd', 0.05))
@@ -79,9 +107,9 @@ def jst_xh_3():
     # Body outline follows the A0.5 B2B footprint (KiCad generator), widened by one pitch.
     body = [text('Reference', 'REF**', 2.5, -3.55, 'F.SilkS'),
             text('Value', 'JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical', 2.5, 4.6, 'F.Fab')]
-    body.append(rect(-2.56, -2.46, 7.56, 3.51, 'F.SilkS', 0.12))
-    body.append(line(-2.85, -2.75, -2.85, -1.5, 'F.SilkS', 0.12))
-    body.append(line(-2.85, -2.75, -1.6, -2.75, 'F.SilkS', 0.12))
+    body.append(rect(-2.56, -2.46, 7.56, 3.51, 'F.SilkS', SILK_MIN))
+    body.append(line(-2.85, -2.75, -2.85, -1.5, 'F.SilkS', SILK_MIN))
+    body.append(line(-2.85, -2.75, -1.6, -2.75, 'F.SilkS', SILK_MIN))
     body.append(rect(-2.45, -2.35, 7.45, 3.4, 'F.Fab', 0.1))
     body.append(rect(-2.95, -2.85, 7.95, 3.9, 'F.CrtYd', 0.05))
     body.append(text('user', '${REFERENCE}', 2.5, 2.7, 'F.Fab'))
@@ -105,9 +133,9 @@ def sit8008_5032():
             text('Value', 'Oscillator_SiT8008_5032_HandSolder', 0, 3.6, 'F.Fab')]
     body.append(rect(-2.5, -1.6, 2.5, 1.6, 'F.Fab', 0.1))
     body.append(line(-2.5, 1.0, -1.9, 1.6, 'F.Fab', 0.1))
-    body.append(line(-0.3, -1.75, 0.3, -1.75, 'F.SilkS', 0.12))
-    body.append(line(-0.3, 1.75, 0.3, 1.75, 'F.SilkS', 0.12))
-    body.append(line(-2.65, 1.75, -2.65, 2.55, 'F.SilkS', 0.12))
+    body.append(line(-0.3, -1.75, 0.3, -1.75, 'F.SilkS', SILK_MIN))
+    body.append(line(-0.3, 1.75, 0.3, 1.75, 'F.SilkS', SILK_MIN))
+    body.append(line(-2.65, 1.75, -2.65, 2.55, 'F.SilkS', SILK_MIN))
     body.append(rect(-2.9, -2.6, 2.9, 2.6, 'F.CrtYd', 0.05))
     body.append(text('user', '${REFERENCE}', 0, 0, 'F.Fab', 0.8))
     for num, (x, y) in {1: (-1.27, 1.3), 2: (1.27, 1.3), 3: (1.27, -1.3), 4: (-1.27, -1.3)}.items():
