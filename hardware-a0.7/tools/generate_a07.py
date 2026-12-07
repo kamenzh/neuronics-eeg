@@ -336,7 +336,7 @@ def build_from_data():
         s.save(s is root)
 
 
-def bundle_libraries():
+def bundle_libraries(licenses=True):
     used = sorted({p['fp'].split(':')[1] for p in PARTS} | {'MountingHole_3.2mm_M3'})
     pretty = OUT / 'Neuronic.pretty'; pretty.mkdir(exist_ok=True)
     origins = {}
@@ -361,6 +361,7 @@ def bundle_libraries():
         (OUT / f'{library}.kicad_sym').write_text(f'(kicad_symbol_lib (version 20241209) (generator kicad_symbol_editor)\n{syms}\n)\n', encoding='utf-8', newline='\n')
     (OUT / 'sym-lib-table').write_text('(sym_lib_table\n' + ''.join(f'(lib (name "{lib}")(type "KiCad")(uri "${{KIPRJMOD}}/{lib}.kicad_sym")(options "")(descr "Project symbol subset"))\n' for lib in libraries) + ')\n', encoding='utf-8', newline='\n')
     (OUT / 'fp-lib-table').write_text('(fp_lib_table (lib (name "Neuronic")(type "KiCad")(uri "${KIPRJMOD}/Neuronic.pretty")(options "")(descr "Bundled footprints: A0.5/A0.6 copies, A0.7 additions, KiCad library"))\n)\n', encoding='utf-8', newline='\n')
+    if not licenses: return
     lic = A07 / 'licenses'; lic.mkdir(exist_ok=True)
     for path in (ROOT / 'hardware/licenses').glob('*'):
         if path.is_file(): shutil.copyfile(path, lic / path.name)
@@ -386,7 +387,14 @@ def save_project():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--board', action='store_true'); parser.add_argument('--overwrite', action='store_true')
+    parser.add_argument('--out', help='write the schematic and libraries to this directory instead (freshness check)')
     args = parser.parse_args()
+    global OUT
+    if args.out:   # freshness check: rebuild into another directory, write nothing tracked
+        OUT = Path(args.out); OUT.mkdir(parents=True, exist_ok=True)
+        initialize(); build_from_data(); bundle_libraries(licenses=False)
+        print(f'Generated {len(PARTS)} components, {len(SHEETS)} schematic sheets at {OUT} (check copy)')
+        return
     if (OUT / f'{PROJECT}.kicad_sch').exists() and not args.overwrite:
         parser.error('Existing design: commit edits first and explicitly pass --overwrite.')
     pcb = OUT / f'{PROJECT}.kicad_pcb'

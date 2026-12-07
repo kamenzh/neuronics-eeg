@@ -1,12 +1,12 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
-  "milestone": "M1",
-  "commit": "2517c6f47af582209a66283d02a533a0eb435ece",
-  "working_tree_clean": false,
+  "milestone": "M2",
+  "commit": "3b42907d4e51a992beea4d99a580f73a976aff14",
+  "working_tree_clean_at_start": false,
   "kicad": "10.0.7",
-  "utc": "2026-12-07T15:19Z",
+  "utc": "2026-12-07T15:52Z",
   "counts": {
-    "PASS": 3,
+    "PASS": 10,
     "FAIL": 0,
     "UNPROVEN": 0,
     "MISSING": 0
@@ -56,6 +56,106 @@
       "summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 64/64 equal; A0.7 nets defined for 64/64 pins: PASS",
       "mutations": [
         "pin-table-wrong-name"
+      ]
+    },
+    {
+      "id": "erc",
+      "description": "ERC 0 errors, 0 warnings; ignored rules only the justified four",
+      "from": "M2",
+      "tool": "check_erc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
+      "mutations": [
+        "erc-no-vbat-flag",
+        "erc-extra-ignored-rule"
+      ]
+    },
+    {
+      "id": "fresh",
+      "description": "saved schematic, libraries and footprints equal a fresh build from the data",
+      "from": "M2",
+      "tool": "check_fresh_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "fresh PASS: 35/35 saved schematic, library and footprint files equal a fresh build from the data",
+      "mutations": [
+        "fresh-hand-edit",
+        "fresh-data-not-regenerated"
+      ]
+    },
+    {
+      "id": "bom-fresh",
+      "description": "three slot BOMs and the purchasing view equal a fresh build from the data",
+      "from": "M2",
+      "tool": "bom_variants_a07.py --check",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "bom-variants PASS: 4/4 BOM files equal a fresh build from the data; placement files: pending M3 (no board yet)",
+      "mutations": [
+        "bom-stale",
+        "bom-hand-edit"
+      ]
+    },
+    {
+      "id": "C16+C21+C23-netlist",
+      "description": "netlist: U1 64 pins, J18/J19 (3.2), J11 (4.6), REF/BIAS lists, STACK_PG and D18, bus reach, source resistors, data equivalence",
+      "from": "M2",
+      "tool": "check_a07_netlist.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
+      "mutations": [
+        "netlist-j18-miso-mosi",
+        "netlist-d18-reversed",
+        "netlist-tp7-on-ref-mod",
+        "netlist-u1-cs-sclk",
+        "netlist-mark-no-source-r"
+      ]
+    },
+    {
+      "id": "C9+C19-variants",
+      "description": "variants agree across data, schematic, BOMs and record 10; one CS link and the strap pattern per slot; DNP list",
+      "from": "M2",
+      "tool": "check_variants_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "variants PASS: 96/96 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1); placement files pending M3; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "mutations": [
+        "variants-two-cs-links",
+        "variants-strap-swap",
+        "variants-r72-fitted",
+        "variants-bom-hand-edit",
+        "variants-record-10"
+      ]
+    },
+    {
+      "id": "C20-injection",
+      "description": "power-off injection < 0.25 V per module, every single and double fault; S-12; J17",
+      "from": "M2",
+      "tool": "check_contact_faults_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
+      "mutations": [
+        "injection-bleeds-1k",
+        "injection-series-47k",
+        "injection-clamp-to-dvdd"
+      ]
+    },
+    {
+      "id": "padmap",
+      "description": "every non-passive part: datasheet pinout = symbol pin names = footprint pads and numbering",
+      "from": "M2",
+      "tool": "check_padmap_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
+      "mutations": [
+        "padmap-esq-drill",
+        "padmap-jst-drill",
+        "padmap-sot23-6-mirror",
+        "padmap-tps3808-symbol"
       ]
     }
   ]

@@ -36,6 +36,20 @@ CHECKS = {
                    'M1', ['check_calcs_a07.py'], False),
     'pin-table': ('ADS1299-6 64-pin table equals SBAS499C and A0.6 names', 'M1',
                   ['ads_pin_table_a07.py'], False),
+    'erc': ('ERC 0 errors, 0 warnings; ignored rules only the justified four', 'M2',
+            ['check_erc_a07.py'], False),
+    'fresh': ('saved schematic, libraries and footprints equal a fresh build from the data', 'M2',
+              ['check_fresh_a07.py'], False),
+    'bom-fresh': ('three slot BOMs and the purchasing view equal a fresh build from the data', 'M2',
+                  ['bom_variants_a07.py', '--check'], False),
+    'C16+C21+C23-netlist': ('netlist: U1 64 pins, J18/J19 (3.2), J11 (4.6), REF/BIAS lists, STACK_PG and D18, '
+                            'bus reach, source resistors, data equivalence', 'M2', ['check_a07_netlist.py'], False),
+    'C9+C19-variants': ('variants agree across data, schematic, BOMs and record 10; one CS link and the strap '
+                        'pattern per slot; DNP list', 'M2', ['check_variants_a07.py'], False),
+    'C20-injection': ('power-off injection < 0.25 V per module, every single and double fault; S-12; J17',
+                      'M2', ['check_contact_faults_a07.py'], False),
+    'padmap': ('every non-passive part: datasheet pinout = symbol pin names = footprint pads and numbering',
+               'M2', ['check_padmap_a07.py'], False),
 }
 
 
@@ -80,6 +94,7 @@ def main():
         for name, t in json.loads(mpath.read_text(encoding='utf-8')).get('tests', {}).items():
             if t.get('result') == 'mutation detected':
                 mutations.setdefault(t['check'], []).append(name)
+    head, clean = git('rev-parse', 'HEAD'), not git('status', '--porcelain')   # before any tool writes
     results = []
     for cid, (desc, first, args, kicad) in CHECKS.items():
         if ORDER.index(first) > upto:
@@ -101,8 +116,8 @@ def main():
     record = {
         'tool': 'hardware-a0.7/tools/run_checks_a07.py',
         'milestone': a.milestone,
-        'commit': git('rev-parse', 'HEAD'),
-        'working_tree_clean': not git('status', '--porcelain'),
+        'commit': head,
+        'working_tree_clean_at_start': clean,
         'kicad': kicad_version(),
         'utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
         'counts': {k: sum(r['result'] == k for r in results) for k in ('PASS', 'FAIL', 'UNPROVEN', 'MISSING')},

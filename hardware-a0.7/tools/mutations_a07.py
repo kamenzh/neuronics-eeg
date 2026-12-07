@@ -122,6 +122,127 @@ def _pins_rename(root):
                 "44: ('GPIO2', 'Digital input/output', 6)", "44: ('DOUT', 'Digital input/output', 6)")
 
 
+# ---- M2 helpers: edit the data in the copy, regenerate the copy's schematic (and BOMs) ---------
+
+def _regen(root, bom=False):
+    for args in [['hardware-a0.7/tools/generate_a07.py', '--overwrite']] + \
+            ([['hardware-a0.7/tools/bom_variants_a07.py']] if bom else []):
+        rc, out = run([PY, *args], root)
+        if rc:
+            raise RuntimeError(f'regeneration failed in the copy: {args[0]}: {out[-3:]}')
+
+
+def _edit_json(root, rel, fn):
+    p = root / rel
+    d = json.loads(p.read_text(encoding='utf-8'))
+    fn(d)
+    p.write_text(json.dumps(d, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+
+
+def _part(d, ref):
+    return next(x for x in d['parts'] if x['ref'] == ref)
+
+
+def _group(d, ref):
+    return next(g for g in d['groups'] if ref in g['references'])
+
+
+DESIGN, PARTS = 'hardware-a0.7/design-a07.json', 'hardware-a0.7/parts-a07.json'
+
+
+def _design(fn, regen=True, bom=False):
+    def mutate(root):
+        _edit_json(root, DESIGN, fn)
+        if regen:
+            _regen(root, bom)
+    return mutate
+
+
+def _swap_nets(ref, a, b):
+    def fn(d):
+        n = _part(d, ref)['nets']
+        n[a], n[b] = n[b], n[a]
+    return fn
+
+
+def _set_net(ref, num, net):
+    def fn(d):
+        _part(d, ref)['nets'][num] = net
+    return fn
+
+
+def _set_variant(**variants):
+    def fn(d):
+        for ref, v in variants.items():
+            _part(d, ref)['variant'] = v
+    return fn
+
+
+def _drop_vbat_flag(d):
+    d['flags'] = [f for f in d['flags'] if f['net'] != 'VBAT']
+
+
+def _erc_extra_ignore(root):
+    _edit_json(root, 'hardware-a0.7/kicad/neuronic_a07.kicad_pro',
+               lambda p: p.setdefault('erc', {}).setdefault('rule_severities', {}).update(power_pin_not_driven='ignore'))
+
+
+def _fresh_hand_edit(root):
+    _replace_in(root, 'hardware-a0.7/kicad/inputs.kicad_sch', '(property "Value" "100R 1206"', '(property "Value" "120R 1206"')
+
+
+def _fresh_data_only(root):
+    _edit_json(root, PARTS, lambda d: _group(d, 'R96').update(value='120R 1206'))
+
+
+def _bom_hand_edit(root):
+    _replace_in(root, 'hardware-a0.7/bom/bom-a07-slot2.csv', 'SLOT2,FIT', 'SLOT2,DNP')
+
+
+def _r72_fitted(root):
+    _edit_json(root, PARTS, lambda d: _group(d, 'R72').update(dnp=False, value='10k'))
+    _edit_json(root, DESIGN, _set_variant(R72='ALL'))
+    _regen(root, bom=True)
+
+
+def _record_u11_all(root):
+    _replace_in(root, 'docs/A0_7_STACK_ARCHITECTURE.md',
+                '| U11 | OPA376AIDBVR REF buffer (alternate OPA388IDBVR) | base |',
+                '| U11 | OPA376AIDBVR REF buffer (alternate OPA388IDBVR) | all |')
+
+
+def _bleeds_1k(root):
+    _edit_json(root, PARTS, lambda d: _group(d, 'R50').update(value='1k'))
+    _regen(root)
+
+
+def _series_47k(root):
+    def fn(d):
+        g = _group(d, 'R1')
+        g['value'] = '47k'
+    _edit_json(root, PARTS, fn)
+    _regen(root)
+
+
+def _footprint_edit(rel_fp, old, new):
+    def mutate(root):
+        _replace_in(root, f'hardware-a0.7/kicad/Neuronic.pretty/{rel_fp}.kicad_mod', old, new)
+    return mutate
+
+
+def _sot23_6_mirror(root):
+    p = root / 'hardware-a0.7/kicad/Neuronic.pretty/SOT-23-6.kicad_mod'
+    s = p.read_text(encoding='utf-8')
+    s = s.replace('(pad "1" ', '(pad "X" ').replace('(pad "3" ', '(pad "1" ').replace('(pad "X" ', '(pad "3" ')
+    p.write_text(s, encoding='utf-8', newline='\n')
+
+
+def _tps3808_symbol(root):
+    _replace_in(root, 'hardware-a0.7/tools/generate_a07.py', "('5', 'SENSE', 'input', -10.16, 0, 0), ('6', 'VDD',",
+                "('5', 'VDD', 'input', -10.16, 0, 0), ('6', 'SENSE',")
+    _regen(root)
+
+
 PRESERVE = ['hardware-a0.7/tools/check_preserved_a07.py']
 CALC_CHECK = ['hardware-a0.7/tools/check_calcs_a07.py']
 PINS = ['hardware-a0.7/tools/ads_pin_table_a07.py']
@@ -152,6 +273,60 @@ MUTATIONS = {
                                 'saved calculator output edited (0.213 -> 0.203 V)'),
     'pin-table-wrong-name': ('pin-table', PINS, _pins_rename,
                              'typed TI name for pin 44 changed to DOUT'),
+    # ---- M2 ----
+    'erc-no-vbat-flag': ('erc', ['hardware-a0.7/tools/check_erc_a07.py'], _design(_drop_vbat_flag),
+                         'VBAT PWR_FLAG removed from the data, schematic regenerated'),
+    'erc-extra-ignored-rule': ('erc', ['hardware-a0.7/tools/check_erc_a07.py'], _erc_extra_ignore,
+                               'project file sets power_pin_not_driven to ignore'),
+    'fresh-hand-edit': ('fresh', ['hardware-a0.7/tools/check_fresh_a07.py'], _fresh_hand_edit,
+                        'R96 value hand-edited in inputs.kicad_sch'),
+    'fresh-data-not-regenerated': ('fresh', ['hardware-a0.7/tools/check_fresh_a07.py'], _fresh_data_only,
+                                   'R96 value changed in parts-a07.json, schematic not regenerated'),
+    'bom-stale': ('bom-fresh', ['hardware-a0.7/tools/bom_variants_a07.py', '--check'], _design(_set_variant(R83=['SLOT1']), regen=False),
+                  'R83 variant changed in the data, BOMs not regenerated'),
+    'bom-hand-edit': ('bom-fresh', ['hardware-a0.7/tools/bom_variants_a07.py', '--check'], _bom_hand_edit,
+                      'slot 2 BOM hand-edited: R81 FIT -> DNP'),
+    'netlist-j18-miso-mosi': ('C16+C21+C23-netlist', ['hardware-a0.7/tools/check_a07_netlist.py'], _design(_swap_nets('J18', '16', '17')),
+                              'J18 pins 16/17 (MISO/MOSI) swapped in the data, regenerated'),
+    'netlist-d18-reversed': ('C16+C21+C23-netlist', ['hardware-a0.7/tools/check_a07_netlist.py'], _design(_swap_nets('D18', '1', '3')),
+                             'D18 anode and cathode swapped in the data, regenerated'),
+    'netlist-tp7-on-ref-mod': ('C16+C21+C23-netlist', ['hardware-a0.7/tools/check_a07_netlist.py'], _design(_set_net('TP7', '1', 'REF_MOD')),
+                               'TP7 moved from REF_BUF to REF_MOD in the data, regenerated'),
+    'netlist-u1-cs-sclk': ('C16+C21+C23-netlist', ['hardware-a0.7/tools/check_a07_netlist.py'], _design(_swap_nets('U1', '39', '40')),
+                           'U1 pins 39/40 (CS/SCLK) swapped in the data, regenerated'),
+    'netlist-mark-no-source-r': ('C16+C21+C23-netlist', ['hardware-a0.7/tools/check_a07_netlist.py'], _design(_set_net('U8', '4', 'MARK')),
+                                 'U8 output moved onto MARK (R95 bypassed) in the data, regenerated'),
+    'variants-two-cs-links': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'],
+                              _design(_set_variant(R81=['SLOT1', 'SLOT2']), bom=True),
+                              'R81 fitted on slot 1 too (two CS links), schematic and BOMs regenerated'),
+    'variants-strap-swap': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'],
+                            _design(_set_variant(R83=['SLOT2', 'SLOT3'], R84=['SLOT1', 'SLOT3']), bom=True),
+                            'R83/R84 slot lists swapped, schematic and BOMs regenerated'),
+    'variants-r72-fitted': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'], _r72_fitted,
+                            'R72 (record: DNP) fitted on all boards, schematic and BOMs regenerated'),
+    'variants-bom-hand-edit': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'], _bom_hand_edit,
+                               'slot 2 BOM hand-edited: R81 FIT -> DNP'),
+    'variants-record-10': ('C9+C19-variants', ['hardware-a0.7/tools/check_variants_a07.py'], _record_u11_all,
+                           'architecture section 10 says U11 fitted on all boards'),
+    'injection-bleeds-1k': ('C20-injection', ['hardware-a0.7/tools/check_contact_faults_a07.py'], _bleeds_1k,
+                            'R50/R52 bleeds 499R -> 1k, regenerated'),
+    'injection-series-47k': ('C20-injection', ['hardware-a0.7/tools/check_contact_faults_a07.py'], _series_47k,
+                             'channel series resistors 100k -> 47k, regenerated'),
+    'injection-clamp-to-dvdd': ('C20-injection', ['hardware-a0.7/tools/check_contact_faults_a07.py'], _design(_set_net('D3', '2', 'DVDD_3V3')),
+                                'D3 clamp moved from AVDD to DVDD in the data, regenerated'),
+    'padmap-esq-drill': ('padmap', ['hardware-a0.7/tools/check_padmap_a07.py'],
+                         _footprint_edit('Samtec_ESQ-112-13-G-D_2x12_P2.54mm', '(pad "7" thru_hole circle (at 7.62 0) (size 1.7 1.7) (drill 1.02)',
+                                         '(pad "7" thru_hole circle (at 7.62 0) (size 1.7 1.7) (drill 0.9)'),
+                         'ESQ 2x12 pad 7 drill 1.02 -> 0.9 in the bundled footprint'),
+    'padmap-jst-drill': ('padmap', ['hardware-a0.7/tools/check_padmap_a07.py'],
+                         _footprint_edit('JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical',
+                                         '(at 2.5 0)\n\t\t(size 1.7 2)\n\t\t(drill 1)',
+                                         '(at 2.5 0)\n\t\t(size 1.7 2)\n\t\t(drill 0.9)'),
+                         'J12/J17 XH pad 2 drill 1.0 -> 0.9 (V-05)'),
+    'padmap-sot23-6-mirror': ('padmap', ['hardware-a0.7/tools/check_padmap_a07.py'], _sot23_6_mirror,
+                              'SOT-23-6 pads 1 and 3 exchanged in the bundled footprint'),
+    'padmap-tps3808-symbol': ('padmap', ['hardware-a0.7/tools/check_padmap_a07.py'], _tps3808_symbol,
+                              'TPS3808 symbol pin names 5/6 swapped in the generator, regenerated'),
 }
 
 
@@ -162,6 +337,9 @@ def make_copy(tmp):
     shutil.rmtree(dest / 'hardware-a0.7', ignore_errors=True)
     shutil.copytree(A07, dest / 'hardware-a0.7',
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    # The A0.7 records the checks read (architecture tables) come from disk as well.
+    for doc in (ROOT / 'docs').glob('A0_7_*.md'):
+        shutil.copyfile(doc, dest / 'docs' / doc.name)
     return dest
 
 

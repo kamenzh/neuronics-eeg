@@ -809,8 +809,17 @@ supply branch (pending carrier).
   (0.25 + 0.077) mA × 509 Ω = 0.17 V. VIN is live here, so the TPS7A24 0.3 V rule does
   not apply. The limit is the ADC input rating (AVDD + 0.3 V, or 10 mA) [DS p.7], which
   is met. `check_contact_faults_a07.py` includes this case.
-- Executable check for the design run: `check_contact_faults_a07.py`, built from the A0.6
-  tool, reads the netlist and evaluates each module separately.
+- Its double-fault companion, R97 also shorted: `REF_BUF` reaches the six INxN pins through
+  R96 100 Ω alone. The dead module's AVDD rises to about 2.1 V and each pin carries 0.68 mA,
+  inside the 10 mA rating [calc, `check_contact_faults_a07.py`].
+- `check_contact_faults_a07.py` (M2, built from the A0.6 tool) reads the netlist and
+  evaluates each module separately: intact, every single fault and every double fault from
+  {one series resistor shorted, one bleed open}, 99 cases on an expansion and 163 on the
+  base, each with 1, 6 or all contacts driven at 5.1 V and 10.2 V. Two double-fault classes
+  are excluded and listed in its output: both resistors of one path shorted (that path has
+  no protection left; A0.6 "fault ahead of series resistors") and both bleeds open (no AVDD
+  sink; A0.6 "loss of two or more bleeds"). Worst cases 0.182 V (expansion) and 0.213 V
+  (base), both a series short with one bleed open.
 
 ### 8.5 Shutdown order (A0.6 E2-03)
 
@@ -907,8 +916,8 @@ GPIO2 reads 1 only while AVDD is inside the window. Below its UVLO, UV is driven
   - lit: sinks ≥ 47 µA;
   - dark: leaks ≤ 15 µA.
 - Fault bounds, board off [calc §8]:
-  - +10.2 V on pin 1 lifts DVDD to 0.21 V, through R75 and D16;
-  - −10.2 V pulls DVDD to −0.21 V, through D15 and R74;
+  - +10.2 V on pin 1 lifts DVDD to 0.21 V (0.22 V with ±2 % resistors), through R75 and D16;
+  - −10.2 V pulls DVDD to −0.21 V (−0.22 V), through D15 and R74;
   - both inside the ±0.3 V regulator limit.
 - With the board on, the current is ≤ 0.29 mA in either direction. No part is near its
   rating; the old R73 1 kΩ path is gone.
@@ -919,10 +928,16 @@ GPIO2 reads 1 only while AVDD is inside the window. Below its UVLO, UV is driven
 
 ---
 
-## 10. Designators (proposed; the design run may renumber with a record)
+## 10. Designators
 
 A0.6 designators are kept for the parts each module shares with A0.6's U1 side. Parts of
 A0.6's second ADC (U6, the 1xx series) do not exist.
+
+M2 numbered the parts this table first listed without a designator (TP7, R30/R130/R89, R90)
+and the decoupling capacitors it did not list (C91–C93, TP8, TP9). R53 (A0.6's third AVDD
+bleed), R73 (A0.6's marker supply limit, §9) and TP4 (A0.6's DRDY2 probe) are not used.
+`design-a07.json` holds the Variant of every part; `check_variants_a07.py` compares this table
+with it.
 
 | Ref | Part | Fitted on |
 | --- | --- | --- |
@@ -940,7 +955,8 @@ A0.6's second ADC (U6, the 1xx series) do not exist.
 | R97 | 10 kΩ 0.1 % REF_BUF → REF_MOD | all |
 | C90 | 470 pF C0G 1 % REF_MOD → GND (channel capacitor part) | all |
 | R98 | 0 Ω REF_FILTERED → REF_BUF buffer bypass | DNP (fallback, §6.6) |
-| TP | REF_BUF test point | all |
+| TP7 | REF_BUF test point | all |
+| TP8, TP9 | `PG_LOCAL` and `STACK_PG` test points (legend PG) | all |
 | R58 | 0 Ω BIASINV → BIASINV_OPT | DNP (option) |
 | R92 | 10 kΩ `STACK_PG` pull-up | base |
 | D18 | BAT54, `STACK_PG` (anode) → `PG_LOCAL` (cathode) | all |
@@ -952,7 +968,10 @@ A0.6's second ADC (U6, the 1xx series) do not exist.
 | R38 | A0.6's GPIO2 pull-down: removed, GPIO2 is now driven by PG_LOCAL | — |
 | D17 | BAT54 VREFP (anode) → AVDD (cathode) | all (§8.5) |
 | D19 | BAT54 AVDD (anode) → VBAT (cathode), TPS7A24 reverse-current clamp | DNP (§8.5, P-03) |
-| — | CS1–CS3 B-side pull-downs 2.7 kΩ (A0.6 positions); CS3 A-side pull-up 10 kΩ to HOST_3V3 | base |
+| R30, R130, R89 | CS1–CS3 bus pull-downs 2.7 kΩ to GND (R30 and R130 at A0.6 positions) | base |
+| R90 | CS3 A-side pull-up 10 kΩ to HOST_3V3 | base |
+| C91, C93 | 100 nF decoupling: U11 V+; U10 and U12 VDD | base |
+| C92 | 100 nF decoupling: U9 VDD | all |
 | J17 | B2B-XH-A two-wire marker | base |
 
 ---
