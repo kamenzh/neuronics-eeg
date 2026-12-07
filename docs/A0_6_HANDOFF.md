@@ -43,12 +43,13 @@ Nothing has been ordered, carted, uploaded or submitted. Before any purchase:
 4. **Fabricator:** re-read JLCPCB's current capabilities. Get a quote, because the
    board is over 100 × 100 mm. Confirm the JLC04161H-7628 stack-up (the REF and
    bias estimates assume it), and choose ENIG or lead-free HASL for the 0.5 mm-pitch ADCs.
-5. **Parts:** `ADS1299-6PAG` (tray; Mouser 389 in stock on 2026-12-06 [conv]),
+5. **Bench items outside the BOM** (review E-13): JST XH 3-pin housing and crimps for J17, a phototransistor for the marker, the touchproof plugs (Sino-k `SGE117DN`) for the fixtures, the J11 harness parts with its P4 end, and the 6 × AA pack and holder.
+6. **Parts:** `ADS1299-6PAG` (tray; Mouser 389 in stock on 2026-12-06 [conv]),
    `SIT8008BI-33-33E-2.048000` (DigiKey DE 7,891 on 2026-12-07 [conv]); recheck
    stock and lifecycle on the day. Buy C15's 10 pF C0G part although it is DNP
    (trim stock), plus C0G 0805 4.7 pF, 15 pF and 22 pF and one 220 pF C0G 1 %
    for the REF match (bench §7).
-6. **Milestone 6 items** marked "before ordering" in the dispositions below.
+7. **Milestone 6 items** marked "before ordering" in the dispositions below.
 
 ## Harness (review c A06-R8)
 
@@ -82,13 +83,48 @@ Inspect the finished cable against this table and do a pin-to-pin continuity tes
 
 The board needs an A0.6 build: two devices on CS1/CS2, ID `0x1D`, 21 bytes per device
 per conversion, a shared START edge, both DRDY lines, and the two-device recovery
-(architecture §F). Bias and lead-off stay disabled by default. The raw recorder must
+(architecture §F). Start-up reads the supplies through MVDD on both devices at gain 1
+(§F step 7), waits 1 s for the reference (step 9), and reads the marker as status-word
+bit 0 (`GPIO1`, mask `0x01` of byte 2). `CONFIG1 = 0x96` has DAISY_EN = 0, which the
+register map defines as daisy-chain mode; with DAISY_IN grounded the 21-byte read holds. Bias and lead-off stay disabled by default. The raw recorder must
 keep signed codes, both status words, counters and the configuration per epoch.
 Nothing was implemented or flashed in this run.
 
 ## Milestone 6 review dispositions
 
-<!-- M6-DISPOSITIONS -->
+Two read-only reviews of `ff20502`, kept verbatim in
+`docs/reviews/a0.6-m6-ff20502/`: **L** (PCB, layout and CAM; GPT-6.1 Terra) and
+**E** (schematic, electrical, bench plan and firmware handoff; Sonnet 5.5). Neither
+found a blocker or a high-severity issue. Every finding was accepted; none was
+rejected. Because the fixes changed copper, a focused re-review **R** of `f21fc47`
+(GPT-6.1 Terra) checked the layout fixes; its result is below the table.
+
+| ID | Severity | Finding (short) | Disposition | Where |
+| --- | --- | --- | --- | --- |
+| L-01 | medium | One AVDD via failure could isolate the input-clamp branch from the bleeds; the F-09 cut test checked only "any ADC AVDD pad" | **Fixed.** 7 twin AVDD vias; the cut test runs per pad: 51 pads, 15 vias, no single-via cut | `c126873`, routing record |
+| L-02 | medium | 13.8 mm of B.Cu SPI_MOSI stacked over In2 ADS_PWDN_N | **Fixed.** MOSI moved over the In2 pour; new check 9 (no fast net stacked > 2 mm) also moved HOST_ADS_RESET_N off HOST_ADS_CS1_N at J11 | `c55242f`, routing record |
+| L-03 | medium | C15 "leave off" in notes but fitted in placement and BOM | **Fixed.** C15 DNP in schematic, catalog, BOMs, board, placement and drawing; part kept as trim stock | `3886f78`, `f21fc47` |
+| L-04 | low | Assembly drawing too small and pale | **Fixed.** New drawing: whole board plus four enlarged detail pages, pin-1 dots, DNP crosses | `f21fc47` |
+| L-05 | low | 0.12 mm library silkscreen strokes | **Fixed.** 501 strokes raised to 0.15 mm on board and library | `f21fc47` |
+| L (open item) | — | ADS_START In2 run at x = 102.851 mm | **Accepted** (reviewer and author): static during acquisition, 4.85 mm from the input region, bounded in check 5 | routing record |
+| L (open item) | — | AVDD and REF cross under the BIASINV_U6 guard | **Accepted for the bench prototype**, conditional on bench §10.4 (BIASOUT and noise with acquisition running) | bench §10.4 |
+| E-01 | medium | C15 MPN `C0805C100D5GACTU` uses a tolerance code KEMET lists only below 10 pF | **Fixed.** `C0805C100J5GACTU` (±5 % = ±0.5 pF) in all five sources; stock not checked | `22cce3e` |
+| E-02 | medium | C15 fitted in the BOM at `ff20502`; sheet text said "10 pF fitted" | **Closed.** Sheet text corrected in `3886f78`; the re-plotted package lists C15 DNP (placement 181 rows, both BOMs) | fabrication README |
+| E-03 | medium | Bench §5.5 cannot prove cross-device sync | **Fixed.** §5.5 is per device; new §5.7 applies one external step to CH1 (U1) and CH7 (U6) | bench §5.5, §5.7 |
+| E-04 | medium | Bench plan silent on P4 power and ground | **Fixed.** New rule: USB only with every jack and J17 empty; from §6 the P4 runs from its own battery or isolated 5 V; record earthed instruments | bench rules |
+| E-05 | medium | No bench step for back-feed and ramps | **Fixed.** §3.0a host-only back-feed, §3.0b turn-on ramp, §11.2 decay capture | bench §3, §11 |
+| E-06 | low | AVDD − DVDD may dip below −2.1 V on the ramp | **Fixed as a measurement** in §3.0b (record the worst value; refer below −2.1 V) | bench §3.0b |
+| E-07 | low–medium | 2 × 22 µF on each VREFP may need ~0.7 s, against a 500 ms wait | **Fixed.** Bench §5.2 passes below 1 s; firmware waits 1 s until measured | bench §5.2, architecture §F step 9 |
+| E-08 | low | Bench windows: 3.2, 5.5, 2.7, 2.8, 1.4 | **Fixed.** ±50 ppm plus counter uncertainty; ±2 % around 1.875 mV; 2.7 record-only; 2.8 raises to 10.2 V; 1.4 names the meter range | bench plan |
+| E-09 | low | DAISY_EN meaning, MVDD mapping, GPIO1 bit not stated | **Fixed.** Register-map meaning (0 = daisy-chain) stated and checked against SBAS499C; MVDD mapping, gain 1 and formula on both devices; GPIO1 = status bit 0 | architecture §F, handoff firmware notes |
+| E-10 | low | Handoff untracked; trim-stock lists differ; mission says "photodiode" | **Fixed / noted.** Handoff committed; both lists now 4.7, 10, 15, 22 pF. The mission file is the owner's brief and is left as written; the design uses a **phototransistor** (architecture §E) | this file, bench §7 |
+| E-11 | low | J17 pin 1 rests on D15 and R73; marker thresholds have little margin | **Accepted, bench only.** No copper change; J17 stays "BENCH ONLY"; §8.1 requires ≥ 45 µA on white and new §8.1b tests room light on black | bench §8 |
+| E-12 | note | Output capacitance and F1 scope not tabulated | **Fixed.** AVDD 36.9 µF and DVDD 9.4 µF nominal, within TPS7A24's 1–100 µF; F1 protects only this board's regulators, and the P4 needs its own protected branch (carrier, pending) | architecture §D |
+| E-13 | note | Bench items missing from the order list | **Fixed.** Added to "Before I order" item 5 | this file |
+
+Re-review R of `f21fc47`:
+
+<!-- M6-REREVIEW -->
 PENDING.
 
 ## Reproduce the checks
