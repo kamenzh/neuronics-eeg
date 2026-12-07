@@ -319,7 +319,10 @@ def main():
     ap.add_argument('--layers', default='F.Cu,B.Cu,In2.Cu')
     ap.add_argument('--margin', type=float, default=6.0)
     ap.add_argument('--reverse', action='store_true', help='align the grid to the other end')
+    ap.add_argument('--res', type=float, default=RES, help='grid pitch in mm (default 0.1)')
+    ap.add_argument('--safe', type=float, default=SAFE, help='extra clearance margin in mm (default 0.03)')
     args = ap.parse_args()
+    globals().update(RES=args.res, SAFE=args.safe)
     pairs = unconnected()
     if args.action == 'list':
         for n, u in enumerate(pairs):

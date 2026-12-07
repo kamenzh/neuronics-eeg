@@ -79,6 +79,25 @@ ROUTES = {
         remove('ADS_START', 'In2.Cu', (102.8513, 155.5587), (104.6591, 157.3665)) +
         seg('ADS_START', 'In2.Cu', 0.2, (102.8513, 94.1742), (102.8513, 150.0), (103.15, 150.2987),
             (103.15, 155.8574), (104.6591, 157.3665))),
+    # U6 pins 6, 8, 10 (EEG12, EEG11, EEG10): replace the router's capacitor-to-pin runs with
+    # the U1 pattern for pins 6, 8, 10 (EEG6, EEG5, EEG4) shifted +70 mm. The input networks
+    # are identical (C14/C13/C12 = C6/C5/C4 + 70 mm), and the U1 pattern leaves room for
+    # EEG10, which the router left unconnected.
+    'u6_inputs_pins_6_8_10': (
+        remove('EEG12', 'F.Cu', (88.05, 155.0), (88.9015, 155.8515)) +
+        remove('EEG12', 'F.Cu', (88.9015, 155.8515), (88.9015, 159.5295)) +
+        remove('EEG12', 'F.Cu', (88.9015, 159.5295), (90.122, 160.75)) +
+        remove('EEG12', 'F.Cu', (90.122, 160.75), (94.3375, 160.75)) +
+        remove('EEG11', 'F.Cu', (88.05, 159.0), (88.05, 159.284)) +
+        remove('EEG11', 'F.Cu', (88.05, 159.284), (90.516, 161.75)) +
+        remove('EEG11', 'F.Cu', (90.516, 161.75), (94.3375, 161.75)) +
+        seg('EEG12', 'F.Cu', 0.2, *shift([(88.05, 85.0), (93.2886, 90.2386), (93.2886, 90.4944),
+                                          (93.5442, 90.75), (94.3375, 90.75)], 70)) +
+        seg('EEG11', 'F.Cu', 0.2, *shift([(88.05, 89.0), (89.7448, 90.6948), (92.5262, 90.6948),
+                                          (93.2661, 91.4347), (93.2661, 91.5227), (93.4934, 91.75),
+                                          (94.3375, 91.75)], 70)) +
+        seg('EEG10', 'F.Cu', 0.2, *shift([(88.05, 93.0), (89.0806, 91.9694), (91.7284, 91.9694),
+                                          (92.509, 92.75), (94.3375, 92.75)], 70))),
 }
 
 
@@ -144,7 +163,12 @@ def present(b, item):
     return False
 
 
+IN1_TRACK = re.compile(r'\((?:segment|arc)\s+(?:\((?!layer )[^()]*\)\s*)*\(layer "In1\.Cu"\)')
+GRAVE = []  # removed items stay referenced: freeing their SWIG wrappers corrupts later calls
+
+
 def add_items(b, items):
+    pool = list(b.GetTracks())  # snapshot once; KiCad 10 SWIG breaks GetTracks() after removals
     for item in items:
         net = b.FindNet(item[1])
         if net is None:
@@ -153,13 +177,13 @@ def add_items(b, items):
             def close(p, q):  # declared ends are rounded to 1 um in the source
                 return abs(p.x - q.x) <= 1000 and abs(p.y - q.y) <= 1000
             a, e = pt(item[3]), pt(item[4])
-            hits = [t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA) and t.GetNetname() == item[1]
+            hits = [t for t in pool if not isinstance(t, k.PCB_VIA) and t.GetNetname() == item[1]
                     and b.GetLayerName(t.GetLayer()) == item[2]
                     and ((close(t.GetStart(), a) and close(t.GetEnd(), e)) or
                          (close(t.GetStart(), e) and close(t.GetEnd(), a)))]
             if len(hits) != 1:
                 raise SystemExit(f'Declared removal not found exactly once: {item}')
-            b.Remove(hits[0])
+            b.Remove(hits[0]); pool.remove(hits[0]); GRAVE.append(hits[0])
         elif item[0] == 'V':
             v = k.PCB_VIA(b)
             v.SetPosition(pt(item[2])); v.SetWidth(mm(VIA[0])); v.SetDrill(mm(VIA[1]))
@@ -182,7 +206,7 @@ def guarded_write(edit, label):
         b.BuildConnectivity()
         k.ZONE_FILLER(b).Fill(b.Zones())
         k.SaveBoard(str(candidate), b)
-        if any(not isinstance(t, k.PCB_VIA) and t.GetLayer() == k.In1_Cu for t in b.GetTracks()):
+        if IN1_TRACK.search(candidate.read_text(encoding='utf-8')):
             raise SystemExit('Refusing: a track on the In1 ground plane')
         _, after, data = drc(candidate, Path(tmp) / 'after.json', True)
         worse = [key for key in ('errors', 'schematic_parity', 'unconnected_items', 'warnings')
