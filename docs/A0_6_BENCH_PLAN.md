@@ -104,7 +104,7 @@ All captures: 60 s raw, 250 SPS, gain 24, radio off, then repeated with the radi
 
 ## 7. Common-mode rejection and the C15 trim
 
-C15 balances the REF node against the 12 channel nodes (architecture §C2). The value fitted for first assembly comes from the routed-copper estimate in `hardware-a0.6/validation/routing-checks-a06.json` (`ref_match_estimate`); the bench null decides the final part. As routed, the estimate is −4.3 pF (±30 %), so **first assembly leaves C15 off**; have 4.7, 10 and 22 pF C0G 0805 parts and a 220 pF C0G 1 % for C9 at hand ([routing record](A0_6_ROUTING.md)).
+C15 balances the REF node against the 12 channel nodes (architecture §C2). The value fitted for first assembly comes from the routed-copper estimate in `hardware-a0.6/validation/routing-checks-a06.json` (`ref_match_estimate`); the bench null decides the final part. As routed, the estimate is −4.3 pF (±30 %), so **first assembly leaves C15 off**: it is DNP in the schematic, both BOMs, the board and the placement file, and crossed out on the assembly drawing. Its BOM part (10 pF C0G 0805) is trim stock; also have 4.7 and 22 pF C0G 0805 parts and a 220 pF C0G 1 % for C9 at hand ([routing record](A0_6_ROUTING.md)).
 
 | # | Step | Pass |
 | --- | --- | --- |
@@ -139,6 +139,7 @@ Use a 10.2 V current-limited source (≤ 1 mA) and the board switched off.
 | 10.1 | U1 CONFIG3 = `0xEC`, U6 `0xE8`; sense the 12 P inputs (loop gain ≈ 55 [calc §C3]); scope BIASOUT with the 6.2 fixture | No oscillation > 10 mVpp; settles within 1 s after enabling |
 | 10.2 | Sweep the sensed set n = 12, 16, 24 | Record settling and any oscillation; choose n |
 | 10.3 | Remove R58 and repeat 10.1 | Record the difference; R58 stays fitted unless it helps |
+| 10.4 | With bias on and both devices streaming at the chosen rate (clock, DRDY and SPI reads active), scope BIASOUT and `BIASINV_U6` at R58 and repeat the 6.3 noise run [goal]. This is the condition under which review L accepted the AVDD and REF crossings under the `BIASINV_U6` guard ([routing record](A0_6_ROUTING.md)) | No component at fCLK, the data rate or the SPI burst rate above 1 mVpp on BIASOUT; 6.3 noise within 10 % of the bias-off value |
 
 ## 11. Streaming integrity
 

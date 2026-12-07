@@ -1,4 +1,4 @@
-# A0.6 routing record (Milestone 4)
+# A0.6 routing record (Milestones 4 and 6)
 
 How the A0.6 copper was made and checked. The saved board
 `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` is authoritative and now holds
@@ -15,14 +15,14 @@ Evidence tags: **[repo]** measured from the saved CAD by a committed tool,
 | Check | Result | Tool |
 | --- | --- | --- |
 | Full schematic-parity DRC (`kicad-cli` 10.0.7, `--severity-all`) | 0 errors, 0 warnings, 0 unconnected, 0 parity findings [repo] | `kicad-cli pcb drc --schematic-parity` on a scratch copy |
-| Layout rules | 8/8 [repo], one bounded deviation (ADS_START, below) | `tools/check_routing_a06.py` → `validation/routing-checks-a06.json` |
-| JLCPCB published limits | all copper, drill, mask and plane items inside the limits; silkscreen line 0.12 mm on library footprints (limit 0.15 mm) [repo] | `tools/check_jlc_a06.py` → `validation/jlc-capability-a06.json` |
+| Layout rules | 9/9 [repo], one bounded deviation (ADS_START, below) | `tools/check_routing_a06.py` → `validation/routing-checks-a06.json` |
+| JLCPCB published limits | all copper, drill, mask, plane and silkscreen items inside the limits (silkscreen strokes raised to 0.15 mm in Milestone 6) [repo] | `tools/check_jlc_a06.py` → `validation/jlc-capability-a06.json` |
 | A0.5 preserved | 134 files identical to `2cc0529`, no change outside `hardware-a0.6/` and `docs/` [repo] | `tools/check_a05_preserved.py` |
 | Preview | `validation/pcb-routed.png` (F.Cu, In2.Cu, B.Cu) | `tools/preview_routed_a06.py` |
 
-Board inventory: 90.05 × 142.05 mm, 4 layers, 1234 tracks (F.Cu 2148 mm,
-In2.Cu 629 mm, B.Cu 506 mm, In1.Cu none), 251 vias of 0.3/0.6 mm, track widths
-0.15/0.2/0.25/0.3 mm. Zones: In1.Cu solid GND plane, In2.Cu GND pour, B.Cu GND
+Board inventory after Milestone 6: 90.05 × 142.05 mm, 4 layers, 1252 tracks (F.Cu
+2154 mm, In2.Cu 633 mm, B.Cu 511 mm, In1.Cu none), 258 vias of 0.3/0.6 mm, track
+widths 0.15/0.2/0.25/0.3 mm. Zones: In1.Cu solid GND plane, In2.Cu GND pour, B.Cu GND
 guard under `BIASINV_U6`.
 
 ## Method
@@ -56,13 +56,18 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
 | `pwdn_u6_via_move` | Moves U6's ADS_PWDN_N via from in front of pin 37 to (107.05, 165.3) | `cb350f3` |
 | `clk_u6_escape` + `maze_ADS_CLK_u6` | U6 pin 37 → via (107.2, 163.6) → B.Cu → via → F.Cu to the R70/R71 node (`maze_a06.py route 0 --start-via 107.2,163.6 --via-cost 40`) | `cb350f3` |
 | `tidy_dangling` | Removes four dangling vias and their stubs (below) | `cb350f3` |
+| `twin_AVDD_5V_*` (7, in the JSON) | A second AVDD_5V via beside seven single vias, with stubs on every layer the original via joins (`maze_a06.py twin`; review L-01) | `c126873` |
+| `mosi_off_pwdn` | SPI_MOSI B.Cu run moved from x = 107.9625 to x = 109.9 mm, off In2 ADS_PWDN_N (review L-02) | `c55242f` |
+| `reset_off_cs1` | HOST_ADS_RESET_N leaves the J11 column channel between J11.7 and J11.9, off In2 HOST_ADS_CS1_N (check 9) | `c55242f` |
+| `dnp C15` | Footprint attribute only, matching the schematic (review L-03) | `3886f78` |
+| `silk-min` | 501 footprint silkscreen strokes 0.12 → 0.15 mm, board and bundled library together (review L-05) | `f21fc47` |
 
 4. `handroute_a06.py lock` (all copper locked), then `guard-zone` (B.Cu GND pour).
 
 ## Copper inspection
 
 - **Planes and returns.** In1.Cu is an unbroken GND plane with no tracks; every
-  F.Cu signal has it 0.21 mm below. In2.Cu carries 76 crossover tracks inside a
+  F.Cu signal has it 0.21 mm below. In2.Cu carries 80 crossover tracks inside a
   GND pour, so B.Cu signals reference a pour that is cut where In2 tracks run;
   In1 is the next plane, about 1.3 mm away. At the 2.048 MHz clock and SPI rates
   used here this is accepted [calc]; it is not an impedance or EMI validation.
@@ -76,18 +81,37 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   around the two end vias and two right-angle crossings by DC nets on B.Cu:
   `AVDD_5V` at y = 99.53 mm and `REF_FILTERED` at y = 128.3 mm. Each crossing is a
   0.2 × 0.25 mm overlap through 0.21 mm of prepreg, about 0.01 pF [calc].
-  The crossings are left for the Milestone 6 review to accept or move. Nearest
+  Review L (Milestone 6) accepted the crossings for the bench prototype on
+  condition that BIASOUT and noise are tested with the clock and acquisition
+  running (bench plan). Nearest
   digital copper, centre line to centre line: `SPI_MOSI` 6.4 mm, `ADS_DRDY2_N`
   7.0 mm, `SPI_SCLK` 8.9 mm, `ADS_CLK` 10.8 mm [repo].
-- **Bleeds R50, R52, R53** (review b F-09, "one cracked via cannot disconnect two
-  bleeds"). AVDD reaches all three on F.Cu without any via. A cut test over the
-  saved copper shows that no single `AVDD_5V` via failure disconnects any bleed
-  from U1's or U6's AVDD pins. Each bleed's GND pad has its own GND via (R50 2,
-  R52 1, R53 1, none shared) [repo]. The literal "own AVDD via" wording assumed a
-  via-fed AVDD; it cannot apply here because an AVDD via with nothing on the other
-  layers would dangle. `check_routing_a06.py` now tests the stated intent instead.
-  A single **track** break on the AVDD trunk cuts all three bleeds from that ADC,
-  but it also unpowers that ADC, which bench §2 detects.
+- **Bleeds R50, R52, R53** (review b F-09 as sharpened by review L-01, "one
+  cracked via cannot disconnect two bleeds"). Milestone 4 tested only that no
+  single via cut a bleed off *some* ADC AVDD pin; review L-01 showed that one via
+  failure could still isolate the input-clamp AVDD branch. Milestone 6 doubled the
+  seven AVDD_5V vias whose failure cut a pad (`twin_AVDD_5V_*`, each a second via
+  with its own stubs), and `check_routing_a06.py` now runs the cut test per pad:
+  all 51 AVDD pads (ADC supply pins, clamp rails, decoupling; test points
+  excluded) reach the bleed cluster, and removing any one of the 15 AVDD vias
+  isolates none [repo]. On the board before the twins the same test lists 7
+  cutting vias. Each bleed's GND pad has its own GND via (R50 2, R52 1, R53 1,
+  none shared) [repo]. A single **track** break on an AVDD trunk can still cut the
+  bleeds from part of the net; the clamp and ADC rails then lose AVDD as well,
+  which bench §2 detects.
+- **Stacked digital runs** (review L-02). B.Cu sits 0.21 mm above In2.Cu, so a
+  B.Cu track directly over an In2 track couples broadside instead of returning in
+  the pour. Check 9 of `check_routing_a06.py` measures, over the saved copper, the
+  length of every B.Cu track whose centre line lies within 0.3 mm (in plan) of a
+  different-net In2 track, and fails if a fast net (`SPI_*`, `ADS_CLK`, `ADS_CS*`,
+  `ADS_DRDY*`, `ADS_DOUT*`, with their `HOST_`/`BUF_` forms) has more than 2 mm
+  with any one net; perpendicular crossings measure 0.4–1.4 mm. At `ff20502` it
+  found SPI_MOSI over ADS_PWDN_N for 13.80 mm and HOST_ADS_RESET_N over
+  HOST_ADS_CS1_N for 2.45 mm; both were moved. SPI_MOSI's length without In2 GND
+  directly below its centre line fell from 19.4 to 8.1 of 34.1 mm (the rest is
+  the pour clearance at its vias and crossings) [repo]. Longest stacked runs now:
+  IF_EN over GPIO4_PD 4.78 mm (both static: an enable set once and a pulled-down
+  ADC GPIO), SPI_MOSI over ADS_PWDN_N 1.41 mm (crossings) [repo].
 - **Dead copper removed** (`tidy_dangling`): the C39 (DVDD) and C35 (AVDD) vias
   were seeded A0.5 stubs whose B.Cu continuations were not seeded. A0.6 reaches
   the nearest U1 supply pins over the same paths as A0.5: C35 → U1 pin 59 6.49 mm
@@ -102,7 +126,8 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
   `check_routing_a06.py` records the bound 102.85 mm; anything further left fails.
 - **REF matching estimate (C15)** [calc, ±30 %]: `REF_FILTERED` stray 17.7 pF,
   EEG nets 2.5–4.0 pF (mean 3.4 pF). The exact C15 is −4.3 pF, so the nearest
-  buildable choice is C15 **not fitted**, leaving the REF node about 4.3 pF
+  buildable choice is C15 **not fitted** (DNP at first build in the schematic,
+  BOMs, board and placement file since Milestone 6), leaving the REF node about 4.3 pF
   heavier (0.9 %). The ±5 pF uncertainty in the ADC pin capacitance, counted 12
   times, dominates this, so bench §7 decides. If the null wants less REF
   capacitance than C15 = 0 gives, the lever is C9 (220 pF C0G plus a C15 trim).
@@ -116,17 +141,20 @@ order.
 | Item | A0.6 | Published limit |
 | --- | --- | --- |
 | Track width / clearance rule | 0.15 mm / 0.20 mm | 0.09 / 0.09 mm |
-| Vias | 251 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm |
+| Vias | 258 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm |
 | PTH annular ring | 0.30 mm (J11) | 0.15 mm, 0.20 recommended |
 | Plated slots | 28 × 2.1 × 4.2 mm (length 2 × width) | width ≥ 0.5 mm, length ≥ 2 × width |
 | Hole gaps | pad–pad 0.72 mm, via–via 0.259 mm, via–pad 0.93 mm | 0.45 mm pad, 0.2 mm via |
 | Copper to edge | 2.86 mm measured, 0.5 mm rule | 0.2 mm |
 | In1 plane to holes | 0.55 mm PTH, 0.50 mm NPTH, 0.40 mm via | 0.3 mm PTH, 0.2 mm via |
 | Mask web | 0.20 mm (ADS1299 pins) | 0.10 mm green |
-| Silkscreen | 0.12 mm library footprint strokes; board text 1.0 mm / 0.15 mm | 0.15 mm line, 1.0 mm text |
+| Silkscreen | 0.15 mm footprint strokes (0.12 mm before Milestone 6); board text 1.0 mm / 0.15 mm | 0.15 mm line, 1.0 mm text |
 
-The 0.12 mm silkscreen strokes come from KiCad library footprints and may print
-thin; A0.5 recorded the same item as not an order blocker.
+The footprint silkscreen strokes came from the A0.5 library copies at 0.12 mm.
+Review L-05 asked for the supplier minimum, so `handroute_a06.py silk-min`
+raised all 501 to 0.15 mm on the board and in `kicad/Neuronic.pretty` together;
+`make_footprints.py` and `generate_a06.py` apply the same minimum. A0.5's own
+files are unchanged.
 
 ## Re-run
 
