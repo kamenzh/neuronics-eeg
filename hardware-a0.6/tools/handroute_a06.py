@@ -112,6 +112,36 @@ ROUTES = {
         seg('ADS_CS1_N', 'F.Cu', 0.2, (109.4448, 93.1427), (109.4448, 92.8)) +
         via('ADS_CS1_N', (109.4448, 92.8)) +
         seg('ADS_CS1_N', 'In2.Cu', 0.2, (109.4448, 92.8), (109.4448, 85.5171))),
+    # Move U6's ADS_PWDN_N via from (107.473, 163.248), where the pin-35 escape crossed in
+    # front of pin 37, to (107.05, 165.3) right of pin 34; In2 then runs down x = 108.152 mm.
+    # This opens the pocket right of pin 37 for the ADS_CLK escape via.
+    'pwdn_u6_via_move': (
+        remove('ADS_PWDN_N', 'F.Cu', (106.4731, 164.75), (106.8395, 164.3836)) +
+        remove('ADS_PWDN_N', 'F.Cu', (106.8395, 164.3836), (106.8395, 163.8814)) +
+        remove('ADS_PWDN_N', 'F.Cu', (106.8395, 163.8814), (107.4729, 163.248)) +
+        remove_via('ADS_PWDN_N', (107.4729, 163.248)) +
+        remove('ADS_PWDN_N', 'In2.Cu', (108.1521, 162.5688), (107.4729, 163.248)) +
+        seg('ADS_PWDN_N', 'F.Cu', 0.2, (106.4731, 164.75), (106.7, 164.75), (107.05, 165.1), (107.05, 165.3)) +
+        via('ADS_PWDN_N', (107.05, 165.3)) +
+        seg('ADS_PWDN_N', 'In2.Cu', 0.2, (107.05, 165.3), (108.1521, 165.3), (108.1521, 162.5688))),
+    # ADS_CLK escape from U6 pin 37 into that pocket: a via 1.5 mm from the pad end, clear of
+    # the ADS_CS2_N vias. maze_ADS_CLK_u6 (maze_a06.py --start-via 107.2,163.6 --via-cost 40)
+    # continues from it on B.Cu and F.Cu to the R70/R71 node; add both in one guarded write.
+    'clk_u6_escape': (
+        seg('ADS_CLK', 'F.Cu', 0.2, (105.6625, 163.75), (107.05, 163.75), (107.2, 163.6)) +
+        via('ADS_CLK', (107.2, 163.6))),
+    # Dead copper behind the four via_dangling warnings. The DVDD_3V3 (C39) and AVDD_5V (C35)
+    # vias are seeded A0.5 stubs whose B.Cu continuations were not seeded; A0.6 reaches the
+    # nearest U1 supply pins over the same paths as A0.5 (C35 -> pin 59 6.49 mm, C39 -> pin 48
+    # 1.99 mm). The ADS_CS2_N stub and the GPIO3_PD via (a B.Cu-only pass-through) are
+    # router leftovers.
+    'tidy_dangling': (
+        remove('DVDD_3V3', 'F.Cu', (107.7, 88.2), (108.5, 88.2)) + remove_via('DVDD_3V3', (108.5, 88.2)) +
+        remove('AVDD_5V', 'F.Cu', (97.45, 81.5), (97.45, 79.7)) + remove_via('AVDD_5V', (97.45, 79.7)) +
+        remove('ADS_CS2_N', 'F.Cu', (107.9584, 163.9212), (107.4412, 164.4384)) +
+        remove('ADS_CS2_N', 'F.Cu', (108.1157, 163.9212), (107.9584, 163.9212)) +
+        remove_via('ADS_CS2_N', (107.4412, 164.4384)) +
+        remove_via('GPIO3_PD', (105.8567, 111.6312))),
 }
 
 

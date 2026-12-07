@@ -7,6 +7,11 @@ handroute_a06.py adds it to the board only if full-parity DRC stays clean.
 
   python maze_a06.py list                 unconnected pairs from full-parity DRC
   python maze_a06.py route INDEX [--name N] [--layers F.Cu,B.Cu,In2.Cu] [--margin MM]
+                          [--via-cost C] [--start-via X,Y]
+
+--start-via starts the search from a via placed by hand at X,Y (declared separately in
+handroute_a06.py, e.g. an escape from a pad boxed in on F.Cu) instead of the first item
+of the pair; --via-cost raises the via penalty to favour fewer layer changes.
 
 The search runs on a 0.1 mm grid over F.Cu, In2.Cu and B.Cu (never In1.Cu, the GND
 plane). A grid point is usable for a track if every other net's copper is farther than
@@ -321,8 +326,10 @@ def main():
     ap.add_argument('--reverse', action='store_true', help='align the grid to the other end')
     ap.add_argument('--res', type=float, default=RES, help='grid pitch in mm (default 0.1)')
     ap.add_argument('--safe', type=float, default=SAFE, help='extra clearance margin in mm (default 0.03)')
+    ap.add_argument('--via-cost', type=float, default=VIA_COST, help='via penalty (default 12)')
+    ap.add_argument('--start-via', help='X,Y in mm of a hand-placed escape via to start from')
     args = ap.parse_args()
-    globals().update(RES=args.res, SAFE=args.safe)
+    globals().update(RES=args.res, SAFE=args.safe, VIA_COST=args.via_cost)
     pairs = unconnected()
     if args.action == 'list':
         for n, u in enumerate(pairs):
@@ -336,6 +343,8 @@ def main():
     ends = min(((p, q) for p in anchors(b, a_item, names) for q in anchors(b, b_item, names)),
                key=lambda pq: math.dist(pq[0][0], pq[1][0]))
     start, goal = (ends[1], ends[0]) if args.reverse else ends
+    if args.start_via:
+        start = (tuple(float(v) for v in args.start_via.split(',')), list(names))
     if not start[1] or not goal[1]:
         raise SystemExit('An end is not on a routing layer')
     # Net-class widths from neuronic_a06.kicad_pro (SWIG does not expose NETCLASS here).
