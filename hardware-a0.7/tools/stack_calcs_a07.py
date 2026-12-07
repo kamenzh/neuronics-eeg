@@ -14,6 +14,15 @@ C_PIN = 20e-12                      # F, ADS1299 input capacitance, typical only
 C_PIN_SPREAD = 5e-12                # F, assumed per-pin deviation (A0.6 review b used 15/25 pF)
 C_STRAY_CH = 3.4e-12                # F, mean EEG-net stray on A0.6 as routed [A0.6 routing record]
 PINS_PER_MODULE = 6                 # INxN pins per ADS1299-6 joined to the module's REF node
+R_MOD = 10e3                        # ohm, per-module resistor from the REF_BUF bus to the module REF node
+C_MOD = 470e-12                     # F, per-module REF node capacitor (same C0G part as the channels)
+C_STRAY_MOD = 5e-12                 # F, module REF node copper [assume; recompute after routing]
+C_BUF_IN = 13e-12                   # F, OPA376 common-mode input capacitance [DS SBOS406G 6.7]
+C_STRAY_REF_BASE = 5e-12            # F, base REF node copper [assume; recompute after routing]
+EN_BUF = 7.5e-9                     # V/rtHz, OPA376 at 1 kHz [DS SBOS406G 6.7]
+EN_BUF_PP_01_10 = 0.8e-6            # Vpp, OPA376 0.1-10 Hz [DS SBOS406G 6.7]
+IN_BUF = 2e-15                      # A/rtHz, OPA376 [DS SBOS406G 6.7]
+K_BOLTZ_T = 1.380649e-23 * 300      # J at 300 K
 VFAULT = 10.2                       # V, highest pack voltage used by the injection rule
 R_BIAS_PATH = 978e3                 # ohm, R21 + R22 at -2 % (A0.6 D3)
 R_PATH_LOW = 196e3                  # ohm, one contact path at -2 % (A0.6 D3)
@@ -55,9 +64,30 @@ def section(title):
 w = 2 * math.pi * F_MAINS
 c_node = C_FILT + C_PIN + C_STRAY_CH
 
-section('1. Electrode reference: CM-to-differential conversion at 50 Hz [calc]')
+section('1a. Buffered REF (chosen): base REF chain identical to a channel, then a buffer [calc]')
+tau_ch = RS * c_node
+tau_mod = R_MOD * (C_MOD + PINS_PER_MODULE * C_PIN + C_STRAY_MOD)
+c_ref_node = c_node - tau_mod / RS
+c9_c15 = c_ref_node - C_BUF_IN - C_STRAY_REF_BASE
+print(f'channel: 200 k into {c_node * 1e12:.1f} pF, tau {tau_ch * 1e6:.2f} us')
+print(f'module REF node: R_MOD {R_MOD / 1e3:.0f} k into C_MOD {C_MOD * 1e12:.0f} pF + 6 pins + '
+      f'{C_STRAY_MOD * 1e12:.0f} pF stray, tau {tau_mod * 1e6:.2f} us (same on every module, any N)')
+print(f'base REF node must be {c_ref_node * 1e12:.1f} pF so the two delays add up to the channel: '
+      f'C9 + C15 = {c9_c15 * 1e12:.1f} pF after {C_BUF_IN * 1e12:.0f} pF buffer input and '
+      f'{C_STRAY_REF_BASE * 1e12:.0f} pF stray (start C9 430 pF C0G 1 % + C15 trim)')
+print('The REF electrode now drives exactly one channel-like load: the stack term is zero for any N')
+for label, dtau in (('module pin spread, 6 x 5 pF coherent', R_MOD * 6 * C_PIN_SPREAD),
+                    ('C_MOD 1 % tolerance', R_MOD * 0.01 * C_MOD),
+                    ('C9 1 % tolerance', RS * 0.01 * 430e-12),
+                    ('channel pin spread, 5 pF on one INxP', RS * C_PIN_SPREAD)):
+    k = w * dtau
+    print(f'  residual, {label}: {k:.1e} ({db(k):.0f} dB)')
+print('  OPA376 open-loop gain >= 120 dB: buffer gain error <= 1e-6 (-120 dB) [DS SBOS406G 6.7]')
+
+section('1b. Unbuffered alternatives, for comparison [calc]')
 print(f'channel node {c_node * 1e12:.1f} pF through {RS / 1e3:.0f} kohm; w*R*C = {w * RS * c_node:.4f}')
-print('Per-module REF network (recommended): extra term (N-1) * Ze_ref * w * C, common to all channels')
+print('Per-module passive REF networks fed by a raw REF bus (first proposal): '
+      'extra term (N-1) * Ze_ref * w * C, common to all channels')
 for ze in (5e3, 10e3, 20e3):
     row = []
     for n in (1, 2, 3):
@@ -83,7 +113,11 @@ print(f'Per-module REF node: C9 + C15 = {c9_module * 1e12:.0f} pF with ~6 pF loc
       f'(start 360 pF C0G 1 % + C15 trim position)')
 
 section('2. Power-off injection bound per module, 2 x 499 ohm bleeds [calc, A0.6 D3 method]')
-for name, paths, bias in (('expansion', 7, False), ('base', 7, True)):
+print('  Expansions have 6 contact paths (REF arrives buffered through 10 k); the base has 6 + REF + BIAS')
+print(f'  Base powered, expansion AVDD dead: REF_BUF at mid-supply into its 6 INxN pins through 10 k '
+      f'-> {2.5 / R_MOD * 1e3:.2f} mA (ADS1299 limit 10 mA), its AVDD rises to '
+      f'{2.5 / R_MOD * R_BLEED_HIGH / 2:.3f} V')
+for name, paths, bias in (('expansion', 6, False), ('base', 7, True)):
     g = paths / R_PATH_LOW + (1 / R_BIAS_PATH if bias else 0.0)
     for label, b in (('both bleeds', 2 / R_BLEED_HIGH), ('one bleed open', 1 / R_BLEED_HIGH)):
         v = VFAULT * g / (g + b)
@@ -97,7 +131,8 @@ for name, paths, bias in (('expansion', 7, False), ('base', 7, True)):
 section('3. Battery current and fuse margin [calc]')
 for n in (1, 2, 3):
     for label, i in (('typ', 0), ('worst', 1)):
-        avdd = n * (ADC_AVDD_MA[i] + 2 * BLEED_MA + PG_MA) + 1.0     # +1 mA bias amp on the base
+        avdd = n * (ADC_AVDD_MA[i] + 2 * BLEED_MA + PG_MA) + 1.0 + 0.95  # base: bias amp < 1 mA,
+        # OPA376 REF buffer 0.95 mA max [DS SBOS406G 6.7]
         dvdd = DVDD_BASE_MA[i] + n * DVDD_PER_MODULE_MA
         tot = avdd + dvdd
         marg = '  '.join(f'{p} {tot / 1e3 / h[1] * 100:.0f} % of 40 C hold' for p, h in PTC_HOLD.items())
@@ -184,9 +219,31 @@ for name, (vit, acc, hyst, rail_min, fall_req) in SUP.items():
 print('  The AVDD flag misses a sag that stays between the trip point (4.58-4.72 V) and the ADS1299 '
       'minimum of 4.75 V; the start and end MVDD checks (A0.6 D5) still apply')
 
-section('10. Shared-REF fallback (REF_SHARED_OPT fitted): base C9 + C15 for each stack height [calc]')
+section('10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]')
 for n in (1, 2, 3):
     stray = (10 + 8 * (n - 1)) * 1e-12
-    c = c_node - n * PINS_PER_MODULE * C_PIN - stray
+    c = c_node - n * (PINS_PER_MODULE * C_PIN + C_STRAY_MOD) - stray
     print(f'  N={n}: C9 + C15 = {c * 1e12:.0f} pF (assumed REF stray {stray * 1e12:.0f} pF; '
           f'recompute from the routed copper)')
+
+section('11. Noise in the REF path, 0.5-40 Hz [calc]')
+bw = 40 - 0.5
+e_r = lambda r: math.sqrt(4 * K_BOLTZ_T * r)
+v_200k = e_r(RS) * math.sqrt(bw)
+v_rmod = e_r(R_MOD) * math.sqrt(bw)
+v_buf_1f = EN_BUF_PP_01_10 / 6.6 * math.sqrt(math.log(40 / 0.5) / math.log(10 / 0.1))
+v_buf_w = EN_BUF * math.sqrt(bw)
+v_buf_i = IN_BUF * RS * math.sqrt(bw)
+v_ref_unbuf = v_200k
+v_ref_buf = math.sqrt(v_200k ** 2 + v_rmod ** 2 + v_buf_1f ** 2 + v_buf_w ** 2 + v_buf_i ** 2)
+print(f'  200 k thermal {e_r(RS) * 1e9:.1f} nV/rtHz -> {v_200k * 1e6:.3f} uV rms; '
+      f'R_MOD {e_r(R_MOD) * 1e9:.1f} nV/rtHz -> {v_rmod * 1e6:.3f} uV rms')
+print(f'  OPA376: 1/f about {v_buf_1f * 1e6:.3f} uV rms (from 0.8 uVpp / 6.6), white {v_buf_w * 1e6:.3f}, '
+      f'current noise x 200 k {v_buf_i * 1e9:.2f} nV rms')
+print(f'  REF path: {v_ref_unbuf * 1e6:.3f} uV rms unbuffered -> {v_ref_buf * 1e6:.3f} uV rms buffered '
+      f'(+{(v_ref_buf / v_ref_unbuf - 1) * 100:.0f} %)')
+ch_unbuf = math.sqrt(v_200k ** 2 + v_ref_unbuf ** 2)
+ch_buf = math.sqrt(v_200k ** 2 + v_ref_buf ** 2)
+print(f'  One channel, resistor + buffer noise: {ch_unbuf * 1e6:.3f} -> {ch_buf * 1e6:.3f} uV rms '
+      f'(+{(ch_buf / ch_unbuf - 1) * 100:.1f} %), before the ADC\'s own noise; '
+      f'the REF part is common to the channels of a module')

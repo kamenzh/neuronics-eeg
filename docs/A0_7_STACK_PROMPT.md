@@ -88,7 +88,7 @@ No earlier conversation grants these (AGENTS.md). Commit locally after every mil
 §1. Change one only with primary-source evidence. Write the reason and the evidence in a
 "Changes during the design run" section of that record before you act on it. The design
 choices most likely to tempt a change, and why they were made:
-- per-module REF networks (§6.2–6.3);
+- the buffered reference, with the REF chain copied from a channel (§6);
 - base on top (§2.3);
 - AVDD regulated on each module, DVDD shared (§8.1);
 - the oscillator enabled by power-good, not PWDN (§5).
@@ -149,18 +149,19 @@ milestone: fix the cause, or stop and report.
    - ESQ -13 orderability and the tail datum;
    - P4 GPIO49 as an output;
    - TXU0304 unused inputs;
-   - the C0G 360 pF part;
+   - the C0G 430 pF part, and the OPA376 (stock, V− pin, the capacitive-load figure
+     that sets R96);
    - the JST 2-circuit hole;
    - the MF-MSMF020-2.
 
    V-07, plug grip, stays open for Kamen's calipers. Record each answer, its evidence tag
    and the source page in the architecture record.
-2. Commission **three independent read-only reviews** of the architecture commit, each
-   briefed with the files rather than your conclusions:
+2. Commission **three independent read-only reviews** of the architecture commit, on
+   GitHub Copilot first (§8). Brief each one with the files rather than your conclusions:
    - (a) the stack bus: SPI, CS and slot straps, clock and power-good gating, J11/P4,
      firmware enumeration;
-   - (b) analog: per-module REF and the common-mode penalty, bias, power, injection bound,
-     shutdown, power-good thresholds;
+   - (b) analog: the buffered reference (matching, noise, stability, common-mode range,
+     faults), bias, power, injection bound, shutdown, power-good thresholds;
    - (c) mechanics and manufacturing: ESQ stack-up, heights, keying, standoffs, hand
      assembly, the jig, the variant BOM workflow.
 
@@ -194,13 +195,15 @@ reruns clean.
      - J18 and J19 pad → net exactly as architecture §3.2;
      - J11 exactly as §4.6;
      - every bus net reaches J18/J19 and the ADC pin it should;
-     - no unintended net touches `REF_RAW`, `REF_FILTERED`, `BIASINV_OPT` or
-       `REF_SHARED_OPT`.
+     - `REF_FILTERED` connects only to the second REF resistor, C9, C15, its BAV199, U11
+       +IN and R98. `REF_BUF` connects only to U11 through R96, J19.3, R97, R98 and its
+       test point. `REF_MOD` connects only to R97, C90 and the six INxN pins.
+       `BIASINV_OPT` connects only to J19.11 and R58.
    - Variant check:
      - the base BOM contains every base-only part;
      - the expansion BOMs contain none of them;
      - each slot fits exactly one CS link and the strap pattern from §2.2;
-     - DNP parts (R58, R72, R91, D17, C15 unless trimmed) are DNP in every output.
+     - DNP parts (R58, R72, R98, D17, C15 unless trimmed) are DNP in every output.
    - Pad-map check for every non-passive footprint against its datasheet drawing:
      - ESQ (both);
      - the TPS3808 DBV pinout (1 RESET, 2 GND, 3 MR, 4 CT, 5 SENSE, 6 VDD per SBVS050N
@@ -260,7 +263,7 @@ reruns clean.
 6. Inspect the copper and record the result:
    - return paths;
    - In1 continuity under the bus;
-   - the REF_RAW guard;
+   - the `REF_FILTERED` node and the `REF_BUF` route;
    - CLK/SCLK neighbours.
 
 **Gate M4:** every check in §6 passes, DRC and parity pass, and the A0.5/A0.6
@@ -286,7 +289,7 @@ Gerbonara and run the via-mask check on the Gerbers.
 
 ### M6. Final independent reviews
 
-Two fresh reviewers on the finished commit, read-only:
+Two fresh reviewers on the finished commit, read-only, on GitHub Copilot first (§8):
 - (E) electrical: schematic, variants, firmware contract;
 - (L) layout and mechanics: copper, checks, fabrication package.
 
@@ -306,8 +309,9 @@ until a re-review returns no blocker or major finding.
    - DRDY skew (P-06);
    - slot codes in frames;
    - the input-short self-test;
-   - CM rejection for 1, 2 and 3 modules, default against `REF_SHARED_OPT` (P-02),
-     with the A0.6 passive loop fixture;
+   - CM rejection for 1, 2 and 3 modules (expected not to change with N), and with the
+     buffer bypassed (P-02), using the A0.6 passive loop fixture;
+   - the REF buffer: added noise, oscillation, common-mode range, bus short (P-07);
    - the shutdown capture (P-03).
 2. `hardware-a0.7/interface-a07.json`: the machine-readable J11, J18 and J19 contract
    and the host rules (GPIO49 stays an input until slot code 01 is read).
@@ -324,7 +328,7 @@ until a re-review returns no blocker or major finding.
 
 | # | Lesson (source) | Check and threshold |
 | ---: | --- | --- |
-| 1 | Detoured electrode links (K-01) | Each jack-to-first-resistor link is one straight F.Cu segment, no vias. `REF_RAW` on each board is on F.Cu with no via between J9, R90, J19 and the first 100 kΩ, total length ≤ 20 mm, and ≥ 0.5 mm from any other net on the same layer |
+| 1 | Detoured electrode links (K-01) | Each jack-to-first-resistor link, J9 included, is one straight F.Cu segment with no vias. The base REF chain has the same geometry as a channel chain. `REF_FILTERED` runs from C9 to U11 +IN on F.Cu, ≤ 10 mm, no via, ≥ 0.5 mm from any other net on the same layer |
 | 2 | Mirrored two-pin parts (K-02, K-03, K-05) | No track may cross the courtyard of a two-pin part it connects to, except to end on that part's own pad |
 | 3 | Vias in or beside pads (K-04, R-01, R3-03) | No via drill within **0.15 mm** of any SMD mask opening, and no via ring inside an opening of another net. No exception list |
 | 4 | Overlapping and zero-length segments (K-06, R2-03) | Zero collinear overlaps and zero segments shorter than 0.01 mm |
@@ -344,7 +348,7 @@ until a re-review returns no blocker or major finding.
 | 18 | Stack heights (new) | §M3 height check |
 | 19 | Variant BOMs (new) | §M2 variant check on every output |
 | 20 | Injection bound (A0.6 D3) | Per-module worst case < 0.25 V |
-| 21 | Shared-net isolation (new) | `REF_SHARED_OPT` and `BIASINV_OPT` connect only to J19 and their DNP 0 Ω pads |
+| 21 | Reference and bias net isolation (new) | The `REF_FILTERED`, `REF_BUF`, `REF_MOD` and `BIASINV_OPT` connection lists in M2, checked on the schematic and the board |
 | 22 | Source resistors (new) | Each of the ten driven bus nets has its series resistor within 3 mm of the driver pin |
 
 Each check prints PASS or FAIL with numbers, exits non-zero on FAIL, and has a recorded
@@ -365,14 +369,41 @@ mutation test that shows it fails.
 
 ## 8. Delegation
 
-- Use T3 `delegate_task` for other providers and native subagents for the same provider.
-- Approved models, as in A0.6, unless Kamen names others: Haiku 5.5, Sonnet 5.5, GitHub
-  Copilot Auto, GPT-6.1 Terra, GPT-6 Luna, GPT-6.2 Sol.
-  - Luna or Haiku: lookups, inventories, BOM and hash checks.
-  - Sonnet, Terra or Copilot: design work and reviews.
-  - Sol: only for a respin-capable unresolved decision, with the reason recorded.
-- Implementation delegates get isolated worktrees, and each CAD file has one owner at a
-  time.
+**GitHub Copilot subagents have priority (Kamen, 2026-12-07).** Every task you delegate
+goes to a GitHub Copilot subagent first, whenever one is available.
+
+1. Call `orchestrator_capabilities` once at the start, with `search: "copilot"`.
+   - On 2026-12-07 the provider was `providerInstanceId: "acpRegistry_github_copilot"`,
+     model `auto`, options `mode` (agent, plan, autopilot) and `allow_all`.
+   - Record what the call returns in the run plan.
+2. Start each delegated task with `delegate_task` and
+   `target: {providerInstanceId: "acpRegistry_github_copilot", model: "auto"}`.
+   - Reviews and lookups: role `review` or `research`, plan or agent mode, read-only
+     instructions in the task.
+   - Implementation: role `implementation` with `isolation: "worktree"`, and one owner
+     per CAD file.
+3. **Fall back** to another approved model only in these cases, and record which case
+   applied:
+   - Copilot is not listed or is disabled;
+   - the call errors twice;
+   - the child produces no usable result.
+
+   Fallback order:
+   - reviews and design: Sonnet 5.5, then GPT-6.1 Terra;
+   - lookups and inventories: Haiku 5.5, then GPT-6 Luna;
+   - GPT-6.2 Sol only for a respin-capable unresolved decision, with the reason recorded.
+4. **Independence still counts.** Copilot runs the primary review in M1 and M6.
+   - For the analog/electrical scope (M1 review b and M6 review E), also commission one
+     second-opinion reviewer from a different model family (Sonnet 5.5 or GPT-6.1
+     Terra), briefed with the same files.
+   - A reviewer never reviews work it authored. A fresh Copilot session counts as a
+     different reviewer from the Copilot session that did the implementation.
+5. Don't poll a running delegate; follow the result it returns.
+   - Cancel delegates you no longer need with `task_cancel`.
+   - If Copilot returns an incomplete report, send a new `delegate_task` with the gap
+     stated, not a follow-up message.
+6. Fix small review findings yourself; don't start a delegate for them.
+7. Record the provider, model and task ID of every delegate in the run plan.
 - Brief reviewers with the files and the questions, not your conclusions.
 - Check every disputed claim yourself against the CAD and the manufacturer documents.
 
@@ -390,6 +421,7 @@ mutation test that shows it fails.
 | Situation | Action |
 | --- | --- |
 | ESQ -13 not orderable | Use ESQ -34 (gap 16.13 mm), rerun calculator §6, redo M3. If neither is orderable, stop and ask |
+| OPA376 not orderable | Use OPA388 on the same footprint, or another non-chopper CMOS rail-to-rail op-amp with the same SOT-23-5 pinout, ≤ 10 nV/√Hz, ≤ 1 µVpp 0.1–10 Hz, ≤ 50 pA bias and ≤ 10 fA/√Hz current noise. Rerun calculator §1a and §11 |
 | TPS3808G50/G33 not orderable | Use an open-drain fixed-threshold supervisor. It needs ≤ 1.5 % threshold accuracy (−40…85 °C), ≤ 2.5 % hysteresis and a ≥ 10 ms delay. Rerun calculator §9; both must "always release" |
 | Board will not fit in 100 × 100 mm | Stop at M3 and report the smallest outline that works, with a cost note. Do not exceed it silently |
 | A check cannot pass | Fix it. If the fix needs an owner decision, stop and report |
@@ -402,7 +434,7 @@ End with the following, in this order:
 1. The four verdicts.
 2. Checks with pass counts at the final commit and the KiCad version.
 3. Review IDs and their dispositions.
-4. What remains unverified (V-07, P-01 to P-06, and anything new).
+4. What remains unverified (V-07, P-01 to P-07, and anything new).
 5. The "Before I order" list.
 6. The branch and commit.
 

@@ -62,13 +62,18 @@ the whole-system fault and leakage review and the bench measurements are done
    marker input (E2-07).
 
 **What it costs (honestly):**
-1. **The shared reference is slightly worse than on A0.6.** One REF electrode now drives
-   the input filters of every module. That converts a little more mains common-mode into
-   the signal than A0.6's single matched node: about −56 dB with two modules and −50 dB
-   with three, at 50 Hz with 10 kΩ electrodes [calc, §6.2]. The error is the same on
-   every channel, so a common-average reference or a notch filter removes it. A
-   fallback that restores A0.6-style matching for a fixed stack height costs nothing but
-   unfitted 0 Ω positions (§6.4).
+1. **One op-amp in the reference path.**
+   - **The problem it solves:** a passive shared reference lets in more mains as boards
+     are added, because one REF electrode would have to drive every board's input filter
+     (−56 dB with two boards and −50 dB with three at 10 kΩ, §6.1).
+   - **How:** A0.7 copies one channel's input filter for the REF electrode on the base
+     and buffers it with an OPA376 (§6). The REF electrode then drives exactly one load,
+     like every channel electrode.
+   - **Result:** the matching does not change when a board is added, and it is as good
+     as a single A0.5 board, better than A0.6.
+   - **The price:** about 4 % more resistor-plus-buffer noise per channel [calc] and one
+     more part to qualify on the bench. If it misbehaves, it can be bypassed without a
+     new board.
 2. **More parts per channel.** Every module repeats the regulator, decoupling and
    connectors. Two modules cost more than one A0.6 board.
 3. **Mechanics.** Two stacking connectors per board, four standoffs, a taller assembly
@@ -93,13 +98,13 @@ only after the base streams clean data.
 | 3 | Samtec **ESQ** stack-through sockets, lead style **-13**, board gap **11.05 mm**: J18 2×12 digital and power, J19 2×6 analog | §3 |
 | 4 | Cascaded SPI. Each module selects its chip select (CS1/CS2/CS3) with one 0 Ω link, and its slot code with 1 kΩ straps on GPIO3/GPIO4 | §4 |
 | 5 | One 2.048 MHz oscillator on the base clocks every ADC. Its output enable comes from a **DVDD + base AVDD power-good** with a 12–28 ms delay, not from PWDN | §5 |
-| 6 | Each module has its **own REF filter network**, fed from one raw REF line from the base's REF jack. A no-respin fallback joins the filtered nodes | §6 |
+| 6 | **Buffered reference.** On the base, the REF chain is identical to a channel chain and feeds an OPA376 buffer. Each module takes `REF_BUF` through 10 kΩ + 470 pF to its INxN pins. Matching is independent of stack height; the buffer can be bypassed without a respin | §6 |
 | 7 | Only the **base bias amplifier** runs, sensing the base's 6 P + 6 N inputs (loop gain ≈ 55). Expansions power theirs down. An optional BIASINV bus pin allows TI's Figure 39 join later | §7 |
 | 8 | VBAT shared through the stack; **each module has its own AVDD regulator** and two 499 Ω bleeds; **DVDD comes from the base** | §8 |
 | 9 | Each module's **AVDD power-good** (TPS3808G50) appears in every frame through GPIO2 | §8.6 |
 | 10 | Marker J17 becomes a **two-wire** input with the pull-up on the board (base only); the marker reaches every module's GPIO1 | §9 |
 | 11 | J11 keeps A0.6 pins 1–13; **pin 14 changes from DRDY2 to CS3** | §4.6 |
-| 12 | F1 becomes **MF-MSMF020-2** (100.6 mA worst case for three modules) | §8.3 |
+| 12 | F1 becomes **MF-MSMF020-2** (101.5 mA worst case for three modules) | §8.3 |
 
 ---
 
@@ -114,7 +119,7 @@ whether a board is the base or an expansion.
 | --- | --- | --- |
 | ADC | U1 ADS1299-6PAG with TI's full decoupling (A0.6 U1 set) | — |
 | Channel inputs | CH1–CH6: jack, 2 × 100 kΩ 0.1 %, 470 pF C0G 1 %, BAV199 (A0.5 chain) | — |
-| Electrode reference | Own REF filter: 2 × 100 kΩ, C9, C15 trim position, BAV199 | REF jack J9 and its 0 Ω link R90 to `REF_RAW` |
+| Electrode reference | R97 10 kΩ 0.1 % from `REF_BUF` and C90 470 pF C0G 1 % at the six INxN pins (`REF_MOD`) | REF jack J9, REF chain (2 × 100 kΩ 0.1 %, C9, C15 trim position, BAV199), U11 OPA376 buffer, R96 100 Ω |
 | Bias | BIASIN to GND. R58 (0 Ω, DNP) from BIASINV to the bus | BIAS jack J10, R20 1 MΩ ∥ C10 1.5 nF, R21/R22 499 kΩ |
 | Analog supply | U2 TPS7A2450 from VBAT, 2 × 499 Ω bleeds, U9 AVDD supervisor | — |
 | Digital supply | Local DVDD decoupling | U3 TPS7A2433 and R51 1 kΩ bleed |
@@ -199,20 +204,23 @@ Rules behind the map: VBAT has only GND neighbours, so one column of offset cann
 battery voltage on DVDD. SCLK and CLK have GND on every side. Slow control lines sit
 together. Nine GND pins carry the return currents.
 
-**J19, analog, 2×6** (placed at the jack-zone edge next to the REF jack position, signal
-row toward the jacks):
+**J19, analog, 2×6** (placed on the analog side between U11's position and the ADC's
+INxN pins, away from J18):
 
 | Column | Odd pin | Even pin |
 | ---: | --- | --- |
 | 1 | 1 GND | 2 GND |
-| 2 | 3 REF_RAW | 4 GND |
+| 2 | 3 REF_BUF | 4 GND |
 | 3 | 5 GND | 6 GND |
-| 4 | 7 REF_SHARED_OPT | 8 GND |
+| 4 | 7 GND | 8 GND |
 | 5 | 9 GND | 10 GND |
 | 6 | 11 BIASINV_OPT | 12 GND |
 
-Every analog signal has GND on all sides. `REF_SHARED_OPT` and `BIASINV_OPT` connect to
-nothing unless their DNP 0 Ω links are fitted (§6.4, §7).
+Both analog signals have GND on all sides.
+- `REF_BUF` is a buffer output with low impedance, so no high-impedance electrode net
+  crosses a connector or runs across a board.
+- `BIASINV_OPT` connects to nothing unless its DNP 0 Ω link R58 is fitted (§7).
+- Pin 7 is GND; it was a spare signal position in the first proposal.
 
 **Keying:** J18 and J19 are placed so that a board rotated 180° cannot mate. A check
 script rotates every tail position 180° about the board centre and confirms none lands
@@ -405,30 +413,21 @@ would break the "all CS low at power-up" default. It is out of scope.
 
 ---
 
-## 6. Electrode reference
+## 6. Electrode reference: buffered, so adding boards costs nothing
 
-### 6.1 Circuit (default)
+### 6.1 The problem with a passive shared reference
 
-- On the base, J9 (REF jack) → R90 0 Ω (base only) → `REF_RAW`. On expansions R90 is left
-  off, so the empty J9 footprint at the stack edge is not connected to anything.
-- `REF_RAW` → J19 pin 3 → every module.
-- On every module: `REF_RAW` → 100 kΩ → 100 kΩ → that module's `REF_FILTERED` node, with
-  C9 + C15 to GND and a BAV199 to AVDD and GND, → its six INxN pins. MISC1 = 0x00 and
-  SRB1/SRB2 unused, as A0.5.
-- The raw line is short on every board. J19 sits at the edge of the jack zone, next to
-  J9's position, and the first 100 kΩ resistor is within 5 mm of J19 pin 3.
-
-### 6.2 Matching and what the stack costs [calc]
-
-- Each recording node is 470 pF + 20 pF (ADC pin, typical [DS p.9]) + about 3.4 pF of copper
-  (A0.6 mean) = 493 pF behind 200 kΩ.
-- Each module's REF node sees C9 + C15 + 6 × 20 pF + its own copper. So **C9 + C15 ≈
-  367 pF** (start: C9 360 pF C0G 1 % [verify availability] or 330 pF with a 33 pF C15).
-  The value is recomputed from the routed copper as on A0.6. It is the same on every
-  module and does not change when the stack grows.
-- **The one thing a stack cannot match:** the REF electrode feeds N of these networks.
-  The channel electrodes feed one each. The extra common-mode-to-differential term is
-  (N − 1) · Ze_ref · ω · C:
+How well mains common-mode is rejected depends on the REF path and each channel path
+delaying the 50 Hz common mode by the same amount.
+- **Channel path:** each channel electrode (impedance Ze) drives one network,
+  200 kΩ into 493 pF:
+  - 470 pF C0G;
+  - 20 pF ADC pin, typical [DS p.9];
+  - about 3.4 pF of copper (A0.6 mean).
+- **Passive REF path across a stack:** the one REF electrode must charge N such
+  networks. Its own impedance then adds a delay N times larger than a channel
+  electrode's. This leaves a common-mode-to-differential term of
+  (N − 1) · Ze_ref · ω · C [calc §1b]:
 
 | REF electrode impedance | N = 1 | N = 2 | N = 3 |
 | ---: | ---: | ---: | ---: |
@@ -436,36 +435,124 @@ would break the "all CS low at power-up" default. It is out of scope.
 | 10 kΩ | 0 | −56 dB | −50 dB |
 | 20 kΩ | 0 | −50 dB | −44 dB |
 
-  Two other terms, for comparison:
-  - Electrode impedance mismatch, present on every design including A0.6:
-    −70/−62/−56 dB for 2/5/10 kΩ of mismatch.
-  - Untrimmed ADC pin-capacitance spread on one module (±5 pF on each of five other
-    pins): −56 dB.
-- **The stack term is common to all channels.** It acts like extra mains on the
-  reference electrode, so a common-average reference, bipolar montages or the 50 Hz
-  notch remove it. The electrode-mismatch term is channel-specific and is not removed;
-  it is the same as on A0.6. Good electrode contact (≤ 5–10 kΩ with gel, as the research
-  found) matters more than the stack.
-- Each module's REF node carries the bias current and current noise of 6 pins, not 12
-  (A0.6) or 8 (A0.5). DC offset ≤ 6 × 300 pA × 200 kΩ = 0.36 mV [calc].
+No passive trick removes it.
+- Scaling each module's REF resistor up by N and its capacitor down by N would match.
+  But then every board would need re-soldering whenever the stack height changes, and
+  the reference resistor noise would grow with N.
+- One shared filtered node, as on A0.6, matches for only one N. It cannot reach N = 4,
+  and it runs a 200 kΩ node through every connector.
 
-### 6.3 Why not other ways [calc]
+### 6.2 Circuit (chosen)
 
-| Option | Problem |
-| --- | --- |
-| One shared filtered REF node through the stack (A0.6 style) | Matches only for one stack height. Base C9 must change from 363 to 235 to 107 pF as N goes 1 → 3, and N = 4 is impossible (6N × 20 pF > 490 pF). The pin-spread error grows to 90 pF at N = 3. The 200 kΩ node runs through every connector. Kept only as the fallback below |
-| A buffer amplifier driving all REF networks | Adds op-amp voltage and current noise directly on the reference of every channel. Rejected |
-| A REF jack on every module | Needs one REF electrode per module, which is not what Kamen asked for. Rejected |
+**Base only: a REF chain identical to a channel chain, then a buffer.**
+- J9 → 100 kΩ 0.1 % → 100 kΩ 0.1 % → `REF_FILTERED`.
+- `REF_FILTERED` has C9 + C15 to GND and a BAV199 to AVDD and GND, as every channel node
+  does.
+- `REF_FILTERED` → U11 `OPA376AIDBVR` +IN. U11 is a unity-gain buffer, OUT tied to −IN,
+  powered from the base AVDD with 0.1 µF at V+.
+- U11 OUT → R96 100 Ω → `REF_BUF` → J19 pin 3, and this module's own network.
+- The REF electrode now drives exactly one channel-like load at any stack height.
 
-### 6.4 No-respin fallback: shared REF node for a fixed N
+**Every module, base included:**
+- `REF_BUF` → R97 10 kΩ 0.1 % → `REF_MOD`, with C90 470 pF C0G 1 % to GND (the same part
+  as the channel capacitors) → the six INxN pins.
+- MISC1 = 0x00 and SRB1/SRB2 unused, as A0.5.
+- This network delays the reference by 5.95 µs, the same on every module and independent
+  of N.
 
-- Every board has R91 (0 Ω, DNP) from its `REF_FILTERED` to J19 pin 7 (`REF_SHARED_OPT`).
-- To use the fallback, fit R91 on all boards, remove the expansions' REF resistors, C9
-  and C15, and fit the base C9 + C15 for the stack height. The calculator prints the
-  values for N = 1, 2 and 3, assuming the stray. They are recomputed from the routed
-  copper.
-- The bench compares both methods with the A0.6 §10 passive loop fixture before any
-  module is fixed one way.
+**Delay compensation:** the base REF node is made 5.95 µs / 200 kΩ = 29.8 pF lighter than
+a channel node, so the two delays add up to exactly the channel's 98.7 µs.
+- C9 + C15 = 445.7 pF, allowing 13 pF of OPA376 input capacitance [DS SBOS406G §6.7] and
+  5 pF of copper.
+- Start: C9 430 pF C0G 1 %, plus the C15 0805 trim position.
+- Recompute from the routed copper and null on the bench, as A0.6 did with C15
+  [calc §1a].
+
+On expansions, the REF chain, C9, C15 and U11 are not fitted. The empty J9 footprint
+connects only to the unfitted first resistor, so it is isolated. A test point sits on
+`REF_BUF`, which is low-impedance and safe to probe. `REF_FILTERED` gets no test point:
+it is a 200 kΩ node, and a probe would unbalance it.
+
+### 6.3 What it buys [calc §1a, §1b]
+
+| Term at 50 Hz | Passive per-module (first proposal) | Shared passive node (A0.6 style) | **Buffered (chosen)** |
+| --- | --- | --- | --- |
+| Stack loading, Ze_ref = 10 kΩ | −56 dB (N = 2), −50 dB (N = 3) | 0 for the trimmed N only | **0 for any N** |
+| ADC pin-capacitance spread on the REF side | −56 dB per module, untrimmable | grows with 6N pins (90 pF at N = 3) | **−81 dB** (pins sit behind 10 kΩ, not 200 kΩ) |
+| C9 tolerance 1 % | −71 dB | −71 dB | −71 dB |
+| One channel's own pin spread (5 pF) | −70 dB | −70 dB | −70 dB |
+| Buffer gain error (AOL ≥ 120 dB) | — | — | −120 dB |
+| Electrode mismatch 2 / 5 / 10 kΩ | −70 / −62 / −56 dB | same | same |
+| Re-trim when a board is added | no | yes | **no** |
+| High-impedance electrode net through the connectors | yes (`REF_RAW`) | yes (200 kΩ node) | **no** (`REF_BUF` is an op-amp output) |
+| DC offset from INxN bias currents | 0.36 mV | up to 1.1 mV | **18 µV** (6 × 300 pA × 10 kΩ) |
+
+With the buffer, the reference matching is as good as one A0.5 board's and better than
+A0.6's, for any number of boards.
+- What is left is what no circuit can fix: the difference between the electrodes'
+  own impedances.
+- Good skin preparation and gel (≤ 5–10 kΩ, as the channel-count research found) is the
+  remaining lever.
+- Later, firmware can measure each electrode's impedance with the ADS1299 lead-off
+  current source (feature off by default).
+
+### 6.4 Buffer part [DS TI SBOS406G, read 2026-12-07]
+
+| OPA376 parameter | Value | Why it matters |
+| --- | --- | --- |
+| Voltage noise | 7.5 nV/√Hz at 1 kHz; 0.8 µVpp 0.1–10 Hz | Small next to the 200 kΩ resistor's 57.6 nV/√Hz |
+| Current noise | 2 fA/√Hz | 0.4 nV/√Hz across 200 kΩ, negligible |
+| Input bias current | 0.2 pA typical, 10 pA max at 25 °C | 2 µV across 200 kΩ |
+| Input range | (V−) − 0.1 V to (V+) + 0.1 V; CMRR specified for VCM < (V+) − 1.3 V = 3.7 V | With bias on, the body sits near AVDD/2 = 2.5 V |
+| Open-loop gain | ≥ 120 dB | Gain error ≤ 1 ppm |
+| Supply | 2.2–5.5 V, 950 µA max | From the base AVDD |
+| Output | Ro 150 Ω; capacitive load per its typical-characteristics figure | R96 isolates the bus copper |
+| DBV pins | 1 OUT, 3 +IN, 4 −IN, 5 V+ (V− on pin 2 [verify in the pin table]) | — |
+| Type | Not chopper-stabilized | No chopping ripple that could alias against the ADS1299 modulator |
+
+**Noise cost** [calc §11]:
+- The REF path rises from 0.362 to 0.392 µV rms over 0.5–40 Hz, which is +8 %.
+- One channel's resistor-plus-buffer noise rises from 0.512 to 0.533 µV rms, which is
+  +4.3 %.
+- The REF part is common to the channels of a module, so a common-average reference
+  removes it too.
+
+**Pin-compatible alternate:** `OPA388IDBVR` [DS SBOS777D].
+- It is zero-drift and zero-crossover, with 0.14 µVpp voltage noise. But its 100 fA/√Hz
+  current noise gives 20 nV/√Hz across 200 kΩ, and its bias current is up to 350 pA.
+- It runs a 200 kHz auto-calibration, whose harmonics need checking against the 512 kHz
+  modulator.
+- Fit it only if the bench shows OPA376 crossover distortion, meaning the body common
+  mode sits above 3.7 V.
+
+### 6.5 Faults
+
+- **Board off, REF contact driven:** the current reaches only the base, through 200 kΩ
+  into the BAV199 and U11 input diodes. It is counted in the base injection bound
+  (§8.4).
+- **Base on, an expansion's AVDD dead:** `REF_BUF` at about 2.5 V pushes 0.25 mA through
+  R97 into that module's INxN pins, well inside the ADS1299's 10 mA input-current limit.
+  That module's AVDD rises to 0.064 V [calc §2].
+- **`REF_BUF` shorted on the bus:** U11's short-circuit current is +30/−50 mA [DS]. A
+  short inside one module's network is limited by R97. Bench P-07 checks the bus case.
+- **Buffer failure** puts the same large signal on every channel of every module at
+  once. Firmware flags a reference fault when all channels of all modules saturate
+  together (§11).
+- **Stability:** U11 drives R96 100 Ω, about 30 pF of bus copper and N × 10 kΩ branches.
+  The design run checks R96 against the OPA376 capacitive-load figure [verify], and the
+  bench looks for oscillation on `REF_BUF` (P-07).
+
+### 6.6 No-respin fallbacks
+
+1. Fit OPA388 on the same footprint.
+2. **Bypass the buffer:**
+   - remove U11;
+   - fit R98 0 Ω (DNP by default) from `REF_FILTERED` to `REF_BUF`;
+   - remove C90 on every module;
+   - refit the base C9 + C15 for the stack height: 358, 225 or 92 pF for N = 1, 2 or 3
+     [calc §10].
+
+   This is A0.6's shared passive node, with its limits.
 
 ---
 
@@ -515,13 +602,13 @@ would break the "all CS low at power-up" default. It is out of scope.
 
 | Modules | Typical | Worst |
 | ---: | ---: | ---: |
-| 1 | 38.3 mA | 44.9 mA |
-| 2 | 65.7 mA | 72.7 mA |
-| 3 | 93.0 mA | 100.6 mA |
+| 1 | 39.3 mA | 45.8 mA |
+| 2 | 66.6 mA | 73.7 mA |
+| 3 | 93.9 mA | 101.5 mA |
 
 Per module: ADS1299-6 AVDD 5.57–6.1 mA [DS p.11], two bleeds 20.4 mA, plus 0.66 mA
 DVDD and up to 0.6 mA in slot straps. On the base: up to 16 mA DVDD (oscillator, R51,
-buffers, pulls; A0.6 §D2) and < 1 mA for the bias amplifier. The P4 host has its own
+buffers, pulls; A0.6 §D2), < 1 mA for the bias amplifier and 0.95 mA for the U11 REF buffer. The P4 host has its own
 supply branch (pending carrier).
 
 ### 8.3 Fuse and regulators
@@ -529,8 +616,8 @@ supply branch (pending carrier).
 - **F1 → `MF-MSMF020-2`** [verify suffix and footprint].
   - Hold current: 0.20 / 0.17 / 0.15 A at 23 / 40 / 50 °C; Vmax 30 V; R1max 6.0 Ω
     [DS Bourns MF-MSMF].
-  - Three modules use 59 % of the 40 °C hold.
-  - The A0.6 `MF-MSMF014` would be at 84 %, and over its 0.10 A hold at 50 °C.
+  - Three modules use 60 % of the 40 °C hold.
+  - The A0.6 `MF-MSMF014` would be at 85 %, and over its 0.10 A hold at 50 °C.
 - Regulator heat at 10.2 V: each AVDD regulator 0.15 W; DVDD 0.14 W [calc].
 - Low battery: PTC R1max × 0.1 A = 0.6 V, plus about 0.45 V for SS14, plus 0.16 V dropout
   [DS TPS7A24 at 100 mA]. AVDD stays regulated down to a pack of about 6.3 V with three
@@ -540,18 +627,19 @@ supply branch (pending carrier).
 
 - A0.6 rule: with VIN held at 0 V, AVDD must stay below 0.3 V for every driven-contact
   case, including one open bleed.
-- Per module there are 7 paths (6 channels + REF; the base also has BIAS).
+- Expansions have 6 paths (their channels). The base has 7 (6 channels + REF) plus BIAS.
 - Results with two bleeds:
 
 | Case | Expansion | Base |
 | --- | ---: | ---: |
-| All bleeds intact | 0.092 V | 0.094 V |
-| One bleed open | 0.182 V | 0.187 V |
-| One series resistor shorted and one bleed open | 0.208 V | 0.213 V |
+| All bleeds intact | 0.079 V | 0.094 V |
+| One bleed open | 0.156 V | 0.187 V |
+| One series resistor shorted and one bleed open | 0.182 V | 0.213 V |
 
   A0.6 needed three bleeds because 13 paths shared one AVDD; here two per module pass.
-- A driven REF contact reaches every module, each through its own 200 kΩ, and each
-  module's bound already counts that path.
+- A driven REF contact reaches only the base. Expansions receive the buffered `REF_BUF`
+  through R97 10 kΩ; with the base on and an expansion's AVDD dead, that is 0.25 mA and
+  0.064 V on its AVDD (§6.5).
 - Executable check for the design run: `check_contact_faults_a07.py`, built from the A0.6
   tool, reads the netlist and evaluates each module separately.
 
@@ -623,8 +711,12 @@ A0.6's second ADC (U6, the 1xx series) do not exist.
 | R87 | 10 kΩ PG_LOCAL pull-up | all |
 | R88 | 100 kΩ DRDY pull-up | all |
 | U9 | TPS3808G50DBVR AVDD supervisor | all |
-| R90 | 0 Ω J9 → REF_RAW | base |
-| R91 | 0 Ω REF_FILTERED → REF_SHARED_OPT | DNP (fallback) |
+| U11 | OPA376AIDBVR REF buffer (alternate OPA388IDBVR) | base |
+| R96 | 100 Ω U11 output → REF_BUF | base |
+| R97 | 10 kΩ 0.1 % REF_BUF → REF_MOD | all |
+| C90 | 470 pF C0G 1 % REF_MOD → GND (channel capacitor part) | all |
+| R98 | 0 Ω REF_FILTERED → REF_BUF buffer bypass | DNP (fallback, §6.6) |
+| TP | REF_BUF test point | all |
 | R58 | 0 Ω BIASINV → BIASINV_OPT | DNP (option) |
 | R92 | 10 kΩ CLK_EN pull-up | base |
 | R93 | 0 Ω PG_LOCAL → CLK_EN | base |
@@ -677,6 +769,8 @@ two CS low at once. Changes:
     - Check each status word: 1100 prefix, slot code matches the CS, GPIO2 = 1.
     - Marker bits must agree across modules, allowing a one-sample split at an edge.
     - Finish all reads 10 µs before the next data update.
+    - If every channel of every module saturates in the same frame, flag a reference
+      fault (REF electrode off, or the U11 buffer, §6.5) instead of per-channel faults.
     - A DRDY timeout (clock stopped by a power fault, §5) ends the epoch.
 11. **Protocol v3:** frame = DRDY index (4) + timestamp (8) + flags (1) + 21 × N raw bytes.
     - 76 bytes for N = 3, 13 frames per 1,024-byte DATA payload.
@@ -687,7 +781,7 @@ two CS low at once. Changes:
 
 ## 12. What carries over from A0.6 unchanged
 
-Per-module: the input chain, clamps, jacks and pitch, decoupling values (D4), VREFP and
+Per-module: the input chain (the base's REF chain is a copy of it), clamps, jacks and pitch, decoupling values (D4), VREFP and
 VCAP nets, CLKSEL pull-down, the R72 fallback, bleed via rules. Base: the TXU0304
 buffers and their channel order, the J11 pin-2 key and shrouded-header courtyard, the
 IF_EN pull-down, the bias network, Y1, the battery entry except F1. All A0.6 layout
@@ -703,22 +797,25 @@ lessons (K-01 to K-11, L, R, R2, R3) become checks in the design run
 | V-01 | ESQ-112-13-G-D and ESQ-106-13-G-D orderable; tail datum on the print; price | Samtec/DigiKey lookup before schematic |
 | V-02 | P4 GPIO49 output-capable and its reset state | ESP32-P4 datasheet and Waveshare schematic |
 | V-03 | TXU0304 unused-input handling for U7 A3 and B4 | TI TXU0304 datasheet |
-| V-04 | C0G 1 % 360 pF (or 330 + 33 pF) in 0805, stock | DigiKey/Mouser |
+| V-04 | C0G 1 % 430 pF 0805 (C9) stock; OPA376AIDBVR stock, its V− pin number and the capacitive-load figure that sets R96 | DigiKey/Mouser, TI SBOS406G |
 | V-05 | JST XH 2-circuit hole diameter | JST eXH drawing |
 | V-06 | MF-MSMF020-2 suffix, footprint, availability | Bourns/DigiKey |
 | V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1) | Calipers on a real lead |
 | P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
-| P-02 | CM rejection with 1, 2, 3 modules, default vs REF_SHARED_OPT | Bench passive loop fixture |
+| P-02 | CM rejection with 1, 2, 3 modules (expected not to change with N), and with the buffer bypassed | Bench passive loop fixture |
 | P-03 | VREFP vs AVDD at shutdown (fit D17?) | Bench capture |
 | P-04 | Bus edges at the farthest ADC; source resistor values | Bench |
 | P-05 | Expansion AVDD rise vs CLK_EN on a slow ramp | Bench |
 | P-06 | DRDY skew between modules (test points) | Bench |
+| P-07 | REF buffer: added noise against an unbuffered reading, oscillation on `REF_BUF`, body common-mode range with bias on and off, bus short behaviour | Bench |
 
 ## 14. Precedents and sources read for this record
 
 - TI SBAS499C ADS1299 datasheet (SHA-256 `9ef66738…`, A0.6 run plan): §7.1, §9.3.2.4.5,
   Figure 39, §10.1.1, §10.1.4, §11.1.
 - TI SBVS050N TPS3808 (rev. Aug 2026): Table 4-1, §5, §6.1, §6.5, §6.6.
+- TI SBOS406G OPA376 (Dec 2015): §5 pin functions, §6.7 electrical characteristics,
+  capacitive-load section. TI SBOS777D OPA388 (Jul 2020): §6.7, auto-calibration note.
 - TI TPS7A24 datasheet (A0.6 copy): output accuracy ±1.25 %, line ±0.25 %, load ±0.5 %,
   dropout 160 mV at 100 mA.
 - Samtec catalog F-226 (16JUN26) and print ESQ-1XX rev CN; ESQ-SDT hole pattern.
