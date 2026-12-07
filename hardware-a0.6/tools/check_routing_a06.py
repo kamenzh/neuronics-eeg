@@ -8,9 +8,10 @@ covers what DRC cannot express:
   - In1.Cu carries no tracks; In1/In2 GND zones exist and are filled
   - host digital nets stay right of x = 103 mm (the A0.5 rule; ACCEPTED_DEVIATIONS lists
     each exception with its bound and reason), input nets left of x = 98 mm
-  - review b F-09, "one cracked via cannot disconnect two bleeds": no single AVDD_5V via
-    failure cuts two of R50, R52, R53 off either ADC's AVDD pins (a connectivity cut test
-    over the saved copper), and each bleed's GND pad has its own GND via
+  - review b F-09 / L-01, "one cracked via cannot disconnect two bleeds": no single AVDD_5V
+    via failure cuts any AVDD pad (ADC supply pins, input-clamp rails, decoupling; test
+    points excluded) off the bleed cluster R50/R52/R53, by a connectivity cut test over the
+    saved copper; and each bleed's GND pad has its own GND via
   - BIASINV_U6 layers, length and B.Cu GND coverage under its In2 segments (review b F-05)
   - stray capacitance of REF_FILTERED versus the EEG nets, and the C15 value that
     restores the 490 pF match (review b F-01). This is an estimate (+/-30 %),
@@ -75,8 +76,11 @@ def net_graph(b, net):
                 s, e, w = xy(a_.GetStart()), xy(a_.GetEnd()), mm(a_.GetWidth()) / 2
                 if isinstance(b_, k.PCB_VIA):
                     return seg_dist(xy(b_.GetPosition()), s, e) < w + mm(b_.GetWidth(k.F_Cu)) / 2
-                if isinstance(b_, k.PAD):
-                    return any(b_.HitTest(k.VECTOR2I(k.FromMM(p[0]), k.FromMM(p[1]))) for p in (s, e))
+                if isinstance(b_, k.PAD):  # sample the centre line: tracks may cross a pad
+                    n = max(1, int(math.dist(s, e) / 0.05))
+                    return any(b_.HitTest(k.VECTOR2I(k.FromMM(s[0] + (e[0] - s[0]) * i / n),
+                                                     k.FromMM(s[1] + (e[1] - s[1]) * i / n)))
+                               for i in range(n + 1))
                 s2, e2, w2 = xy(b_.GetStart()), xy(b_.GetEnd()), mm(b_.GetWidth()) / 2
                 return min(seg_dist(s2, s, e), seg_dist(e2, s, e), seg_dist(s, s2, e2), seg_dist(e, s2, e2)) <= max(w, w2)
         via, pad = (o1, o2) if isinstance(o1, k.PCB_VIA) else (o2, o1)
@@ -150,25 +154,35 @@ def main():
     bad = [n for n in nets if INPUT_PREFIX.match(n) and nets[n]['x_max'] > 98.0]
     check('Input nets stay left of x = 98 mm', not bad, ', '.join(f'{n} {nets[n]["x_max"]:.1f}' for n in bad))
 
-    # Review b F-09: one cracked via must not disconnect two bleeds.
+    # Review b F-09 as sharpened by review L-01: no single via failure may cut any AVDD pad
+    # (ADC supply pins, input-clamp rails, decoupling) off the bleed cluster R50/R52/R53.
     fps = {f.GetReference(): f for f in b.GetFootprints()}
     items, adj = net_graph(b, 'AVDD_5V')
     pad_i = {f'{f.GetParentFootprint().GetReference()}.{f.GetNumber()}': i for i, f in enumerate(items)
              if isinstance(f, k.PAD)}
-    bleed_i = {r: pad_i[f'{r}.1'] for r in BLEEDS}
-    adc_i = {r: [i for name, i in pad_i.items() if name.startswith(r + '.')] for r in ('U1', 'U6')}
+    bleed = [pad_i[f'{r}.1'] for r in BLEEDS]
+    guarded = {n: i for n, i in pad_i.items() if not n.startswith('TP') and i not in bleed}
+
+    def from_bleeds(dead):
+        r = set()
+        for i in bleed:
+            r |= reach(adj, i, dead)
+        return r
+    base = from_bleeds(None)
     detail, ok = [], True
-    for adc, pins in adc_i.items():
-        base = [r for r in BLEEDS if reach(adj, bleed_i[r], None) & set(pins)]
-        ok &= len(base) == len(BLEEDS)
-        worst = 0
-        for vi in (i for i, o in enumerate(items) if isinstance(o, k.PCB_VIA)):
-            cut = [r for r in base if not reach(adj, bleed_i[r], vi) & set(pins)]
-            worst = max(worst, len(cut))
-        ok &= worst <= 1
-        detail.append(f'{adc}: {len(base)}/3 bleeds reach AVDD pins; one via failure cuts at most {worst}')
+    unreached = sorted(n for n, i in guarded.items() if i not in base)
+    ok &= not unreached
+    cuts = {}
+    for vi in (i for i, o in enumerate(items) if isinstance(o, k.PCB_VIA)):
+        r = from_bleeds(vi)
+        lost = sorted(n for n, i in guarded.items() if i in base and i not in r)
+        if lost:
+            o = items[vi]
+            cuts[f'({k.ToMM(o.GetPosition().x):.3f}, {k.ToMM(o.GetPosition().y):.3f})'] = lost
+    ok &= not cuts
     nvia = sum(isinstance(o, k.PCB_VIA) for o in items)
-    detail.append(f'AVDD_5V has {nvia} vias, none on a shared bleed path' if ok else 'shared via found')
+    detail.append(f'{len(guarded)} AVDD pads (test points excluded) reach the bleeds; '
+                  f'{nvia} AVDD vias, single-via cuts: {cuts or "none"}' + (f'; unreached {unreached}' if unreached else ''))
     seen = collections.Counter()
     for ref in BLEEDS:
         pad = [p for p in fps[ref].Pads() if p.GetNetname() == 'GND'][0]
@@ -180,7 +194,7 @@ def main():
         detail.append(f'{ref}.{pad.GetNumber()} GND: {len(near)} via(s) within 3 mm')
         ok &= bool(near)
     ok &= not any(c > 1 for c in seen.values())
-    check('No single via failure disconnects two of R50, R52, R53 (review b F-09)', ok, '; '.join(detail))
+    check('No single via failure cuts an AVDD pad off the bleeds R50/R52/R53 (review b F-09, L-01)', ok, '; '.join(detail))
 
     # BIASINV_U6 routing and B.Cu GND coverage below In2 segments.
     bi = nets.get('BIASINV_U6')

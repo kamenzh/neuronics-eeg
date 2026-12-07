@@ -9,6 +9,13 @@ handroute_a06.py adds it to the board only if full-parity DRC stays clean.
   python maze_a06.py route INDEX [--name N] [--layers F.Cu,B.Cu,In2.Cu] [--margin MM]
                           [--via-cost C] [--start-via X,Y]
 
+  python maze_a06.py twin X,Y [--name N]  propose a parallel via for the via at X,Y
+
+twin (review L-01): a second via beside an existing one, joined to it by a short stub on
+every layer where the original via has a track, so one cracked via barrel cannot
+disconnect the copper on either side. The nearest position (0.8-2.5 mm away) that clears
+every other net is chosen.
+
 --start-via starts the search from a via placed by hand at X,Y (declared separately in
 handroute_a06.py, e.g. an escape from a pad boxed in on F.Cu) instead of the first item
 of the pair; --via-cost raises the via penalty to favour fewer layer changes.
@@ -316,10 +323,59 @@ def to_items(f, path, start, goal):
     return out
 
 
+def twin(args):
+    names = args.layers.split(',')
+    px, py = (float(v) for v in args.index.split(','))
+    b = k.LoadBoard(str(PCB))
+    hits = [v for v in b.GetTracks() if isinstance(v, k.PCB_VIA) and
+            math.dist((mm(v.GetPosition().x), mm(v.GetPosition().y)), (px, py)) < 0.002]
+    if len(hits) != 1:
+        raise SystemExit(f'No single via at {px},{py}')
+    v = hits[0]
+    net, p = v.GetNetname(), (mm(v.GetPosition().x), mm(v.GetPosition().y))
+    layers = sorted({b.GetLayerName(t.GetLayer()) for t in b.GetTracks()
+                     if not isinstance(t, k.PCB_VIA) and t.GetNetname() == net and
+                     any(math.dist((mm(e.x), mm(e.y)), p) < 0.002 for e in (t.GetStart(), t.GetEnd()))})
+    if len(layers) < 2 or not set(layers) <= set(names):
+        raise SystemExit(f'Via {p} joins layers {layers}; nothing to twin')
+    width = 0.25 if net in POWER_NETS else 0.2
+    half = width / 2
+    m = 3.0
+    f = build(b, net, (p[0] - m, p[1] - m, p[0] + m, p[1] + m), names)
+
+    def d_at(layer, x, y):
+        j, i = int(round((y - f.y0) / RES)), int(round((x - f.x0) / RES))
+        return f.d[layer][j, i], f.hole[j, i]
+    best = None
+    for r10 in range(8, 26):
+        r = r10 / 10
+        for a in range(32):
+            q = (round(p[0] + r * math.cos(a * math.pi / 16), 4), round(p[1] + r * math.sin(a * math.pi / 16), 4))
+            if any(d_at(n, *q)[0] <= VIA_R + CLEAR + SAFE for n in names) or d_at(names[0], *q)[1] <= VIA_DRILL_R + HOLE_GAP + SAFE:
+                continue
+            steps = max(2, int(r / (RES / 2)))
+            if all(d_at(n, p[0] + (q[0] - p[0]) * s_ / steps, p[1] + (q[1] - p[1]) * s_ / steps)[0] > half + CLEAR + SAFE
+                   for n in layers for s_ in range(steps + 1)):
+                best = q
+                break
+        if best:
+            break
+    if not best:
+        raise SystemExit(f'No twin position for the via at {p}')
+    items = [['V', best[0], best[1]]] + [['T', n, p[0], p[1], best[0], best[1]] for n in layers]
+    name = args.name or f'twin_{net}_{p[0]:.2f}_{p[1]:.2f}'
+    store = json.loads(STORE.read_text(encoding='utf-8')) if STORE.exists() else {}
+    store[name] = {'net': net, 'width': width, 'from': list(p), 'to': list(best),
+                   'source': 'maze_a06.py twin (review L-01); accepted only through handroute_a06.py DRC guard',
+                   'items': items}
+    STORE.write_text(json.dumps(store, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print(f'{name}: twin via at {best}, {math.dist(p, best):.2f} mm from {p}, stubs on {layers}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('action', choices=['list', 'route'])
-    ap.add_argument('index', nargs='?', type=int)
+    ap.add_argument('action', choices=['list', 'route', 'twin'])
+    ap.add_argument('index', nargs='?', help='pair index (route) or X,Y of the via (twin)')
     ap.add_argument('--name')
     ap.add_argument('--layers', default='F.Cu,B.Cu,In2.Cu')
     ap.add_argument('--margin', type=float, default=6.0)
@@ -330,6 +386,9 @@ def main():
     ap.add_argument('--start-via', help='X,Y in mm of a hand-placed escape via to start from')
     args = ap.parse_args()
     globals().update(RES=args.res, SAFE=args.safe, VIA_COST=args.via_cost)
+    if args.action == 'twin':
+        return twin(args)
+    args.index = int(args.index)
     pairs = unconnected()
     if args.action == 'list':
         for n, u in enumerate(pairs):
