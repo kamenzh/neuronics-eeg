@@ -30,10 +30,17 @@ CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
 KICAD_PY = 'C:/Program Files/KiCad/10.0/bin/python.exe'
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts']
 STAMP = (2026, 12, 7, 0, 0, 0)
+CRLF, LF = bytes((13, 10)), bytes((10,))
 
 
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def sha_text(path):
+    # Review R-04: hash text sources as Git stores them (CRLF folded to LF), so the value does
+    # not depend on the checkout's line endings (core.autocrlf).
+    return hashlib.sha256(Path(path).read_bytes().replace(CRLF, LF)).hexdigest()
 
 
 def run(*args):
@@ -144,7 +151,10 @@ def main():
         sources = sorted(p for p in KICAD.glob('*') if p.suffix in {'.kicad_pcb', '.kicad_sch', '.kicad_pro'})
         manifest = {
             'revision': 'A0.6', 'tool': run('version').strip(), 'drc_gate': counts,
-            'source_sha256': {p.relative_to(ROOT).as_posix(): sha(p) for p in sources},
+            'source_sha256': {p.relative_to(ROOT).as_posix(): sha_text(p) for p in sources},
+            'source_hash_convention': 'SHA-256 of each source file with CRLF line ends folded to LF, which is '
+                                      'the Git blob content; independent of checkout line endings (review R-04). '
+                                      'Archive, CAM and assembly hashes are of the exact bytes.',
             'archives': {bare.name: sha(bare), hand.name: sha(hand)},
             'cam_files': {name: hashlib.sha256(data).hexdigest() for name, data in files.items()},
             'assembly_files': {name: hashlib.sha256(data).hexdigest() for name, data in assembly.items()},

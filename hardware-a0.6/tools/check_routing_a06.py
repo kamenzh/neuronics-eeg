@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Inventory the saved A0.6 copper and check the layout rules from A0_6_ARCHITECTURE.md.
 
-Run with KiCad's bundled Python. Writes validation/routing-checks-a06.json.
+Run with KiCad's bundled Python. Writes validation/routing-checks-a06.json. With a board
+path argument it checks that board instead and writes nothing (negative tests on backups).
 KiCad DRC (clearance, connectivity, schematic parity) is separate; this script
 covers what DRC cannot express:
 
@@ -9,9 +10,12 @@ covers what DRC cannot express:
   - host digital nets stay right of x = 103 mm (the A0.5 rule; ACCEPTED_DEVIATIONS lists
     each exception with its bound and reason), input nets left of x = 98 mm
   - review b F-09 / L-01, "one cracked via cannot disconnect two bleeds": no single AVDD_5V
-    via failure cuts any AVDD pad (ADC supply pins, input-clamp rails, decoupling; test
-    points excluded) off the bleed cluster R50/R52/R53, by a connectivity cut test over the
-    saved copper; and each bleed's GND pad has its own GND via
+    via failure cuts any AVDD pad (ADC supply pins, input-clamp rails, decoupling and, since
+    review R-02, test point TP5) off the bleed cluster R50/R52/R53, by a connectivity cut
+    test over the saved copper; and each bleed's GND pad has its own GND via
+  - review L-02: no fast digital net runs stacked over another signal between B.Cu and In2
+  - review R-01: no via drill inside an SMD pad's solder-mask opening, except the listed
+    VIA_IN_PAD_EXCEPTIONS (DRC does not flag a same-net via in a pad)
   - BIASINV_U6 layers, length and B.Cu GND coverage under its In2 segments (review b F-05)
   - stray capacitance of REF_FILTERED versus the EEG nets, and the C15 value that
     restores the 490 pF match (review b F-01). This is an estimate (+/-30 %),
@@ -24,6 +28,7 @@ import collections
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import pcbnew as k
@@ -43,6 +48,18 @@ ACCEPTED_DEVIATIONS = {
                           '4.85 mm from the input-net limit (A0_6_ARCHITECTURE.md, routing record)'),
 }
 BLEEDS = ('R50', 'R52', 'R53')
+# Vias whose drill may stay inside an SMD pad's mask opening (review R-01): pad, via
+# position (mm) and the reason. Anything else found by the check fails it.
+VIA_IN_PAD_EXCEPTIONS = {
+    'R41.2': ((114.9559, 87.9811), 'SPI_SCLK router via in the ADS-side pad of an 0805 series '
+              'resistor; the pad is enclosed on F.Cu by R41.1, BUF_SPI_MOSI, C45.2 (GND) and R42.2 (SPI_MOSI), and '
+              'the via must clear the In2 SPI_MISO run, so "maze_a06.py twin --move --max-r 4" finds no '
+              'position; via filled with solder before placement and joint inspected (bench plan steps 0.5 and 1.1)'),
+    'R141.2': ((115.2625, 118.65), 'ADS_CS2_N router via in the ADS-side pad of an 0805 series '
+               'resistor; the pad is enclosed on F.Cu by BUF_ADS_CS2_N (which wraps it) and C48.2 (GND), '
+               'and the via must clear the In2 SPI_MISO run, so "maze_a06.py twin --move --max-r 4" finds '
+               'no position; via filled with solder before placement and joint inspected (bench plan steps 0.5 and 1.1)'),
+}
 
 
 def seg_dist(p, a, c):
@@ -118,7 +135,8 @@ def stripline_pf_per_mm(w, h1, h2, t, er):
 
 
 def main():
-    b = k.LoadBoard(str(PCB))
+    board = Path(sys.argv[1]) if len(sys.argv) > 1 else PCB
+    b = k.LoadBoard(str(board))
     mm = k.ToMM
     tracks = [t for t in b.GetTracks() if not isinstance(t, k.PCB_VIA)]
     vias = [t for t in b.GetTracks() if isinstance(t, k.PCB_VIA)]
@@ -161,7 +179,7 @@ def main():
     pad_i = {f'{f.GetParentFootprint().GetReference()}.{f.GetNumber()}': i for i, f in enumerate(items)
              if isinstance(f, k.PAD)}
     bleed = [pad_i[f'{r}.1'] for r in BLEEDS]
-    guarded = {n: i for n, i in pad_i.items() if not n.startswith('TP') and i not in bleed}
+    guarded = {n: i for n, i in pad_i.items() if i not in bleed}  # test points included (review R-02)
 
     def from_bleeds(dead):
         r = set()
@@ -181,7 +199,7 @@ def main():
             cuts[f'({k.ToMM(o.GetPosition().x):.3f}, {k.ToMM(o.GetPosition().y):.3f})'] = lost
     ok &= not cuts
     nvia = sum(isinstance(o, k.PCB_VIA) for o in items)
-    detail.append(f'{len(guarded)} AVDD pads (test points excluded) reach the bleeds; '
+    detail.append(f'{len(guarded)} AVDD pads (test points included) reach the bleeds; '
                   f'{nvia} AVDD vias, single-via cuts: {cuts or "none"}' + (f'; unreached {unreached}' if unreached else ''))
     seen = collections.Counter()
     for ref in BLEEDS:
@@ -194,7 +212,8 @@ def main():
         detail.append(f'{ref}.{pad.GetNumber()} GND: {len(near)} via(s) within 3 mm')
         ok &= bool(near)
     ok &= not any(c > 1 for c in seen.values())
-    check('No single via failure cuts an AVDD pad off the bleeds R50/R52/R53 (review b F-09, L-01)', ok, '; '.join(detail))
+    check('No single via failure cuts any AVDD pad, test points included, off the bleeds R50/R52/R53 '
+          '(review b F-09, L-01, R-02)', ok, '; '.join(detail))
 
     # Review L-02: a fast digital net must not run stacked (centre lines within 0.3 mm in
     # plan, 0.21 mm apart in depth) over or under another signal net between B.Cu and In2.
@@ -228,6 +247,30 @@ def main():
     check('No fast digital net runs stacked over or under another signal between B.Cu and In2 for more than 2 mm '
           '(review L-02)', not bad,
           (f'over the limit: {bad}; ' if bad else '') + f'longest stacked runs (mm): {worst}')
+
+    # Review R-01: a via drill inside an SMD pad's mask opening lets solder wick down the
+    # barrel; the board tents vias, but no tent covers a hole inside an opening. DRC does not
+    # flag a same-net via in a pad. The opening is the pad copper grown by its mask expansion;
+    # growing it by the drill radius finds every drill that reaches into it.
+    smd = [(f'{f.GetReference()}.{p.GetNumber()}', p, lay) for f in b.GetFootprints() for p in f.Pads()
+           if p.GetAttribute() == k.PAD_ATTRIB_SMD for lay in (k.F_Cu, k.B_Cu) if p.IsOnLayer(lay)]
+    in_pad = []
+    for v in vias:
+        c = v.GetPosition()
+        for name, p, lay in smd:
+            if (p.GetPosition() - c).EuclideanNorm() > k.FromMM(6):
+                continue
+            ps = k.SHAPE_POLY_SET()
+            p.TransformShapeToPolygon(ps, lay, max(0, p.GetSolderMaskExpansion(lay)) + v.GetDrillValue() // 2,
+                                      k.FromMM(0.005), k.ERROR_OUTSIDE)
+            if ps.Contains(c):
+                in_pad.append((name, v.GetNetname(), (round(mm(c.x), 4), round(mm(c.y), 4))))
+    allowed = [h for h in in_pad if h[0] in VIA_IN_PAD_EXCEPTIONS and
+               math.dist(h[2], VIA_IN_PAD_EXCEPTIONS[h[0]][0]) < 0.002]
+    bad = [h for h in in_pad if h not in allowed]
+    check("No via drill inside an SMD pad's solder-mask opening, except the listed exceptions (review R-01)",
+          not bad, (f'in a pad: {bad}; ' if bad else '') + f'{len(vias)} vias scanned; accepted exceptions: ' +
+          ('; '.join(f'{n} {net} {xy}: {VIA_IN_PAD_EXCEPTIONS[n][1]}' for n, net, xy in allowed) or 'none'))
 
     # BIASINV_U6 routing and B.Cu GND coverage below In2 segments.
     bi = nets.get('BIASINV_U6')
@@ -274,7 +317,7 @@ def main():
                 'ref_filtered_stray_pf': round(ref, 2), 'c15_exact_pf': round(c15, 2), 'c15_nearest_pf': pick,
                 'equation': 'C9 240 + C15 + 12 x 20 + C_REF = 490 + C_EEG(mean)',
                 'scope': 'Estimate from saved copper, +/-30 %. Bench null of common-mode drive decides C15.'}
-    result = {'manufacture_ready': False, 'board': PCB.name, 'kicad': k.GetBuildVersion(),
+    result = {'manufacture_ready': False, 'board': board.name, 'kicad': k.GetBuildVersion(),
               'checks': checks, 'tracks': len(tracks), 'vias': len(vias), 'zones': zones,
               'tracks_mm_by_layer': {lname: round(v, 1) for lname, v in sum(
                   (n['length_mm'] for n in nets.values()), collections.Counter()).items()},
@@ -283,8 +326,11 @@ def main():
                               'x_range_mm': [round(n['x_min'], 2), round(n['x_max'], 2)]}
                        for name, n in sorted(nets.items())},
               'scope': 'Copper inventory and layout-rule checks; not a noise, return-current or impedance validation.'}
-    (A06 / 'validation' / 'routing-checks-a06.json').write_text(json.dumps(result, indent=2) + '\n',
-                                                               encoding='utf-8', newline='\n')
+    if board == PCB:
+        (A06 / 'validation' / 'routing-checks-a06.json').write_text(json.dumps(result, indent=2) + '\n',
+                                                                   encoding='utf-8', newline='\n')
+    else:
+        print('checked', board, '(nothing written)')
     passed = sum(c['passed'] for c in checks)
     print(f'{len(tracks)} tracks, {len(vias)} vias; routing checks {passed}/{len(checks)}')
     for c in checks:

@@ -102,15 +102,36 @@ def plot(src, out):
             k = min(0.92 * 210 / w, 0.86 * 297 / h)
             for a, c in d['edges']:
                 ax.plot([a[0], c[0]], [a[1], c[1]], color='black', lw=1.2)
+            ax.apply_aspect()  # the equal-aspect box, so the frame below is the drawn page area
+            renderer = fig.canvas.get_renderer()
+            frame = ax.get_window_extent(renderer)
+
+            def keep_inside(t):
+                """Review R-03: drop a label the page edge would cut; the part is labelled whole elsewhere."""
+                e = t.get_window_extent(renderer)
+                if e.x0 < frame.x0 or e.x1 > frame.x1 or e.y0 < frame.y0 or e.y1 > frame.y1:
+                    t.remove()
+                    return False
+                return True
             for p in d['parts']:
                 bx0, by0, bx1, by1 = p['bbox']
                 if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
                     continue
+                # A part cut by a detail-page edge is drawn faded and unlabelled (review R-03);
+                # it appears whole, with its reference, on the board page (page 1).
+                whole = bx0 >= x0 and bx1 <= x1 and by0 >= y0 and by1 <= y1
+                fade = 1.0 if whole else 0.35
                 for num, pts in p['pads']:
-                    ax.add_patch(Polygon(pts, closed=True, fc='#d9d9d9', ec='#555555', lw=0.3, zorder=1))
+                    ax.add_patch(Polygon(pts, closed=True, fc='#d9d9d9', ec='#555555', lw=0.3, zorder=1, alpha=fade))
                 for pts in p['fab']:
-                    ax.plot([q[0] for q in pts], [q[1] for q in pts], color='black', lw=0.6, zorder=2)
+                    ax.plot([q[0] for q in pts], [q[1] for q in pts], color='black', lw=0.6, zorder=2, alpha=fade)
                 ref = p['ref']
+                if p['dnp']:
+                    # Cross under the reference (review R-03), so the reference stays readable.
+                    ax.plot([bx0, bx1], [by0, by1], color='#d00000', lw=1.2, zorder=4)
+                    ax.plot([bx0, bx1], [by1, by0], color='#d00000', lw=1.2, zorder=4)
+                if not whole:
+                    continue
                 if ref.startswith(POLARISED) or ref in POLARISED_REFS:
                     one = [pts for num, pts in p['pads'] if num == '1']
                     if one:
@@ -123,14 +144,16 @@ def plot(src, out):
                 if len(ref) > 3:
                     size_mm *= 0.85
                 pt = max(size_mm / 0.3528, 3.0)
-                ax.text((bx0 + bx1) / 2, (by0 + by1) / 2, ref, ha='center', va='center', fontsize=pt, color='black',
-                        fontweight='bold', zorder=5, clip_on=True, rotation=90 if (by1 - by0) > 1.6 * (bx1 - bx0) else 0,
-                        bbox=dict(boxstyle='square,pad=0.05', fc='white', ec='none', alpha=0.75))
+                keep_inside(ax.text((bx0 + bx1) / 2, (by0 + by1) / 2, ref, ha='center', va='center', fontsize=pt,
+                                    color='black', fontweight='bold', zorder=5,
+                                    rotation=90 if (by1 - by0) > 1.6 * (bx1 - bx0) else 0,
+                                    bbox=dict(boxstyle='square,pad=0.05', fc='white', ec='none',
+                                              alpha=1.0 if p['dnp'] else 0.75)))
                 if p['dnp']:
-                    ax.plot([bx0, bx1], [by0, by1], color='#d00000', lw=1.4, zorder=6)
-                    ax.plot([bx0, bx1], [by1, by0], color='#d00000', lw=1.4, zorder=6)
-                    ax.text(bx1, by0, ' DNP', color='#d00000', fontsize=max(pt * 0.8, 3.0), fontweight='bold',
-                            ha='left', va='bottom', zorder=6, clip_on=True)
+                    for x, ha in ((bx1, 'left'), (bx0, 'right')):  # beside the body, whichever side fits
+                        if keep_inside(ax.text(x, by0, ' DNP ', color='#d00000', fontsize=max(pt * 0.8, 3.0),
+                                               fontweight='bold', ha=ha, va='bottom', zorder=6)):
+                            break
             fig.text(0.04, 0.965, f'Neuronic A0.6  |  {title}', fontsize=12, fontweight='bold')
             fig.text(0.04, 0.945, f'Top side, viewed from above. Board mm x {x0:g}-{x1:g}, y {y0:g}-{y1:g}; '
                                   f'scale about {k:.1f}:1 on A4.', fontsize=8)

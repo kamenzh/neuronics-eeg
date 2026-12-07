@@ -6,7 +6,7 @@
     {
       "name": "Tracks and vias exist",
       "passed": true,
-      "detail": "1252 tracks, 258 vias"
+      "detail": "1263 tracks, 259 vias"
     },
     {
       "name": "In1.Cu carries no tracks",
@@ -34,14 +34,19 @@
       "detail": ""
     },
     {
-      "name": "No single via failure cuts an AVDD pad off the bleeds R50/R52/R53 (review b F-09, L-01)",
+      "name": "No single via failure cuts any AVDD pad, test points included, off the bleeds R50/R52/R53 (review b F-09, L-01, R-02)",
       "passed": true,
-      "detail": "51 AVDD pads (test points excluded) reach the bleeds; 15 AVDD vias, single-via cuts: none; R50.2 GND: 2 via(s) within 3 mm; R52.2 GND: 1 via(s) within 3 mm; R53.2 GND: 1 via(s) within 3 mm"
+      "detail": "52 AVDD pads (test points included) reach the bleeds; 16 AVDD vias, single-via cuts: none; R50.2 GND: 2 via(s) within 3 mm; R52.2 GND: 1 via(s) within 3 mm; R53.2 GND: 1 via(s) within 3 mm"
     },
     {
       "name": "No fast digital net runs stacked over or under another signal between B.Cu and In2 for more than 2 mm (review L-02)",
       "passed": true,
-      "detail": "longest stacked runs (mm): IF_EN over GPIO4_PD 4.78, SPI_MOSI over ADS_PWDN_N 1.41, GPIO2_PD over SPI_MISO 1.18, ADS_DRDY1_N over SPI_MOSI 0.86"
+      "detail": "longest stacked runs (mm): IF_EN over GPIO4_PD 4.78, ADS_RESET_N over SPI_MISO 1.70, SPI_MOSI over ADS_PWDN_N 1.41, GPIO2_PD over SPI_MISO 1.18"
+    },
+    {
+      "name": "No via drill inside an SMD pad's solder-mask opening, except the listed exceptions (review R-01)",
+      "passed": true,
+      "detail": "259 vias scanned; accepted exceptions: R141.2 ADS_CS2_N (115.2625, 118.65): ADS_CS2_N router via in the ADS-side pad of an 0805 series resistor; the pad is enclosed on F.Cu by BUF_ADS_CS2_N (which wraps it) and C48.2 (GND), and the via must clear the In2 SPI_MISO run, so \"maze_a06.py twin --move --max-r 4\" finds no position; via filled with solder before placement and joint inspected (bench plan steps 0.5 and 1.1); R41.2 SPI_SCLK (114.9559, 87.9811): SPI_SCLK router via in the ADS-side pad of an 0805 series resistor; the pad is enclosed on F.Cu by R41.1, BUF_SPI_MOSI, C45.2 (GND) and R42.2 (SPI_MOSI), and the via must clear the In2 SPI_MISO run, so \"maze_a06.py twin --move --max-r 4\" finds no position; via filled with solder before placement and joint inspected (bench plan steps 0.5 and 1.1)"
     },
     {
       "name": "BIASINV_U6 routed; any In2 length has B.Cu GND below it",
@@ -49,8 +54,8 @@
       "detail": "layers {'F.Cu': 7.082073826174524, 'In2.Cu': 83.696}, B.Cu cover of In2 length 0.96996996996997"
     }
   ],
-  "tracks": 1252,
-  "vias": 258,
+  "tracks": 1263,
+  "vias": 259,
   "zones": [
     {
       "net": "GND",
@@ -62,18 +67,18 @@
       "net": "GND",
       "layer": "In1.Cu",
       "filled": true,
-      "filled_area_mm2": 9671.7
+      "filled_area_mm2": 9670.9
     },
     {
       "net": "GND",
       "layer": "In2.Cu",
       "filled": true,
-      "filled_area_mm2": 9252.6
+      "filled_area_mm2": 9251.5
     }
   ],
   "tracks_mm_by_layer": {
-    "F.Cu": 2153.5,
-    "B.Cu": 510.7,
+    "F.Cu": 2159.3,
+    "B.Cu": 516.0,
     "In2.Cu": 632.6
   },
   "ref_match_estimate": {
@@ -190,8 +195,8 @@
     },
     "ADS_RESET_N": {
       "length_mm": {
-        "F.Cu": 8.31,
-        "B.Cu": 8.76,
+        "F.Cu": 11.21,
+        "B.Cu": 11.66,
         "In2.Cu": 70.38
       },
       "vias": 4,
@@ -214,11 +219,11 @@
     },
     "AVDD_5V": {
       "length_mm": {
-        "F.Cu": 287.47,
-        "B.Cu": 85.43,
+        "F.Cu": 288.27,
+        "B.Cu": 86.23,
         "In2.Cu": 19.1
       },
-      "vias": 15,
+      "vias": 16,
       "x_range_mm": [
         80.62,
         136.0
@@ -288,12 +293,12 @@
     },
     "BUF_ADS_PWDN_N": {
       "length_mm": {
-        "F.Cu": 1.15,
-        "B.Cu": 7.07
+        "F.Cu": 2.05,
+        "B.Cu": 7.97
       },
       "vias": 2,
       "x_range_mm": [
-        113.09,
+        112.2,
         118.09
       ]
     },
@@ -359,8 +364,8 @@
     },
     "BUF_SPI_SCLK": {
       "length_mm": {
-        "F.Cu": 3.75,
-        "B.Cu": 2.94
+        "F.Cu": 4.45,
+        "B.Cu": 3.64
       },
       "vias": 2,
       "x_range_mm": [
@@ -671,7 +676,7 @@
     },
     "GND": {
       "length_mm": {
-        "F.Cu": 169.76
+        "F.Cu": 170.26
       },
       "vias": 141,
       "x_range_mm": [

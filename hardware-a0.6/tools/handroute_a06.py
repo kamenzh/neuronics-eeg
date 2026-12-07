@@ -178,6 +178,10 @@ def json_routes():
             for it in r['items']:
                 if it[0] == 'V':
                     items += via(r['net'], (it[1], it[2]))
+                elif it[0] == 'RV':
+                    items += remove_via(r['net'], (it[1], it[2]))
+                elif it[0] == 'R':
+                    items += remove(r['net'], it[1], (it[2], it[3]), (it[4], it[5]))
                 else:
                     items += seg(r['net'], it[1], r['width'], (it[2], it[3]), (it[4], it[5]))
             out[name] = items

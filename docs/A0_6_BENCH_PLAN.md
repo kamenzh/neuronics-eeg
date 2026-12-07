@@ -21,6 +21,7 @@ Datasheets cited: TI SBAS499C (ADS1299-x), TI TPS7A24 (SBVS…, fixed-output tab
 | 0.2 | Fit one 8R003661901F jack and one plug of the chosen lead in two adjacent positions (10.0 mm pitch) | Both plugs seat fully at the same time; widest grip ≤ 9.6 mm (calipers) |
 | 0.3 | Fit the 2 × 7 Würth 61301421121 header: pins enter the 1.10 mm holes without force, shroud key toward pad 2 | Fits; record measured pin diagonal |
 | 0.4 | Check the SiT8008 marking and the BAT54 (D15) and BAV199 orientation against the assembly drawing | Pin 1 marks match F.Fab |
+| 0.5 | R41 pad 2 (SPI_SCLK) and R141 pad 2 (ADS_CS2_N) each have a via inside the pad (review R-01, the two accepted exceptions). Before placing each resistor, tin pad 2 until the via hole fills and stays filled, then solder the part | Both holes filled; after soldering, a full fillet on pad 2 under ×10 magnification |
 
 ## 1. Unpowered checks (after assembly)
 
@@ -28,7 +29,7 @@ Use a DMM; let capacitors settle for 10 s before reading a resistance.
 
 | # | Measurement | Expected | Pass |
 | --- | --- | --- | --- |
-| 1.1 | Visual: both ADS1299-6 pin 1, tantalum C24/C124 polarity (+ to VCAP1), D10 band, U2/U3/U4/U5/U7/U8 orientation, no bridges on the TQFP-64 pins | — | All correct under ×10 magnification |
+| 1.1 | Visual: both ADS1299-6 pin 1, tantalum C24/C124 polarity (+ to VCAP1), D10 band, U2/U3/U4/U5/U7/U8 orientation, no bridges on the TQFP-64 pins, full fillets on R41 and R141 pad 2 (step 0.5) | — | All correct under ×10 magnification |
 | 1.2 | `AVDD_5V` to GND | 499 Ω / 3 = 166 Ω (R50, R52, R53) | 160–172 Ω. **A reading near 250 Ω means one bleed is open; near 500 Ω, two.** |
 | 1.3 | `DVDD_3V3` to GND | R51 1 kΩ in parallel with the IC inputs | 0.9–1.05 kΩ |
 | 1.4 | `VBAT` to GND (SW1 on), DMM on its 200 kΩ (or nearest) range; the ohms test voltage biases the regulator inputs, so the reading depends on the meter | regulator inputs only | > 10 kΩ; record the meter model and range |

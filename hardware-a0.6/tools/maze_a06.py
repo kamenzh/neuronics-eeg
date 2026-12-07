@@ -9,12 +9,22 @@ handroute_a06.py adds it to the board only if full-parity DRC stays clean.
   python maze_a06.py route INDEX [--name N] [--layers F.Cu,B.Cu,In2.Cu] [--margin MM]
                           [--via-cost C] [--start-via X,Y]
 
-  python maze_a06.py twin X,Y [--name N]  propose a parallel via for the via at X,Y
+  python maze_a06.py twin X,Y [--name N] [--replace STORED]   parallel via for the via at X,Y
+  python maze_a06.py twin X,Y --move [--name N]                move the via at X,Y out of a pad
 
 twin (review L-01): a second via beside an existing one, joined to it by a short stub on
 every layer where the original via has a track, so one cracked via barrel cannot
 disconnect the copper on either side. The nearest position (0.8-2.5 mm away) that clears
-every other net is chosen.
+every other net is chosen. --replace STORED also declares the removal of an earlier
+stored twin's via and stubs, so a misplaced twin can be re-proposed.
+
+--move (review R-01): a via whose drill lies inside an SMD pad's solder-mask opening lets
+solder wick down the barrel. The proposal places a new via outside the opening, adds a stub
+from the old position to it on every layer the old via served (track ends and same-net
+pads), and declares the removal of the old via. Both twin and move only accept positions
+where the new via's whole ring (0.3 mm radius plus 0.05 mm) stays outside every SMD pad's
+mask opening, of any net; the board tents vias on both sides, so the via is then fully
+covered by mask.
 
 --start-via starts the search from a via placed by hand at X,Y (declared separately in
 handroute_a06.py, e.g. an escape from a pad boxed in on F.Cu) instead of the first item
@@ -157,7 +167,34 @@ def pad_polygon(pad, layer_id):
     return out
 
 
-def build(b, net, box, names):
+def mask_openings(b, centre, reach=6.0):
+    """(pad name, net, copper layer id, pad) for every SMD pad within reach mm of centre."""
+    out = []
+    for fp in b.GetFootprints():
+        for p in fp.Pads():
+            if p.GetAttribute() != k.PAD_ATTRIB_SMD:
+                continue
+            if math.dist((mm(p.GetPosition().x), mm(p.GetPosition().y)), centre) > reach:
+                continue
+            for lay in (k.F_Cu, k.B_Cu):
+                if p.IsOnLayer(lay):
+                    out.append((fp.GetReference() + '.' + p.GetNumber(), p.GetNetname(), lay, p))
+    return out
+
+
+def in_opening(pads, q, extra):
+    """Name of the first SMD pad whose mask opening, grown by extra mm, contains point q."""
+    c = k.VECTOR2I(k.FromMM(q[0]), k.FromMM(q[1]))
+    for name, _, lay, p in pads:
+        ps = k.SHAPE_POLY_SET()
+        p.TransformShapeToPolygon(ps, lay, max(0, p.GetSolderMaskExpansion(lay)) + k.FromMM(extra),
+                                  k.FromMM(0.005), k.ERROR_OUTSIDE)
+        if ps.Contains(c):
+            return name
+    return None
+
+
+def build(b, net, box, names, skip=()):
     x0, y0, x1, y1 = box
     nx, ny = int(round((x1 - x0) / RES)) + 1, int(round((y1 - y0) / RES)) + 1
     f = Field(x0, y0, nx, ny, names)
@@ -169,8 +206,8 @@ def build(b, net, box, names):
         same = t.GetNetname() == net
         if isinstance(t, k.PCB_VIA):
             c = (mm(t.GetPosition().x), mm(t.GetPosition().y))
-            if not near(*c):
-                continue
+            if not near(*c) or (same and any(math.dist(c, s) < 0.002 for s in skip)):
+                continue  # skip: same-net vias this proposal removes
             f.drill(c, mm(t.GetDrillValue()) / 2)
             if not same:
                 for n in names:
@@ -333,25 +370,51 @@ def twin(args):
         raise SystemExit(f'No single via at {px},{py}')
     v = hits[0]
     net, p = v.GetNetname(), (mm(v.GetPosition().x), mm(v.GetPosition().y))
-    layers = sorted({b.GetLayerName(t.GetLayer()) for t in b.GetTracks()
-                     if not isinstance(t, k.PCB_VIA) and t.GetNetname() == net and
-                     any(math.dist((mm(e.x), mm(e.y)), p) < 0.002 for e in (t.GetStart(), t.GetEnd()))})
-    if len(layers) < 2 or not set(layers) <= set(names):
-        raise SystemExit(f'Via {p} joins layers {layers}; nothing to twin')
+    store = json.loads(STORE.read_text(encoding='utf-8')) if STORE.exists() else {}
+    removals, skip = [], []
+    if args.replace:  # undo an earlier stored twin of this via: its via and stubs go
+        old = store.get(args.replace)
+        if not old or old['net'] != net or math.dist(old['from'], p) > 0.002:
+            raise SystemExit(f'{args.replace} is not a stored twin of the via at {p}')
+        for it in old['items']:
+            if it[0] == 'V':
+                removals.append(['RV', it[1], it[2]]); skip.append((it[1], it[2]))
+            elif it[0] == 'T':
+                removals.append(['R'] + it[1:])
+
+    def removed(t):
+        e = [(mm(t.GetStart().x), mm(t.GetStart().y)), (mm(t.GetEnd().x), mm(t.GetEnd().y))]
+        return any(r[0] == 'R' and r[1] == b.GetLayerName(t.GetLayer()) and
+                   sorted(e) == sorted([(r[2], r[3]), (r[4], r[5])]) for r in removals)
+    layers = {b.GetLayerName(t.GetLayer()) for t in b.GetTracks()
+              if not isinstance(t, k.PCB_VIA) and t.GetNetname() == net and not removed(t) and
+              any(math.dist((mm(e.x), mm(e.y)), p) < 0.002 for e in (t.GetStart(), t.GetEnd()))}
+    pads = mask_openings(b, p)
+    if args.move:  # the old via also serves any same-net pad its centre sits in
+        cp = k.VECTOR2I(k.FromMM(p[0]), k.FromMM(p[1]))
+        for _, pnet, lay, pad in pads:
+            if pnet == net and pad.HitTest(cp, 0, lay):
+                layers.add(b.GetLayerName(lay))
+        removals.append(['RV', p[0], p[1]]); skip.append(p)
+    layers = sorted(layers)
+    if len(layers) < (1 if args.move else 2) or not set(layers) <= set(names):
+        raise SystemExit(f'Via {p} joins layers {layers}; nothing to {"move" if args.move else "twin"}')
     width = 0.25 if net in POWER_NETS else 0.2
     half = width / 2
-    m = 3.0
-    f = build(b, net, (p[0] - m, p[1] - m, p[0] + m, p[1] + m), names)
+    m = args.max_r + 0.5
+    f = build(b, net, (p[0] - m, p[1] - m, p[0] + m, p[1] + m), names, skip)
 
     def d_at(layer, x, y):
         j, i = int(round((y - f.y0) / RES)), int(round((x - f.x0) / RES))
         return f.d[layer][j, i], f.hole[j, i]
     best = None
-    for r10 in range(8, 26):
+    for r10 in range(5 if args.move else 8, int(round(args.max_r * 10)) + 1):
         r = r10 / 10
         for a in range(32):
             q = (round(p[0] + r * math.cos(a * math.pi / 16), 4), round(p[1] + r * math.sin(a * math.pi / 16), 4))
             if any(d_at(n, *q)[0] <= VIA_R + CLEAR + SAFE for n in names) or d_at(names[0], *q)[1] <= VIA_DRILL_R + HOLE_GAP + SAFE:
+                continue
+            if in_opening(pads, q, args.mask_clear):  # review R-01: the via stays under mask
                 continue
             steps = max(2, int(r / (RES / 2)))
             if all(d_at(n, p[0] + (q[0] - p[0]) * s_ / steps, p[1] + (q[1] - p[1]) * s_ / steps)[0] > half + CLEAR + SAFE
@@ -361,15 +424,19 @@ def twin(args):
         if best:
             break
     if not best:
-        raise SystemExit(f'No twin position for the via at {p}')
-    items = [['V', best[0], best[1]]] + [['T', n, p[0], p[1], best[0], best[1]] for n in layers]
-    name = args.name or f'twin_{net}_{p[0]:.2f}_{p[1]:.2f}'
-    store = json.loads(STORE.read_text(encoding='utf-8')) if STORE.exists() else {}
+        raise SystemExit(f'No {"move" if args.move else "twin"} position for the via at {p}')
+    items = removals + [['V', best[0], best[1]]] + [['T', n, p[0], p[1], best[0], best[1]] for n in layers]
+    kind = 'move' if args.move else 'twin'
+    name = args.name or f'{kind}_{net}_{p[0]:.2f}_{p[1]:.2f}'
+    if name in store:
+        raise SystemExit(f'{name} is already stored; pass --name')
+    review = 'review R-01' if args.move or args.replace else 'review L-01'
     store[name] = {'net': net, 'width': width, 'from': list(p), 'to': list(best),
-                   'source': 'maze_a06.py twin (review L-01); accepted only through handroute_a06.py DRC guard',
+                   'source': f'maze_a06.py {kind} ({review}); accepted only through handroute_a06.py DRC guard',
                    'items': items}
     STORE.write_text(json.dumps(store, indent=1) + '\n', encoding='utf-8', newline='\n')
-    print(f'{name}: twin via at {best}, {math.dist(p, best):.2f} mm from {p}, stubs on {layers}')
+    print(f'{name}: {kind} via at {best}, {math.dist(p, best):.2f} mm from {p}, stubs on {layers}, '
+          f'removes {len(removals)} items')
 
 
 def main():
@@ -384,6 +451,11 @@ def main():
     ap.add_argument('--safe', type=float, default=SAFE, help='extra clearance margin in mm (default 0.03)')
     ap.add_argument('--via-cost', type=float, default=VIA_COST, help='via penalty (default 12)')
     ap.add_argument('--start-via', help='X,Y in mm of a hand-placed escape via to start from')
+    ap.add_argument('--move', action='store_true', help='twin: move the via out of a pad instead (review R-01)')
+    ap.add_argument('--replace', help='twin: stored twin of this via whose via and stubs are removed')
+    ap.add_argument('--max-r', type=float, default=2.5, help='twin/move: farthest new via position in mm (default 2.5)')
+    ap.add_argument('--mask-clear', type=float, default=VIA_R + 0.05,
+                    help='twin/move: least distance from via centre to any SMD mask opening (default 0.35, the ring plus 0.05)')
     args = ap.parse_args()
     globals().update(RES=args.res, SAFE=args.safe, VIA_COST=args.via_cost)
     if args.action == 'twin':

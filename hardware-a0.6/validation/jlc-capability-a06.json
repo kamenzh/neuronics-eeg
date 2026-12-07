@@ -29,7 +29,7 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 1252,
+  "track_count": 1263,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
@@ -37,7 +37,7 @@
     0.25,
     0.3
   ],
-  "via_count": 258,
+  "via_count": 259,
   "via_drill_mm": [
     0.3
   ],
