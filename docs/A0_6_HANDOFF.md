@@ -16,7 +16,30 @@ review, and bench measurements are all still pending (AGENTS.md).
 ## Verdicts
 
 <!-- M6-VERDICTS -->
-PENDING: filled after the Milestone 6 review dispositions.
+These are engineering verdicts on the saved design. None of them authorises a
+purchase, an upload or powered work; each of those still needs Kamen's decision.
+
+**Component ordering: conditional GO.**
+- Nothing in the electrical design blocks it (review E).
+- The C15 part-number and DNP findings are closed (E-01, E-02, L-03).
+- Before buying, settle "Before I order" items 1–3: plug fit at 10 mm, the J11 hole and the P4 pad table. Each can change a connector or the harness.
+- Recheck stock and lifecycle of `ADS1299-6PAG` and the SiT8008 on the day.
+- Buy the C0G trim stock and the bench items outside the BOM with the parts.
+
+**Bare-board fabrication: HOLD until re-review R2 reports.**
+- Review R's blocker (R-01, vias in pads) is fixed in `0397714`, and the fix is checked on the board and on the Gerbers [repo].
+- A second focused re-review of that copper change (R2) is running. Its result decides this verdict.
+- Even after release, items 1, 2 and 4 of "Before I order" come first: plug fit, J11 hole, and the fabricator's current capabilities, quote and stack-up.
+
+**First bench power-up, electrodes disconnected: GO with conditions.**
+- Follow [the bench plan](A0_6_BENCH_PLAN.md) in order: §0 before soldering (including step 0.5 for the R41 and R141 vias), the §1 unpowered checks, then §2 from a current-limited supply with J11 open and every jack and J17 empty.
+- Connect the controller only at §3, under the P4 power and ground rule, after the §3.0a back-feed and §3.0b ramp checks.
+- No electrode and no person at any step.
+
+**Synchronized 12-channel acquisition: supported by the design, not demonstrated.**
+- Both devices share the 2.048 MHz clock, START, RESET and PWDN, and each has its own CS and DRDY line (architecture §B2, §B3, §F).
+- The evidence must come from the bench: §4 register read-back on both devices, §5.4 DRDY agreement, the §5.7 external step seen on CH1 (U1) and CH7 (U6) together, and the §11 streaming-integrity run.
+- These need an A0.6 firmware build. None was written or flashed in this run.
 
 ## What was delivered
 
