@@ -1,7 +1,7 @@
 # A0.6 handoff: two ADS1299-6, 12 EEG channels
 
 > **DRAFT (Milestone 7 not complete).** The verdicts and the Milestone 6 dispositions
-> below are pending reviews E and R; see the run plan. Do not act on this file yet.
+> below are pending re-review R2; see the run plan. Do not act on this file yet.
 
 Owner brief: [A0_6_MISSION.md](A0_6_MISSION.md). Decisions: [A0_6_ARCHITECTURE.md](A0_6_ARCHITECTURE.md).
 Routing: [A0_6_ROUTING.md](A0_6_ROUTING.md). Bench: [A0_6_BENCH_PLAN.md](A0_6_BENCH_PLAN.md).
@@ -25,8 +25,8 @@ PENDING: filled after the Milestone 6 review dispositions.
 | Architecture record, 30 review findings dispositioned | `docs/A0_6_ARCHITECTURE.md`, `docs/reviews/a0.6-architecture-a15266b/` | three independent reviews (Milestone 1) |
 | Schematic (6 sheets), ERC, netlist | `hardware-a0.6/kicad/*.kicad_sch`, `validation/erc-a06.rpt`, `validation/neuronic_a06.net.xml` | ERC 0 [repo]; netlist checks 504/504 [repo]; second-agent pin and pad-map check 128/128 (`docs/reviews/a0.6-m2-pin-padmap-2f52e2b/`) |
 | BOM | `hardware-a0.6/bom/bom-a06-review.csv` | 181 fitted positions, 34 distinct fitted MPNs; R72 and C15 DNP (C15's 10 pF part kept as trim stock); catalog, BOM, netlist and PCB reconciliation 1138/1138 [repo] |
-| Routed board, 90 × 142 mm, 4 layers | `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` | parity DRC 0/0/0/0, routing checks 9/9, all recorded JLCPCB limits met [repo] |
-| Fabrication and assembly package | `hardware-a0.6/fabrication/A0.6/` | assembly drawing with enlarged detail pages; manifest verified, Gerbonara re-read passed [repo] |
+| Routed board, 90 × 142 mm, 4 layers | `hardware-a0.6/kicad/neuronic_a06.kicad_pcb` | parity DRC 0/0/0/0, routing checks 10/10 (two listed via-in-pad exceptions, R41.2 and R141.2), all recorded JLCPCB limits met [repo] |
+| Fabrication and assembly package | `hardware-a0.6/fabrication/A0.6/` | assembly drawing with enlarged detail pages; manifest verified (source hashes equal the Git blobs), Gerbonara re-read and Gerber via-in-mask check passed [repo] |
 | Bench plan, electrodes disconnected | `docs/A0_6_BENCH_PLAN.md` | numeric pass criteria; all results [pending] |
 | Firmware handoff (documentation only) | `docs/A0_6_ARCHITECTURE.md` §F, `hardware-a0.6/interface-a06.json` | no firmware was written or flashed in this run |
 | A0.5 preserved | `hardware-a0.6/validation/a05-preservation.json` | 134 files identical to `2cc0529` [repo] |
@@ -122,9 +122,23 @@ rejected. Because the fixes changed copper, a focused re-review **R** of `f21fc4
 | E-12 | note | Output capacitance and F1 scope not tabulated | **Fixed.** AVDD 36.9 µF and DVDD 9.4 µF nominal, within TPS7A24's 1–100 µF; F1 protects only this board's regulators, and the P4 needs its own protected branch (carrier, pending) | architecture §D |
 | E-13 | note | Bench items missing from the order list | **Fixed.** Added to "Before I order" item 5 | this file |
 
-Re-review R of `f21fc47`:
+Re-review R of `f21fc47` (GPT-6.1 Terra, verbatim in
+`docs/reviews/a0.6-m6-f21fc47/`) confirmed L-02, L-03 and L-05 closed and L-01 and
+L-04 partly closed. Its verdict was to hold bare-board fabrication until R-01 was fixed.
+All four findings were accepted and fixed in `0397714`:
 
 <!-- M6-REREVIEW -->
+| ID | Severity | Finding (short) | Disposition | Where |
+| --- | --- | --- | --- | --- |
+| R-01 | high | Two L-01 twin vias have their drills inside the C31.1 and C131.1 AVDD pad openings (solder wicking) | **Fixed, and widened.** A whole-board scan found 9 vias with the drill inside an SMD mask opening: the 2 twins and 7 from the router (A0.5 has 10). Both twins were placed again outside every opening, and 5 router vias were moved out. `maze_a06.py` now rejects any position whose via ring reaches an opening. New routing check 10 fails on any via drill in an opening; on `4977e6b` it lists 7. Two exceptions are listed by name (R41.2 SPI_SCLK, R141.2 ADS_CS2_N): each is enclosed by other copper, so a move needs re-routing; bench step 0.5 fills them with solder before assembly. A Gerber-level check finds 9 on the old package and the same 2 on the new one. The AVDD cut test still passes | `0397714`, routing record "Vias in pads", bench 0.5 |
+| R-02 | low | The via at (134.93, 139.10) alone feeds TP5; the cut test excluded test points | **Fixed with redundancy.** TP5's branch has a second via, and the cut test now includes test points: 52 pads, 16 vias, no single-via cut. On `4977e6b` the test lists the TP5 via | `0397714` |
+| R-03 | low | Detail pages clip some references; DNP crosses obscure the C15 and R72 labels | **Fixed.** The cross is drawn under an opaque label with "DNP" beside the part. A part cut by a page edge is drawn faded and unlabelled; it is labelled whole on page 1 (only the 14 jacks lie on no detail page) | `0397714` |
+| R-04 | low | Manifest board hash matches CRLF working bytes, not the Git blob | **Fixed.** Source hashes are of LF-normalised bytes (the Git blob), and the manifest states this; all 8 match `git show HEAD:<path>` | `0397714`, fabrication README |
+
+Because R-01 and R-02 changed copper again, a second focused re-review **R2** of
+`0397714` checks those changes:
+
+<!-- M6-REREVIEW2 -->
 PENDING.
 
 ## Reproduce the checks

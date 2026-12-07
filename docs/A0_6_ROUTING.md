@@ -61,9 +61,9 @@ write leaves a `.pre-hand-*` / `.pre-import-*` backup beside the board (untracke
 | `reset_off_cs1` | HOST_ADS_RESET_N leaves the J11 column channel between J11.7 and J11.9, off In2 HOST_ADS_CS1_N (check 9) | `c55242f` |
 | `dnp C15` | Footprint attribute only, matching the schematic (review L-03) | `3886f78` |
 | `silk-min` | 501 footprint silkscreen strokes 0.12 → 0.15 mm, board and bundled library together (review L-05) | `f21fc47` |
-| `twin2_AVDD_5V_94.90_99.45`, `twin2_AVDD_5V_94.90_169.45` | Remove the two L-01 twins that had landed inside the C31.1 and C131.1 pads, with their stubs, and place them again 0.80 mm away outside every mask opening (`maze_a06.py twin --replace`; review R-01) | `M6-R` |
-| `move_*` (5, in the JSON) | Move five router vias out of the pads they sat in (C30.2 GND, R31.1 and R44.2 ADS_RESET_N, R41.1 BUF_SPI_SCLK, R46.1 BUF_ADS_PWDN_N): a new via 0.5–1.8 mm away, a stub from the old position on every layer it served, the old via removed (`maze_a06.py twin --move`; review R-01) | `M6-R` |
-| `twin_AVDD_5V_134.93_139.10` | Second via for the TP5 test-point branch (review R-02) | `M6-R` |
+| `twin2_AVDD_5V_94.90_99.45`, `twin2_AVDD_5V_94.90_169.45` | Remove the two L-01 twins that had landed inside the C31.1 and C131.1 pads, with their stubs, and place them again 0.80 mm away outside every mask opening (`maze_a06.py twin --replace`; review R-01) | `0397714` |
+| `move_*` (5, in the JSON) | Move five router vias out of the pads they sat in (C30.2 GND, R31.1 and R44.2 ADS_RESET_N, R41.1 BUF_SPI_SCLK, R46.1 BUF_ADS_PWDN_N): a new via 0.5–1.8 mm away, a stub from the old position on every layer it served, the old via removed (`maze_a06.py twin --move`; review R-01) | `0397714` |
+| `twin_AVDD_5V_134.93_139.10` | Second via for the TP5 test-point branch (review R-02) | `0397714` |
 
 4. `handroute_a06.py lock` (all copper locked), then `guard-zone` (B.Cu GND pour).
 
