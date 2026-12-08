@@ -172,6 +172,19 @@ def stripline_pf_per_mm(w, h1, h2, t, er):
                                 math.log(5.98 * h / (0.8 * w + t))) * 1e3 for h in (h1, h2))
 
 
+def poly_seg_dist(poly, s, e):
+    """Least distance (mm) from segment s-e to the outlines of a SHAPE_POLY_SET; 0 if an end is inside."""
+    if any(poly.Contains(vec(q)) for q in (s, e)):
+        return 0.0
+    best = 1e9
+    for oi in range(poly.OutlineCount()):
+        ol = poly.COutline(oi)
+        pts = [xy(ol.CPoint(j)) for j in range(ol.PointCount())]
+        for a, c in zip(pts, pts[1:] + pts[:1]):
+            best = min(best, seg_seg(s, e, a, c))
+    return best
+
+
 def main():
     board = Path(sys.argv[1]) if len(sys.argv) > 1 else PCB
     b = k.LoadBoard(str(board))
@@ -279,13 +292,10 @@ def main():
                     continue
                 poly = k.SHAPE_POLY_SET()
                 p.TransformShapeToPolygon(poly, k.F_Cu, 0, k.FromMM(0.005), k.ERROR_OUTSIDE)
-                seg = k.SEG(vec(s), vec(e))
-                clear = min(clear, mm(poly.COutline(0).Distance(seg)) - w if poly.OutlineCount() else 1e9)
+                clear = min(clear, poly_seg_dist(poly, s, e) - w)
             for z in b.Zones():
                 if z.GetLayer() == k.F_Cu and z.GetNetname() != rf and z.IsFilled():
-                    fp_ = z.GetFilledPolysList(k.F_Cu)
-                    for oi in range(fp_.OutlineCount()):
-                        clear = min(clear, mm(fp_.COutline(oi).Distance(k.SEG(vec(s), vec(e)))) - w)
+                    clear = min(clear, poly_seg_dist(z.GetFilledPolysList(k.F_Cu), s, e) - w)
     ok = (not rf_vias and rf_layers == ['F.Cu'] and plen is not None and plen <= REF_PATH_MAX and
           clear is not None and clear >= REF_CLEAR - 1e-4)
     check(1, 'REF_FILTERED C9 -> U11 +IN on F.Cu, <= 10 mm, no via, >= 0.5 mm from other nets', ok,

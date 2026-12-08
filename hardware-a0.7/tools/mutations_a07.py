@@ -298,7 +298,34 @@ def _asm_page_cut(root):
                 "('Whole board, top side', 55.0, 49.0,")
 
 
+CU_HELPERS = '''def xy(v):
+    return (k.ToMM(v.x), k.ToMM(v.y))
+def pts(t):
+    return xy(t.GetStart()), xy(t.GetEnd())
+def mid(t):
+    (a, c), (d, e) = pts(t)
+    return ((a + d) / 2, (c + e) / 2)
+def longest(net, layer):
+    ts = [t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK' and t.GetNetname() == net
+          and (layer is None or b.GetLayerName(t.GetLayer()) == layer)]
+    assert ts, f'no {net} track on {layer}'
+    return max(ts, key=lambda t: t.GetLength())
+def track(net, layer, w, a, c):
+    t = k.PCB_TRACK(b); t.SetStart(at(*a)); t.SetEnd(at(*c)); t.SetLayer(b.GetLayerID(layer))
+    t.SetWidth(k.FromMM(w)); t.SetNet(b.FindNet(net)); b.Add(t)
+def via(net, p):
+    v = k.PCB_VIA(b); v.SetPosition(at(*p)); v.SetWidth(k.FromMM(0.6)); v.SetDrill(k.FromMM(0.3))
+    v.SetLayerPair(k.F_Cu, k.B_Cu); v.SetNet(b.FindNet(net)); b.Add(v)
+'''
+
+
+def _cu(code):
+    """A copper fault on the copy's board (CU_HELPERS available)."""
+    return _board(CU_HELPERS + code)
+
+
 PLACE = ['KIPY', 'hardware-a0.7/tools/check_placement_a07.py']
+COPPER = ['KIPY', 'hardware-a0.7/tools/check_routing_a07.py']
 SILK = ['KIPY', 'hardware-a0.7/tools/check_silk_a07.py']
 MECHCHK = ['KIPY', 'hardware-a0.7/tools/check_mech_a07.py']
 PRESERVE = ['hardware-a0.7/tools/check_preserved_a07.py']
@@ -448,6 +475,89 @@ MUTATIONS = {
                                   'jack pins 4.32 -> 7.0 mm below the body in mechanics-a07.json (11.05 mm limit)'),
     'assembly-page-cuts-jacks': ('C10-assembly', ['hardware-a0.7/tools/assembly_drawing_a07.py'], _asm_page_cut,
                                  'whole-board page starts at x 55 mm: jack labels cut'),
+    # ---- M4 ----
+    'copper-jack-link-via': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                             _cu("t = longest('CONTACT_3', 'F.Cu'); m = mid(t); via('CONTACT_3', m)"),
+                             'a via added on the J3 jack link (CONTACT_3)'),
+    'copper-ref-filtered-via': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                                _cu("t = longest('REF_FILTERED', 'F.Cu'); via('REF_FILTERED', mid(t))"),
+                                'a via added on the REF_FILTERED path'),
+    'copper-ref-chain-moved': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                               _cu("fps['R18'].Move(at(0.3, 0))"),
+                               'R18 moved 0.3 mm: the REF chain no longer matches channel 1'),
+    'copper-gnd-near-ref-path': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                                 _cu("t = longest('REF_FILTERED', 'F.Cu'); (sx, sy), (ex, ey) = pts(t)\n"
+                                     "dx, dy = ex - sx, ey - sy; n = (dx * dx + dy * dy) ** 0.5\n"
+                                     "off = 0.1 + 0.35 + 0.1\n"
+                                     "track('GND', 'F.Cu', 0.2, (sx + dx * 0.3 - dy / n * off, sy + dy * 0.3 + dx / n * off),\n"
+                                     "      (sx + dx * 0.7 - dy / n * off, sy + dy * 0.7 + dx / n * off))"),
+                                 'a GND track 0.35 mm (edge to edge) beside the REF_FILTERED path'),
+    'copper-track-across-r1': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                               _cu("p1, p2 = fps['R1'].FindPadByNumber('1'), fps['R1'].FindPadByNumber('2')\n"
+                                   "track(p1.GetNetname(), 'F.Cu', 0.2, xy(p1.GetPosition()), xy(p2.GetPosition()))"),
+                               'a track of R1 pad 1 net running across R1 to pad 2'),
+    'copper-via-in-c1-pad': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                             _cu("p = fps['C1'].FindPadByNumber('2'); via(p.GetNetname(), xy(p.GetPosition()))"),
+                             'a via on C1 pad 2 (inside its mask opening)'),
+    'copper-overlap': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                       _cu("t = longest('CONTACT_1', 'F.Cu'); (sx, sy), (ex, ey) = pts(t)\n"
+                           "track('CONTACT_1', 'F.Cu', 0.2, (sx + (ex - sx) * 0.2, sy + (ey - sy) * 0.2), "
+                           "(sx + (ex - sx) * 0.6, sy + (ey - sy) * 0.6))"),
+                       'a CONTACT_1 segment duplicated over part of the jack link'),
+    'copper-short-segment': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                             _cu("t = longest('SPI_MISO', None); (sx, sy), _ = pts(t)\n"
+                                 "track('SPI_MISO', b.GetLayerName(t.GetLayer()), 0.2, (sx, sy), (sx + 0.005, sy))"),
+                             'a 0.005 mm SPI_MISO segment'),
+    'copper-bleed-via-removed': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                                 _cu("c = xy(fps['R50'].FindPadByNumber('1').GetPosition())\n"
+                                     "vs = sorted((v for v in b.GetTracks() if v.GetClass() == 'PCB_VIA' and v.GetNetname() == 'AVDD_5V'),\n"
+                                     "            key=lambda v: (xy(v.GetPosition())[0] - c[0]) ** 2 + (xy(v.GetPosition())[1] - c[1]) ** 2)\n"
+                                     "b.Remove(vs[0])"),
+                                 'the AVDD via nearest bleed R50 pad 1 removed'),
+    'copper-stacked-sclk': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                            _cu("t = max((t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK' and t.GetLayer() == k.In2_Cu\n"
+                                "         and t.GetNetname() not in ('SPI_SCLK', 'GND')), key=lambda t: t.GetLength())\n"
+                                "assert t.GetLength() > k.FromMM(2.5), 'no In2 signal track long enough'\n"
+                                "track('SPI_SCLK', 'B.Cu', 0.2, *pts(t))"),
+                            'a B.Cu SPI_SCLK track laid over the longest In2.Cu signal track'),
+    'copper-in1-track': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                         _cu("track('GND', 'In1.Cu', 0.2, (120.0, 140.0), (124.0, 140.0))"),
+                         'a GND track on In1.Cu'),
+    'copper-zone-in-jack-zone': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                                 _cu("z = k.ZONE(b); z.SetLayer(k.B_Cu); z.SetNet(b.FindNet('GND'))\n"
+                                     "o = z.Outline(); o.NewOutline()\n"
+                                     "[o.Append(k.FromMM(x), k.FromMM(y)) for x, y in ((55, 60), (60, 60), (60, 70), (55, 70))]\n"
+                                     "b.Add(z)"),
+                                 'a B.Cu GND zone inside the jack zone'),
+    'copper-j18-pad-net': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                           _cu("fps['J18'].FindPadByNumber('5').SetNet(b.FindNet('GND'))"),
+                           'J18 pad 5 moved from DVDD_3V3 to GND on the board'),
+    'copper-tp7-net': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                       _cu("fps['TP7'].FindPadByNumber('1').SetNet(b.FindNet('GND'))"),
+                       'TP7 moved from REF_BUF to GND on the board'),
+    'copper-d18-swapped': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                           _cu("a, c = fps['D18'].FindPadByNumber('1'), fps['D18'].FindPadByNumber('3')\n"
+                               "na, nc = a.GetNet(), c.GetNet(); a.SetNet(nc); c.SetNet(na)"),
+                           'D18 anode and cathode nets exchanged on the board'),
+    'drc-short': ('drc', ['hardware-a0.7/tools/check_drc_a07.py'],
+                  _cu("t = longest('SPI_MOSI', 'F.Cu'); s, e = pts(t)\n"
+                      "track('GND', 'F.Cu', 0.2, s, e)"),
+                  'a GND track laid over an SPI_MOSI track (short and clearance error)'),
+    'drc-added-exclusion': ('drc', ['hardware-a0.7/tools/check_drc_a07.py'],
+                            lambda root: _replace_in(root, 'hardware-a0.7/kicad/neuronic_a07.kicad_pro',
+                                                     '"copper_edge_clearance": "error"', '"copper_edge_clearance": "ignore"'),
+                            'copper-to-edge clearance set to ignore in the project'),
+    'drc-cli-fails-stale-report': ('drc', ['hardware-a0.7/tools/check_drc_a07.py'],
+                                   lambda root: _replace_in(root, 'hardware-a0.7/tools/check_drc_a07.py',
+                                                            "KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'",
+                                                            "KICAD_CLI = 'git'"),
+                                   'kicad-cli replaced by a command that writes no report'),
+    'jlc-thin-track': ('jlc', ['KIPY', 'hardware-a0.7/tools/check_jlc_a07.py'],
+                       _cu("t = longest('SPI_MISO', None); t.SetWidth(k.FromMM(0.08))"),
+                       'one SPI_MISO track 0.08 mm wide (JLC minimum 0.09 mm)'),
+    'jlc-small-via': ('jlc', ['KIPY', 'hardware-a0.7/tools/check_jlc_a07.py'],
+                      _cu("v = next(v for v in b.GetTracks() if v.GetClass() == 'PCB_VIA'); v.SetDrill(k.FromMM(0.12))"),
+                      'one via drill 0.3 -> 0.12 mm (JLC minimum 0.15 mm)'),
 }
 
 

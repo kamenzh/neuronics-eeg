@@ -18,9 +18,9 @@ or BLOCKED deletes the resume schedule below and exits.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Interactive lead session (Claude Opus 5.5, `claude-opus-5-5`), T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
-| Acquired | 2026-12-07T15:15Z (handback, see below) |
-| Heartbeat | 2026-12-07T19:40Z |
+| Holder | Lead session continued after a provider handoff: Claude Opus 5.5 through the Antigravity harness in T3 Code, continuing T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
+| Acquired | 2026-12-08T17:58Z (takeover, see below) |
+| Heartbeat | 2026-12-08T17:58Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -40,6 +40,16 @@ Heartbeat lapse, 2026-12-07: the beat written at the M3 checkpoint (17:05Z) was 
 18:55Z (110 min) while the M3 mutation run and record edits went on, against the hourly rule. It
 stayed under the 150-minute takeover limit, A0.7 files kept changing, and the lock and the remote
 branch were checked unchanged before the next beat.
+
+Takeover record, 2026-12-08T17:58Z: the previous holder (same T3 thread, Claude provider) stopped at
+about 19:42Z on 2026-12-07 on a weekly usage limit, while Freerouting job 2 ran. Its last beat was
+19:40Z (22 h old). No file under `hardware-a0.7/` or `docs/A0_7_*` changed in the last 60 minutes
+(PowerShell `LastWriteTime` scan: 0 files). The hourly schedule's `lastRunStatus` is `failed` and
+the remote branch still equals `111c63a`, so no scheduled run is working. The session continued
+on the Antigravity harness with the thread's handoff summary. Uncommitted work found and kept:
+the check 1 clearance fix in `check_routing_a07.py`, 20 M4 mutations in `mutations_a07.py`, the
+new `maze_a07.py`, `validation/routing-a07.json`, and job 2's finished session in the scratchpad
+(`fr-job2/`, Freerouting exit 0).
 
 ## Baseline and authorization
 
