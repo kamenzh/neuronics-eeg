@@ -490,7 +490,7 @@ def main():
     globals().update(RES=args.res, SAFE=args.safe, VIA_COST=args.via_cost)
     if args.action == 'twin':
         return twin(args)
-    args.index = int(args.index)
+    args.index = int(args.index) if args.index is not None else None
     pairs = unconnected()
     if args.action == 'list':
         for n, u in enumerate(pairs):

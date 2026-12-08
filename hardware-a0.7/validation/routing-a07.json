@@ -2,25 +2,25 @@
  "tool": "hardware-a0.7/tools/check_routing_a07.py",
  "board": "neuronic_a07.kicad_pcb",
  "kicad": "10.0.7",
- "tracks": 689,
- "vias": 126,
+ "tracks": 1011,
+ "vias": 163,
  "tracks_mm_by_layer": {
-  "F.Cu": 1305.1,
-  "In2.Cu": 173.4,
-  "B.Cu": 102.9
+  "F.Cu": 1519.0,
+  "In2.Cu": 560.0,
+  "B.Cu": 253.9
  },
  "zones": [
   {
    "net": "GND",
    "layer": "In1.Cu",
    "filled": true,
-   "filled_area_mm2": 7064.3
+   "filled_area_mm2": 7028.9
   },
   {
    "net": "GND",
    "layer": "In2.Cu",
    "filled": true,
-   "filled_area_mm2": 6949.0
+   "filled_area_mm2": 6653.8
   }
  ],
  "jack_links": {
@@ -84,18 +84,18 @@
  "ref_match_estimate": {
   "eeg_stray_pf": {
    "EEG1": 3.63,
-   "EEG2": 4.59,
+   "EEG2": 4.62,
    "EEG3": 2.25,
-   "EEG4": 3.25,
+   "EEG4": 4.23,
    "EEG5": 3.56,
    "EEG6": 3.77
   },
-  "eeg_mean_pf": 3.51,
-  "eeg_spread_pf": 2.33,
+  "eeg_mean_pf": 3.68,
+  "eeg_spread_pf": 2.37,
   "ref_filtered_stray_pf": 3.72,
   "ref_mod_stray_pf": 2.8,
-  "c9_plus_c15_pf": 447.1,
-  "c15_exact_pf": 17.1,
+  "c9_plus_c15_pf": 447.3,
+  "c15_exact_pf": 17.3,
   "c15_nearest_e12_pf": 18,
   "equation": "C9 + C15 = C_FILT + C_PIN + C_EEG(mean) - R_MOD (C_MOD + 6 C_PIN + C_REF_MOD) / RS - C_BUF_IN - C_REF_FILTERED (calculator section 1a)",
   "scope": "Estimate from saved copper, +/-30 %. The bench common-mode null decides C15."
@@ -105,7 +105,7 @@
    "check": 0,
    "rule": "copper exists",
    "ok": true,
-   "detail": "689 tracks, 126 vias"
+   "detail": "1011 tracks, 163 vias"
   },
   {
    "check": 1,
@@ -171,7 +171,7 @@
    "check": 2,
    "rule": "no track crosses the courtyard of a two-pin part it connects to",
    "ok": false,
-   "detail": "119 two-pin parts scanned; C90 GND not ending on its pad at (90.84, 101.00); R84 GPIO4_SLOT crosses to the other pad by 0.02 mm at (113.91, 118.80); R82 ADS_CS_LOCAL_N crosses to the other pad by 0.02 mm at (110.18, 108.13); C92 DVDD_3V3 crosses to the other pad by 0.02 mm at (105.02, 128.57); R36 CLKSEL not ending on its pad at (106.37, 91.66); R90 HOST_3V3 crosses to the other pad by 0.03 mm at (132.47, 129.24); R56 HOST_ADS_CS1_N crosses to the other pad by 0.02 mm at (131.59, 123.50); R56 HOST_3V3 not ending on its pad at (130.83, 122.57)"
+   "detail": "119 two-pin parts scanned; C90 GND not ending on its pad at (90.84, 101.00); R84 GPIO4_SLOT crosses to the other pad by 0.02 mm at (113.91, 118.80); R84 GPIO4_SLOT not ending on its pad at (111.34, 119.16); R84 GPIO4_SLOT not ending on its pad at (111.96, 119.16); R82 ADS_CS_LOCAL_N crosses to the other pad by 0.02 mm at (110.18, 108.13); C92 DVDD_3V3 crosses to the other pad by 0.02 mm at (105.02, 128.57); R74 MARK_IN crosses to the other pad by 0.03 mm at (96.91, 61.40); R36 CLKSEL not ending on its pad at (106.37, 91.66)"
   },
   {
    "check": 2,
@@ -183,31 +183,31 @@
    "check": 3,
    "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
    "ok": false,
-   "detail": "126 vias x 424 SMD pad sides; drill GND (105.400, 88.150) within 0.15 mm of C40.2; drill GND (98.414, 88.164) within 0.15 mm of C27.2; drill GND (99.050, 90.100) within 0.15 mm of C26.2; drill GND (94.914, 90.136) within 0.15 mm of C35.2; drill GND (104.000, 115.140) within 0.15 mm of C24.2"
+   "detail": "163 vias x 424 SMD pad sides; drill GND (105.400, 88.150) within 0.15 mm of C40.2; drill GND (98.414, 88.164) within 0.15 mm of C27.2; drill GND (99.050, 90.100) within 0.15 mm of C26.2; drill GND (94.914, 90.136) within 0.15 mm of C35.2; drill GND (104.000, 115.140) within 0.15 mm of C24.2"
   },
   {
    "check": 4,
    "rule": "no collinear overlaps; no segment shorter than 0.01 mm",
    "ok": false,
-   "detail": "1 overlaps, 7 short segments: HOST_3V3 F.Cu (133.412, 125.577) 0.323 mm; short DVDD_3V3 0.0033 mm; short DVDD_3V3 0.0001 mm; short REF_MOD 0.0005 mm; short REF_FILTERED 0.0005 mm; short REF_FILTERED 0.0005 mm"
+   "detail": "14 overlaps, 71 short segments: HOST_SPI_MISO F.Cu (131.612, 95.350) 0.059 mm; HOST_3V3 F.Cu (133.412, 125.900) 0.323 mm; HOST_3V3 F.Cu (127.362, 98.450) 0.706 mm; REF_BUF F.Cu (91.800, 105.712) 0.041 mm; PG_LOCAL F.Cu (106.138, 130.050) 0.788 mm; short DVDD_3V3 0.0005 mm; short DVDD_3V3 0.0003 mm; short DVDD_3V3 0.0001 mm; short DVDD_3V3 0.0005 mm; short DVDD_3V3 0.0005 mm"
   },
   {
    "check": 7,
    "rule": "no single AVDD via cuts any AVDD pad off either bleed; each bleed has its own vias",
    "ok": false,
-   "detail": "bleeds ['R50', 'R52']; 35 AVDD pads (test points included) reach both bleeds; 5 AVDD vias; single-via cuts: {'(139.686, 127.997)': ['TP5.1'], '(104.438, 125.050)': ['TP5.1'], '(85.502, 107.533)': ['D2.2', 'D3.2', 'D4.2', 'D5.2', 'D6.2']}; R50.1 AVDD_5V: 0 own via(s) within 2.0 mm; R50.2 GND: 1 own via(s) within 2.0 mm; R52.1 AVDD_5V: 0 own via(s) within 2.0 mm; R52.2 GND: 1 own via(s) within 2.0 mm"
+   "detail": "bleeds ['R50', 'R52']; 35 AVDD pads (test points included) reach both bleeds; 5 AVDD vias; single-via cuts: {'(139.686, 127.997)': ['TP5.1'], '(85.502, 107.533)': ['D2.2', 'D3.2', 'D4.2', 'D5.2', 'D6.2'], '(104.438, 125.050)': ['TP5.1']}; R50.1 AVDD_5V: 0 own via(s) within 2.0 mm; R50.2 GND: 1 own via(s) within 2.0 mm; R52.1 AVDD_5V: 0 own via(s) within 2.0 mm; R52.2 GND: 1 own via(s) within 2.0 mm"
   },
   {
    "check": 8,
    "rule": "no fast net stacked over or under another signal (B.Cu/In2.Cu) for more than 2 mm",
    "ok": true,
-   "detail": "longest stacked runs (mm): SPI_MOSI over VBAT 0.85, SPI_MISO over VBAT 0.85, VBAT over DVDD_3V3 0.85, AVDD_5V over ADS_CS1_N 0.60"
+   "detail": "longest stacked runs (mm): AVDD_5V over SPI_MISO 0.86, SPI_MOSI over VBAT 0.85, SPI_MOSI over ADS_CS2_N 0.85, SPI_MOSI over ADS_CS3_N 0.85"
   },
   {
    "check": 14,
    "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
    "ok": true,
-   "detail": "0 tracks, 0 graphics, zones [('GND', True, 7064.3)]; In2.Cu GND pour filled: True"
+   "detail": "0 tracks, 0 graphics, zones [('GND', True, 7028.9)]; In2.Cu GND pour filled: True"
   },
   {
    "check": 15,
@@ -242,8 +242,8 @@
   {
    "check": 21,
    "rule": "BIASINV_OPT pad list on the board and one piece of copper",
-   "ok": false,
-   "detail": "2 pads; copper in pieces"
+   "ok": true,
+   "detail": "2 pads"
   },
   {
    "check": 23,

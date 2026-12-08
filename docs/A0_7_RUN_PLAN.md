@@ -18,9 +18,9 @@ or BLOCKED deletes the resume schedule below and exits.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Lead session continued after a provider handoff: Claude Opus 5.5 through the Antigravity harness in T3 Code, continuing T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
-| Acquired | 2026-12-08T17:58Z (takeover, see below) |
-| Heartbeat | 2026-12-08T17:58Z |
+| Holder | Lead session continued: Gemini 4 Neon through the Antigravity harness in T3 Code, continuing T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
+| Acquired | 2026-12-08T21:26Z (takeover, see below) |
+| Heartbeat | 2026-12-08T21:26Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -50,6 +50,16 @@ on the Antigravity harness with the thread's handoff summary. Uncommitted work f
 the check 1 clearance fix in `check_routing_a07.py`, 20 M4 mutations in `mutations_a07.py`, the
 new `maze_a07.py`, `validation/routing-a07.json`, and job 2's finished session in the scratchpad
 (`fr-job2/`, Freerouting exit 0).
+
+Takeover record, 2026-12-08T21:26Z: the previous run stopped after importing Freerouting job 2
+and starting job 3 (interrupted at pass 12 with no `.ses`, ignored). Its last beat was 17:58Z
+(208 min old, > 150 min), no file under `hardware-a0.7/` or `docs/A0_7_*` changed in the last
+60 minutes (0 files), no Java process is running, and `origin/a0.7/stackable-ads1299-6` still
+equals `ed9a6e6`. Uncommitted work kept: job 2 imported into `neuronic_a07.kicad_pcb` (27
+unconnected, 0 errors, 0 warnings) and the `maze_a07.py list` None-index fix. Per Kamen's note
+(2026-12-08), native `claudeAgent` is unavailable (org subscription block); delegations still
+use GitHub Copilot (`acpRegistry_github_copilot` / `auto`) first per §8, and M6 review (E)
+second opinion (or fallback) uses Codex (`codex` / `gpt-6.1-terra`) per §8.3–8.4.
 
 ## Baseline and authorization
 
@@ -280,11 +290,20 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
   `route_a07.py import --allow-unconnected`: 22 dangling router items removed, DRC 0 errors,
   0 parity, 1 warning, 68 unconnected (DRC also counts plane and pour joins the router does not).
 
+- **Freerouting job 2.** `route_a07.py export` wrote `neuronic_a07_6155b2472018aee1.dsn` from the
+  job 1 board. Same patched Freerouting v2.1.0 class (`stop_pass_no = 25`), `-mp 25 -da
+  --gui.enabled=false`, 2 GB heap. Result: 25 passes, 41 incomplete, 0 clearance violations.
+  Session SHA-256 `3513afc6d94f4d2adc2d71f68c46cddd928a32fe5eccbbfe3d2a156d8bde34a9`, imported by
+  `route_a07.py import --allow-unconnected`: 39 dangling router items removed, DRC 0 errors,
+  0 warnings, 0 parity, 27 unconnected.
+
 ## Exact next action
 
-M4, routing. Copper so far is seeded (see the M4 row). Next:
+M4, routing. Board is at 27 unconnected items, 0 DRC errors/warnings. Next:
 
-1. Finish the 68 connections: a second Freerouting job around the job 1 copper (same patched
-   class, M4 record), then `maze_a07.py` proposals through `handroute_a07.py`.
-2. Fix what the routing check reports (check 2 courtyard crossings and check 3 via-to-mask from
-   the reused A0.6 copper, check 7 AVDD twins and bleed vias), then the routing mutations.
+1. Finish the 27 unconnected pairs with `maze_a07.py` proposals (or declared routes) through
+   `handroute_a07.py` to reach 0 unconnected, 0 errors, 0 warnings, 0 parity.
+2. Clean up what `check_routing_a07.py` flags (check 2 courtyard crossings, check 3 via-to-mask
+   from the 5 close GND vias, check 4 overlaps/short segments, check 7 AVDD twin vias and bleed
+   vias), verify `check_drc_a07.py` and `check_jlc_a07.py`, inspect copper, run M4 mutations,
+   and close M4 gate.
