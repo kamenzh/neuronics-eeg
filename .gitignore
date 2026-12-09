@@ -39,3 +39,5 @@ hardware/validation/measurements/*
 docs/sheets/pcb_parts_shoping_cart_DgiKey.xlsx
 firmware/neuronic_p4/test_host/test_core
 firmware/neuronic_p4/test_host/test_core.exe
+firmware/neuronic_p4/test_host/test_stack
+firmware/neuronic_p4/test_host/test_stack.exe

@@ -99,6 +99,17 @@ bool neuronic_parse_command(const char *line, neuronic_command_t *command)
             return false;
         }
         command->kind = NEURONIC_CMD_SCLK;
+    } else if (strcmp(start, "RATE") == 0 && argument != NULL) {
+        if (strcmp(argument, "250") == 0) {
+            command->rate_sps = 250u;
+        } else if (strcmp(argument, "500") == 0) {
+            command->rate_sps = 500u;
+        } else if (strcmp(argument, "1000") == 0) {
+            command->rate_sps = 1000u;
+        } else {
+            return false;
+        }
+        command->kind = NEURONIC_CMD_RATE;
     } else {
         return false;
     }

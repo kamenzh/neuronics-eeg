@@ -17,22 +17,43 @@ uint16_t neuronic_crc16_ccitt_false(const uint8_t *data, size_t length)
     return crc;
 }
 
+static bool version_supported(uint8_t version)
+{
+    return version == NEURONIC_PROTOCOL_V1 || version == NEURONIC_PROTOCOL_V3;
+}
+
 size_t neuronic_packet_encode(uint8_t type,
                               const uint8_t *payload,
                               uint16_t payload_len,
                               uint8_t *output,
                               size_t output_capacity)
 {
+    return neuronic_packet_encode_version(NEURONIC_PROTOCOL_VERSION,
+                                          type,
+                                          payload,
+                                          payload_len,
+                                          output,
+                                          output_capacity);
+}
+
+size_t neuronic_packet_encode_version(uint8_t version,
+                                      uint8_t type,
+                                      const uint8_t *payload,
+                                      uint16_t payload_len,
+                                      uint8_t *output,
+                                      size_t output_capacity)
+{
     const size_t packet_len = NEURONIC_PACKET_HEADER_SIZE + (size_t)payload_len +
                               NEURONIC_PACKET_TRAILER_SIZE;
-    if (output == NULL || payload_len > NEURONIC_PACKET_MAX_PAYLOAD ||
+    if (output == NULL || !version_supported(version) ||
+        payload_len > NEURONIC_PACKET_MAX_PAYLOAD ||
         (payload_len != 0u && payload == NULL) || output_capacity < packet_len) {
         return 0;
     }
 
     output[0] = NEURONIC_PACKET_SYNC_0;
     output[1] = NEURONIC_PACKET_SYNC_1;
-    output[2] = NEURONIC_PROTOCOL_VERSION;
+    output[2] = version;
     output[3] = type;
     neuronic_write_u16_le(output + 4, payload_len);
     if (payload_len != 0u) {
@@ -81,7 +102,7 @@ static void decode_buffer(neuronic_decoder_t *decoder,
         if (decoder->length < NEURONIC_PACKET_HEADER_SIZE) {
             return;
         }
-        if (decoder->bytes[2] != NEURONIC_PROTOCOL_VERSION) {
+        if (!version_supported(decoder->bytes[2])) {
             discard_prefix(decoder, 1u);
             ++decoder->framing_errors;
             continue;
@@ -107,6 +128,7 @@ static void decode_buffer(neuronic_decoder_t *decoder,
             ++decoder->crc_errors;
             continue;
         }
+        decoder->last_version = decoder->bytes[2];
         if (callback != NULL) {
             callback(decoder->bytes[3],
                      decoder->bytes + NEURONIC_PACKET_HEADER_SIZE,

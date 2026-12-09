@@ -111,17 +111,20 @@ static void test_frame_serialization_and_sign_extension(void)
         .t_us = 0x0123456789ABCDEFu,
         .flags = NEURONIC_FLAG_LATE | NEURONIC_FLAG_STATUS_BAD
     };
-    for (size_t i = 0; i < sizeof(frame.raw); ++i) {
+    for (size_t i = 0; i < NEURONIC_V1_FRAME_RAW_SIZE; ++i) {
         frame.raw[i] = (uint8_t)(i * 3u);
     }
-    uint8_t encoded[NEURONIC_FRAME_WIRE_SIZE];
+    frame.raw_len = NEURONIC_V1_FRAME_RAW_SIZE;
+    uint8_t encoded[NEURONIC_V1_FRAME_WIRE_SIZE];
     neuronic_frame_t decoded = {0};
-    neuronic_frame_encode(&frame, encoded);
-    assert(neuronic_frame_decode(encoded, &decoded));
+    assert(neuronic_v1_frame_encode(&frame, encoded));
+    assert(neuronic_v1_frame_decode(encoded, &decoded));
     assert(decoded.drdy_index == frame.drdy_index);
     assert(decoded.t_us == frame.t_us);
     assert(decoded.flags == frame.flags);
-    assert(memcmp(decoded.raw, frame.raw, sizeof(frame.raw)) == 0);
+    assert(memcmp(decoded.raw, frame.raw, NEURONIC_V1_FRAME_RAW_SIZE) == 0);
+    frame.raw_len = 21u;
+    assert(!neuronic_v1_frame_encode(&frame, encoded)); /* v1 carries 27-byte frames only */
     assert(encoded[0] == 0x12u && encoded[3] == 0x78u);
     assert(encoded[4] == 0xEFu && encoded[11] == 0x01u);
     puts("PASS raw frame encoding and 24-bit sign extension");
@@ -225,11 +228,12 @@ static void test_golden_packets(void)
 {
     uint8_t packet[NEURONIC_PACKET_MAX_SIZE];
     static const uint8_t text[] = "OK HELLO";
-    size_t packet_len = neuronic_packet_encode(NEURONIC_TYPE_TEXT,
-                                               text,
-                                               sizeof(text) - 1u,
-                                               packet,
-                                               sizeof(packet));
+    size_t packet_len = neuronic_packet_encode_version(NEURONIC_PROTOCOL_V1,
+                                                       NEURONIC_TYPE_TEXT,
+                                                       text,
+                                                       sizeof(text) - 1u,
+                                                       packet,
+                                                       sizeof(packet));
     check_golden("golden/text_ok_hello.hex", packet, packet_len);
 
     uint8_t regdump[29];
@@ -238,31 +242,34 @@ static void test_golden_packets(void)
     for (uint8_t i = 0; i < 24u; ++i) {
         regdump[5u + i] = i;
     }
-    packet_len = neuronic_packet_encode(NEURONIC_TYPE_REGDUMP,
-                                       regdump,
-                                       sizeof(regdump),
-                                       packet,
-                                       sizeof(packet));
+    packet_len = neuronic_packet_encode_version(NEURONIC_PROTOCOL_V1,
+                                               NEURONIC_TYPE_REGDUMP,
+                                               regdump,
+                                               sizeof(regdump),
+                                               packet,
+                                               sizeof(packet));
     check_golden("golden/regdump_sample.hex", packet, packet_len);
 
-    uint8_t data[6u + NEURONIC_FRAME_WIRE_SIZE];
+    uint8_t data[6u + NEURONIC_V1_FRAME_WIRE_SIZE];
     neuronic_write_u32_le(data, 0x78563412u);
     data[4] = 1u;
     data[5] = 0u;
     neuronic_frame_t frame = {
         .drdy_index = 7u,
         .t_us = 0x0102030405060708u,
-        .flags = 3u
+        .flags = 3u,
+        .raw_len = NEURONIC_V1_FRAME_RAW_SIZE
     };
-    for (uint8_t i = 0; i < NEURONIC_FRAME_RAW_SIZE; ++i) {
+    for (uint8_t i = 0; i < NEURONIC_V1_FRAME_RAW_SIZE; ++i) {
         frame.raw[i] = i;
     }
-    neuronic_frame_encode(&frame, data + 6u);
-    packet_len = neuronic_packet_encode(NEURONIC_TYPE_DATA,
-                                       data,
-                                       sizeof(data),
-                                       packet,
-                                       sizeof(packet));
+    assert(neuronic_v1_frame_encode(&frame, data + 6u));
+    packet_len = neuronic_packet_encode_version(NEURONIC_PROTOCOL_V1,
+                                               NEURONIC_TYPE_DATA,
+                                               data,
+                                               sizeof(data),
+                                               packet,
+                                               sizeof(packet));
     check_golden("golden/data_one_frame.hex", packet, packet_len);
     puts("PASS golden TEXT, REGDUMP and DATA packet bytes");
 }
@@ -284,9 +291,9 @@ static void test_stats_and_regdump_payloads(void)
         .queue_capacity = NEURONIC_RING_CAPACITY,
         .battery_mv = -1
     };
-    uint8_t payload[NEURONIC_STATS_PAYLOAD_SIZE];
+    uint8_t payload[NEURONIC_V1_STATS_PAYLOAD_SIZE];
     memset(payload, 0xEE, sizeof(payload));
-    neuronic_stats_encode(&stats, payload);
+    neuronic_v1_stats_encode(&stats, payload);
     assert(sizeof(payload) == 52u);
     assert(neuronic_read_u32_le(payload) == stats.session_id);
     assert(neuronic_read_u64_le(payload + 4) == stats.uptime_us);
@@ -296,11 +303,12 @@ static void test_stats_and_regdump_payloads(void)
     assert(neuronic_read_u32_le(payload + 48) == 0xFFFFFFFFu);
 
     uint8_t packet[NEURONIC_PACKET_MAX_SIZE];
-    size_t packet_len = neuronic_packet_encode(NEURONIC_TYPE_STATS,
-                                               payload,
-                                               sizeof(payload),
-                                               packet,
-                                               sizeof(packet));
+    size_t packet_len = neuronic_packet_encode_version(NEURONIC_PROTOCOL_V1,
+                                                       NEURONIC_TYPE_STATS,
+                                                       payload,
+                                                       sizeof(payload),
+                                                       packet,
+                                                       sizeof(packet));
     assert(packet_len == 60u);
     /* stats_sample.hex was generated by the Python recorder's encoder. */
     check_golden("golden/stats_sample.hex", packet, packet_len);
@@ -309,13 +317,14 @@ static void test_stats_and_regdump_payloads(void)
     for (uint8_t i = 0; i < NEURONIC_REGISTER_COUNT; ++i) {
         registers[i] = i;
     }
-    uint8_t regdump[NEURONIC_REGDUMP_PAYLOAD_SIZE];
-    neuronic_regdump_encode(0x01020304u, registers, regdump);
-    packet_len = neuronic_packet_encode(NEURONIC_TYPE_REGDUMP,
-                                       regdump,
-                                       sizeof(regdump),
-                                       packet,
-                                       sizeof(packet));
+    uint8_t regdump[NEURONIC_V1_REGDUMP_PAYLOAD_SIZE];
+    neuronic_v1_regdump_encode(0x01020304u, registers, regdump);
+    packet_len = neuronic_packet_encode_version(NEURONIC_PROTOCOL_V1,
+                                               NEURONIC_TYPE_REGDUMP,
+                                               regdump,
+                                               sizeof(regdump),
+                                               packet,
+                                               sizeof(packet));
     check_golden("golden/regdump_sample.hex", packet, packet_len);
     puts("PASS 52-byte STATS and REGDUMP payload encoders");
 }

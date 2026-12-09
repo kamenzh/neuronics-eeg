@@ -39,28 +39,39 @@ uint64_t neuronic_read_u64_le(const uint8_t *in)
            ((uint64_t)neuronic_read_u32_le(in + 4) << 32);
 }
 
-void neuronic_frame_encode(const neuronic_frame_t *frame, uint8_t output[NEURONIC_FRAME_WIRE_SIZE])
+bool neuronic_v1_frame_encode(const neuronic_frame_t *frame,
+                              uint8_t output[NEURONIC_V1_FRAME_WIRE_SIZE])
 {
+    if (frame == NULL || output == NULL || frame->raw_len != NEURONIC_V1_FRAME_RAW_SIZE) {
+        return false;
+    }
     neuronic_write_u32_le(output, frame->drdy_index);
     neuronic_write_u64_le(output + 4, frame->t_us);
     output[12] = frame->flags;
-    for (size_t i = 0; i < NEURONIC_FRAME_RAW_SIZE; ++i) {
+    for (size_t i = 0; i < NEURONIC_V1_FRAME_RAW_SIZE; ++i) {
         output[13 + i] = frame->raw[i];
     }
+    return true;
 }
 
-bool neuronic_frame_decode(const uint8_t input[NEURONIC_FRAME_WIRE_SIZE], neuronic_frame_t *frame)
+bool neuronic_v1_frame_decode(const uint8_t input[NEURONIC_V1_FRAME_WIRE_SIZE],
+                              neuronic_frame_t *frame)
 {
-    if (frame == NULL) {
+    if (input == NULL || frame == NULL) {
         return false;
     }
 
     frame->drdy_index = neuronic_read_u32_le(input);
     frame->t_us = neuronic_read_u64_le(input + 4);
     frame->flags = input[12];
-    for (size_t i = 0; i < NEURONIC_FRAME_RAW_SIZE; ++i) {
+    frame->raw_len = NEURONIC_V1_FRAME_RAW_SIZE;
+    for (size_t i = 0; i < NEURONIC_V1_FRAME_RAW_SIZE; ++i) {
         frame->raw[i] = input[13 + i];
     }
+    frame->variant = NEURONIC_VARIANT_A05;
+    frame->slot_bitmap = 0x01u;
+    frame->device_bytes = NEURONIC_ADS1299_8_FRAME_BYTES;
+    frame->epoch = 0u;
     return true;
 }
 
@@ -72,11 +83,11 @@ int32_t neuronic_sign_extend_24(const uint8_t bytes[3])
     return (value & 0x800000u) != 0u ? (int32_t)(value - 0x1000000u) : (int32_t)value;
 }
 
-_Static_assert(NEURONIC_STATS_PAYLOAD_SIZE == 48u + 4u,
+_Static_assert(NEURONIC_V1_STATS_PAYLOAD_SIZE == 48u + 4u,
                "STATS ends with the i32 battery_mv at offset 48");
 
-void neuronic_stats_encode(const neuronic_stats_t *stats,
-                           uint8_t output[NEURONIC_STATS_PAYLOAD_SIZE])
+void neuronic_v1_stats_encode(const neuronic_stats_t *stats,
+                              uint8_t output[NEURONIC_V1_STATS_PAYLOAD_SIZE])
 {
     neuronic_write_u32_le(output, stats->session_id);
     neuronic_write_u64_le(output + 4, stats->uptime_us);
@@ -93,9 +104,9 @@ void neuronic_stats_encode(const neuronic_stats_t *stats,
     neuronic_write_u32_le(output + 48, (uint32_t)stats->battery_mv);
 }
 
-void neuronic_regdump_encode(uint32_t session_id,
-                             const uint8_t registers[NEURONIC_REGISTER_COUNT],
-                             uint8_t output[NEURONIC_REGDUMP_PAYLOAD_SIZE])
+void neuronic_v1_regdump_encode(uint32_t session_id,
+                                const uint8_t registers[NEURONIC_REGISTER_COUNT],
+                                uint8_t output[NEURONIC_V1_REGDUMP_PAYLOAD_SIZE])
 {
     neuronic_write_u32_le(output, session_id);
     output[4] = (uint8_t)NEURONIC_REGISTER_COUNT;
