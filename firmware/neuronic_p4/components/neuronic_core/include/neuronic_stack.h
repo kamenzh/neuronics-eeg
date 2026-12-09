@@ -257,6 +257,7 @@ typedef struct {
     uint32_t next_index;  /* acquisition edges since START (STATS drdy_isr_count) */
     uint8_t settle_remaining;
     bool have_pending;
+    bool pending_after_backlog; /* the held frame was read after skipping queued edges */
     neuronic_frame_t pending;
     neuronic_mark_class_t pending_mark;
     neuronic_mark_class_t prev_mark;
@@ -283,6 +284,10 @@ neuronic_result_t neuronic_stack_set_sclk(neuronic_stack_t *stack, uint32_t sclk
 neuronic_result_t neuronic_stack_regdump(neuronic_stack_t *stack,
                                          uint8_t slot,
                                          uint8_t registers[NEURONIC_REGISTER_COUNT]);
+/* START preconditions (READY, MODE applied, read budget fits). Changes nothing but the
+ * message, so the caller can reset its own session counters before a START that will begin
+ * a session; neuronic_stack_start() checks the same again. */
+neuronic_result_t neuronic_stack_start_check(neuronic_stack_t *stack);
 neuronic_result_t neuronic_stack_start(neuronic_stack_t *stack, uint32_t session_id);
 neuronic_step_t neuronic_stack_step(neuronic_stack_t *stack, neuronic_ring_t *ring);
 neuronic_result_t neuronic_stack_stop(neuronic_stack_t *stack, neuronic_ring_t *ring);

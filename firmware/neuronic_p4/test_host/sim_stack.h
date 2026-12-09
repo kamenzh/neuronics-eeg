@@ -88,6 +88,7 @@ typedef struct {
     uint8_t pins_at_if_en_fall;     /* START | RESET_N << 1 | PWDN_N << 2 at the last IF_EN fall */
     uint64_t cs_rise_ns[NEURONIC_MAX_SLOTS];
     uint64_t last_byte_end_ns;
+    uint64_t byte_start_ns;         /* start of the SPI byte being decoded */
     bool window_has_bytes;
     uint64_t window_gconv;
     uint32_t xfer_overhead_ns;
@@ -95,6 +96,7 @@ typedef struct {
 
     /* conversions and DRDY */
     uint64_t next_drdy_ns;
+    uint64_t last_edge_ns;          /* latest DRDY edge, SIM_NEVER before the first */
     bool finish_pending;            /* START fell: the conversion in progress still completes */
     bool latched_edge;              /* an edge occurred while the interrupt was disarmed */
     bool stale_irq_on_arm;          /* model: a latched edge fires once when DRDY is armed */

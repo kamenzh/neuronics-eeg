@@ -277,6 +277,7 @@ static void convert(sim_t *sim, sim_device_t *d)
 static void do_edge(sim_t *sim)
 {
     sim->gconv++;
+    sim->last_edge_ns = sim->now_ns;
     for (int i = 0; i < (int)NEURONIC_MAX_SLOTS; ++i) {
         if (dev_alive(sim, &sim->dev[i])) {
             convert(sim, &sim->dev[i]);
@@ -671,6 +672,13 @@ static uint8_t device_byte(sim_t *sim, int slot, uint8_t in, uint64_t gap_ns)
     }
     const uint8_t frame_len = d->eight_channel ? 27u : 21u;
     uint8_t out = 0x00;
+    const bool opcode = d->rdatac ? in == NEURONIC_ADS_SDATAC : d->phase == PH_IDLE && in != 0x00u;
+    if (opcode && sim->finish_pending) {
+        /* SBAS499C §9.4.5 p.36: after START low the conversion in progress still completes
+         * and updates the data. The firmware waits it out before its next command. */
+        sim_violation(sim, "command 0x%02X on slot %d while the conversion begun before START low "
+                           "is still completing", in, slot);
+    }
     if (d->rdatac) {
         if (d->pos == 0u) {
             memcpy(d->out, d->latch, frame_len);
@@ -693,10 +701,15 @@ static uint8_t device_byte(sim_t *sim, int slot, uint8_t in, uint64_t gap_ns)
     switch (d->phase) {
     case PH_IDLE:
         if (in == NEURONIC_ADS_RDATAC) {
-            /* SBAS499C §9.5.3.7 p.41, Figure 46: 4 tCLK keep-out before the DRDY pulse. */
-            if (sim->next_drdy_ns != SIM_NEVER && sim->next_drdy_ns >= sim->now_ns &&
-                sim->next_drdy_ns - sim->now_ns < TCLK4_NS) {
-                sim_violation(sim, "RDATAC inside the 4 tCLK update window before DRDY (slot %d)", slot);
+            /* SBAS499C §9.5.3.7 p.41, Figure 46: "a keep out zone of 4 tCLK cycles around
+             * the DRDY pulse where this command cannot be issued in". The byte spans
+             * [byte_start_ns, now_ns]; an edge that fell during the byte counts too. */
+            const uint64_t next = next_edge(sim);
+            const bool near_previous = sim->last_edge_ns != SIM_NEVER &&
+                                       sim->last_edge_ns + TCLK4_NS > sim->byte_start_ns;
+            const bool near_next = next != SIM_NEVER && next < sim->now_ns + TCLK4_NS;
+            if (near_previous || near_next) {
+                sim_violation(sim, "RDATAC inside the 4 tCLK keep-out around DRDY (slot %d)", slot);
             }
             d->rdatac = true;
             d->pos = 0;
@@ -805,6 +818,7 @@ static int hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t le
     const uint64_t byte_ns = (8000000000ull + sim->sclk_hz - 1u) / sim->sclk_hz;
     for (size_t i = 0; i < len; ++i) {
         const uint64_t gap = sim->window_has_bytes ? sim->now_ns - sim->last_byte_end_ns : SIM_NEVER;
+        sim->byte_start_ns = sim->now_ns;
         advance_to(sim, sim->now_ns + byte_ns);
         const uint8_t in = tx != NULL ? tx[i] : 0x00u;
         uint8_t out = 0x00;
@@ -842,6 +856,11 @@ static uint64_t hal_now_us(void *ctx)
 static int hal_drdy_enable(void *ctx, bool enable)
 {
     sim_t *sim = ctx;
+    if (enable && !sim->eff[NEURONIC_PIN_START]) {
+        /* START high first forces DRDY high [SBAS499C §9.4.1.1 p.34]; arming before it lets a
+         * latched edge through with a live timestamp. */
+        sim_violation(sim, "DRDY armed while START is low");
+    }
     sim->irq = enable;
     sim->qhead = 0;
     sim->qcount = 0;
@@ -911,6 +930,7 @@ void sim_init(sim_t *sim)
     sim->last_reset_ns = SIM_NEVER;
     sim->last_compliant_ns = SIM_NEVER;
     sim->next_drdy_ns = SIM_NEVER;
+    sim->last_edge_ns = SIM_NEVER;
     sim->anomaly_at = -1;
     sim->ref_fault_from = -1;
     sim->isr_latency_ns = 30000u;

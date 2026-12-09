@@ -49,13 +49,20 @@ static void sleep_until(const neuronic_stack_t *s, uint64_t target_us)
 }
 
 /* START low lets the conversion in progress complete [DS-verified SBAS499C §9.4.5 p.36], so
- * one more DRDY edge and data update can follow within one tDR. Wait it out before the next
- * command, so no update falls inside an SDATAC/RDATAC/WREG and no stale edge reaches the next
- * epoch or MVDD check. */
-static void await_conversion_end(const neuronic_stack_t *s)
+ * one more DRDY edge and data update can follow. Wait it out before the next command, so no
+ * update falls inside an SDATAC/RDATAC/WREG and no stale edge reaches the next epoch or MVDD
+ * check. After a DRDY edge that conversion ends within one tDR. Before the first edge it is the
+ * settling conversion, which ends tSETTLE (about 4 tDR) after START high [DS-verified SBAS499C
+ * §9.4.1.1 p.34, Table 7 p.35]; settle_end_us is that time, or 0 once an edge was seen. The
+ * quarter period covers clock tolerance [calculated: 6 % of tSETTLE, 25 % of tDR]. */
+static void await_conversion_end(const neuronic_stack_t *s, uint64_t settle_end_us)
 {
     const uint32_t period = neuronic_period_us(s->cfg.rate_sps);
-    sleep_until(s, now(s) + period + period / 4u);
+    uint64_t target = now(s) + period + period / 4u;
+    if (settle_end_us != 0u && settle_end_us + period / 4u > target) {
+        target = settle_end_us + period / 4u;
+    }
+    sleep_until(s, target);
 }
 
 /* Drop IF_EN first so the bus is isolated, then return every host pin to its boot state. */
@@ -396,7 +403,9 @@ static neuronic_result_t run_mvdd(neuronic_stack_t *s, neuronic_mvdd_phase_t pha
         return bus_fail(s, "START for MVDD");
     }
     /* The first edge cannot come before tSETTLE; an earlier one is stale (see step()). */
-    const uint64_t first_edge_floor = now(s) + neuronic_settle_us(s->cfg.rate_sps) / 2u;
+    const uint64_t mvdd_start = now(s);
+    const uint64_t first_edge_floor = mvdd_start + neuronic_settle_us(s->cfg.rate_sps) / 2u;
+    bool edge_seen = false;
     if (s->hal->drdy_enable(s->hal->ctx, true) != 0) {
         return bus_fail(s, "DRDY enable for MVDD");
     }
@@ -415,6 +424,7 @@ static neuronic_result_t run_mvdd(neuronic_stack_t *s, neuronic_mvdd_phase_t pha
             no_drdy = true;
             break;
         }
+        edge_seen = true;
         for (uint8_t slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
             if (!slot_present(s, slot)) {
                 continue;
@@ -442,7 +452,7 @@ static neuronic_result_t run_mvdd(neuronic_stack_t *s, neuronic_mvdd_phase_t pha
     }
     (void)s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 0);
     (void)s->hal->drdy_enable(s->hal->ctx, false);
-    await_conversion_end(s);
+    await_conversion_end(s, edge_seen ? 0u : mvdd_start + neuronic_settle_us(s->cfg.rate_sps));
 
     bool avdd_low = false;
     for (uint8_t slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
@@ -894,7 +904,7 @@ static neuronic_result_t begin_epoch(neuronic_stack_t *s)
     return NEURONIC_OK;
 }
 
-neuronic_result_t neuronic_stack_start(neuronic_stack_t *s, uint32_t session_id)
+neuronic_result_t neuronic_stack_start_check(neuronic_stack_t *s)
 {
     if (s->state != NEURONIC_STACK_READY || !s->mode_applied) {
         say(s, "ERR START needs WAKE and MODE first");
@@ -902,6 +912,15 @@ neuronic_result_t neuronic_stack_start(neuronic_stack_t *s, uint32_t session_id)
     }
     if (!budget_fits(s, s->cfg.sclk_hz, s->cfg.rate_sps)) {
         return NEURONIC_ERR_BUDGET;
+    }
+    return NEURONIC_OK;
+}
+
+neuronic_result_t neuronic_stack_start(neuronic_stack_t *s, uint32_t session_id)
+{
+    const neuronic_result_t ready = neuronic_stack_start_check(s);
+    if (ready != NEURONIC_OK) {
+        return ready;
     }
     const uint8_t keep_flags = s->stats.session_flags & NEURONIC_SESSION_AVDD_LOW;
     memset(&s->stats, 0, sizeof(s->stats));
@@ -1199,6 +1218,7 @@ neuronic_step_t neuronic_stack_step(neuronic_stack_t *s, neuronic_ring_t *ring)
     s->pending = frame;
     s->pending_mark = verdict.mark;
     s->have_pending = true;
+    s->pending_after_backlog = skipped;
     return NEURONIC_STEP_FRAME;
 }
 
@@ -1212,8 +1232,17 @@ neuronic_result_t neuronic_stack_stop(neuronic_stack_t *s, neuronic_ring_t *ring
     }
     (void)s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 0);
     (void)s->hal->drdy_enable(s->hal->ctx, false);
+    if (s->have_pending && s->pending_after_backlog) {
+        /* Read after draining a backlog: had the ISR queue overflowed, only the next edge's
+         * sequence gap would show it (check_interval), and no edge follows STOP. Drop the
+         * frame rather than risk a later conversion under its index. */
+        s->have_pending = false;
+        s->stats.frames_discarded++;
+    }
     commit_pending(s, ring, NEURONIC_MARK_NONE);
-    await_conversion_end(s);
+    /* STOP before the first DRDY of the epoch: the settling conversion is still running. */
+    await_conversion_end(s, s->have_last_event ? 0u
+                                               : s->start_t_us + neuronic_settle_us(s->cfg.rate_sps));
     for (uint8_t slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
         if (slot_present(s, slot) && ads_command(s, slot, NEURONIC_ADS_SDATAC) != 0) {
             return bus_fail(s, "SDATAC");

@@ -156,6 +156,22 @@ static void raw_wreg_slot1(uint8_t address, uint8_t value)
     h->delay_us(h->ctx, 2);
 }
 
+/* One byte on slot 1 whose last SCLK ends end_offset_ns after the next DRDY edge (negative:
+ * before it). The transfer adds the HAL overhead and 8 us per byte at 1 MHz; delay_us rounds
+ * down to whole microseconds, so the byte ends up to 1 us earlier than asked. */
+static void raw_byte_slot1_near_edge(uint8_t byte, int64_t end_offset_ns)
+{
+    neuronic_hal_t *h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 0);
+    const uint64_t span = rig->sim.xfer_overhead_ns + (8000000000ull / rig->sim.sclk_hz);
+    const uint64_t start = (uint64_t)((int64_t)rig->sim.next_drdy_ns + end_offset_ns) - span;
+    CHECK(rig->sim.next_drdy_ns != SIM_NEVER && start > rig->sim.now_ns);
+    h->delay_us(h->ctx, (uint32_t)((start - rig->sim.now_ns) / 1000u));
+    h->spi_transfer(h->ctx, &byte, NULL, 1);
+    h->delay_us(h->ctx, 3);
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 1);
+}
+
 /* ------------------------------------------------------------------ bus rules -------- */
 
 static void test_boot_pins_and_wake_sequence(void)
@@ -236,8 +252,56 @@ static void test_oracle_detects_violations(void)
     h->pin_write(h->ctx, NEURONIC_PIN_CS2, 1);
     h->pin_write(h->ctx, NEURONIC_PIN_CS3, 1);
     CHECK(rig->sim.cs_mask == 0u && rig->sim.cs_low == 0);
+
+    /* Re-review R-02: the ESP HAL attaches SPI2 as IF_EN rises, which a low CS forbids. */
+    rig_default(0x07);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 0);
+    CHECK(!violation_contains("IF_EN raised while a CS is low"));
+    h->pin_write(h->ctx, NEURONIC_PIN_IF_EN, 1);
+    CHECK(violation_contains("IF_EN raised while a CS is low"));
+
+    /* R-02: DRDY armed while START is low. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->drdy_enable(h->ctx, true);
+    CHECK(violation_contains("DRDY armed while START is low"));
+
+    /* R-02: RDATAC in the 4 tCLK keep-out around DRDY (SBAS499C §9.5.3.7 p.41, Figure 46):
+     * ending just before an edge, and straddling one. A byte well clear of edges is legal. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, -500);
+    CHECK(violation_contains("RDATAC inside the 4 tCLK keep-out around DRDY"));
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, 4000); /* the edge falls mid-byte */
+    CHECK(violation_contains("RDATAC inside the 4 tCLK keep-out around DRDY"));
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, -1000000);
+    CHECK(rig->sim.nviol == 0);
+
+    /* R-02: a command while the conversion begun before START low still completes. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    h->sleep_ms(h->ctx, 30); /* past tSETTLE at 250 SPS: edges every 4 ms */
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 0);
+    CHECK(rig->sim.finish_pending);
+    raw_wreg_slot1(0x01, 0x96);
+    CHECK(violation_contains("while the conversion begun before START low is still completing"));
     puts("PASS simulator oracle detects two CS low (as a set), SCLK with IF_EN low, early SPI, "
-         "early GPIO49, and forbidden GPIO/CH7SET/bias/lead-off/MUX writes");
+         "early GPIO49, forbidden GPIO/CH7SET/bias/lead-off/MUX writes, IF_EN raised under CS, "
+         "DRDY armed before START, RDATAC near DRDY, and commands before the last conversion ends");
 }
 
 static void test_plain_c_fails_where_c_prime_passes(void)
@@ -416,6 +480,8 @@ static void test_detection_a05(void)
     CHECK(neuronic_stack_start(&rig->stack, 7) == NEURONIC_OK);
     CHECK(run_steps(60, NULL, NULL) > 40);
     CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    /* No MVDD STOP on A0.5, so STOP's own wait is the only one: nothing may still complete. */
+    CHECK(rig->sim.next_drdy_ns == SIM_NEVER && !rig->sim.finish_pending);
     drain();
     CHECK(rig->nframes > 40);
     for (int f = 0; f < rig->nframes; ++f) {
@@ -441,7 +507,7 @@ static void expect_wake_failure(neuronic_result_t expected, const char *message_
     CHECK(rig->sim.mode[NEURONIC_PIN_MOSI] == NEURONIC_PIN_OUTPUT_LOW && rig->sim.level[NEURONIC_PIN_MOSI] == 0);
     CHECK(rig->sim.mode[NEURONIC_PIN_MISO] == NEURONIC_PIN_INPUT_PULLDOWN);
     CHECK(rig->stack.state == NEURONIC_STACK_OFF);
-    /* F-10: no stale identity survives a failed WAKE. */
+    /* F-07: no stale identity survives a failed WAKE. */
     CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE && rig->stack.slot_bitmap == 0u);
     CHECK(rig->stack.device_bytes == 0u);
     const uint32_t calls = rig->sim.spi_calls;
@@ -826,7 +892,14 @@ static void test_budget(void)
 
     rig_default(0x07);
     CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    /* Re-review R-05: the START precondition check touches neither bus nor state. */
+    const uint32_t spi_before = rig->sim.spi_calls;
+    CHECK(neuronic_stack_start_check(&rig->stack) == NEURONIC_ERR_STATE);
     CHECK(neuronic_stack_apply_mode(&rig->stack, NEURONIC_MODE_NORMAL) == NEURONIC_OK);
+    const uint32_t spi_after_mode = rig->sim.spi_calls;
+    CHECK(spi_after_mode > spi_before);
+    CHECK(neuronic_stack_start_check(&rig->stack) == NEURONIC_OK);
+    CHECK(rig->sim.spi_calls == spi_after_mode && rig->stack.state == NEURONIC_STACK_READY);
     CHECK(neuronic_stack_set_rate(&rig->stack, 1000) == NEURONIC_ERR_BUDGET);
     CHECK(strstr(rig->stack.message, "read budget") != NULL);
     CHECK(rig->stack.cfg.rate_sps == 250u);
@@ -853,7 +926,7 @@ static void test_budget(void)
 
 static void test_bench_internal_clock(void)
 {
-    /* F-07: expansions answering in internal-clock mode refuse WAKE (base only). */
+    /* F-11: expansions answering in internal-clock mode refuse WAKE (base only). */
     rig_reset();
     sim_a07_stack(&rig->sim, 0x07);
     rig->sim.clock_on_pwdn = true;
@@ -972,7 +1045,24 @@ static void test_queue_backlog_and_overflow(void)
         CHECK(rig->frames[i].drdy_index > rig->frames[i - 1].drdy_index);
     }
     CHECK(rig->sim.nviol == 0);
-    puts("PASS ISR backlog: skipped edges counted and LATE; queue overflow drops the uncertain frame");
+
+    /* Re-review R-06: STOP right after a 70-period stall, before the next edge could reveal
+     * the overflow. The frame read after the backlog is dropped, not sent under its index. */
+    rig_default(0x07);
+    wake_mode_start(22);
+    run_steps(20, NULL, NULL);
+    h = &rig->sim.hal;
+    h->sleep_ms(h->ctx, 280);
+    CHECK(neuronic_stack_step(&rig->stack, &rig->ring) == NEURONIC_STEP_FRAME);
+    CHECK(rig->stack.have_pending && rig->stack.pending_after_backlog);
+    const uint32_t discarded2 = rig->stack.stats.frames_discarded;
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    CHECK(rig->stack.stats.frames_discarded == discarded2 + 1u);
+    drain();
+    check_raw_unmodified();
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS ISR backlog: skipped edges counted and LATE; queue overflow drops the uncertain frame, "
+         "also when STOP comes first");
 }
 
 static void test_regdump_and_sclk(void)
@@ -1021,7 +1111,7 @@ static void test_epoch_index_and_stale_edges(void)
     drain();
     const int last0 = last_frame_of_epoch(0);
     CHECK(last0 >= 0 && last0 + 1 < rig->nframes);
-    /* F-13: across a break exactly 6 indices go missing (held frame + 5 settling). The
+    /* F-04, F-11: across a break exactly 6 indices go missing (held frame + 5 settling). The
      * anomalous edge itself ends epoch 0 and is not counted. */
     CHECK(rig->frames[last0 + 1].drdy_index - rig->frames[last0].drdy_index == 1u + 6u);
     CHECK(rig->stack.stats.base.drdy_isr_count == rig->frames[rig->nframes - 1].drdy_index + 1u);
@@ -1049,8 +1139,42 @@ static void test_stop_waits_for_last_conversion(void)
     for (int e = 0; e < rig->mvdd[2].count; ++e) {
         CHECK(rig->mvdd[2].entries[e].flags == 0u);
     }
-    CHECK(rig->sim.nviol == 0);
+    CHECK(rig->sim.nviol == 0); /* the oracle flags an SDATAC sent before that edge */
     puts("PASS STOP waits out the completing conversion; MVDD STOP is unaffected");
+}
+
+/* Re-review R-01: STOP before the first DRDY must wait out the settling conversion, which
+ * ends tSETTLE (about 4 tDR) after START, not one tDR. */
+static void stop_before_first_drdy(bool a05)
+{
+    if (a05) {
+        rig_reset();
+        sim_a05_board(&rig->sim);
+        const neuronic_stack_config_t config = sim_default_config();
+        rig_stack(&config);
+    } else {
+        rig_default(0x07);
+    }
+    wake_mode_start(28);
+    const uint64_t started = rig->sim.now_ns;
+    CHECK(rig->stack.have_last_event == false);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    CHECK(rig->sim.now_ns - started >= 16005000u); /* tSETTLE at 250 SPS */
+    CHECK(rig->sim.next_drdy_ns == SIM_NEVER && !rig->sim.finish_pending);
+    /* START again at once: RDATAC must not meet the settling conversion's update. */
+    CHECK(neuronic_stack_start(&rig->stack, 29) == NEURONIC_OK);
+    CHECK(run_steps(20, NULL, NULL) == 15);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    drain();
+    check_raw_unmodified();
+    CHECK(rig->sim.nviol == 0);
+}
+
+static void test_stop_before_first_drdy(void)
+{
+    stop_before_first_drdy(false);
+    stop_before_first_drdy(true);
+    puts("PASS STOP before the first DRDY waits out tSETTLE (A0.7 and A0.5); START again is clean");
 }
 
 static void test_mvdd_failures_and_bus_fail(void)
@@ -1132,6 +1256,7 @@ int main(void)
     test_regdump_and_sclk();
     test_epoch_index_and_stale_edges();
     test_stop_waits_for_last_conversion();
+    test_stop_before_first_drdy();
     test_mvdd_failures_and_bus_fail();
     free(rig);
     puts("All stack tests passed.");
