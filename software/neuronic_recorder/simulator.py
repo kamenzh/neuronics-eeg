@@ -75,6 +75,15 @@ EPOCH_BREAK_SKIPPED = 1 + SETTLE_FRAMES
 BENCH_WARNING = "NEURONIC BENCH ONLY - NO BODY CONNECTION"
 
 
+def read_budget_fits(devices: int, device_bytes: int, sclk_hz: int, rate_sps: int) -> bool:
+    """The firmware's read-time model (firmware/A0_7_FIRMWARE.md §4): per device the SCLK
+    time plus 7 us CS overhead plus 25 us software, plus 100 us wake latency and a 10 us
+    guard, must fit half the sample period."""
+    transfer = devices * -(-(8 * device_bytes * 1_000_000) // sclk_hz)
+    total = transfer + devices * (7 + 25) + 100 + 10
+    return total <= (1_000_000 // rate_sps) // 2
+
+
 @dataclass
 class FaultInjection:
     drop_every: int = 0
@@ -637,8 +646,7 @@ class FakeDevice:
                 reply("ERR RATE RANGE")
                 return
             rate = int(parts[1])
-            # The firmware's read-time budget (N=3 at 1 MHz SCLK) refuses 1000 SPS.
-            if rate == 1000 and len(self.slots) == 3 and self.sclk_hz <= 1_000_000:
+            if not read_budget_fits(len(self.slots), self.device_bytes, self.sclk_hz, rate):
                 reply("ERR RATE BUDGET")
                 return
             self.rate_sps = rate

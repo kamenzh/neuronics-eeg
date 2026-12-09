@@ -171,6 +171,13 @@ def test_v3_avdd_low_is_a_session_flag_and_an_mvdd_entry_flag(tmp_path):
 
 
 def test_v3_rate_is_refused_when_the_stack_read_does_not_fit(tmp_path):
+    from neuronic_recorder.simulator import read_budget_fits
+
+    # Same numbers as the C budget table in firmware/A0_7_FIRMWARE.md §4.
+    assert read_budget_fits(3, 21, 1_000_000, 250) and read_budget_fits(3, 21, 1_000_000, 500)
+    assert not read_budget_fits(3, 21, 1_000_000, 1000) and not read_budget_fits(2, 21, 1_000_000, 1000)
+    assert read_budget_fits(1, 21, 1_000_000, 1000) and read_budget_fits(3, 21, 2_000_000, 1000)
+    assert read_budget_fits(1, 27, 1_000_000, 1000)
     with FakeDevice(port=0) as device:
         with pytest.raises(RuntimeError, match="ERR RATE BUDGET"):
             _record(tmp_path, device, rate=1000)
