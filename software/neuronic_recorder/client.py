@@ -73,6 +73,8 @@ class RecorderClient:
         self.pre_start_session_ids: set[int] = set()
         self.awaiting_data = False
         self.recording_enabled = False
+        self.last_reply_packets: list[Packet] = []
+        self.hello_before_wake: dict[str, Any] | None = None
 
     def timeout_for(self, command: str) -> float:
         name = command.split()[0].upper()
@@ -104,6 +106,7 @@ class RecorderClient:
             self.out_root, session_id, self.hello, self.mode, self.regdumps, self.command_log, self.mvdd_reports
         )
         self.session.metadata["device_text_log"] = self.device_text_log
+        self.session.metadata["hello_before_wake"] = self.hello_before_wake
         self.session.metadata["pre_start_session_ids"] = sorted(self.pre_start_session_ids)
         self.session.write_raw(bytes(self._unwritten))
         self._unwritten.clear()
@@ -148,6 +151,11 @@ class RecorderClient:
             self.session.write_packet(packet.packet_type, packet.payload, chunk.monotonic_ns, packet.version)
 
     def command(self, command: str, expected_type: int, timeout: float | None = None) -> Packet:
+        """Send one command and return its reply: the OK line for TEXT, otherwise the latest
+        reply packet of `expected_type` (all of them are in `last_reply_packets`)."""
+        return self.command_all(command, expected_type, timeout)[-1]
+
+    def command_all(self, command: str, expected_type: int, timeout: float | None = None) -> list[Packet]:
         if "\n" in command or "\r" in command:
             raise ValueError("commands must be one ASCII line")
         command = command.strip()
@@ -160,8 +168,10 @@ class RecorderClient:
         deadline = time.monotonic() + timeout
         # The firmware sends the data packets of a reply (HELLO, one REGDUMP per module,
         # STATS) before `OK <CMD>`, so the reply is complete only once both have arrived.
-        first_expected: Packet | None = None
-        expected_count = 0
+        # A periodic STATS can arrive in the same window, so every packet of the expected
+        # type is kept and the latest one is the reply.
+        expected: list[Packet] = []
+        self.last_reply_packets = expected
         while time.monotonic() < deadline:
             try:
                 packet, chunk = self._receive_packet(max(0.01, deadline - time.monotonic()))
@@ -180,21 +190,21 @@ class RecorderClient:
                     raise RuntimeError(f"device rejected {command}: {reply}")
                 if expected_type == TYPE_TEXT:
                     self._save_command_log()
-                    return packet
-                if first_expected is not None:
-                    entry["packets"] = expected_count
-                    self._save_command_log()
-                    return first_expected
-                continue
+                    return [packet]
+                entry["packets"] = len(expected)
+                self._save_command_log()
+                if not expected:
+                    # The payload was sent before the OK line, so it was lost (for example
+                    # to a CRC error). Waiting longer cannot bring it back.
+                    raise RuntimeError(f"{reply!r} arrived without its type 0x{expected_type:02x} packet")
+                return expected
             if packet.packet_type == expected_type and expected_type != TYPE_TEXT:
-                expected_count += 1
-                if first_expected is None:
-                    first_expected = packet
-        if first_expected is not None:
-            # A reply packet without its OK line: return it, but record the missing OK.
+                expected.append(packet)
+        if expected:
+            # Reply packets without their OK line: return them, but record the missing OK.
             entry["reply"] = f"type 0x{expected_type:02x} without OK {name}"
             self._save_command_log()
-            return first_expected
+            return expected
         raise TimeoutError(f"timed out after {timeout:.1f} s waiting for the reply to {command}")
 
     def _save_command_log(self) -> None:
@@ -223,7 +233,8 @@ class RecorderClient:
             raise ValueError(f"unsupported rate {rate!r}; use one of {SUPPORTED_RATES}")
 
         self.recording_enabled = True
-        self.command("HELLO", TYPE_HELLO)
+        self.command("HELLO", TYPE_HELLO)  # advertised waits set the WAKE timeout
+        self.hello_before_wake = self.hello
         # SLEEP first: the firmware refuses WAKE while already awake, and a fresh
         # power-down/reset gives every recording the same starting state.
         self.command("SLEEP", TYPE_TEXT)
@@ -233,6 +244,9 @@ class RecorderClient:
             self.command(f"RATE {rate}", TYPE_TEXT)
         self.command(f"MODE {mode}", TYPE_TEXT)
         self.mode = mode
+        # HELLO again after WAKE and RATE: session.json stores the woken variant, slots,
+        # IDs and the rate actually used, not the pre-WAKE state.
+        self.command("HELLO", TYPE_HELLO)
         self.command("REGDUMP", TYPE_REGDUMP)
         self.command("STATS", TYPE_STATS)
         self.awaiting_data = True
@@ -276,16 +290,18 @@ class RecorderClient:
         self.transport.close()
 
 
-def control_command(transport: Transport, command: str) -> Packet:
+def control_command(transport: Transport, command: str) -> list[Packet]:
+    """Run one control command; REGDUMP returns one packet per module."""
     client = RecorderClient(transport)
+    name = command.split()[0]
     expected = {
         "HELLO": TYPE_HELLO,
         "REGDUMP": TYPE_REGDUMP,
         "STATS": TYPE_STATS,
-    }.get(command.split()[0], TYPE_TEXT)
+    }.get(name, TYPE_TEXT)
     try:
-        packet = client.command(command, expected)
-        return packet
+        packets = client.command_all(command, expected)
+        return packets if name == "REGDUMP" else packets[-1:]
     finally:
         client.close()
 

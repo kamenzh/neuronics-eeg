@@ -232,8 +232,8 @@ def main(argv: list[str] | None = None) -> int:
             "rate": (f"RATE {getattr(args, 'sps', 0)}", TYPE_TEXT),
         }
         command, _ = commands[args.action]
-        packet = control_command(transport, command)
-        _print_packet(packet)
+        for packet in control_command(transport, command):
+            _print_packet(packet)
         return 0
     except (OSError, RuntimeError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)

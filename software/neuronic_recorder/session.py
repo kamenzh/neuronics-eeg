@@ -45,7 +45,7 @@ NOMINAL_SPS = 250.0
 NOMINAL_PERIOD_US = 1_000_000.0 / NOMINAL_SPS
 ADC_FULL_SCALE = 1 << 23
 ASSUMED_ADC_FCLK_HZ = 2_048_000.0
-# CONFIG1 DR[2:0] -> (SPS, tCLK periods per conversion), SBAS499C Table 10 p.46.
+# CONFIG1 DR[2:0] -> (SPS, tCLK periods per conversion), SBAS499C Table 13 p.46.
 RATE_BY_DR = {0b110: (250, 8192), 0b101: (500, 4096), 0b100: (1000, 2048)}
 # Recordings go to the repository's ignored data/ folder whatever the working
 # directory is. data/* in .gitignore is anchored at the repository root.
@@ -528,7 +528,7 @@ def build_report(session_dir: Path) -> dict[str, Any]:
         "device_inter_frame_outside_10_percent_fraction": (float(np.mean(outside)) if len(dt_us) else None),
     }
     # One output period is 8192/4096/2048 ADC clock cycles at 250/500/1000 SPS
-    # (SBAS499C Table 10), so the device timestamps estimate the ADC clock frequency.
+    # (SBAS499C Table 13 p.46), so the device timestamps estimate the ADC clock frequency.
     in_band = dt_us[np.logical_not(outside)] if len(dt_us) else np.array([])
     timing["estimated_adc_fclk_hz"] = (
         float(tclk_per_sample * 1_000_000.0 / np.median(in_band)) if len(in_band) else None

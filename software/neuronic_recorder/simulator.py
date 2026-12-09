@@ -71,6 +71,7 @@ A05_ID = 0x3E
 # rate, and the indices skipped at an epoch break: the held frame plus those five
 # (firmware/A0_7_FIRMWARE.md).
 SETTLE_FRAMES = 5
+SCLK_MAX_HZ = 1_000_000  # firmware default cap until bench P-04 (CD-8)
 EPOCH_BREAK_SKIPPED = 1 + SETTLE_FRAMES
 BENCH_WARNING = "NEURONIC BENCH ONLY - NO BODY CONNECTION"
 
@@ -144,6 +145,7 @@ class FakeDevice:
         self._send_lock = threading.Lock()
         self.mode = "TEST"
         self.sclk_hz = 1_000_000
+        self.sclk_max_hz = SCLK_MAX_HZ
         self.started = False
         self.frames_read = 0
         self.frames_sent = 0
@@ -250,7 +252,7 @@ class FakeDevice:
                 else [],
                 "pins": {},
                 "sclk_hz": self.sclk_hz,
-                "sclk_max_hz": 1_000_000,
+                "sclk_max_hz": self.sclk_max_hz,
                 "rate_sps": self.rate_sps,
                 "vcap1_wait_ms": int(round(self.wake_delay_s * 1000)),
                 "ref_settle_ms": 0,
@@ -541,7 +543,8 @@ class FakeDevice:
         text = f"W neuronic: epoch {self.epoch} ended: DRDY timeout; recovering"
         self._send_packet(client, TYPE_TEXT, text.encode("utf-8"), packet_number)
         self.epoch += 1
-        self._send_packet(client, TYPE_MVDD, self._mvdd(3), packet_number)
+        if self.protocol == PROTOCOL_V3 and self.variant == VARIANT_A07:
+            self._send_packet(client, TYPE_MVDD, self._mvdd(3), packet_number)
         text = f"I neuronic: epoch {self.epoch} started after re-initialization"
         self._send_packet(client, TYPE_TEXT, text.encode("utf-8"), packet_number)
 
@@ -568,8 +571,15 @@ class FakeDevice:
                 self._send_packet(client, TYPE_REGDUMP, payload, packet_num)
 
         def send_mvdd(phase: int) -> None:
-            if self.protocol == PROTOCOL_V3:
+            # Only A0.7 runs the MVDD check (the A0.5 has no supervisor rails to report).
+            if self.protocol == PROTOCOL_V3 and self.variant == VARIANT_A07:
                 self._send_packet(client, TYPE_MVDD, self._mvdd(phase), packet_num)
+
+        def budget_fits(sclk_hz: int, rate_sps: int) -> bool:
+            # Before WAKE the firmware budgets for the largest stack (N = 3, 21 bytes).
+            if self.awake:
+                return read_budget_fits(len(self.slots), self.device_bytes, sclk_hz, rate_sps)
+            return read_budget_fits(3, ADS1299_6_FRAME_BYTES, sclk_hz, rate_sps)
 
         # Replies, ordering and state rules follow firmware/PROTOCOL.md.
         if name == "HELLO" and len(parts) == 1:
@@ -624,8 +634,9 @@ class FakeDevice:
             send_stats()
             reply("OK STOP")
         elif name == "SLEEP" and len(parts) == 1:
-            if self.started:
+            if self.started:  # the firmware stops the session first, as STOP does
                 self.started = False
+                send_mvdd(2)
                 send_stats()
             self.awake = False
             reply("OK SLEEP")
@@ -638,25 +649,30 @@ class FakeDevice:
         elif name == "STATS" and len(parts) == 1:
             send_stats()
             reply("OK STATS")
-        elif name == "RATE" and len(parts) == 2 and self.protocol == PROTOCOL_V3:
-            if not self.awake or self.started:
+        elif name == "RATE" and len(parts) == 2 and parts[1] in {"250", "500", "1000"} and self.protocol == PROTOCOL_V3:
+            # Any other value fails the firmware parser and gets a bare ERR (below).
+            if self.started:
                 reply("ERR RATE BUSY")
                 return
-            if parts[1] not in {"250", "500", "1000"}:
-                reply("ERR RATE RANGE")
-                return
             rate = int(parts[1])
-            if not read_budget_fits(len(self.slots), self.device_bytes, self.sclk_hz, rate):
+            if not budget_fits(self.sclk_hz, rate):
                 reply("ERR RATE BUDGET")
                 return
             self.rate_sps = rate
             self._set_mode_registers()
             reply("OK RATE")
-        elif name == "SCLK" and len(parts) == 2 and parts[1].isdigit() and 0 < int(parts[1]) <= 4_000_000:
+        elif name == "SCLK" and len(parts) == 2 and parts[1].isdigit() and 0 < int(parts[1]) <= 0xFFFFFFFF:
+            sclk_hz = int(parts[1])
+            if sclk_hz > self.sclk_max_hz:
+                reply("ERR SCLK RANGE")
+                return
             if self.started:
                 reply("ERR SCLK BUSY")
                 return
-            self.sclk_hz = int(parts[1])
+            if not budget_fits(sclk_hz, self.rate_sps):
+                reply("ERR SCLK BUDGET")
+                return
+            self.sclk_hz = sclk_hz
             reply("OK SCLK")
         else:
             reply("ERR")

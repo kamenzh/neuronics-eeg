@@ -198,3 +198,133 @@ def test_a05_records_on_v1_and_on_v3(tmp_path, protocol):
     assert [entry["channel"] for entry in report["signal_summary"]] == list(range(1, 9))
     assert report["signal_summary"][2]["mvdd_expected_v"] == 0.825
     assert report["loss"]["received"] > 0 and report["loss"]["missing"] == 0
+
+
+# ---------------------------------------------------------------- review c620c59 fixes
+
+
+def _command_lines(device, commands):
+    """Send raw command lines to the simulator; return (type, payload) of every packet."""
+    import time
+
+    from neuronic_recorder.protocol import TYPE_TEXT, PacketParser
+
+    transport = TcpTransport("127.0.0.1", device.port)
+    parser = PacketParser()
+    packets = []
+    try:
+        for line in commands:
+            transport.send(line.encode("ascii") + b"\n")
+            name = line.split()[0]
+            deadline = time.monotonic() + 5.0
+            done = False
+            while not done and time.monotonic() < deadline:
+                try:
+                    chunk = transport.receive(0.5)
+                except TimeoutError:
+                    continue
+                for packet in parser.feed(chunk.data):
+                    packets.append((line, packet.packet_type, packet.payload))
+                    text = packet.payload.decode("utf-8", errors="replace") if packet.packet_type == TYPE_TEXT else ""
+                    if text == "ERR" or text.startswith(f"OK {name}") or text.startswith(f"ERR {name}"):
+                        done = True
+            assert done, f"no reply to {line}"
+    finally:
+        transport.close()
+    return packets
+
+
+def _replies(packets):
+    from neuronic_recorder.protocol import TYPE_TEXT
+
+    return [p[2].decode() for p in packets if p[1] == TYPE_TEXT and p[2][:2] in (b"OK", b"ER")]
+
+
+def test_session_json_stores_the_hello_after_wake_and_rate(tmp_path):
+    # F-06: the session HELLO is the woken one, with the rate actually used.
+    with FakeDevice(port=0, slot_bitmap=0x01) as device:
+        session_dir = _record(tmp_path, device, rate=500, duration=0.3)
+    metadata = json.loads((session_dir / "session.json").read_text(encoding="utf-8"))
+    hello = metadata["hello"]
+    assert hello["variant"] == "A07" and hello["slot_bitmap"] == 0x01 and hello["rate_sps"] == 500
+    assert [slot["slot"] for slot in hello["slots"]] == [1]
+    assert metadata["hello_before_wake"]["variant"] is None
+    commands = [entry["command"] for entry in metadata["command_log"]]
+    assert commands.index("HELLO", 1) > commands.index("RATE 500") > commands.index("WAKE")
+
+
+def test_regdump_control_command_returns_every_module(tmp_path):
+    from neuronic_recorder.client import control_command
+    from neuronic_recorder.protocol import TYPE_REGDUMP, decode_packet
+
+    with FakeDevice(port=0, slot_bitmap=0x07) as device:
+        assert control_command(TcpTransport("127.0.0.1", device.port), "WAKE")
+        packets = control_command(TcpTransport("127.0.0.1", device.port), "REGDUMP")
+    assert [packet.packet_type for packet in packets] == [TYPE_REGDUMP] * 3
+    assert [decode_packet(packet).slot for packet in packets] == [1, 2, 3]
+
+
+class _ScriptedTransport:
+    """Replies to every command with the given packets (bytes), once."""
+
+    def __init__(self, replies):
+        self.replies = list(replies)
+        self.sent = []
+
+    def send(self, data):
+        self.sent.append(data)
+
+    def receive(self, timeout):
+        from neuronic_recorder.transport import ReceivedChunk
+
+        if not self.replies:
+            raise TimeoutError
+        return ReceivedChunk(self.replies.pop(0), 0, "2026-01-01T00:00:00Z")
+
+    def close(self):
+        pass
+
+
+def test_ok_without_its_payload_fails_at_once_and_latest_stats_wins():
+    import time
+
+    from neuronic_recorder.protocol import TYPE_STATS, TYPE_TEXT, Stats, encode_packet, encode_stats, parse_stats
+
+    client = RecorderClient(_ScriptedTransport([encode_packet(TYPE_TEXT, b"OK STATS")]))
+    started = time.monotonic()
+    with pytest.raises(RuntimeError, match="without its type 0x"):
+        client.command("STATS", TYPE_STATS, timeout=5.0)
+    assert time.monotonic() - started < 1.0
+
+    def stats(session_id):
+        return encode_packet(TYPE_STATS, encode_stats(Stats(session_id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1)))
+
+    # A periodic STATS that arrived first must not shadow the reply sent just before OK.
+    client = RecorderClient(_ScriptedTransport([stats(1), stats(2), encode_packet(TYPE_TEXT, b"OK STATS")]))
+    packet = client.command("STATS", TYPE_STATS)
+    assert parse_stats(packet.payload).session_id == 2 and len(client.last_reply_packets) == 2
+
+
+def test_simulator_follows_protocol_for_sclk_rate_mvdd_and_sleep():
+    # F-09: SCLK cap and budget, RATE before WAKE, no A0.5 MVDD, MVDD STOP on SLEEP.
+    from neuronic_recorder.protocol import TYPE_MVDD, parse_mvdd
+
+    with FakeDevice(port=0, slot_bitmap=0x07) as device:
+        packets = _command_lines(device, [
+            "SCLK 2000000", "SCLK 0", "RATE 2000", "RATE 1000", "RATE 500",
+            "WAKE", "MODE TEST", "START", "SLEEP",
+        ])
+    assert _replies(packets) == [
+        "ERR SCLK RANGE", "ERR", "ERR", "ERR RATE BUDGET", "OK RATE",
+        "OK WAKE A07 N=3 SLOTS=0x07", "OK MODE", "OK START", "OK SLEEP",
+    ]
+    sleep_mvdd = [parse_mvdd(p[2]).phase for p in packets if p[0] == "SLEEP" and p[1] == TYPE_MVDD]
+    assert sleep_mvdd == [2]
+
+    with FakeDevice(port=0, variant=VARIANT_A05) as device:
+        packets = _command_lines(device, ["WAKE", "MODE TEST", "START", "STOP"])
+    assert not [p for p in packets if p[1] == TYPE_MVDD]
+
+    with FakeDevice(port=0, slot_bitmap=0x07) as device:
+        packets = _command_lines(device, ["WAKE", "MODE TEST", "RATE 500", "SCLK 500000"])
+    assert _replies(packets)[-1] == "ERR SCLK BUDGET"  # N=3 at 0.5 MHz does not fit 500 SPS
