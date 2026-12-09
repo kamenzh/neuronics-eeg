@@ -87,6 +87,12 @@ Start-up sequence as implemented (`neuronic_stack_wake()` in
 9. CONFIG3 `0xE8` on every module, 1 s reference wait, MVDD check, then the mode registers
    (MODE command) with read-back.
 
+The ESP HAL hands SCLK, MOSI and MISO to SPI2 inside step 2, while IF_EN is still low and
+every CS is high, and refuses to raise IF_EN otherwise. No GPIO-matrix or peripheral-reset
+glitch can then reach a selected ADS: CS high holds its serial interface reset [DS-verified
+SBAS499C §9.5.2.1 p.38]. A transfer without an attached bus fails instead of attaching under
+a low CS (review F-03).
+
 ### 1.5 The same rule for fault recovery (architecture §11 step 10)
 
 After a DRDY timeout or a period anomaly the first SPI transaction again follows a reset:
@@ -106,7 +112,32 @@ After a DRDY timeout or a period anomaly the first SPI transaction again follows
    instead. This is stricter than the contract and is listed as CD-2.
 6. Synchronous RESET_N pulse (initialization reset), re-initialise every module from
    step 3 of §11 (identity, CONFIG3, 1 s reference wait, MVDD check, mode, read-back),
-   RDATAC, DRDY interrupt on, START high once, new epoch, discard the settling frames.
+   RDATAC, START high, then the DRDY interrupt on (§1.6), new epoch, discard the settling
+   frames.
+
+### 1.6 START, DRDY arming, stale edges and SLEEP (review F-02, F-10)
+
+- **START before arming.** START high forces DRDY high, and the first conversion completes
+  tSETTLE later [DS-verified SBAS499C §9.4.1.1 p.34]. Acquisition and every MVDD check raise
+  START first, record that time, then arm the DRDY interrupt, so no edge of the new run can
+  be missed.
+- **The conversion in progress completes after START low** [DS-verified SBAS499C §9.4.5 p.36:
+  "the conversion in progress is allowed to complete"]. STOP and the end of every MVDD check
+  disarm DRDY, then wait 1.25 tDR before SDATAC or register traffic, so that completing
+  conversion never overlaps a command [calculated: one tDR plus a quarter for margin].
+- **Stale edges.** An edge stamped earlier than START + tSETTLE/2 cannot be the first
+  conversion of the run. It is the completing conversion, or an edge the GPIO block latched
+  while DRDY was disarmed and fired on arming, stamped by the ISR at that moment. The core
+  ignores it: it gets no index and is not counted. The HAL also sets the DRDY interrupt type
+  to DISABLE while disarmed so the GPIO block should not latch edges at all [assumed from the
+  ESP32-P4 GPIO interrupt model; bench-pending]. The host simulator models the worst case
+  (a latched edge fires on arming) in every test.
+- **Commanded SLEEP** (from READY or RUNNING) disarms DRDY, drives START, RESET_N and PWDN_N
+  low while IF_EN still drives the bus with every CS high, waits 10 µs, then drops IF_EN.
+  The modules are powered down before the B-side CS pull-downs select them (pre-order
+  T3-05). Fault paths still drop IF_EN first. A held frame is counted in
+  `frames_discarded`, and the variant, slot bitmap and device bytes are cleared, so HELLO
+  after a failed WAKE, a read-back failure or SLEEP reports `variant: null` (review F-07).
 
 ## 2. Detection and slot map
 
@@ -138,9 +169,13 @@ transient and does not stop WAKE; while running it sets GPIO2_LOW on the frame.
 
 Variants are never chosen silently. There is no `BOARD` command (see README, CD-3).
 
+The bench internal-clock build (`CONFIG_NEURONIC_BENCH_INTERNAL_CLOCK`) accepts the base
+alone. It still probes CS2 and CS3 after the initialization reset and ends WAKE with
+`ERR WAKE BOARD` and IF_EN low if an expansion answers (review F-11).
+
 ## 3. Status word and per-frame checks
 
-The 24 status bits are `1100`, LOFF_STATP[7:0], LOFF_STATN[7:0], then "GPIO[7:4]"
+The 24 status bits are "(1100 + LOFF_STATP + LOFF_STATN + bits[4:7] of the GPIO register)"
 [DS-verified SBAS499C §9.4.4.2 p.36]. The datasheet does not draw the bit order inside that
 last nibble. The firmware reads it in the GPIO register's own order, MSB first: `raw[2]` bits
 3:2 = GPIOD4:GPIOD3 (slot code), bit 1 = GPIOD2 (PG), bit 0 = GPIOD1 (MARK) [assumed]. A0.6
@@ -164,12 +199,14 @@ A railed channel repeats its code legitimately, so a module that is completely a
 is never called stalled. A stall of the base cannot happen without DRDY stopping, which the
 timeout catches. A frame whose status prefix is bad skips the slot, PG and MARK checks for
 that device. Per-slot counts go to STATS. REV-12 also suggests ending the epoch on any
-status, slot or MARK anomaly; the contract (`host_rules[5]`) and the prompt ask for per-frame
+status, slot or MARK anomaly; the contract (`host_rules[6]`) and the prompt ask for per-frame
 flags, so the firmware flags and keeps acquiring, and the recorder counts the flags in its
 loss report (conflict 5 in §8).
 
-The MARK is active-low (pressed = 0) [repo-verified `hardware-a0.7/interface-a07.json`
-`slots`]. The firmware only compares levels; it does not interpret them.
+The MARK is active-low (closed = 0): J17 pulls `MARK_IN` to ground against a pull-up to
+DVDD, through the non-inverting U8 [repo-verified `docs/A0_7_STACK_ARCHITECTURE.md` §9;
+pre-order review T3-08]. `interface-a07.json` names the net but not its polarity. The
+firmware only compares levels; it does not interpret them.
 
 ## 4. Timing and the read-time budget
 
@@ -213,7 +250,17 @@ information only: `CONFIG_NEURONIC_SCLK_MAX_HZ` (1 MHz) refuses those clocks unt
 measures the bus; T3 modelled about 2.45 MHz for three boards [bench-pending]. The model
 constants marked [assumed] are replaced by measurement at the bench. Every frame is
 also checked at run time: a read that ends later than 10 µs before the next update, or that
-had a newer DRDY queued behind it, is flagged LATE and counted.
+had a newer DRDY queued behind it, is flagged LATE and counted. If the 64-entry ISR queue
+overflowed (the next edge's sequence jumps), the frame read after draining it may hold a
+later conversion than its index, so it is discarded rather than sent mislabelled. A reader
+that falls more than 1.5 tDR behind gets one more 1.5 tDR before a timeout is declared, so
+draining a backlog does not end the epoch.
+
+Networking never blocks sampling: `stack_task` only enqueues control packets (log lines,
+HELLO, STATS, MVDD, REGDUMP) into a ring drained by `frame_tx`, without waiting while
+running; a full ring drops the packet and counts it in `tx_errors`. Only `frame_tx` writes
+to UART or TCP, and a TCP send that fails or times out (50 ms) disconnects that client
+(review F-01).
 
 Period checks use ISR timestamps. At 1000 SPS the ±1 % window is ±10 µs, so ISR latency
 jitter on the P4 (Wi-Fi active, flash cache misses) could end epochs falsely. The ISR is in
@@ -229,10 +276,11 @@ The check runs per module at WAKE (phase INIT), at START, at STOP and after ever
 
 1. CONFIG1 for the current rate, CONFIG2 `0xC0`, CH1SET–CH6SET `0x03` (gain 1, MUX = 011
    MVDD) through the write guard.
-2. START high, DRDY polled. The first DRDY may take tSETTLE + tDR/2, later ones 1.5 tDR. No
+2. START high, then DRDY armed (§1.6). The first DRDY may take tSETTLE + tDR/2, later ones 1.5 tDR. No
    DRDY → `NO_CLOCK`, session flag MVDD_FAILED, IF_EN low.
 3. RDATA on every module per DRDY. Discard 4 readings, average the next 16.
-4. START low, then the mode registers are written again (§1.4 step 9).
+4. START low, DRDY disarmed, 1.25 tDR for the completing conversion (§1.6), then the mode
+   registers are written again (§1.4 step 9).
 
 With MUX = 011 channels 1, 2, 5 and 6 measure (AVDD + AVSS)/2 and channels 3 and 4 measure
 DVDD/4 [DS-verified SBAS499C §9.3.1.1.4 p.21]. AVSS is ground on A0.7 [repo-verified
@@ -252,27 +300,36 @@ reaches the bus. A refused write fails the command with `REFUSED` and sends noth
 | Register | Allowed |
 | --- | --- |
 | CONFIG1 `0x01` | `0x96`, `0x95`, `0x94` only (DAISY_EN = 0, CLK_EN = 0, 250/500/1000 SPS) |
-| CONFIG2 `0x02` | reserved bits `110x0xxx`; test-signal fields free |
+| CONFIG2 `0x02` | reserved bits `110x0xxx`; test-signal fields free except CAL_FREQ `10` ("Do not use") [DS-verified SBAS499C Table 14 p.47] |
 | CONFIG3 `0x03` | `0xE8` only: internal reference on, bias buffer, bias sense and BIAS_MEAS off. The contract's `CONFIG3_base_bias_on` `0xEC` is refused (CD-7) |
 | LOFF, BIAS_SENSP/N, LOFF_SENSP/N, LOFF_FLIP, MISC1, MISC2, CONFIG4 | `0x00` only |
 | CH1SET–CH6SET | no BIAS_MEAS/BIAS_DRP/BIAS_DRN MUX, no SRB2, no reserved gain |
-| CH7SET, CH8SET | A0.5 only; never on the ADS1299-6 (IN7/IN8 tied to AVDD) [DS-verified SBAS499C Table 9 note 2] |
+| CH7SET, CH8SET | A0.5 only; never on the ADS1299-6: "Register bits set to 0h or 00h in the ADS1299-4 and ADS1299-6" [DS-verified SBAS499C Table 11 note (2) p.44]; unused inputs [DS-verified §10.1.1 p.61] |
 | GPIO `0x14` | A0.7: **never written**; the reset value `0x0F` (all GPIOs inputs) is only read back. A0.5: `0x0F` only. An ADS GPIO2 output latches the whole stack clock off (REV-10) |
 | ID, LOFF_STATP, LOFF_STATN | never |
 
 Every applied mode is read back with the masks in `config.c`; a mismatch drops IF_EN
 (`READBACK`). The host simulator independently flags any write that enables an ADS GPIO
-output, writes the GPIO register on an ADS1299-6, writes CH7SET/CH8SET on a -6 or enables bias
-or lead-off.
+output, writes the GPIO register on an ADS1299-6, writes CH7SET/CH8SET on a -6, enables bias
+(including BIAS_MEAS) or lead-off (including LOFF_FLIP), or selects a bias MUX. It also flags
+two CS low at once (tracked as a set), SCLK with IF_EN low, SPI before the first reset,
+GPIO49 made an output early, IF_EN raised with a CS low, and RDATAC within 4 tCLK of a DRDY
+[DS-verified SBAS499C §9.5.3.7 p.41, Figure 46]. A test drives each of these by raw HAL
+calls to prove the oracle is not empty (review F-12).
 
 ## 7. Epochs, indices and loss accounting
 
-- `drdy_index` = ISR sequence − the sequence of the first DRDY after START. It keeps
-  counting across epochs, so the host sees every skipped index.
+- `drdy_index` counts acquisition DRDY edges only, from 0 at START, and keeps counting
+  across epochs. MVDD-check edges, stale edges (§1.6) and the time between epochs are not
+  counted, so an epoch break leaves exactly the gap the firmware discarded (review F-04 and
+  F-11 item 4).
+- STATS `drdy_isr_count` is the same count: the next index, so it equals the last frame's
+  `drdy_index` + 1 and includes discarded and skipped indices.
 - At START: 5 settling frames are discarded (`frames_discarded` += 5).
 - At an epoch break: the held frame (the one read before the fault) is discarded, then the
-  new epoch discards 5 settling frames. The host sees a gap of 6 indices in the DATA stream
-  plus the DRDY edges counted during re-initialization; `frames_discarded` += 6 per break.
+  new epoch discards 5 settling frames. The host sees a gap of exactly 6 indices in the
+  DATA stream; `frames_discarded` += 6 per break. The edge that revealed a period anomaly
+  ends the epoch and gets no index.
 - DRDY edges lost in the ISR queue and conversions skipped behind a newer DRDY count in
   `queue_drops`; frames lost because the ring was full count there too and set
   QUEUE_RECOVERED on the next accepted frame.
@@ -289,7 +346,7 @@ Precedence: datasheet > `interface-a07.json` > architecture > code (prompt §3).
 | 2 | Contract recovery waits 1 s after clock recovery; a long outage may discharge VCAP1 (E1) | §1.5: full VCAP1 wait when more than one probe attempt was needed; CD-2 |
 | 3 | Contract lists `CONFIG3_base_bias_on 0xEC`; AGENTS.md and the prompt keep bias off with no command to enable it | Guard refuses `0xEC`; CD-7 |
 | 4 | Prompt: "discard the first tSETTLE frames"; SBAS499C: the first DRDY after START is settled | Discard ceil(tSETTLE/tDR) = 5 frames; CD-6 |
-| 5 | REV-12: invalidate an epoch on any status, slot or MARK anomaly; contract `host_rules[5]` and prompt §6.5: flag every frame | Per-frame flags and per-slot STATS counts; the epoch continues |
+| 5 | REV-12: invalidate an epoch on any status, slot or MARK anomaly; contract `host_rules[6]` and prompt §6.5: flag every frame | Per-frame flags and per-slot STATS counts; the epoch continues |
 | 6 | Status nibble order not drawn in SBAS499C | §3: assumed MSB-first, checked against RREG GPIO at every MVDD check; P-01 |
 | 7 | Contract `host_rules[2]`: ambiguous board requires an explicit operator selection; prompt §6.2: add a command only if needed | Hard stop, no `BOARD` command; CD-3 |
 | 8 | Prompt REV-10 row: "any write must keep GPIOC = 0xF. Best: never write it." Milestone-1 code wrote `0x0F` | A0.7 never writes GPIO; A0.5 unchanged |
@@ -339,7 +396,10 @@ before WAKE.
 10. Logic analyser on SCLK, MOSI, MISO, CS1–CS3, DRDY, RESET_N, START, PWDN_N, IF_EN during
     `WAKE`. Confirm rule (c′): no SCLK before the first RESET_N pulse, about 3 s from PWDN_N
     rise to the first pulse, two pulses about 3 s apart, RESET_N low about 10 µs, at most one CS
-    low at any time, GPIO49 an input throughout (N = 1). Expect `OK WAKE A07 N=1
+    low at any time. GPIO49 is an input with pull-up until the first CS1 read returns `0x1D`
+    with slot code `01`; it then becomes an output driven high and goes low only while CS3 is
+    probed after the initialization reset (no board answers: ID and GPIO read `0x00`). SPI2
+    takes SCLK/MOSI before IF_EN rises, with every CS high. Expect `OK WAKE A07 N=1
     SLOTS=0x01` after about 7 s.
 11. Compare the MVDD INIT packet with a DMM on the same board: AVDD within about 1 % of TP
     AVDD, DVDD of TP DVDD. A wrong channel mapping or bit order shows here (P-01 order part).
@@ -353,7 +413,7 @@ before WAKE.
     Then `MODE SHORT` for a noise floor (P-07 groundwork, REV-14 preconditions).
 
 **Stage D: two and three boards** (P-06 before multi-module acquisition, contract
-`host_rules[5]`).
+`host_rules[6]`).
 
 15. **P-06**: scope every module's TP3 (DRDY) against START at 250, 500 and 1000 SPS and
     record the skew. Saturate one channel with a dummy source and confirm STALLED stays 0;
@@ -375,3 +435,34 @@ before WAKE.
 
 Record every result in `hardware/validation/` against the revision under test before any
 claim leaves `[bench-pending]`.
+
+## 10. Independent review dispositions
+
+The independent review of `c620c59` (Gemini 4 Neon, read-only) is saved verbatim in
+[`docs/reviews/a0.7-firmware-c620c59/REPORT.md`](../docs/reviews/a0.7-firmware-c620c59/REPORT.md).
+It found no blocker, 7 major, 5 minor and 1 nit. Every finding was checked against the code
+and the datasheet before it was fixed. Fixes are in commits `bc6c356` (core and simulator),
+`9a89826` (ESP side), `a6b5ff9` (recorder), `0d78605` (tests) and the documentation commit
+that adds this section.
+
+| Finding | Severity | Disposition | What changed | Test or evidence |
+| --- | --- | --- | --- | --- |
+| F-01 networking blocks `stack_task` | major | **Fixed** | `frame_tx` is the only UART/TCP writer; every other packet goes through a control ring that `stack_task` fills without waiting while running (drops counted in `tx_errors`); replies are queued after their payloads; a failed or stalled TCP send disconnects the client; `frames_sent` counts UART | `gcc -fsyntax-only` against stub IDF headers in three variants; behaviour on the P4 [bench-pending, Stage D step 18 with Wi-Fi on] |
+| F-02 conversion in progress after START low; arming before START | major | **Fixed** | START before arming; 1.25 tDR wait after START low before SDATAC; edges earlier than START + tSETTLE/2 ignored (stronger than the suggested `t < start`, because a latched edge is stamped when it fires after arming); HAL sets `GPIO_INTR_DISABLE` when disarming; the simulator completes the conversion in progress and fires a latched edge on arming | SBAS499C §9.4.5 p.36, §9.4.1.1 p.34; `test_epoch_index_and_stale_edges`, `test_stop_waits_for_last_conversion`; removing the floor or the wait makes tests fail (mutation check, not committed) |
+| F-03 SPI attached under CS1 low | major | **Fixed** | SPI2 attached in `hal_pin_write(IF_EN, 1)` before IF_EN rises, refused if any CS is low (tracked levels, since `gpio_get_level` reads 0 on an output-only pin); a transfer without a bus fails | SBAS499C §9.5.2.1 p.38; the simulator flags IF_EN raised with a CS low; P4 behaviour [bench-pending, Stage C step 10] |
+| F-04 `drdy_isr_count` includes MVDD edges; refused START clears counters | major | **Fixed** | The core counts acquisition edges only and STATS reports that count; transport counters reset only after START succeeds | `test_epoch_index_and_stale_edges` (`drdy_isr_count` = last index + 1) |
+| F-05 `wait_drdy(0)` blocks a tick | major | **Fixed** | 0 polls; other timeouts converted in 64 bits and clamped | Stub syntax check; [bench-pending] |
+| F-06 recorder saves the pre-WAKE HELLO; regdump drops slots; reply matching | major | **Fixed** | HELLO again after WAKE, RATE and MODE (pre-WAKE copy kept as `hello_before_wake`); `command_all()` keeps every reply packet, `command()` returns the latest, OK without its packet fails at once; CLI prints every REGDUMP | `test_session_json_stores_the_hello_after_wake_and_rate`, `test_regdump_control_command_returns_every_module`, `test_ok_without_its_payload_fails_at_once_and_latest_stats_wins` |
+| F-07 failed WAKE leaves a stale identity | major | **Fixed** | `safe_off(OFF)` clears variant, slot bitmap, device bytes and slots; FAULTED keeps them for STATS | `expect_wake_failure` now requires `variant == NONE && slot_bitmap == 0`; `test_readback_failure`, `test_sleep_order` |
+| F-08 FAULTED STATS before the frames; ring overflow flag leaks into the next session | minor | **Fixed** | Drain before the FAULTED STATS; START clears the ring's recovery flag (`neuronic_ring_clear_recovery`) | `test_ring_buffer_drop_recovery_and_wrap` |
+| F-09 bare `ERR` for SCLK above 4 MHz; simulator differs from PROTOCOL.md | minor | **Fixed** | The parser bounds syntax only, so any value above the cap gets `ERR SCLK RANGE`; the simulator caps SCLK at 1 MHz with the budget, allows RATE when not running (N = 3 before WAKE), sends no MVDD for A0.5, sends MVDD STOP on SLEEP while running | `test_command_parser`, `test_regdump_and_sclk`, `test_simulator_follows_protocol_for_sclk_rate_mvdd_and_sleep` |
+| F-10 SLEEP drops IF_EN first; `bus_fail` does not count the held frame | minor | **Fixed** | Commanded SLEEP drives START, RESET_N, PWDN_N low with every CS high, waits 10 µs, then drops IF_EN; `safe_off` counts a held frame | `test_sleep_order`, `test_mvdd_failures_and_bus_fail` |
+| F-11 documentation and citations | minor | **Fixed** | Stage C step 10 GPIO49 expectation; Table 11 note (2) p.44 and §10.1.1 p.61; Table 13 p.46 in `session.py`; §7.7 Figure 1 NOTE p.12 for CPOL/CPHA; the datasheet's own words for the status bits; `host_rules[6]` for per-frame checks and P-06; MARK polarity cited to architecture §9 and T3-08; the 6-per-break statement is now true; Kconfig help for the internal-clock build (which now refuses expansions); `NEURONIC_SESSION_SAFETY_REFUSAL` removed | This section, §1.6, §3, §6, §7, §9 |
+| F-12 simulator and test gaps | minor | **Fixed** | CS tracked as a set; BIAS_MEAS and LOFF_FLIP checks; oracle self-test by raw HAL writes; tests for SLEEP, READBACK, STATUS_BAD, backlog and ISR-queue overflow, REGDUMP in READY, SCLK BUDGET, RATE parsing, MVDD READ_FAILED and no-DRDY, SPI failure mid-acquisition | `test_stack` 28 PASS, `test_core` 10 PASS |
+| F-13 CAL_FREQ `10`; `sleep_until` may return early | nit | **Fixed** | CONFIG2 guard refuses CAL_FREQ `10` [SBAS499C Table 14 p.47]; `sleep_until` loops; `hal_sleep_ms` adds one tick | `test_register_guard` |
+
+Found while fixing (not in the review): after a 64-edge ISR-queue overflow the frame read
+after draining it carried the index of the last queued edge but the data of a later
+conversion, and the next wait started past its deadline and ended the epoch. The core now
+drops that frame and allows one more 1.5 tDR before a timeout (§4); see
+`test_queue_backlog_and_overflow`.

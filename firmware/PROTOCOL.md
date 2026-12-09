@@ -59,7 +59,7 @@ oversized frame_count, and a payload whose length is not exactly
 
 | Offset | Size | Field |
 | ---: | ---: | --- |
-| 0 | 4 | DRDY index: base DRDY edges counted by the ISR since START (free-running across epochs) |
+| 0 | 4 | DRDY index: acquisition DRDY edges since START, from 0, free-running across epochs. MVDD-check edges, stale edges and the time between epochs are not counted, so an epoch break leaves a gap of exactly 6 (the held frame and 5 settling frames) |
 | 4 | 8 | `esp_timer_get_time()` of that DRDY edge, µs |
 | 12 | 1 | Flags (below) |
 | 13 | device_bytes × N | Unmodified device frames in slot order (slot 1 first) |
@@ -72,7 +72,7 @@ oversized frame_count, and a payload whose length is not exactly
 | A0.5 | 40 | 25 |
 
 `max = floor((1024 − 10) / frame_size)` [calculated]. Each device frame is 3 status bytes
-(`1100` + LOFF_STATP + LOFF_STATN + GPIO[7:4] nibble) then 6 or 8 channels of 24-bit
+("1100 + LOFF_STATP + LOFF_STATN + bits[4:7] of the GPIO register") then 6 or 8 channels of 24-bit
 two's-complement, MSB first [DS-verified SBAS499C §9.4.4.2 p.36]. Channel numbering
 follows `interface-a07.json`: slot s carries channels 6(s−1)+1 … 6s, so a `0x05` stack
 records channels 1–6 and 13–18.
@@ -90,7 +90,10 @@ records channels 1–6 and 13–18.
 | 6 | STALLED | A0.7: an expansion repeated all 18 data bytes exactly while not saturated |
 | 7 | REF_FAULT | A0.7: every channel of every module is at a rail (`7FFFFF` / `800000`) |
 
-A0.5 frames use only LATE, STATUS_BAD and QUEUE_RECOVERED. Per-slot counts and anything
+A frame read after the 64-entry ISR queue overflowed may hold a later conversion than its
+index, so it is discarded (counted in `frames_discarded`) instead of sent; the lost edges
+count in `queue_drops` and show as a gap. A0.5 frames use only LATE, STATUS_BAD and
+QUEUE_RECOVERED. Per-slot counts and anything
 that does not fit one byte go to STATS. The status nibble order (GPIOD4 first) is an
 assumption checked against RREG GPIO at every MVDD check (WAKE, START, STOP, recovery); see
 `A0_7_FIRMWARE.md` §3.
@@ -101,14 +104,14 @@ assumption checked against RREG GPIO at every MVDD check (WAKE, START, STOP, rec
 | ---: | --- | --- |
 | 0 | u32 | session_id |
 | 4 | u64 | uptime_us |
-| 12 | u32 | drdy_isr_count (DRDY edges since START) |
+| 12 | u32 | drdy_isr_count (acquisition DRDY edges since START: the next DRDY index, so the last frame's index + 1; MVDD-check and stale edges excluded) |
 | 16 | u32 | frames_read |
-| 20 | u32 | frames_sent |
+| 20 | u32 | frames_sent (frames in DATA packets the UART accepted) |
 | 24 | u32 | queue_drops (ring full, DRDY edges missing from the ISR queue, conversions skipped behind a newer DRDY) |
 | 28 | u32 | late_reads |
 | 32 | u32 | status_errors |
 | 36 | u32 | spi_errors |
-| 40 | u32 | tx_errors |
+| 40 | u32 | tx_errors (packets not delivered: DATA the UART rejected, a failed or timed-out TCP send, which also disconnects that client, and log or telemetry packets dropped because the transmit queue was full) |
 | 44 | u16 | queue_depth |
 | 46 | u16 | queue_capacity |
 | 48 | i32 | battery_mv (`-1`: not measured) |
@@ -116,7 +119,7 @@ assumption checked against RREG GPIO at every MVDD check (WAKE, START, STOP, rec
 | 54 | u16 | reinits |
 | 56 | u32 | drdy_timeouts |
 | 60 | u32 | period_anomalies |
-| 64 | u32 | frames_discarded (settling frames at every epoch start, held frames at epoch breaks, the pending frame at SLEEP) |
+| 64 | u32 | frames_discarded (settling frames at every epoch start, held frames at epoch breaks, the frame read after an ISR-queue overflow, a held frame when the stack is lost) |
 | 68 | u32 | recovery_attempts_failed |
 | 72 | u8 | variant |
 | 73 | u8 | slot_bitmap |
@@ -176,6 +179,14 @@ TEXT as the reply to its command only when it is exactly `ERR` or starts with `O
 names `HAL`, `NO_CLOCK`, `AMBIGUOUS`, `BOARD`, `READBACK`, `REFUSED`, `BUDGET`,
 `STACK_LOST`.
 
+**Order.** One transmit task sends every packet, in the order it was queued. The packets
+that belong to a reply (HELLO, one REGDUMP per module, STATS, MVDD) are queued before the
+`OK <CMD>` line, so a host has the whole reply when OK arrives; a host that sees OK without
+the expected packet knows it was lost in transport. While running, the sampling task never
+waits for the transmit queue: a log line or telemetry packet that does not fit is dropped
+and counted in `tx_errors`. A periodic STATS can arrive between a STATS command and its
+reply; the last STATS before `OK STATS` is the reply.
+
 ## HELLO (`0x05`)
 
 JSON sent at boot, on every new TCP connection and on the HELLO command:
@@ -185,7 +196,7 @@ JSON sent at boot, on every new TCP connection and on the HELLO command:
 | `protocol` | 3 |
 | `fw_version`, `git_sha`, `idf_version`, `board` | build identity |
 | `state` | `OFF`, `READY`, `RUNNING` or `FAULTED` |
-| `variant` | `"A07"`, `"A05"` or `null` before a successful WAKE |
+| `variant` | `"A07"`, `"A05"`, or `null` before a successful WAKE and after a failed WAKE, a read-back failure or SLEEP |
 | `modules`, `slot_bitmap` | N and the slot map |
 | `slots` | `[{"slot":1,"id":"0x3D","rev_id":1}, …]`: ID register and its REV_ID bits [7:5] |
 | `pins` | the J11 GPIO numbers in use |
@@ -210,11 +221,11 @@ deliberately **no** command to enable bias drive or lead-off, and no raw registe
 | `HELLO` | any | HELLO, `OK HELLO` |
 | `WAKE` | OFF or FAULTED | start-up rule (c′), detection, CONFIG3, reference wait, MVDD (MVDD packet), one REGDUMP per module; `OK WAKE A07 N=3 SLOTS=0x07` or `ERR WAKE <reason>` with IF_EN low |
 | `MODE <m>` | READY | writes the mode registers to every module through the write guard and reads them back; `OK MODE` / `ERR MODE READBACK` (IF_EN dropped) |
-| `RATE <sps>` | not running | refused with `ERR RATE BUDGET` when the read-time budget does not fit (`A0_7_FIRMWARE.md` §4) |
-| `SCLK <hz>` | not running | 1 Hz … `sclk_max_hz`; `ERR SCLK RANGE` above the cap, `ERR SCLK BUDGET` if the current rate no longer fits |
-| `START` | READY after MODE | new session ID, counters zeroed; A0.7: MVDD (phase START) and the mode re-applied; RDATAC on every module, DRDY interrupt, START high; `OK START` |
-| `STOP` | RUNNING | START low, pending frame committed, SDATAC; A0.7: MVDD (phase STOP) and the mode re-applied; frames drained, STATS; `OK STOP` |
-| `SLEEP` | any | STOP if running, then IF_EN low and every J11 output in its boot state; `OK SLEEP` |
+| `RATE <sps>` | not running | refused with `ERR RATE BUDGET` when the read-time budget does not fit (`A0_7_FIRMWARE.md` §4); before WAKE the budget assumes three modules. Any other value is a bare `ERR` |
+| `SCLK <hz>` | not running | 1 Hz … `sclk_max_hz`; `ERR SCLK RANGE` above the cap, `ERR SCLK BUDGET` if the current rate no longer fits; `0` or a non-number is a bare `ERR` |
+| `START` | READY after MODE | new session ID; A0.7: MVDD (phase START) and the mode re-applied; RDATAC on every module, START high, then the DRDY interrupt; counters zeroed only when START succeeds; `OK START` |
+| `STOP` | RUNNING | START low, DRDY interrupt off, pending frame committed, 1.25 tDR for the conversion in progress, SDATAC; A0.7: MVDD (phase STOP) and the mode re-applied; frames drained, STATS; `OK STOP` |
+| `SLEEP` | any | STOP if running; then START, RESET_N and PWDN_N low while every CS is high, then IF_EN low and every J11 output in its boot state; `OK SLEEP` |
 | `REGDUMP` | READY | one REGDUMP per module; `OK REGDUMP` |
 | `STATS` | any | STATS; `OK STATS` |
 
@@ -222,7 +233,9 @@ Packets sent before the first START carry session ID 0. STATS, REGDUMP and MVDD 
 STOP keep the previous session ID until the next START, so a host opens a recording on the
 first DATA packet with a new ID. While running, an epoch break (DRDY timeout or period
 anomaly) produces a log line, an MVDD packet with phase RECOVERY, and DATA with the next
-epoch number; a lost stack produces a log line, STATS with FAULTED, and no further DATA.
+epoch number; a lost stack produces a log line, the remaining DATA, then STATS with
+FAULTED, and no further DATA. On TCP, a send that fails or stalls for 50 ms disconnects the
+client; UART output continues.
 
 ## Golden fixtures
 

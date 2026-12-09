@@ -21,9 +21,10 @@ tested against a simulated stack only.
   - `protocol.c`, `protocol_v3.c`: packet codec, CRC, v1 and v3 encoders and the v3 DATA
     decoder. `ringbuf.c`: the 512-frame SPSC ring. `command.c`: command parser.
 - `neuronic_p4/components/ads1299/`: the ESP-IDF HAL. SPI2 in mode 1, MSB first, no DMA,
-  CS driven as GPIO by the core. The bus is attached lazily on the first transfer and
-  released whenever the core returns SCLK/MOSI/MISO to plain GPIO. DRDY is a falling-edge
-  IRAM ISR that queues a free-running sequence number and an `esp_timer` timestamp.
+  CS driven as GPIO by the core. SPI2 is attached as IF_EN rises, while every CS is high
+  (refused otherwise), and released whenever the core returns SCLK/MOSI/MISO to plain GPIO.
+  DRDY is a falling-edge IRAM ISR that queues a free-running sequence number and an
+  `esp_timer` timestamp; disarming sets the interrupt type to DISABLE.
 - `neuronic_p4/main/`: `app_main.c` (boot, UART and optional Wi-Fi TCP transport, HELLO,
   command handling, STATS, transmit task) and `Kconfig.projbuild`.
 - `neuronic_p4/test_host/`: MinGW host tests (`test_core`, `test_stack`), the simulated
@@ -49,10 +50,13 @@ distinct and are not reserved P4 pins. `stack_init` and `boot_pins` run first in
 `app_main()`, before the UART, the warning and HELLO.
 
 **Tasks.** `ads_stack` (pinned, priority max−2) owns the bus and runs commands between frames;
-`frame_tx` batches frames into DATA packets (same session, epoch and layout; up to the v3
-limit; flushed every 10 ms); `uart_cmd` and the optional `tcp_server` parse command lines
-and hand them to `ads_stack`. Networking never blocks sampling: a full ring drops frames and
-counts them.
+`frame_tx` is the only task that writes to UART or TCP: it sends queued control packets (log
+lines, HELLO, STATS, MVDD, REGDUMP, command replies) and batches frames into DATA packets
+(same session, epoch and layout; up to the v3 limit; flushed every 10 ms); `uart_cmd` and the
+optional `tcp_server` parse command lines and hand them to `ads_stack`. Networking never
+blocks sampling: `ads_stack` only enqueues, without waiting while running; a full frame ring
+or control queue drops and counts, and a TCP client whose send fails or stalls for 50 ms is
+disconnected ([`A0_7_FIRMWARE.md` §4](A0_7_FIRMWARE.md#4-timing-and-the-read-time-budget)).
 
 **Rates and SCLK.** `RATE 250|500|1000` and `SCLK <hz>` are refused when the read-time budget
 does not fit (`A0_7_FIRMWARE.md` §4): with three modules at 1 MHz, 250 and 500 SPS fit and
@@ -79,7 +83,7 @@ differ from it or add to it. Each needs Kamen's acceptance; reasons and evidence
 | CD-5 | MVDD after CONFIG3 and the reference wait, and logged after recovery | Also at START and STOP; both rewrite the mode registers afterwards. Adds about 0.1 s to each | Prompt §4: AVDD and DVDD logged at start and stop |
 | CD-6 | Discard the first tSETTLE frames | 5 frames (ceil(tSETTLE/tDR)) at every epoch start, although the first DRDY is already settled | Conservative reading of the prompt (§4) |
 | CD-7 | `protocol_v3.registers.CONFIG3_base_bias_on` = `0xEC` | Refused by the write guard; no command enables bias or lead-off | AGENTS.md and the prompt: bias and lead-off stay off |
-| CD-8 | (stricter than the contract) | A0.7 never writes the ADS GPIO register (REV-10); every MVDD check compares the status-word slot code with RREG GPIO and stops on a mismatch; the internal-clock build accepts the base only; SCLK is capped at 1 MHz until P-04 | Each turns an unverified assumption into a refusal instead of a silent error |
+| CD-8 | (stricter than the contract) | A0.7 never writes the ADS GPIO register (REV-10); every MVDD check compares the status-word slot code with RREG GPIO and stops on a mismatch; the internal-clock build accepts the base only and refuses WAKE if an expansion answers; SCLK is capped at 1 MHz until P-04 | Each turns an unverified assumption into a refusal instead of a silent error |
 
 ## Toolchain and pinned wireless components
 
@@ -153,5 +157,8 @@ streaming and all physical measurements remain pending. Follow
 for the first A0.7 bench session and [`BENCH_TEST_PLAN.md`](../docs/BENCH_TEST_PLAN.md) for
 A0.5. USB and electrodes must never be attached to a person.
 
-Earlier reviews: [`docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md`](../docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md)
+Reviews: [`docs/reviews/a0.7-firmware-c620c59/`](../docs/reviews/a0.7-firmware-c620c59/)
+(A0.7 firmware, independent; dispositions in
+[`A0_7_FIRMWARE.md` §10](A0_7_FIRMWARE.md#10-independent-review-dispositions)) and
+[`docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md`](../docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md)
 (milestone 1).

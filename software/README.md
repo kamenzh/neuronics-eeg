@@ -36,7 +36,8 @@ cd software
 ```
 
 The serial rate is 921600 baud. `hello`, `wake`, `mode`, `rate`, `regdump`, `stats`,
-`sleep` and `sclk` send one command and display the reply. To run the fake
+`sleep` and `sclk` send one command and display the reply (`regdump` prints one register
+dump per module). A reply whose `OK` line arrives without its packet fails at once. To run the fake
 device as a TCP server, use
 `python -m neuronic_recorder simulate --tcp-listen 5299`. The simulator emits v3 by
 default: `--variant A07|A05`, `--slots 0x01|0x03|0x05|0x07`, `--protocol 1|3` and
@@ -80,7 +81,9 @@ Each session directory contains:
   (`ch1_code`…`ch6_code`, `ch13_code`…`ch18_code` for a `0x05` stack; `ch1_code`…`ch8_code` for A0.5).
 * `stats.csv`: every STATS packet, with the v3 epoch, recovery, session-flag and
   per-slot counters.
-* `session.json`: protocol version, HELLO, the stack (variant, slot bitmap, modules,
+* `session.json`: protocol version, HELLO (the one requested after WAKE, RATE and MODE,
+  so it names the woken variant, slots, IDs and rate; the pre-WAKE HELLO is kept as
+  `hello_before_wake`), the stack (variant, slot bitmap, modules,
   channel numbers), register dumps per slot, MVDD reports, mode, CHnSET-decoded gain per
   channel, 4.5 V reference assumption, per-channel LSB, SCLK, host/Python/Git metadata,
   command log, start/stop times and `"bench_only": true`.
@@ -92,7 +95,8 @@ The report calculates the expected span from the furthest unique forward
 counter relative to the first counter, so gaps, duplicates, reordering and
 u32 wrap remain explicit. No samples are inserted. For v3 the loss section also
 lists every epoch with its frame count and gaps, the indices skipped at each epoch
-break (6 per break: the held frame and 5 settling frames), the device's
+break (exactly 6 per break: the held frame and 5 settling frames; the firmware does not
+count MVDD-check edges in the index), the device's
 `frames_discarded`, a count per frame flag, and frames whose layout differs from the
 session's. Device timing uses unique frames ordered by DRDY counter, within each epoch.
 The nominal interval comes from CONFIG1 in the register dump (4000 µs at 250 SPS).

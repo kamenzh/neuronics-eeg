@@ -311,6 +311,9 @@ static void test_register_guard(void)
             assert(neuronic_register_write_allowed(v, 0x14, b) ==
                    (v == NEURONIC_VARIANT_A05 && b == 0x0Fu));
             assert(neuronic_register_write_allowed(v, 0x03, b) == (b == 0xE8u));
+            /* CONFIG2: reserved bits 110x0xxx; CAL_FREQ 10 is "Do not use" (Table 14 p.47). */
+            assert(neuronic_register_write_allowed(v, 0x02, b) ==
+                   ((b & 0xE8u) == 0xC0u && (b & 0x03u) != 0x02u));
             assert(!neuronic_register_write_allowed(v, 0x00, b));
             assert(!neuronic_register_write_allowed(v, 0x12, b));
             assert(!neuronic_register_write_allowed(v, 0x13, b));
