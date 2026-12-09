@@ -11,7 +11,7 @@
       "check": 12,
       "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
       "ok": true,
-      "detail": "10 sources (3 matched git show); all match"
+      "detail": "10 sources (10 matched git show); all match"
     },
     {
       "check": 12,
