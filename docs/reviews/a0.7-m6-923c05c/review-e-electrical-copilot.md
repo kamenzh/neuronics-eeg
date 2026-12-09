@@ -1,0 +1,22 @@
+# M6 Review (E): Electrical (GitHub Copilot `auto`)
+
+- **Commit reviewed:** `923c05cf8d879333c5e0322730ce8f4558ea761b` (`a0.7/stackable-ads1299-6`)
+- **Provider / model:** `acpRegistry_github_copilot` / `auto` (`mode: agent`, `allow_all: auto`)
+- **Task ID:** `node:delegated-task:command%3Amcp%3A0afb9520-de17-403b-9e8a-eacff6b5eeaf%3Adelegate-task%3A7b0f9fb5-695b-4b05-8563-779d8fa0230c`
+- **Date:** 2026-12-09 (saved verbatim below)
+
+---
+
+| ID | Severity | Finding | Evidence | Suggested fix |
+|---|---|---|---|---|
+| E-01 | **blocker** | M7 firmware readiness is blocked because `interface-a07.json` does not exist. The J11, J18, J19 and GPIO49 rules exist only in prose. | [A0_7_STACK_ARCHITECTURE.md:516](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:516) explicitly makes it an M7 deliverable; no matching file exists in `hardware-a0.7`. | Before M7 implementation, add the machine-readable contract and a netlist-pin comparison test covering J11-14, slot straps and GPIO49 transitions. |
+| E-02 | **major** | D19 remains DNP, leaving the TPS7A24’s documented reverse-current failure mode unresolved during VBAT collapse. | [A0_7_STACK_ARCHITECTURE.md:888](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:888) makes P-03 decide D19; [TPS7A24 p.4](/C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/tps7a24/tps7a24.pdf#page=4) specifies `VOUT ≤ VIN + 0.3 V`, and [p.14](/C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/tps7a24/tps7a24.pdf#page=14) states reverse current is not internally limited. | Close P-03 with measured collapse waveforms. Fit D19 if the fast VBAT-faster-than-AVDD case approaches the limit, or add a prequalified alternative protection path. |
+| E-03 | **major** | Expansion freshness has no independent host DRDY and is not protected by a sequence counter. A stalled or stale expansion can only be inferred from repeated data/status bytes. | [A0_7_STACK_ARCHITECTURE.md:1087](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:1087) defines the repeated-frame heuristic; J11 has no expansion DRDY pin at [A0_7_STACK_ARCHITECTURE.md:475](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:475). | Add an independent per-module freshness mechanism or qualify P-06 plus the repeated-frame flag sufficiently. At minimum, distinguish a known constant input from a stalled conversion. |
+| E-04 | **major** | Buffered-reference common-mode accuracy is still conditional on measurements: the OPA376 CMRR is only specified for `VCM < V+ − 1.3 V`, while bias-off body common mode can exceed that region. | [A0_7_STACK_ARCHITECTURE.md:681](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:681); [OPA376 p.8](/C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/opa376/opa376.pdf#page=8), CMRR specification table. | Do not claim the stated matching or CMRR margin until P-07 sweeps 0.3–4.7 V with bias on and off and measures `REF_BUF` stability/noise. |
+| E-05 | **minor** | The `STACK_PG` low-level margin calculation should use the full datasheet temperature range rather than only 25 °C; the BAT54 also has a higher VF at currents above 1 mA. | [A0_7_STACK_ARCHITECTURE.md:575](/C:/Users/MSI/.t3/worktrees/neuronics-eeg/a07-stack-ads1299-6/docs/A0_7_STACK_ARCHITECTURE.md:575); [TPS3808 p.6](/C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/tps3808/tps3808.pdf#page=6), Table 6.5; [BAT54 p.4](/C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/ds/bat54w/nexperiabat54.pdf#page=4), Table 7. | Retain the margin requirement but recheck it against worst-case cold VF and supervisor VOL under the real pull current. |
+
+**What could not check**
+- The P4 carrier, GPIO matrix and actual harness voltage behavior against the physical board; only local P4 PDFs and board prose were available.
+- Bench measurements for P-03 through P-08, including three-board MISO contention, source-resistor edge tuning, D18/PG thresholds and expansion DRDY skew.
+- Real A0.7 parts, regulator output accuracy, supervisor release timing and C15 trimming values.
+- Physical stack assembly, plug grip, solder joint quality and body-fault behavior.

@@ -21,6 +21,7 @@ Eight recording contacts and one shared REF feed protected inputs on a single TI
 | Which side of the connector is settled? | The [A0.5 interface JSON](../hardware/interface.json) records EEG-side nets and the old Nano host. Use the [P4 record](CONTROLLER_AND_ELECTRODES.md) for the selected controller. |
 | What has been checked and at what revision? | [Recorded validation](../hardware/validation/STATUS.md), [electrical assumptions](A0_5_PROTECTION.md), [fabrication manifest](../hardware/fabrication/A0.5/manifest.json) and [hardware commands](../hardware/README.md). |
 | What is the twelve-channel A0.6 candidate? | `hardware-a0.6/` (KiCad 10, its own netlist, BOM, checks and fabrication package) with [handoff](A0_6_HANDOFF.md), [architecture](A0_6_ARCHITECTURE.md), [routing](A0_6_ROUTING.md), [bench plan](A0_6_BENCH_PLAN.md) and [board review](A0_6_BOARD_REVIEW.md). `hardware-a0.6/tools/handroute_a06.py` is the only supported way to edit its copper. |
+| What is the stackable A0.7 proposal? | [Architecture proposal](A0_7_STACK_ARCHITECTURE.md), [implementation prompt](A0_7_STACK_PROMPT.md) and the calculator `hardware-a0.7/tools/stack_calcs_a07.py`. No A0.7 CAD exists yet. |
 | What counts as a working system? | [Acceptance plan](SYSTEM_ACCEPTANCE_PLAN.md), [bench test plan](BENCH_TEST_PLAN.md), [recorder](../software/README.md) and [measurement archive requirements](../hardware/validation/measurements/README.md). |
 
 ## Experiments and provenance

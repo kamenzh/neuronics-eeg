@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""A0.7 pad-map check (prompt M2 step 3): every non-passive part against its datasheet pinout.
+
+For every part that is not a plain R or C, three things must agree:
+  1. the datasheet pin table typed below (each with its citation: document, revision, table or
+     page), keyed by MPN;
+  2. the schematic symbol's pin names (KiCad netlist libparts) for every reference with that MPN;
+  3. the bundled footprint (hardware-a0.7/kicad/Neuronic.pretty): its numbered pads equal the
+     datasheet's pins, and the pad positions follow the package's standard numbering (pin 1
+     location, counter-clockwise order seen from the top, pitch), plus the drills the record
+     fixes (ESQ 1.02 mm per Samtec ESQ-SDT; JST XH 2-circuit 1.0 mm per V-05).
+The ADS1299-6 symbol names are compared with the typed TI table of ads_pin_table_a07.py
+(SBAS499C), which the pin-table check ties to A0.6. The OPA388 alternate (pre-approved for U11)
+must have the same DBV pinout as the OPA376.
+Every non-passive footprint and MPN in the design must be covered; an uncovered one fails.
+
+Usage:  python hardware-a0.7/tools/check_padmap_a07.py
+"""
+import re
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from a07_common import A07, catalog, export_netlist  # noqa: E402
+from ads_pin_table_a07 import TI_PINS  # noqa: E402
+
+PRETTY = A07 / 'kicad/Neuronic.pretty'
+
+# MPN -> (package geometry, {pad: datasheet pin name}, citation)
+SOT3, SOT5, SOT6 = 'SOT-23', 'SOT-23-5', 'SOT-23-6'
+TPS3808 = {'1': 'RESET', '2': 'GND', '3': 'MR', '4': 'CT', '5': 'SENSE', '6': 'VDD'}
+TPS3808_CITE = 'TI SBVS050N, Figure 5-1 (DBV top view) and Table 5-1, p.4'
+OPA_DBV = {'1': 'OUT', '2': 'V-', '3': '+IN', '4': '-IN', '5': 'V+'}
+TPS7A24 = {'1': 'IN', '2': 'GND', '3': 'EN', '4': 'NC', '5': 'OUT'}
+TPS7A24_CITE = 'TI SBVS386E, DBV pin functions (fixed output), p.3'
+PINOUTS = {
+    'TPS3808G33DBVR': (SOT6, TPS3808, TPS3808_CITE),
+    'TPS3808G01DBVR': (SOT6, TPS3808, TPS3808_CITE),
+    'TPS3702CX50DDCR': (SOT6, {'1': 'UV', '2': 'GND', '3': 'SENSE', '4': 'SET', '5': 'VDD', '6': 'OV'},
+                        'TI SBVS251A, Table 4-1 (DDC SOT-6), p.3'),
+    'OPA376AIDBVR': (SOT5, OPA_DBV, 'TI SBOS406G, Pin Functions: OPA376, DBV column, p.3'),
+    'TPS7A2450DBVR': (SOT5, TPS7A24, TPS7A24_CITE),
+    'TPS7A2433DBVR': (SOT5, TPS7A24, TPS7A24_CITE),
+    'SN74LVC1G17DBVR': (SOT5, {'1': 'NC', '2': 'A', '3': 'GND', '4': 'Y', '5': 'VCC'},
+                        'TI SCES351Y, DBV pin functions, p.3'),
+    'TXU0304PWR': ('TSSOP-14', {'1': 'VCCA', '2': 'A1', '3': 'A2', '4': 'A3', '5': 'A4', '6': 'NC', '7': 'GND',
+                                '8': 'OE', '9': 'NC', '10': 'B4', '11': 'B3', '12': 'B2', '13': 'B1', '14': 'VCCB'},
+                   'TI SCES935A, PW pin functions, p.4 (A1-A3 in / B1-B3 out; B4 in / A4 out)'),
+    'SIT8008BI-33-33E-2.048000': ('SiT8008', {'1': 'OE', '2': 'GND', '3': 'OUT', '4': 'VDD'},
+                                  'SiTime SiT8008 Rev 1.11, pin configuration p.2 and land pattern p.8'),
+    'BAT54,215': (SOT3, {'1': 'A', '2': 'NC', '3': 'K'}, 'Nexperia BAT54 series Rev 5, Table 2 (BAT54), p.1'),
+    'BAV199,215': (SOT3, {'1': 'A1', '2': 'K2', '3': 'K1A2'},
+                   'Nexperia/NXP BAV199 (2001 Oct 12) pinning p.2; onsemi BAV199L SOT-23 style 11'),
+    'SS14-E3/61T': ('SMA', {'1': 'K', '2': 'A'}, 'Vishay SS14 DO-214AC, cathode band = pad 1 (KiCad D_SMA)'),
+    'ADS1299-6PAG': ('TQFP-64', {str(k): v[0] for k, v in TI_PINS.items()}, 'TI SBAS499C, pin configuration p.5, pin functions pp.6-7'),
+    'ESQ-112-13-G-D': ('ESQ-12', {str(k): str(k) for k in range(1, 25)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
+    'ESQ-106-13-G-D': ('ESQ-6', {str(k): str(k) for k in range(1, 13)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
+    '61301421121': ('HDR-2x7', {str(k): str(k) for k in range(1, 15)},
+                    'Wurth 61301421121 2x7 shrouded header, odd/even rows (hole 1.10 mm unverified)'),
+    '61300211121': ('HDR-1x2', {'1': 'A', '2': 'B'}, 'Wurth 61300211121 1x2 header used as SW1 (SW_SPST A = pad 1, B = pad 2)'),
+    'B2B-XH-A(LF)(SN)': ('XH-2', {'1': '1', '2': '2'}, 'JST eXH catalog: pitch 2.5, hole 1.0 +0.1/0 for 2 circuits (V-05)'),
+    '8R003661901F': ('JACK', {'1': '1'},
+                     'P1 Technologies DWG 36619-50 rev H: signal pin 1.5 mm, dummies 10.2 mm behind at 2 x 0.10 in'),
+}
+ALTERNATES = {'OPA388IDBVR': ('OPA376AIDBVR', OPA_DBV, 'TI SBOS777D, Pin Functions: OPA388, DBV column, p.4')}
+PASSIVE_LIBS = ('Device:R', 'Device:C', 'Device:C_Polarized', 'Device:Polyfuse', 'Connector:TestPoint')
+FOOTPRINT_OF = {SOT3: 'SOT-23', SOT5: 'SOT-23-5', SOT6: 'SOT-23-6', 'TSSOP-14': 'TSSOP-14_4.4x5mm_P0.65mm',
+                'TQFP-64': 'TQFP-64_10x10mm_P0.5mm', 'SiT8008': 'Oscillator_SiT8008_5032_HandSolder',
+                'SMA': 'D_SMA', 'ESQ-12': 'Samtec_ESQ-112-13-G-D_2x12_P2.54mm',
+                'ESQ-6': 'Samtec_ESQ-106-13-G-D_2x06_P2.54mm', 'HDR-2x7': 'PinHeader_2x07_P2.54mm_Vertical_KeyShroud',
+                'HDR-1x2': 'PinHeader_1x02_P2.54mm_Vertical', 'XH-2': 'JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical',
+                'JACK': 'P1_36619_Touchproof_RA'}
+
+
+def norm(name):
+    """Symbol and datasheet names to one spelling: ~{RESET} = RESET, V– = V-, A4Y = A4, K1_A2 = K1A2."""
+    n = name.replace('~{', '').replace('}', '').replace('–', '-').replace('−', '-').upper()
+    n = re.sub(r'^(A\d|B\d)Y$', r'\1', n)
+    n = n.replace('_', '')
+    return {'NCGND': 'NC', 'PIN1': '1'}.get(n, re.sub(r'^PIN(\d+)$', r'\1', n))
+
+
+def pads(fp):
+    text = (PRETTY / f'{fp}.kicad_mod').read_text(encoding='utf-8')
+    out = {}
+    for m in re.finditer(r'\(pad "([^"]*)" (\w+) (\w+)\s*\(at ([-\d.]+) ([-\d.]+)(?: [-\d.]+)?\)\s*\(size ([-\d.]+) ([-\d.]+)\)'
+                         r'(?:\s*\(drill (oval )?([-\d.]+)(?: ([-\d.]+))?\))?', text):
+        num, kind, shape, x, y, sx, sy, oval, d1, d2 = m.groups()
+        if num:
+            out[num] = dict(kind=kind, shape=shape, x=float(x), y=float(y), drill=float(d1) if d1 else None)
+    return out
+
+
+def close(a, b, tol=0.011):
+    return abs(a - b) <= tol
+
+
+def geometry(pkg, p):
+    """Return a list of problems with the pad positions for this package (empty = standard)."""
+    probs = []
+
+    def dual(n, pitch):
+        half = n // 2
+        left = [p[str(i)] for i in range(1, half + 1)]
+        right = [p[str(i)] for i in range(half + 1, n + 1)]
+        if not all(q['x'] < 0 for q in left) or not all(q['x'] > 0 for q in right):
+            probs.append(f'pins 1-{half} not all on the left, {half + 1}-{n} not all on the right')
+        ys_l, ys_r = [q['y'] for q in left], [q['y'] for q in right]
+        if ys_l != sorted(ys_l) or ys_r != sorted(ys_r, reverse=True):
+            probs.append('not counter-clockwise from pin 1 at top-left')
+        if not all(close(b - a, pitch) for a, b in zip(ys_l, ys_l[1:])):
+            probs.append(f'pitch is not {pitch}')
+
+    if pkg == SOT3:
+        if not (p['1']['x'] < 0 and p['2']['x'] < 0 and p['3']['x'] > 0 and p['1']['y'] < p['2']['y']
+                and close(p['3']['y'], 0) and close(p['2']['y'] - p['1']['y'], 1.9)):
+            probs.append('SOT-23: expected 1 top-left, 2 bottom-left, 3 right centre, 1.90 mm apart')
+    elif pkg == SOT5:
+        ok = (all(p[str(i)]['x'] < 0 for i in (1, 2, 3)) and p['4']['x'] > 0 and p['5']['x'] > 0 and
+              p['1']['y'] < p['2']['y'] < p['3']['y'] and p['4']['y'] > p['5']['y'] and
+              close(p['4']['y'], p['3']['y']) and close(p['5']['y'], p['1']['y']) and close(p['2']['y'] - p['1']['y'], 0.95))
+        if not ok:
+            probs.append('SOT-23-5: expected 1-3 down the left at 0.95, 4 bottom-right, 5 top-right')
+    elif pkg == SOT6:
+        dual(6, 0.95)
+    elif pkg == 'TSSOP-14':
+        dual(14, 0.65)
+    elif pkg == 'TQFP-64':
+        sides = [range(1, 17), range(17, 33), range(33, 49), range(49, 65)]
+        l, b, r, t = ([p[str(i)] for i in s] for s in sides)
+        if not (all(q['x'] < -5 for q in l) and all(q['y'] > 5 for q in b) and all(q['x'] > 5 for q in r)
+                and all(q['y'] < -5 for q in t)):
+            probs.append('TQFP-64: pins 1-16 left, 17-32 bottom, 33-48 right, 49-64 top expected')
+        seqs = [[q['y'] for q in l], [q['x'] for q in b], [-q['y'] for q in r], [-q['x'] for q in t]]
+        if any(s != sorted(s) for s in seqs):
+            probs.append('TQFP-64: not counter-clockwise from pin 1 at top-left')
+        if not all(close(s[i + 1] - s[i], 0.5) for s in seqs for i in range(15)):
+            probs.append('TQFP-64: pitch is not 0.50')
+    elif pkg == 'SiT8008':
+        q = p
+        if not (q['1']['x'] < 0 < q['2']['x'] and q['1']['y'] > 0 and q['2']['y'] > 0 and q['3']['x'] > 0 > q['3']['y']
+                and q['4']['x'] < 0 and q['4']['y'] < 0):
+            probs.append('SiT8008: expected 1 bottom-left, 2 bottom-right, 3 top-right, 4 top-left (top view)')
+    elif pkg == 'SMA':
+        if not p['1']['x'] < 0 < p['2']['x']:
+            probs.append('SMA: pad 1 (cathode) expected on the left, the silkscreen band side')
+    elif pkg.startswith('ESQ-'):
+        n = int(pkg.split('-')[1])
+        for k in range(1, 2 * n + 1):
+            q = p[str(k)]
+            want = ((k - 1) // 2 * 2.54, 0.0 if k % 2 else 2.54)
+            if not (close(q['x'], want[0]) and close(q['y'], want[1])):
+                probs.append(f'ESQ pad {k} at ({q["x"]}, {q["y"]}), expected {want} (-D numbering)')
+            if q['kind'] != 'thru_hole' or not close(q['drill'] or 0, 1.02, 0.001):
+                probs.append(f'ESQ pad {k}: drill {q["drill"]}, expected 1.02 (ESQ-SDT)')
+        if p['1']['shape'] != 'rect':
+            probs.append('ESQ pad 1 not marked (rect)')
+    elif pkg == 'HDR-2x7':
+        for k in range(1, 15):
+            q = p[str(k)]
+            want = (0.0 if k % 2 else 2.54, (k - 1) // 2 * 2.54)
+            if not (close(q['x'], want[0]) and close(q['y'], want[1])):
+                probs.append(f'2x7 pad {k} at ({q["x"]}, {q["y"]}), expected {want} (odd/even rows)')
+        if p['1']['shape'] != 'rect':
+            probs.append('2x7 pad 1 not marked (rect)')
+    elif pkg == 'HDR-1x2':
+        if not (close(p['2']['y'] - p['1']['y'], 2.54) and p['1']['shape'] == 'rect'):
+            probs.append('1x2: expected 2.54 pitch and a square pad 1')
+    elif pkg == 'XH-2':
+        if not close(p['2']['x'] - p['1']['x'], 2.5):
+            probs.append('XH: pitch is not 2.50')
+        for k in ('1', '2'):
+            if not close(p[k]['drill'] or 0, 1.0, 0.001):
+                probs.append(f'XH pad {k}: drill {p[k]["drill"]}, V-05 requires 1.0 +0.1/0 for 2 circuits')
+    elif pkg == 'JACK':
+        if not (p['1']['kind'] == 'thru_hole' and (p['1']['drill'] or 0) >= 1.5 + 0.2):
+            probs.append('jack: pin 1 hole must clear the 1.5 mm signal pin')
+    return probs
+
+
+def main():
+    net = ET.parse(export_netlist())
+    libpins = {(lp.get('lib'), lp.get('part')): {q.get('num'): q.get('name') for q in lp.findall('pins/pin')}
+               for lp in net.findall('libparts/libpart')}
+    groups = {r: g for g in catalog()['groups'] for r in g['references']}
+    results = []
+
+    def check(section, ok, what):
+        results.append((section, bool(ok), what))
+
+    seen_mpn, seen_fp = set(), set()
+    for c in net.findall('components/comp'):
+        ref = c.get('ref')
+        src = c.find('libsource')
+        lib = f'{src.get("lib")}:{src.get("part")}'
+        if lib in PASSIVE_LIBS:
+            continue
+        mpn = groups[ref]['mpn']
+        fp = c.findtext('footprint').split(':')[-1]
+        seen_mpn.add(mpn)
+        seen_fp.add(fp)
+        if mpn not in PINOUTS:
+            check('coverage', False, f'{ref} {mpn}: no datasheet pinout in this check')
+            continue
+        pkg, pins, cite = PINOUTS[mpn]
+        check('footprint', fp == FOOTPRINT_OF[pkg], f'{ref} {mpn}: footprint {fp}, expected {FOOTPRINT_OF[pkg]}')
+        sym = libpins[(src.get('lib'), src.get('part'))]
+        bad = [f'{k}:{sym.get(k)}!={v}' for k, v in pins.items() if norm(sym.get(k, '?')) != norm(v)]
+        extra = sorted(set(sym) - set(pins))
+        check('symbol vs datasheet', not bad and not extra,
+              f'{ref} {mpn}: {len(pins)} symbol pin names = {cite}' + (f'; differ {bad[:6]}' if bad else '')
+              + (f'; extra pins {extra}' if extra else ''))
+        p = pads(fp)
+        check('footprint pads', set(p) == set(pins), f'{ref} {fp}: pads {len(p)} = datasheet pins {len(pins)}'
+              + (f'; differ {sorted(set(p) ^ set(pins))[:6]}' if set(p) != set(pins) else ''))
+
+    # package geometry, once per footprint
+    for pkg, fp in FOOTPRINT_OF.items():
+        if fp not in seen_fp:
+            continue
+        probs = geometry(pkg, pads(fp))
+        check('geometry', not probs, f'{fp}: ' + ('standard numbering and pitch' if not probs else '; '.join(probs[:4])))
+    uncovered = sorted(seen_fp - set(FOOTPRINT_OF.values()))
+    check('coverage', not uncovered, f'non-passive footprints without a geometry check: {uncovered or "none"}')
+
+    # pre-approved alternates must be pin-compatible
+    for alt, (base, pins, cite) in ALTERNATES.items():
+        check('alternates', PINOUTS[base][1] == pins and PINOUTS[base][0] == SOT5,
+              f'{alt} ({cite}) has the same DBV pinout as {base}')
+
+    failed = [r for r in results if not r[1]]
+    sections = {}
+    for s, ok, _ in results:
+        sections.setdefault(s, [0, 0])
+        sections[s][0] += ok
+        sections[s][1] += 1
+    detail = '; '.join(f'{k} {a}/{b}' for k, (a, b) in sections.items())
+    if failed:
+        print(f'padmap FAIL: {len(results) - len(failed)}/{len(results)} assertions ({detail})')
+        for s, _, what in failed[:25]:
+            print(f'  [{s}] {what}')
+        return 1
+    print(f'padmap PASS: {len(results)}/{len(results)} assertions over {len(seen_mpn)} MPNs and {len(seen_fp)} '
+          f'footprints ({detail})')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

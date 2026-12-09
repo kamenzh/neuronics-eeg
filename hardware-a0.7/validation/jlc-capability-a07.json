@@ -1,0 +1,219 @@
+{
+  "board": "neuronic_a07.kicad_pcb",
+  "kicad": "10.0.7",
+  "limits": {
+    "track_width_mm": 0.09,
+    "clearance_mm": 0.09,
+    "via_drill_mm": 0.15,
+    "via_pad_mm": 0.25,
+    "pth_annular_mm": 0.15,
+    "pth_annular_recommended_mm": 0.2,
+    "slot_width_mm": 0.5,
+    "hole_gap_pad_mm": 0.45,
+    "hole_gap_via_mm": 0.2,
+    "copper_edge_mm": 0.2,
+    "inner_plane_pth_mm": 0.3,
+    "inner_plane_via_mm": 0.2,
+    "mask_web_green_mm": 0.1,
+    "silk_line_mm": 0.15,
+    "silk_text_height_mm": 1.0
+  },
+  "outline_mm": [
+    94.05,
+    100.05
+  ],
+  "copper_layers": 4,
+  "rule_min_clearance_mm": 0.2,
+  "rule_copper_edge_mm": 0.5,
+  "netclass_clearance_mm": {
+    "Power": 0.2,
+    "Default": 0.2
+  },
+  "track_count": 1351,
+  "track_min_width_mm": 0.15,
+  "track_widths_mm": [
+    0.15,
+    0.2,
+    0.25
+  ],
+  "via_count": 243,
+  "via_drill_mm": [
+    0.3
+  ],
+  "via_pad_mm": [
+    0.6
+  ],
+  "inner_tracks": {
+    "In1.Cu": 0,
+    "In2.Cu": 166
+  },
+  "pth_annular_min_mm": [
+    0.3,
+    "J11.1"
+  ],
+  "slots": {
+    "count": 16,
+    "sizes_mm": [
+      [
+        2.1,
+        4.2
+      ]
+    ],
+    "length_over_width_min": 2.0
+  },
+  "hole_gap_min_mm": {
+    "pad-pad": [
+      0.72,
+      "J5. / J6."
+    ],
+    "via-via": [
+      0.259,
+      "GND / GND"
+    ],
+    "via-pad": [
+      0.7468,
+      "J18.15 / STACK_PG"
+    ]
+  },
+  "track_via_to_edge_min_mm": 1.9,
+  "in1_plane_to_hole_min_mm": {
+    "pth": [
+      0.5508,
+      "J11.2"
+    ],
+    "npth": [
+      0.501,
+      "H2."
+    ],
+    "via": [
+      0.4006,
+      "DVDD_3V3"
+    ]
+  },
+  "mask_web_min_mm": [
+    0.2002,
+    "U1.1 / U1.2"
+  ],
+  "silk_line_min_mm": 0.15,
+  "silk_text_min": [
+    [
+      1.0,
+      0.15,
+      "1 BASE"
+    ],
+    [
+      1.0,
+      0.15,
+      "1+ 2-"
+    ],
+    [
+      1.0,
+      0.15,
+      "2"
+    ]
+  ],
+  "verdict": [
+    {
+      "item": "track width",
+      "value_mm": 0.15,
+      "limit_mm": 0.09,
+      "ok": true
+    },
+    {
+      "item": "rule clearance",
+      "value_mm": 0.2,
+      "limit_mm": 0.09,
+      "ok": true
+    },
+    {
+      "item": "via drill",
+      "value_mm": 0.3,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "via pad",
+      "value_mm": 0.6,
+      "limit_mm": 0.25,
+      "ok": true
+    },
+    {
+      "item": "PTH annular ring",
+      "value_mm": 0.3,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "slot width",
+      "value_mm": 2.1,
+      "limit_mm": 0.5,
+      "ok": true
+    },
+    {
+      "item": "hole gap pad-pad",
+      "value_mm": 0.72,
+      "limit_mm": 0.45,
+      "ok": true
+    },
+    {
+      "item": "hole gap via-via",
+      "value_mm": 0.259,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "hole gap via-pad",
+      "value_mm": 0.7468,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "copper to edge",
+      "value_mm": 1.9,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to PTH",
+      "value_mm": 0.5508,
+      "limit_mm": 0.3,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to NPTH",
+      "value_mm": 0.501,
+      "limit_mm": 0.3,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to via",
+      "value_mm": 0.4006,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "solder-mask web",
+      "value_mm": 0.2002,
+      "limit_mm": 0.1,
+      "ok": true
+    },
+    {
+      "item": "silkscreen stroke",
+      "value_mm": 0.15,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "silkscreen text height",
+      "value_mm": 1.0,
+      "limit_mm": 1.0,
+      "ok": true
+    },
+    {
+      "item": "silkscreen text stroke",
+      "value_mm": 0.15,
+      "limit_mm": 0.15,
+      "ok": true
+    }
+  ]
+}

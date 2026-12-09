@@ -1,0 +1,15 @@
+{
+  "tool": "hardware-a0.7/tools/check_preserved_a07.py",
+  "baseline_commit": "a18c3e5fc85277ff841967ada66afdca334dbc26",
+  "head": "57fab33b08c6c3433e496fe39817aad0dd9dec1f",
+  "mode": "standard",
+  "allowed_prefixes": [
+    "hardware-a0.7/",
+    "docs/A0_7_",
+    "docs/reviews/a0.7-"
+  ],
+  "protected_files_compared": 418,
+  "outside_changes": [],
+  "identical": true,
+  "problems": []
+}

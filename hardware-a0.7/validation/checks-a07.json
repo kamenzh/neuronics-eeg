@@ -1,0 +1,318 @@
+{
+  "tool": "hardware-a0.7/tools/run_checks_a07.py",
+  "milestone": "M6",
+  "commit": "57fab33b08c6c3433e496fe39817aad0dd9dec1f",
+  "working_tree_clean_at_start": true,
+  "kicad": "10.0.7",
+  "utc": "2026-12-09T08:07Z",
+  "fabrication_verdict": "NO-GO",
+  "open_release_gates": [
+    "V-07"
+  ],
+  "counts": {
+    "PASS": 19,
+    "FAIL": 0,
+    "UNPROVEN": 0,
+    "MISSING": 0
+  },
+  "checks": [
+    {
+      "id": "preservation",
+      "description": "A0.5/A0.6 and every protected path unchanged",
+      "from": "M0",
+      "tool": "check_preserved_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "preservation: 418 protected blobs vs a18c3e5, nothing changed outside the A0.7 paths: PASS",
+      "mutations": [
+        "preservation-a06-edit",
+        "preservation-untracked-tools",
+        "preservation-commit-firmware",
+        "preservation-delete-a05",
+        "preservation-status-before-m7"
+      ]
+    },
+    {
+      "id": "calculator",
+      "description": "stack_calcs_a07.py: every supervisor releases, injection < 0.25 V, STACK_PG low < 0.99 V",
+      "from": "M1",
+      "tool": "check_calcs_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.7 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "mutations": [
+        "calculator-vbat-divider",
+        "calculator-bleed",
+        "calculator-bat54",
+        "calculator-stale-output",
+        "calculator-avdd-window",
+        "calculator-cs-pulldown",
+        "calculator-standoff",
+        "calculator-vbat-margin"
+      ]
+    },
+    {
+      "id": "pin-table",
+      "description": "ADS1299-6 64-pin table equals SBAS499C and A0.6 names",
+      "from": "M1",
+      "tool": "ads_pin_table_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "ADS1299-6 pin table: 64 TI names (SBAS499C pp.6-7) vs A0.6 ads_pin_names: 64/64 equal; A0.7 nets defined for 64/64 pins: PASS",
+      "mutations": [
+        "pin-table-wrong-name"
+      ]
+    },
+    {
+      "id": "erc",
+      "description": "ERC 0 errors, 0 warnings; ignored rules only the justified four",
+      "from": "M2",
+      "tool": "check_erc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
+      "mutations": [
+        "erc-no-vbat-flag",
+        "erc-extra-ignored-rule",
+        "erc-cli-fails-stale-report"
+      ]
+    },
+    {
+      "id": "fresh",
+      "description": "saved schematic, libraries and footprints equal a fresh build from the data",
+      "from": "M2",
+      "tool": "check_fresh_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "fresh PASS: 35/35 saved schematic, library and footprint files equal a fresh build from the data",
+      "mutations": [
+        "fresh-hand-edit",
+        "fresh-data-not-regenerated"
+      ]
+    },
+    {
+      "id": "bom-fresh",
+      "description": "three slot BOMs and the purchasing view equal a fresh build from the data",
+      "from": "M2",
+      "tool": "bom_variants_a07.py --check",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
+      "mutations": [
+        "bom-stale",
+        "bom-hand-edit",
+        "bom-placement-stale"
+      ]
+    },
+    {
+      "id": "C16+C21+C23-netlist",
+      "description": "netlist: U1 64 pins, J18/J19 (3.2), J11 (4.6), REF/BIAS lists, STACK_PG and D18, bus reach, source resistors, data equivalence",
+      "from": "M2",
+      "tool": "check_a07_netlist.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "netlist PASS: 226/226 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 9/9; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 12/12; hygiene 2/2; data equivalence 3/3)",
+      "mutations": [
+        "netlist-j18-miso-mosi",
+        "netlist-d18-reversed",
+        "netlist-tp7-on-ref-mod",
+        "netlist-u1-cs-sclk",
+        "netlist-mark-no-source-r"
+      ]
+    },
+    {
+      "id": "C9+C19-variants",
+      "description": "variants agree across data, schematic, BOMs and record 10; one CS link and the strap pattern per slot; DNP list",
+      "from": "M2",
+      "tool": "check_variants_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "variants PASS: 102/102 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 50/50; slots 27/27; DNP list 3/3; FIT list 3/3; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "mutations": [
+        "variants-two-cs-links",
+        "variants-strap-swap",
+        "variants-r72-fitted",
+        "variants-bom-hand-edit",
+        "variants-record-10",
+        "variants-board-dnp-attribute",
+        "variants-board-variant-field"
+      ]
+    },
+    {
+      "id": "C20-injection",
+      "description": "power-off injection < 0.25 V per module, every single and double fault; S-12; J17",
+      "from": "M2",
+      "tool": "check_contact_faults_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
+      "mutations": [
+        "injection-bleeds-1k",
+        "injection-series-47k",
+        "injection-clamp-to-dvdd"
+      ]
+    },
+    {
+      "id": "padmap",
+      "description": "every non-passive part: datasheet pinout = symbol pin names = footprint pads and numbering",
+      "from": "M2",
+      "tool": "check_padmap_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "padmap PASS: 132/132 assertions over 19 MPNs and 13 footprints (footprint 39/39; symbol vs datasheet 39/39; footprint pads 39/39; geometry 13/13; coverage 1/1; alternates 1/1)",
+      "mutations": [
+        "padmap-esq-drill",
+        "padmap-jst-drill",
+        "padmap-sot23-6-mirror",
+        "padmap-tps3808-symbol"
+      ]
+    },
+    {
+      "id": "C22-placement",
+      "description": "placement: outline <= 100 x 100, holes (C-06), jack order and pitch, top side only, courtyards, source resistors <= 3 mm (check 22), R54, REF node, clusters, J19, bench test points, DRC",
+      "from": "M3",
+      "tool": "check_placement_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "placement PASS: 29/29 assertions (outline 1/1; holes 1/1; jacks 2/2; top side only 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
+      "mutations": [
+        "placement-source-r-far",
+        "placement-hole-symmetric",
+        "placement-jacks-swapped",
+        "placement-bottom-side",
+        "placement-courtyard-overlap",
+        "placement-drc-fails-stale-report"
+      ]
+    },
+    {
+      "id": "C5+C6+C11-silk",
+      "description": "silkscreen legends and slot table (5), reference association (6), strokes >= 0.15 mm and text >= 1.0 mm (11)",
+      "from": "M3",
+      "tool": "check_silk_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "silk PASS: 68/68 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 32/32); 136 references drawing-only",
+      "mutations": [
+        "silk-legend-missing",
+        "silk-slot-table-wrong",
+        "silk-reference-ambiguous",
+        "silk-small-text"
+      ]
+    },
+    {
+      "id": "C17+C18-mech",
+      "description": "keying: rotated poses disjoint, offsets blocked by studs, guard lead (17); heights from datasheets per slot pair and within 11.05 mm, ESQ mating (18); standoff keepout, feet, jig",
+      "from": "M3",
+      "tool": "check_mech_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "mech PASS: 32/32 assertions (height table 1/1; heights SLOT2 under SLOT1 1/1; heights SLOT3 under SLOT2 1/1; heights within 11.05 mm 1/1; heights under lead ends 1/1; ESQ mating 1/1; keying offset 8/8; keying rotated 9/9; keying guard lead 1/1; standoff keepout 4/4; feet 3/3; jig 1/1)",
+      "mutations": [
+        "mech-height-missing",
+        "mech-jack-taller",
+        "mech-standoff-11",
+        "mech-holes-symmetric",
+        "mech-part-at-standoff",
+        "mech-clip-on-expansion",
+        "mech-tall-part-under-lead"
+      ]
+    },
+    {
+      "id": "C10-assembly",
+      "description": "assembly drawing per slot at a printed scale; every reference, jack and connector labelled (M3 draft)",
+      "from": "M3",
+      "tool": "assembly_drawing_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 163 parts, scale 1.99:1 whole / 3.86:1 detail, min text 5.15 pt; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
+      "mutations": [
+        "assembly-page-cuts-jacks"
+      ]
+    },
+    {
+      "id": "C1-4+C7+C8+C14-16+C21+C23-copper",
+      "description": "copper: jack links, REF chain and REF_FILTERED path (1), two-pin courtyards (2), via to mask (3), overlaps (4), bleed and AVDD vias (7), stacked runs (8), In1 (14), jack zone (15), J18/J19 (16), REF (21), STACK_PG (23)",
+      "from": "M4",
+      "tool": "check_routing_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "routing PASS: 30/30 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:2/2 15:1/1 16:1/1 21:4/4 23:5/5); 1351 tracks, 243 vias",
+      "mutations": [
+        "copper-jack-link-via",
+        "copper-ref-filtered-via",
+        "copper-ref-chain-moved",
+        "copper-gnd-near-ref-path",
+        "copper-track-across-r1",
+        "copper-via-in-c1-pad",
+        "copper-overlap",
+        "copper-short-segment",
+        "copper-bleed-via-removed",
+        "copper-stacked-sclk",
+        "copper-in1-track",
+        "copper-zone-in-jack-zone",
+        "copper-j18-pad-net",
+        "copper-tp7-net",
+        "copper-d18-swapped",
+        "copper-in1-split"
+      ]
+    },
+    {
+      "id": "drc",
+      "description": "full schematic-parity DRC 0/0/0/0, as saved and with zones refilled; no added exclusions",
+      "from": "M4",
+      "tool": "check_drc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "drc PASS: 2/2 runs with 0 errors, 0 warnings, 0 exclusions, 0 unconnected, 0 parity",
+      "mutations": [
+        "drc-short",
+        "drc-added-exclusion",
+        "drc-cli-fails-stale-report"
+      ]
+    },
+    {
+      "id": "jlc",
+      "description": "JLCPCB published capabilities: widths, clearances, drills, rings, gaps, edge, plane, mask, silk",
+      "from": "M4",
+      "tool": "check_jlc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "jlc PASS: 17/17 limits met (JLCPCB published capabilities as read 2026-12-06)",
+      "mutations": [
+        "jlc-thin-track",
+        "jlc-small-via"
+      ]
+    },
+    {
+      "id": "C9+C10+C12+C13-fab",
+      "description": "fabrication package: V-07 NO-GO gate, LF hashes (12), fresh CAM match & full drill/slot table (13), 0.15 mm Gerber via-mask (3), V-08 hand-assembly & 15-page drawing (9, 10)",
+      "from": "M5",
+      "tool": "check_fab_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "fab PASS: 10/10 checks (V-07 NO-GO gate, LF hashes, fresh CAM match, full drill/slot table, 0.15 mm via-mask, V-08 assembly)",
+      "mutations": [
+        "fab-manifest-stale",
+        "fab-dropped-gerber",
+        "fab-bom-mismatch",
+        "fab-v07-verdict-go",
+        "fab-slot-mismatch",
+        "fab-cam-pcb-drift",
+        "fab-v08-note-missing"
+      ]
+    },
+    {
+      "id": "interface",
+      "description": "interface-a07.json matches netlist pin-for-pin on J11/J18/J19, slots, GPIO49 and C-11 interlock",
+      "from": "M6",
+      "tool": "check_interface_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "interface PASS: 76/76 assertions (J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, GPIO49 & C-11 interlock rules match netlist)",
+      "mutations": [
+        "interface-gpio49-rule-missing",
+        "interface-j11-pin14-wrong"
+      ]
+    }
+  ]
+}
