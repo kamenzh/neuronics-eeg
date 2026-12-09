@@ -1,12 +1,12 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
-  "milestone": "M4",
-  "commit": "9ed210e26e569288a797b006d998256bdd637ca6",
+  "milestone": "M5",
+  "commit": "e65a95bacf329797385aba734604fd4b3d53a7d3",
   "working_tree_clean_at_start": true,
   "kicad": "10.0.7",
-  "utc": "2026-12-09T07:18Z",
+  "utc": "2026-12-09T07:24Z",
   "counts": {
-    "PASS": 17,
+    "PASS": 18,
     "FAIL": 0,
     "UNPROVEN": 0,
     "MISSING": 0
@@ -220,7 +220,7 @@
       "tool": "assembly_drawing_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
+      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts, scale 1.99:1 whole / 3.86:1 detail, min text 5.15 pt; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
       "mutations": [
         "assembly-page-cuts-jacks"
       ]
@@ -232,7 +232,7 @@
       "tool": "check_routing_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "routing PASS: 28/28 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:1/1 15:1/1 16:1/1 21:4/4 23:4/4); 1338 tracks, 240 vias",
+      "summary": "routing PASS: 28/28 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:1/1 15:1/1 16:1/1 21:4/4 23:4/4); 1337 tracks, 239 vias",
       "mutations": [
         "copper-jack-link-via",
         "copper-ref-filtered-via",
@@ -276,6 +276,20 @@
       "mutations": [
         "jlc-thin-track",
         "jlc-small-via"
+      ]
+    },
+    {
+      "id": "C9+C10+C12+C13-fab",
+      "description": "fabrication package: LF manifest hashes (12), 13 CAM files & Gerbonara re-read (13), Gerber via-mask (3), 10 hand-assembly files & 15-page final drawing (9, 10)",
+      "from": "M5",
+      "tool": "check_fab_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "fab PASS: 8/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "mutations": [
+        "fab-manifest-stale",
+        "fab-dropped-gerber",
+        "fab-bom-mismatch"
       ]
     }
   ]
