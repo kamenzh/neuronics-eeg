@@ -57,3 +57,32 @@ def test_cli_refuses_output_folders_that_git_would_track(tmp_path):
         _checked_out_dir(REPO_ROOT / "software" / "data" / "sessions")
     assert _checked_out_dir(tmp_path) == tmp_path.resolve()
     assert _checked_out_dir(DEFAULT_SESSIONS_DIR) == DEFAULT_SESSIONS_DIR.resolve()
+
+
+def test_wake_timeout_covers_start_up_rule_c_prime():
+    # Rule (c'): a VCAP1 wait before the first reset, a second one from that reset,
+    # then the 1 s reference settle and the MVDD check (firmware/A0_7_FIRMWARE.md).
+    client = RecorderClient(_UnusedTransport())
+    assert client.timeout_for("WAKE") >= 2 * 3.0 + 1.0 + 3.0
+    client.hello = {"protocol": 3, "vcap1_wait_ms": 4000, "ref_settle_ms": 1500}
+    assert client.timeout_for("WAKE") >= 2 * 4.0 + 1.5 + 3.0
+
+
+def test_record_refuses_unsupported_rates_before_sending_anything():
+    client = RecorderClient(_UnusedTransport())
+    with pytest.raises(ValueError):
+        client.run_recording("TEST", 1.0, rate=333)
+
+
+def test_cli_loopback_simulates_a_v3_stack(tmp_path):
+    from neuronic_recorder.cli import main
+
+    out = tmp_path / "sessions"
+    assert main(["simulate", "--loopback", "--duration", "0.3", "--out", str(out), "--slots", "0x03",
+                 "--epoch-break-every", "30", "--gpio2-low-every", "7"]) == 0
+    (session,) = out.iterdir()
+    import json
+
+    report = json.loads((session / "report.json").read_text(encoding="utf-8"))
+    assert report["stack"]["slots"] == [1, 2]
+    assert report["loss"]["flag_counts"]["gpio2_low"] > 0

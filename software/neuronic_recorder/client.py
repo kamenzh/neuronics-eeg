@@ -11,26 +11,32 @@ from typing import Any
 from .protocol import (
     TYPE_DATA,
     TYPE_HELLO,
+    TYPE_MVDD,
     TYPE_REGDUMP,
     TYPE_STATS,
     TYPE_TEXT,
     Packet,
     PacketParser,
-    parse_data,
+    decode_packet,
+    parse_data_packet,
     parse_json_payload,
-    parse_regdump,
+    parse_mvdd,
+    parse_regdump_full,
     parse_stats,
 )
-from .session import DEFAULT_SESSIONS_DIR, SessionWriter, build_report, utc_now
+from .session import DEFAULT_SESSIONS_DIR, SessionWriter, build_report, mvdd_as_dict, utc_now
 from .transport import ReceivedChunk, Transport
 
 DEFAULT_COMMAND_TIMEOUT_S = 3.0
 # STOP waits for the device to drain its acquisition and transmit queues.
 COMMAND_TIMEOUTS_S = {"STOP": 12.0, "SLEEP": 12.0}
-# WAKE replies only after the VCAP1 wait (firmware default 3000 ms), the reset
-# pulse and a register dump.
+# WAKE replies only after start-up rule (c'): two VCAP1 waits (firmware default 3000 ms
+# each), the identity reads, the 1 s reference settle, the MVDD check and the register
+# dumps (firmware/A0_7_FIRMWARE.md).
 DEFAULT_VCAP1_WAIT_MS = 3000
+DEFAULT_REF_SETTLE_MS = 1000
 WAKE_MARGIN_S = 4.0
+SUPPORTED_RATES = (250, 500, 1000)
 FIRST_DATA_TIMEOUT_S = 3.0
 
 
@@ -58,6 +64,7 @@ class RecorderClient:
         self.hello: dict[str, Any] | None = None
         self.mode: str | None = None
         self.regdumps: list[dict[str, Any]] = []
+        self.mvdd_reports: list[dict[str, Any]] = []
         self.command_log: list[dict[str, Any]] = []
         self.device_text_log: list[dict[str, Any]] = []
         # Session IDs seen in STATS/REGDUMP before START. The firmware creates a new
@@ -70,10 +77,14 @@ class RecorderClient:
     def timeout_for(self, command: str) -> float:
         name = command.split()[0].upper()
         if name == "WAKE":
-            wait_ms = DEFAULT_VCAP1_WAIT_MS
-            advertised = (self.hello or {}).get("vcap1_wait_ms")
-            if isinstance(advertised, (int, float)) and not isinstance(advertised, bool):
-                wait_ms = max(wait_ms, int(advertised))
+            def advertised(key: str, default: int) -> int:
+                value = (self.hello or {}).get(key)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    return max(default, int(value))
+                return default
+
+            wait_ms = 2 * advertised("vcap1_wait_ms", DEFAULT_VCAP1_WAIT_MS)
+            wait_ms += advertised("ref_settle_ms", DEFAULT_REF_SETTLE_MS)
             return wait_ms / 1000.0 + WAKE_MARGIN_S
         return COMMAND_TIMEOUTS_S.get(name, DEFAULT_COMMAND_TIMEOUT_S)
 
@@ -90,7 +101,7 @@ class RecorderClient:
     def _open_session(self, session_id: int) -> None:
         self.out_root.mkdir(parents=True, exist_ok=True)
         self.session = SessionWriter(
-            self.out_root, session_id, self.hello, self.mode, self.regdumps, self.command_log
+            self.out_root, session_id, self.hello, self.mode, self.regdumps, self.command_log, self.mvdd_reports
         )
         self.session.metadata["device_text_log"] = self.device_text_log
         self.session.metadata["pre_start_session_ids"] = sorted(self.pre_start_session_ids)
@@ -106,22 +117,35 @@ class RecorderClient:
                 {"received_at_utc": chunk.wall_time_utc, "text": packet.payload.decode("utf-8", errors="replace")}
             )
         elif packet.packet_type == TYPE_REGDUMP:
-            session_id, registers = parse_regdump(packet.payload)
-            self.regdumps.append(
-                {"captured_at_utc": chunk.wall_time_utc, "session_id": session_id, "registers_hex": registers.hex()}
-            )
-            if self.session is None and not self.awaiting_data:
-                self.pre_start_session_ids.add(session_id)
+            dump = parse_regdump_full(packet.payload)
+            if self.session is None:
+                self.regdumps.append(
+                    {
+                        "captured_at_utc": chunk.wall_time_utc,
+                        "session_id": dump.session_id,
+                        "epoch": dump.epoch,
+                        "slot": dump.slot,
+                        "registers_hex": dump.registers.hex(),
+                    }
+                )
+                if not self.awaiting_data:
+                    self.pre_start_session_ids.add(dump.session_id)
+        elif packet.packet_type == TYPE_MVDD:
+            report = parse_mvdd(packet.payload)
+            if self.session is None:
+                self.mvdd_reports.append({"received_at_utc": chunk.wall_time_utc, **mvdd_as_dict(report)})
+                if not self.awaiting_data:
+                    self.pre_start_session_ids.add(report.session_id)
         elif packet.packet_type == TYPE_STATS:
             # Once START is sent, periodic STATS may carry the new ID before the first DATA.
             if self.session is None and not self.awaiting_data:
                 self.pre_start_session_ids.add(parse_stats(packet.payload).session_id)
         elif packet.packet_type == TYPE_DATA and self.session is None:
-            session_id = parse_data(packet.payload)[0]
+            session_id = parse_data_packet(packet.payload, packet.version).session_id
             if self.recording_enabled and self.awaiting_data and session_id not in self.pre_start_session_ids:
                 self._open_session(session_id)
         if self.session:
-            self.session.write_packet(packet.packet_type, packet.payload, chunk.monotonic_ns)
+            self.session.write_packet(packet.packet_type, packet.payload, chunk.monotonic_ns, packet.version)
 
     def command(self, command: str, expected_type: int, timeout: float | None = None) -> Packet:
         if "\n" in command or "\r" in command:
@@ -134,6 +158,10 @@ class RecorderClient:
         self.command_log.append(entry)
         self.transport.send(command.encode("ascii") + b"\n")
         deadline = time.monotonic() + timeout
+        # The firmware sends the data packets of a reply (HELLO, one REGDUMP per module,
+        # STATS) before `OK <CMD>`, so the reply is complete only once both have arrived.
+        first_expected: Packet | None = None
+        expected_count = 0
         while time.monotonic() < deadline:
             try:
                 packet, chunk = self._receive_packet(max(0.01, deadline - time.monotonic()))
@@ -148,18 +176,25 @@ class RecorderClient:
                 entry["reply"] = reply
                 entry["received_at_utc"] = chunk.wall_time_utc
                 if kind == "error":
+                    self._save_command_log()
                     raise RuntimeError(f"device rejected {command}: {reply}")
                 if expected_type == TYPE_TEXT:
                     self._save_command_log()
                     return packet
+                if first_expected is not None:
+                    entry["packets"] = expected_count
+                    self._save_command_log()
+                    return first_expected
                 continue
             if packet.packet_type == expected_type and expected_type != TYPE_TEXT:
-                entry["reply"] = {TYPE_HELLO: "HELLO", TYPE_REGDUMP: "REGDUMP", TYPE_STATS: "STATS"}.get(
-                    expected_type, f"type 0x{expected_type:02x}"
-                )
-                entry["received_at_utc"] = chunk.wall_time_utc
-                self._save_command_log()
-                return packet
+                expected_count += 1
+                if first_expected is None:
+                    first_expected = packet
+        if first_expected is not None:
+            # A reply packet without its OK line: return it, but record the missing OK.
+            entry["reply"] = f"type 0x{expected_type:02x} without OK {name}"
+            self._save_command_log()
+            return first_expected
         raise TimeoutError(f"timed out after {timeout:.1f} s waiting for the reply to {command}")
 
     def _save_command_log(self) -> None:
@@ -178,12 +213,14 @@ class RecorderClient:
         if self.session is None:
             raise RuntimeError(f"no DATA with a new session ID arrived within {FIRST_DATA_TIMEOUT_S:.0f} s of START")
 
-    def run_recording(self, mode: str, duration: float) -> Path:
+    def run_recording(self, mode: str, duration: float, rate: int | None = None) -> Path:
         if duration <= 0:
             raise ValueError("duration must be greater than zero")
         mode = mode.upper()
         if mode not in {"TEST", "SHORT", "NORMAL", "MVDD"}:
             raise ValueError(f"unsupported mode {mode!r}")
+        if rate is not None and rate not in SUPPORTED_RATES:
+            raise ValueError(f"unsupported rate {rate!r}; use one of {SUPPORTED_RATES}")
 
         self.recording_enabled = True
         self.command("HELLO", TYPE_HELLO)
@@ -191,6 +228,9 @@ class RecorderClient:
         # power-down/reset gives every recording the same starting state.
         self.command("SLEEP", TYPE_TEXT)
         self.command("WAKE", TYPE_TEXT)
+        if rate is not None:
+            # The firmware refuses a rate whose stack read does not fit the budget.
+            self.command(f"RATE {rate}", TYPE_TEXT)
         self.command(f"MODE {mode}", TYPE_TEXT)
         self.mode = mode
         self.command("REGDUMP", TYPE_REGDUMP)
@@ -254,10 +294,15 @@ def packet_as_text(packet: Packet) -> str:
     if packet.packet_type == TYPE_HELLO:
         return json.dumps(parse_json_payload(packet.payload), indent=2, sort_keys=True)
     if packet.packet_type == TYPE_REGDUMP:
-        session_id, registers = parse_regdump(packet.payload)
-        return json.dumps({"session_id": session_id, "registers_hex": registers.hex()}, indent=2)
+        dump = decode_packet(packet)
+        return json.dumps(
+            {"session_id": dump.session_id, "epoch": dump.epoch, "slot": dump.slot, "registers_hex": dump.registers.hex()},
+            indent=2,
+        )
     if packet.packet_type == TYPE_STATS:
         return json.dumps(parse_stats(packet.payload).__dict__, indent=2, sort_keys=True)
+    if packet.packet_type == TYPE_MVDD:
+        return json.dumps(mvdd_as_dict(parse_mvdd(packet.payload)), indent=2, sort_keys=True)
     if packet.packet_type == TYPE_TEXT:
         return packet.payload.decode("utf-8")
     return f"packet type 0x{packet.packet_type:02x}, {len(packet.payload)} payload bytes"
