@@ -192,9 +192,9 @@ def plot(d, out, png_dir=None, final=False):
                 fig.text(0.04, 0.965, f'Neuronic A0.7  |  {slot_name}  |  {title}', fontsize=12, fontweight='bold')
                 fig.text(0.04, 0.945, f'Top side, viewed from above. Board mm x {x0:g}-{x1:g}, y {y0:g}-{y1:g}; '
                                       f'scale about {k:.1f}:1 on A4. {"Routed board (M5)." if final else "M3 DRAFT."}', fontsize=8)
-                fig.text(0.04, 0.055, jig_note, fontsize=8, fontweight='bold')
-                fig.text(0.04, 0.040, slot_table, fontsize=7.5)
-                fig.text(0.04, 0.025, f'Black dot = pin 1. Red cross = not fitted on {slot_name}: {len(empty)} parts. '
+                fig.text(0.04, 0.056, jig_note + '  |  V-08 STOP: qualify ESQ hand-solder coupon on a spare bare board before first assembly.', fontsize=7.5, fontweight='bold')
+                fig.text(0.04, 0.041, slot_table, fontsize=7.5)
+                fig.text(0.04, 0.026, f'Black dot = pin 1. Red cross = not fitted on {slot_name}: {len(empty)} parts. '
                                       'Tick each ref on the FIT/DNP sheet (architecture 3.5).', fontsize=7.5)
                 fig.text(0.04, 0.012, 'Bench prototype. No body connection. Generated from the saved board by '
                                       'hardware-a0.7/tools/assembly_drawing_a07.py.', fontsize=7)

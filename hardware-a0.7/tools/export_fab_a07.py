@@ -70,6 +70,11 @@ def write_zip(path, files):
 
 POLARITY = """NEURONIC A0.7 HAND-ASSEMBLY POLARITY, VARIANT AND ORIENTATION NOTES
 Bench prototype. No body connection. Verify every item under magnification.
+V-08 STOP CONDITION (architecture 3.1, 13): BEFORE ASSEMBLING ANY REAL BOARD,
+qualify hand soldering of Samtec ESQ-112-13-G-D / ESQ-106-13-G-D on a spare bare
+board using the intended alloy and iron. Record iron temperature and dwell; pass
+requires zero insulator deformation, clean tail alignment in the alignment gauge,
+mechanical retention, and electrical continuity after 5 mate/unmate cycles.
 SOLDER J18 AND J19 LAST WITH THE ALIGNMENT JIG (architecture 3.5).
 STACK ONLY WITH POWER OFF. BASE (SLOT 1) SITS AT THE TOP OF THE STACK.
 
@@ -77,33 +82,34 @@ STACK ONLY WITH POWER OFF. BASE (SLOT 1) SITS AT THE TOP OF THE STACK.
    Slot 1 (base, top of stack): FIT R80 (CS1), R83, R84. DNP R81, R82. Fit ALL + BASE parts.
    Slot 2 (expansion):          FIT R81 (CS2), R84.      DNP R80, R82, R83. Fit ALL parts only.
    Slot 3 (expansion):          FIT R82 (CS3), R83.      DNP R80, R81, R84. Fit ALL parts only.
-   Always DNP (all slots):      R58 (BIASINV_OPT), R72 (CLKSEL fallback), R98 (REF_BUF bypass).
-   Base-only fitted deviations from early prompt list (per M1 dispositions):
-     D17 (BAT54, AVDD power-off sink) and C15 (15 pF C0G start; routed estimate 17.5 pF -> keep
-     18 pF / 12 pF / 22 pF in bench trim stock for P-02 common-mode null) are FITTED on base.
+   Always DNP (all slots):      R58 (BIASINV_OPT), R72 (CLKSEL bench-only fallback), R98 (REF_BUF bypass).
+   Fitted deviations from the early prompt DNP list (per M1/M6 dispositions C-07, C-12, §6.2):
+     D17 (BAT54, VREFP -> AVDD clamp) and D19 (BAT54, AVDD -> VBAT TPS7A24 clamp) are FITTED on ALL slots.
+     C15 (15 pF C0G start; routed model estimate 17.5 pF -> keep 12/15/18/22 pF trim stock for P-02) is FITTED on base.
 
 2. POLARITY AND PIN 1 (all parts are top-side; nothing on bottom side):
-   U1        ADS1299-6PAG TQFP-64: pin 1 dot to silkscreen pin-1 mark (top-left).
+   U1        ADS1299-6PAG TQFP-64 (all): pin 1 dot to silkscreen pin-1 mark (top-left).
    U2        TPS7A2450DBVR SOT-23-5 (AVDD, all): pin 1 to F.Fab pin-1 dot.
    U3        TPS7A2433DBVR SOT-23-5 (DVDD, base): pin 1 to F.Fab pin-1 dot.
    U4,U5,U7  TXU0304PWR TSSOP-14 (base): pin 1 to F.Fab pin-1 dot (rotated 180 deg).
    U8        SN74LVC1G17DBVR SOT-23-5 (base): pin 1 to F.Fab pin-1 dot.
    U9        TPS3702CX50DDCR SOT-23-6 (AVDD window monitor, all): pin 1 to F.Fab dot.
-   U10, U12  TPS3808G33DBVR / TPS3808G01DBVR SOT-23-6 (base): pin 1 to F.Fab dot.
+   U10, U12  TPS3808G33DBVR / TPS3808G01DBVR SOT-23-6 (base): pin 1 to F.Fab dot (U10 MR_N=STACK_PG, RESET_N=Y1_OE; R101 pull-up).
    U11       OPA376AIDBVR SOT-23-5 (REF buffer, base): pin 1 to F.Fab dot.
-   Y1        SiT8008 5032 (base): pin 1 (OE) bottom-left as drawn; dot on package to pin 1.
+   Y1        SiT8008 5032 (base): pin 1 (Y1_OE) bottom-left as drawn; dot on package to pin 1.
    C24       KEMET T491B 100 uF tantalum (all): + band to VCAP1 pad 1 (chamfered).
-   D10       SS14 SMA (base): cathode band to pad 1 (VBAT_DIODE side).
+   D10       SS14 SMA (base): cathode band to pad 1 (VBAT_DIODE side), pad 2 anode (VBAT_FUSED).
    D1-D9,D11-D14,D16  BAV199 SOT-23: pin 1 GND, pin 2 rail, pin 3 node (D9/D14/D16 base only).
-   D15       BAT54 SOT-23 (base): pin 1 anode (R73), pin 2 NC, pin 3 cathode (J17.1).
-   D17       BAT54 SOT-23 (base): pin 1 anode (AVDD), pin 2 NC, pin 3 cathode (VBAT_DIODE).
-   D18       BAT54 SOT-23 (all): pin 1 anode (STACK_PG), pin 2 NC, pin 3 cathode (PG_LOCAL).
+   D15       BAT54 SOT-23 (base): pin 1 anode (DVDD_3V3), pin 2 NC, pin 3 cathode (MARK_PU).
+   D17       BAT54 SOT-23 (all):  pin 1 anode (VREFP), pin 2 NC, pin 3 cathode (AVDD_5V).
+   D18       BAT54 SOT-23 (all):  pin 1 anode (STACK_PG), pin 2 NC, pin 3 cathode (PG_LOCAL).
              NEVER REVERSE D18: verify diode orientation before power-up.
-   F1        MF-MSMF020-2 1812 (base): reflow with hot air or hotplate (Bourns advises against hand iron).
-   J11       Wurth 2x7 header (base): key notch toward pad 2 (pad 2 keyed/unwired); clip leads <= 1.5 mm.
+   D19       BAT54 SOT-23 (all):  pin 1 anode (AVDD_5V), pin 2 NC, pin 3 cathode (VBAT).
+   F1        MF-MSMF020/33X-2 1812 (base): reflow with hot air or hotplate (Bourns advises against hand iron).
+   J11       Wurth 2x7 header (base): pin 2 post removed / socket cavity 2 blocked; clip leads <= 1.5 mm (see V-09).
    J12, J17  JST XH 2-pin (base): latch toward board outline; J17 BENCH ONLY; clip leads <= 1.5 mm.
    SW1       2-pin header (base): clip leads <= 1.5 mm.
-   J18, J19  Samtec ESQ-112-13-G-D / ESQ-106-13-G-D (all): SOLDER LAST WITH ALIGNMENT JIG;
+   J18, J19  Samtec ESQ-112-13-G-D / ESQ-106-13-G-D (all): QUALIFY V-08 COUPON FIRST; SOLDER LAST WITH ALIGNMENT JIG;
              keep bottom-side solder fillets <= 0.5 mm high (M3 height clearance).
    Assembly-top.pdf: 15 A4 pages (3 slots x 5 pages: whole board + 4 enlarged quadrants).
 """
@@ -178,6 +184,9 @@ def main():
             'cam_files': {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())},
             'assembly_files': {name: hashlib.sha256(data).hexdigest() for name, data in sorted(assembly.items())},
             'assembly_drawing_summary': p_asm.stdout.strip().splitlines()[-1],
+            'open_release_gates': ['V-07'],
+            'fabrication_verdict': 'NO-GO',
+            'status': 'NOT RELEASED FOR FABRICATION: hold pending V-07 plug-grip caliper check (and V-08 ESQ coupon before first assembly).',
             'note': 'Engineering review candidate. Not submitted to any fabricator. Fabrication verdict '
                     'remains NO-GO while V-07 (plug grip) is open.',
         }

@@ -2,25 +2,25 @@
  "tool": "hardware-a0.7/tools/check_routing_a07.py",
  "board": "neuronic_a07.kicad_pcb",
  "kicad": "10.0.7",
- "tracks": 1337,
- "vias": 239,
+ "tracks": 1351,
+ "vias": 243,
  "tracks_mm_by_layer": {
-  "F.Cu": 1709.3,
-  "In2.Cu": 635.8,
-  "B.Cu": 715.2
+  "F.Cu": 1712.0,
+  "In2.Cu": 638.0,
+  "B.Cu": 724.2
  },
  "zones": [
   {
    "net": "GND",
    "layer": "In1.Cu",
    "filled": true,
-   "filled_area_mm2": 6957.3
+   "filled_area_mm2": 6953.6
   },
   {
    "net": "GND",
    "layer": "In2.Cu",
    "filled": true,
-   "filled_area_mm2": 6430.3
+   "filled_area_mm2": 6425.8
   }
  ],
  "jack_links": {
@@ -105,7 +105,7 @@
    "check": 0,
    "rule": "copper exists",
    "ok": true,
-   "detail": "1337 tracks, 239 vias"
+   "detail": "1351 tracks, 243 vias"
   },
   {
    "check": 1,
@@ -171,7 +171,7 @@
    "check": 2,
    "rule": "no track crosses the courtyard of a two-pin part it connects to",
    "ok": true,
-   "detail": "119 two-pin parts scanned; none"
+   "detail": "120 two-pin parts scanned; none"
   },
   {
    "check": 2,
@@ -183,7 +183,7 @@
    "check": 3,
    "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
    "ok": true,
-   "detail": "239 vias x 424 SMD pad sides; none"
+   "detail": "243 vias x 426 SMD pad sides; none"
   },
   {
    "check": 4,
@@ -207,7 +207,13 @@
    "check": 14,
    "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
    "ok": true,
-   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6957.3)]; In2.Cu GND pour filled: True"
+   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6953.6)]; In2.Cu GND pour filled: True"
+  },
+  {
+   "check": 14,
+   "rule": "In1.Cu continuity: one main GND sheet (>=99% area), 0 floating islands, continuous under bus",
+   "ok": true,
+   "detail": "9 outlines; main sheet 6934.3/6953.6 mm2 (99.72%); 0 floating minor islands; anchors missing: none"
   },
   {
    "check": 15,
@@ -249,7 +255,13 @@
    "check": 23,
    "rule": "STACK_PG pad list on the board and one piece of copper",
    "ok": true,
-   "detail": "7 pads"
+   "detail": "6 pads"
+  },
+  {
+   "check": 23,
+   "rule": "Y1_OE pad list on the board and one piece of copper",
+   "ok": true,
+   "detail": "3 pads"
   },
   {
    "check": 23,

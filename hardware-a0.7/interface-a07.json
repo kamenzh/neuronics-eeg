@@ -1,0 +1,87 @@
+{
+  "revision": "A0.7",
+  "status": "Design contract for the Neuronic A0.7 stackable ADS1299-6 module (6/12/18 ch). Header pad numbers on the Waveshare ESP32-P4-WIFI6-DB are NOT bench-verified; continuity-test the harness against the physical host board before mating. Fabrication remains NO-GO while V-07 (plug grip) is open; first assembly is blocked until V-08 (ESQ hand-solder coupon) passes. No body connection.",
+  "open_release_gates": ["V-07"],
+  "fabrication_verdict": "NO-GO",
+  "controller": {
+    "model": "Waveshare ESP32-P4-WIFI6-DB",
+    "source": "https://docs.waveshare.com/ESP32-P4-WIFI6-DB",
+    "schematic": "https://github.com/waveshareteam/ESP32-P4-WIFI6-DB (hardware/schematic, V1.0)",
+    "gpio_basis": "Waveshare schematic V1.0 (U6/U10) and Espressif ESP32-P4 datasheet pre-release v0.7 Table 2-1 (M1 V-02); GPIO49 is I/O/T on VDD_IO_6 (ESP_3V3) and high-impedance (no input enable, no pull) at reset.",
+    "pin_numbering": "native ESP32-P4 GPIO numbers, not header pad numbers",
+    "host_rules": [
+      "Configure internal pull-downs on GPIO22 (MISO) and GPIO28 (DRDY) before enabling interrupts or raising IF_EN.",
+      "Keep GPIO49 as a high-impedance INPUT with pull-up enabled until slot code 01 (A0.7 base) is confirmed on CS1; only then switch GPIO49 to OUTPUT driven high. On an A0.6 board J11 pin 14 is a buffer output (DRDY2), so driving GPIO49 early would fight U7 through 33 ohm.",
+      "ID 0x1D with slot code 00 on CS1 is AMBIGUOUS (A0.6 board or A0.7 base missing R83): stop immediately, keep GPIO49 high-Z input, and require explicit operator board selection. Never auto-switch to A0.6 behavior.",
+      "Drive GPIO23 (CS1) and GPIO33 (CS2) high and GPIO29-31 (RESET_N, START, PWDN_N), GPIO20 (SCLK), GPIO21 (MOSI) low before raising IF_EN (GPIO32). Never assert more than one CS line at a time.",
+      "Do NOT expect DRDY during startup while START is low (ADS1299 SBAS499C 9.4.1). Detect clock availability via SPI register communication (ID=0x1D + GPIO readback) after PWDN_N/RESET_N high; anchor the synchronous RESET_N pulse (>= 2 tCLK low, wait >= 18 tCLK) to confirmed clock availability + tPOR (2^18 tCLK ~ 128 ms) and VCAP1 >= 1.1 V (3 s conservative wait until bench-measured).",
+      "Any local U9 AVDD fault (or U12 VBAT / U10 DVDD fault) asserts STACK_PG -> U10 MR_N, holding Y1_OE low for 12-28 ms minimum (C-11, TPS3808 t_d), guaranteeing a DRDY timeout (>= 3 conversion periods at 250 SPS). On DRDY timeout (> 1.5 x T_DRDY) or DRDY period anomaly, end the epoch, discard the last frame before the timeout, wait 1 s, then synchronously RESET and re-initialize all devices together and log MVDD.",
+      "Because J11 has no expansion DRDY wire, check on every frame: status prefix 1100, slot code == CS slot, GPIO2 == 1, MARK bit agreement across modules (1-sample edge tolerance), and flag an expansion whose 18 unsaturated data bytes repeat verbatim (distinguishing railed +/-0x7FFFFF/0x800000 saturation from a stalled conversion). Complete P-06 three-board DRDY skew verification before multi-module acquisition.",
+      "The R72 internal-clock fallback (Y1/R70 removed, R72 fitted) bypasses the U10/STACK_PG hardware interlock and is BENCH-ONLY debug; never use it for battery or fault-monitored acquisition.",
+      "Drop IF_EN whenever stack communication fails or the EEG stack is unpowered."
+    ]
+  },
+  "j11": [
+    {"pin": 1, "net": "GND", "gpio": null, "direction": "-", "board_default": "-"},
+    {"pin": 2, "net": null, "gpio": null, "direction": "-", "board_default": "KEY: pad isolated, post removed, socket cavity blocked (see V-09)"},
+    {"pin": 3, "net": "HOST_SPI_SCLK", "gpio": 20, "direction": "host to board", "buffer": "U4 A1->B1, R41 (100R)", "board_default": "R34 10k low (B side)"},
+    {"pin": 4, "net": "HOST_SPI_MOSI", "gpio": 21, "direction": "host to board", "buffer": "U4 A2->B2, R42 (100R)", "board_default": "R35 10k low (B side)"},
+    {"pin": 5, "net": "HOST_SPI_MISO", "gpio": 22, "direction": "board to host", "buffer": "U4 B4->A4, R47 (33R)", "board_default": "host pull-down; each module U1 DOUT via R54 1k shares SPI_MISO"},
+    {"pin": 6, "net": "HOST_ADS_CS1_N", "gpio": 23, "direction": "host to board", "buffer": "U4 A3->B3, R43 (100R)", "board_default": "R30 2.7k low (B side, C-05); R56 100k high (A side)"},
+    {"pin": 7, "net": "HOST_ADS_DRDY_N", "gpio": 28, "direction": "board to host", "buffer": "U5 B4->A4, R48 (33R)", "board_default": "host pull-down; base U1 DRDY only"},
+    {"pin": 8, "net": "HOST_ADS_RESET_N", "gpio": 29, "direction": "host to board", "buffer": "U5 A1->B1, R44 (100R)", "board_default": "R31 10k low (B side)"},
+    {"pin": 9, "net": "HOST_ADS_START", "gpio": 30, "direction": "host to board", "buffer": "U5 A2->B2, R45 (100R)", "board_default": "R33 10k low (B side)"},
+    {"pin": 10, "net": "HOST_ADS_PWDN_N", "gpio": 31, "direction": "host to board", "buffer": "U5 A3->B3, R46 (100R)", "board_default": "R32 10k low (B side); Y1 is no longer on PWDN"},
+    {"pin": 11, "net": "HOST_3V3", "gpio": null, "direction": "host to board", "buffer": "VCCA of U4, U5, U7 only", "board_default": "-", "host_pin": "ESP_3V3 header pin (pad number unverified)"},
+    {"pin": 12, "net": "IF_EN", "gpio": 32, "direction": "host to board", "buffer": "OE of U4, U5, U7", "board_default": "R49 10k low"},
+    {"pin": 13, "net": "HOST_ADS_CS2_N", "gpio": 33, "direction": "host to board", "buffer": "U7 A1->B1, R141 (100R)", "board_default": "R130 2.7k low (B side, C-05); R57 100k high (A side)"},
+    {"pin": 14, "net": "HOST_ADS_CS3_N", "gpio": 49, "direction": "host to board", "buffer": "U7 A2->B2, R142 (100R)", "board_default": "REVERSED vs A0.6 DRDY2; R89 2.7k low (B side); R90 10k high (A side, C-05); keep GPIO49 input until CS1 slot code 01 confirmed"}
+  ],
+  "j18": [
+    {"pin": 1, "net": "VBAT"}, {"pin": 2, "net": "VBAT"},
+    {"pin": 3, "net": "GND"}, {"pin": 4, "net": "GND"},
+    {"pin": 5, "net": "DVDD_3V3"}, {"pin": 6, "net": "DVDD_3V3"},
+    {"pin": 7, "net": "GND"}, {"pin": 8, "net": "STACK_PG"},
+    {"pin": 9, "net": "ADS_START"}, {"pin": 10, "net": "ADS_RESET_N"},
+    {"pin": 11, "net": "ADS_PWDN_N"}, {"pin": 12, "net": "MARK"},
+    {"pin": 13, "net": "ADS_CS1_N"}, {"pin": 14, "net": "ADS_CS2_N"},
+    {"pin": 15, "net": "ADS_CS3_N"}, {"pin": 16, "net": "SPI_MISO"},
+    {"pin": 17, "net": "SPI_MOSI"}, {"pin": 18, "net": "GND"},
+    {"pin": 19, "net": "GND"}, {"pin": 20, "net": "SPI_SCLK"},
+    {"pin": 21, "net": "GND"}, {"pin": 22, "net": "GND"},
+    {"pin": 23, "net": "ADS_CLK"}, {"pin": 24, "net": "GND"}
+  ],
+  "j19": [
+    {"pin": 1, "net": "GND"}, {"pin": 2, "net": "GND"},
+    {"pin": 3, "net": "REF_BUF"}, {"pin": 4, "net": "GND"},
+    {"pin": 5, "net": "GND"}, {"pin": 6, "net": "GND"},
+    {"pin": 7, "net": "GND"}, {"pin": 8, "net": "GND"},
+    {"pin": 9, "net": "GND"}, {"pin": 10, "net": "GND"},
+    {"pin": 11, "net": "BIASINV_OPT"}, {"pin": 12, "net": "GND"}
+  ],
+  "slots": {
+    "SLOT1": {"role": "base (top of stack)", "cs_net": "ADS_CS1_N", "cs_link": "R80", "gpio4_3_code": "01", "fitted_straps": ["R83"], "channels": [1, 2, 3, 4, 5, 6]},
+    "SLOT2": {"role": "expansion", "cs_net": "ADS_CS2_N", "cs_link": "R81", "gpio4_3_code": "10", "fitted_straps": ["R84"], "channels": [7, 8, 9, 10, 11, 12]},
+    "SLOT3": {"role": "expansion", "cs_net": "ADS_CS3_N", "cs_link": "R82", "gpio4_3_code": "11", "fitted_straps": ["R83", "R84"], "channels": [13, 14, 15, 16, 17, 18]}
+  },
+  "power_good_interlock": {
+    "bus_net": "STACK_PG",
+    "clock_enable_net": "Y1_OE",
+    "stretcher": "U10 (TPS3808G33DBVR): MR_N=STACK_PG (t_w >= 1 ns, t_pd ~ 150 ns), RESET_N=Y1_OE with R101 10k pull-up, CT open (t_d = 12-28 ms guaranteed min/max over -40..125 C).",
+    "vbat_monitor": "U12 (TPS3808G01DBVR) via R99 127k / R100 10k (0.1%): trips 5.43-5.67 V, releases <= 5.84 V (pack 6.38-6.62 V at 100 mA, C-10).",
+    "avdd_window_monitor": "U9 (TPS3702CX50DDCR, SET=DVDD, all modules): UV 4.757-4.843 V (release <= 4.882 V), OV 5.153-5.247 V (release >= 5.11 V), drives PG_LOCAL -> GPIO2 and D18 -> STACK_PG.",
+    "startup_strap_note": "Fitted GPIO3/GPIO4 slot straps (R83/R84 1k to DVDD against 10k to DGND) and MARK (when J17 is open) rise with DVDD; they stay <= DVDD (within ADS1299 7.1/7.3 bounds) and are verified on slow ramps (P-05) and DVDD-without-AVDD (P-09)."
+  },
+  "protocol_v3": {
+    "ads1299_6_id": "0x1D",
+    "device_frame_bytes": 21,
+    "host_frame_format": "drdy_index(4) + timestamp_us(8) + flags(1) + 21*N raw bytes (76 bytes for N=3; 13 frames per 1024-byte DATA payload)",
+    "registers": {
+      "CONFIG1": "0x96 (DAISY_EN=0, 250 SPS, CLK_EN=0)",
+      "CONFIG3_base_bias_off": "0xE8",
+      "CONFIG3_base_bias_on": "0xEC",
+      "CONFIG3_expansion": "0xE8",
+      "unused_channels": "Never enable CH7SET or CH8SET (IN7/IN8 tied to AVDD on -6)"
+    }
+  }
+}

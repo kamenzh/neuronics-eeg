@@ -22,7 +22,7 @@ Samtec ESQ stack headers (J18 2x12, J19 2x6): 36 plated 1.02 mm holes per
 Samtec ESQ-SDT drawing (2.54 mm pitch).
 J11 (2x7 box header) and SW1 (2-pin header): 16 plated 1.10 mm holes.
 J12 (battery) and J17 (marker, bench only) JST XH 2-pin: 4 plated 1.00 mm holes.
-Vias: 239 plated 0.30 mm drill, 0.60 mm pad, tented both sides. Every via drill
+Vias: 243 plated 0.30 mm drill, 0.60 mm pad, tented both sides. Every via drill
 edge is >= 0.15 mm outside every SMD and PTH solder-mask opening (0 exceptions).
 Mechanical mounting holes (H1-H4): 4 non-plated 3.20 mm holes (M3 standoffs;
 H1 is intentionally offset 2.0 mm for stack keying).

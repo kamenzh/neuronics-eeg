@@ -1,7 +1,7 @@
 {
  "tool": "hardware-a0.7/tools/check_a07_netlist.py",
  "netlist": "hardware-a0.7/validation/neuronic_a07.net.xml",
- "assertions": 224,
+ "assertions": 226,
  "failed": 0,
  "results": [
   {
@@ -607,7 +607,12 @@
   {
    "section": "exact lists (21, 23)",
    "ok": true,
-   "what": "STACK_PG: 7 members"
+   "what": "STACK_PG: 6 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "Y1_OE: 3 members"
   },
   {
    "section": "exact lists (21, 23)",
@@ -902,7 +907,7 @@
   {
    "section": "pin-name wiring",
    "ok": true,
-   "what": "U10 ~{RESET} (pin 1): expected STACK_PG, netlist STACK_PG"
+   "what": "U10 ~{RESET} (pin 1): expected Y1_OE, netlist Y1_OE"
   },
   {
    "section": "pin-name wiring",
@@ -922,7 +927,7 @@
   {
    "section": "pin-name wiring",
    "ok": true,
-   "what": "U10 ~{MR} (pin 3): expected None, netlist None"
+   "what": "U10 ~{MR} (pin 3): expected STACK_PG, netlist STACK_PG"
   },
   {
    "section": "pin-name wiring",
@@ -987,7 +992,7 @@
   {
    "section": "pin-name wiring",
    "ok": true,
-   "what": "Y1 OE (pin 1): expected STACK_PG, netlist STACK_PG"
+   "what": "Y1 OE (pin 1): expected Y1_OE, netlist Y1_OE"
   },
   {
    "section": "pin-name wiring",
@@ -1062,6 +1067,11 @@
   {
    "section": "two-pin parts",
    "ok": true,
+   "what": "R101: expected ['DVDD_3V3', 'Y1_OE'], netlist ['DVDD_3V3', 'Y1_OE']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
    "what": "R87: expected ['DVDD_3V3', 'PG_LOCAL'], netlist ['DVDD_3V3', 'PG_LOCAL']"
   },
   {
@@ -1112,7 +1122,7 @@
   {
    "section": "data equivalence",
    "ok": true,
-   "what": "components: data 162, netlist 162; only data [], only netlist []"
+   "what": "components: data 163, netlist 163; only data [], only netlist []"
   },
   {
    "section": "data equivalence",
@@ -1122,7 +1132,7 @@
   {
    "section": "data equivalence",
    "ok": true,
-   "what": "unconnected pins: data 24, netlist 24; differ none"
+   "what": "unconnected pins: data 23, netlist 23; differ none"
   }
  ]
 }

@@ -29,7 +29,7 @@
   {
    "rule": "top side only",
    "ok": true,
-   "detail": "166 footprints; on the bottom side: none; bottom SMD pads: none"
+   "detail": "167 footprints; on the bottom side: none; bottom SMD pads: none"
   },
   {
    "rule": "courtyards inside",
@@ -109,7 +109,7 @@
   {
    "rule": "clusters",
    "ok": true,
-   "detail": "STACK_PG pads of U10, U12 and R92 to Y1 OE: worst U12.1 14.84 mm (limit 15)"
+   "detail": "PG/Y1_OE pads of U10, U12, R92 and R101 to Y1 OE: worst U12.1 14.84 mm (limit 18)"
   },
   {
    "rule": "J19 analog side",

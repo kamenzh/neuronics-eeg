@@ -1,12 +1,16 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
-  "milestone": "M5",
-  "commit": "e65a95bacf329797385aba734604fd4b3d53a7d3",
-  "working_tree_clean_at_start": true,
+  "milestone": "M6",
+  "commit": "923c05cf8d879333c5e0322730ce8f4558ea761b",
+  "working_tree_clean_at_start": false,
   "kicad": "10.0.7",
-  "utc": "2026-12-09T07:24Z",
+  "utc": "2026-12-09T07:52Z",
+  "fabrication_verdict": "NO-GO",
+  "open_release_gates": [
+    "V-07"
+  ],
   "counts": {
-    "PASS": 18,
+    "PASS": 19,
     "FAIL": 0,
     "UNPROVEN": 0,
     "MISSING": 0
@@ -35,7 +39,7 @@
       "tool": "check_calcs_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.7 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutations": [
         "calculator-vbat-divider",
         "calculator-bleed",
@@ -107,7 +111,7 @@
       "tool": "check_a07_netlist.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "netlist PASS: 224/224 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 8/8; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 11/11; hygiene 2/2; data equivalence 3/3)",
+      "summary": "netlist PASS: 226/226 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 9/9; bus reach 25/25; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 35/35; two-pin parts 12/12; hygiene 2/2; data equivalence 3/3)",
       "mutations": [
         "netlist-j18-miso-mosi",
         "netlist-d18-reversed",
@@ -123,7 +127,7 @@
       "tool": "check_variants_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "variants PASS: 101/101 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 49/49; slots 27/27; DNP list 4/4; FIT list 2/2; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+      "summary": "variants PASS: 102/102 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 50/50; slots 27/27; DNP list 3/3; FIT list 3/3; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
       "mutations": [
         "variants-two-cs-links",
         "variants-strap-swap",
@@ -187,7 +191,7 @@
       "tool": "check_silk_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "silk PASS: 69/69 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 4/4; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 135 references drawing-only",
+      "summary": "silk PASS: 68/68 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 8/8; 5 DNP 3/3; 5 jumpers and connectors 10/10; 5 jack labels 8/8; 6 association 33/33); 136 references drawing-only",
       "mutations": [
         "silk-legend-missing",
         "silk-slot-table-wrong",
@@ -220,7 +224,7 @@
       "tool": "assembly_drawing_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts, scale 1.99:1 whole / 3.86:1 detail, min text 5.15 pt; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
+      "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 163 parts, scale 1.99:1 whole / 3.86:1 detail, min text 5.15 pt; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
       "mutations": [
         "assembly-page-cuts-jacks"
       ]
@@ -232,7 +236,7 @@
       "tool": "check_routing_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "routing PASS: 28/28 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:1/1 15:1/1 16:1/1 21:4/4 23:4/4); 1337 tracks, 239 vias",
+      "summary": "routing PASS: 30/30 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:2/2 15:1/1 16:1/1 21:4/4 23:5/5); 1351 tracks, 243 vias",
       "mutations": [
         "copper-jack-link-via",
         "copper-ref-filtered-via",
@@ -280,16 +284,28 @@
     },
     {
       "id": "C9+C10+C12+C13-fab",
-      "description": "fabrication package: LF manifest hashes (12), 13 CAM files & Gerbonara re-read (13), Gerber via-mask (3), 10 hand-assembly files & 15-page final drawing (9, 10)",
+      "description": "fabrication package: V-07 NO-GO gate, LF hashes (12), fresh CAM match & full drill/slot table (13), 0.15 mm Gerber via-mask (3), V-08 hand-assembly & 15-page drawing (9, 10)",
       "from": "M5",
       "tool": "check_fab_a07.py",
       "exit": 0,
       "result": "PASS",
-      "summary": "fab PASS: 8/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "summary": "fab PASS: 10/10 checks (V-07 NO-GO gate, LF hashes, fresh CAM match, full drill/slot table, 0.15 mm via-mask, V-08 assembly)",
       "mutations": [
         "fab-manifest-stale",
         "fab-dropped-gerber",
         "fab-bom-mismatch"
+      ]
+    },
+    {
+      "id": "interface",
+      "description": "interface-a07.json matches netlist pin-for-pin on J11/J18/J19, slots, GPIO49 and C-11 interlock",
+      "from": "M6",
+      "tool": "check_interface_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "interface PASS: 76/76 assertions (J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, GPIO49 & C-11 interlock rules match netlist)",
+      "mutations": [
+        "interface-gpio49-rule-missing"
       ]
     }
   ]

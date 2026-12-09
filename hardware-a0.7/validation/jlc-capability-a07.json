@@ -29,14 +29,14 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 1337,
+  "track_count": 1351,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
     0.2,
     0.25
   ],
-  "via_count": 239,
+  "via_count": 243,
   "via_drill_mm": [
     0.3
   ],
@@ -45,7 +45,7 @@
   ],
   "inner_tracks": {
     "In1.Cu": 0,
-    "In2.Cu": 164
+    "In2.Cu": 166
   },
   "pth_annular_min_mm": [
     0.3,

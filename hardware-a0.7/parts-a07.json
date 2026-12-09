@@ -175,7 +175,8 @@
    "references": [
     "D15",
     "D17",
-    "D18"
+    "D18",
+    "D19"
    ],
    "mpn": "BAT54,215",
    "manufacturer": "Nexperia",
@@ -184,21 +185,7 @@
    "specification": "30 V, 200 mA single Schottky, SOT-23: 1 anode, 2 n.c., 3 cathode",
    "source": "https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf",
    "origin": "A0.6",
-   "review": "SOT-23: 1 anode, 2 NC, 3 cathode. D15 marker pull-up (base). D17 VREFP -> AVDD, every module (C-07). D18 STACK_PG -> PG_LOCAL, every module."
-  },
-  {
-   "references": [
-    "D19"
-   ],
-   "mpn": "BAT54,215",
-   "manufacturer": "Nexperia",
-   "value": "BAT54 DNP",
-   "footprint": "Neuronic:SOT-23",
-   "specification": "30 V, 200 mA single Schottky, SOT-23: 1 anode, 2 n.c., 3 cathode",
-   "source": "https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf",
-   "origin": "changed",
-   "review": "DNP footprint (C-07, review S-02): AVDD (anode) -> VBAT (cathode), TPS7A24 reverse-current clamp per SBVS386 Figure 8-1. P-03 decides.",
-   "dnp": true
+   "review": "SOT-23: 1 anode, 2 NC, 3 cathode. D15 marker pull-up (base). D17 VREFP -> AVDD, every module (C-07). D18 STACK_PG -> PG_LOCAL, every module. D19 AVDD -> VBAT TPS7A24 reverse-current clamp, every module (C-12, review E-02)."
   },
   {
    "references": [
@@ -505,7 +492,8 @@
     "R49",
     "R87",
     "R90",
-    "R92"
+    "R92",
+    "R101"
    ],
    "mpn": "RC0805FR-0710KL",
    "manufacturer": "Yageo",
@@ -514,7 +502,7 @@
    "specification": "10 kohm, 1%, 0805",
    "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0710KL",
    "origin": "A0.6",
-   "review": "R31-R35 bus defaults (base; R32 back to 10k, architecture 4.3). R36 CLKSEL, R39/R40 slot pull-downs, R87 PG_LOCAL pull-up (all). R49 IF_EN, R90 CS3 A-side pull-up, R92 STACK_PG pull-up (base)."
+   "review": "R31-R35 bus defaults (base; R32 back to 10k, architecture 4.3). R36 CLKSEL, R39/R40 slot pull-downs, R87 PG_LOCAL pull-up (all). R49 IF_EN, R90 CS3 A-side pull-up, R92 STACK_PG pull-up, R101 Y1_OE pull-up (base, C-11)."
   },
   {
    "references": [

@@ -49,10 +49,14 @@ def main():
     m = re.search(r'insertion (\d+\.\d+) mm \(allowed [\d.]+-[\d.]+\): (pass|FAIL)', out)
     if not m or m.group(2) != 'pass':
         fails.append(f'ESQ insertion at the chosen standoff: {m.group(0) if m else "missing"}')
-    m = re.search(r'= <= (\d+\.\d+) V against SiT8008 OE VIL 0\.99 V', out)
+    m = re.search(r'STACK_PG \(U10 MR_N, C-11\).*<= (\d+\.\d+) V at -40 C .* against U10 MR VIL (\d+\.\d+) V .*: (pass|FAIL)', out)
     pg_low = float(m.group(1)) if m else None
-    if pg_low is None or pg_low >= 0.99:
-        fails.append(f'STACK_PG low {pg_low} V (need < 0.99)')
+    vil_min = float(m.group(2)) if m else None
+    if not m or pg_low >= vil_min or m.group(3) != 'pass':
+        fails.append(f'STACK_PG cold low {pg_low} V vs VIL {vil_min} V')
+    m2 = re.search(r'Y1_OE \(U10 RESET_N -> Y1 OE, C-11\): direct <= (\d+\.\d+) V .* against SiT8008 OE VIL (\d+\.\d+) V .*: (pass|FAIL)', out)
+    if not m2 or float(m2.group(1)) >= float(m2.group(2)) or m2.group(3) != 'pass':
+        fails.append('Y1_OE low level margin check failed')
     inj = [(float(v), verdict) for v, verdict in re.findall(r'AVDD = (\d+\.\d+) V \((pass|FAIL)\)', out)]
     worst = max(v for v, _ in inj) if inj else None
     if len(inj) != 6 or worst >= 0.25 or any(vd != 'pass' for _, vd in inj):

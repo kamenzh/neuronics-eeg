@@ -26,17 +26,17 @@
   {
    "rule": "height table",
    "ok": true,
-   "detail": "154 footprints with a sourced height; missing none; entries without a part none; clipped leads off the base none; ESQ rows off the print limits none"
+   "detail": "155 footprints with a sourced height; missing none; entries without a part none; clipped leads off the base none; ESQ rows off the print limits none"
   },
   {
    "rule": "heights SLOT2 under SLOT1",
    "ok": true,
-   "detail": "76 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+   "detail": "77 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
   },
   {
    "rule": "heights SLOT3 under SLOT2",
    "ok": true,
-   "detail": "77 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+   "detail": "78 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
   },
   {
    "rule": "heights within 11.05 mm",
@@ -597,6 +597,15 @@
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "D18",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT2 under SLOT1",
+   "ref": "D19",
    "mpn": "BAT54,215",
    "h": 1.1,
    "above": "flat underside",
@@ -1281,6 +1290,15 @@
   {
    "pair": "SLOT3 under SLOT2",
    "ref": "D18",
+   "mpn": "BAT54,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.3
+  },
+  {
+   "pair": "SLOT3 under SLOT2",
+   "ref": "D19",
    "mpn": "BAT54,215",
    "h": 1.1,
    "above": "flat underside",

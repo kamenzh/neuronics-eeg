@@ -46,9 +46,10 @@ EXACT = {
     'REF_MOD': {('R97', '2'), ('C90', '1')} | REF_CHANNEL_INXN,
     # "BIASINV_OPT connects only to J19.11 and R58."
     'BIASINV_OPT': {('J19', '11'), ('R58', '2')},
-    # "STACK_PG connects only to J18.8, each module's D18 anode and, on the base, R92, U10 RESET,
-    #  U12 RESET and Y1 OE." Plus TP9 (record: PG test point, run plan M2 additions).
-    'STACK_PG': {('J18', '8'), ('D18', '1'), ('R92', '1'), ('U10', '1'), ('U12', '1'), ('Y1', '1'), ('TP9', '1')},
+    # C-11 (M6 review E2-01): STACK_PG feeds U10 MR_N so any local U9 AVDD fault stretches the clock
+    # stop to U10's 12-28 ms delay; U10 RESET_N drives Y1 OE directly on base-only net Y1_OE with R101.
+    'STACK_PG': {('J18', '8'), ('D18', '1'), ('R92', '1'), ('U10', '3'), ('U12', '1'), ('TP9', '1')},
+    'Y1_OE': {('U10', '1'), ('Y1', '1'), ('R101', '1')},
     # architecture section 5: U9 UV and OV wired-OR with D18's cathode, R87 pull-up, R85 to GPIO2, TP8
     'PG_LOCAL': {('U9', '1'), ('U9', '6'), ('D18', '3'), ('R87', '1'), ('R85', '1'), ('TP8', '1')},
     # architecture section 5: U12 SENSE from the R99/R100 divider only
@@ -77,10 +78,10 @@ PULLS = {'ADS_CS1_N': ('R30', 'GND'), 'ADS_CS2_N': ('R130', 'GND'), 'ADS_CS3_N':
 # ---- wiring by pin name (datasheet names on the symbols; check_padmap_a07.py ties names to pads)
 BY_NAME = {
     'U9': {'UV': 'PG_LOCAL', 'OV': 'PG_LOCAL', 'SENSE': 'AVDD_5V', 'SET': 'DVDD_3V3', 'VDD': 'DVDD_3V3', 'GND': 'GND'},
-    'U10': {'~{RESET}': 'STACK_PG', 'SENSE': 'DVDD_3V3', 'VDD': 'DVDD_3V3', 'GND': 'GND', '~{MR}': None, 'CT': None},
+    'U10': {'~{RESET}': 'Y1_OE', 'SENSE': 'DVDD_3V3', 'VDD': 'DVDD_3V3', 'GND': 'GND', '~{MR}': 'STACK_PG', 'CT': None},
     'U12': {'~{RESET}': 'STACK_PG', 'SENSE': 'VBAT_SENSE', 'VDD': 'DVDD_3V3', 'GND': 'GND', '~{MR}': None, 'CT': None},
     'U11': {'+IN': 'REF_FILTERED', '-IN': 'REF_BUF_DRV', 'OUT': 'REF_BUF_DRV', 'V+': 'AVDD_5V', 'V-': 'GND'},
-    'Y1': {'OE': 'STACK_PG', 'OUT': 'Y1_OUT', 'VDD': 'DVDD_3V3', 'GND': 'GND'},
+    'Y1': {'OE': 'Y1_OE', 'OUT': 'Y1_OUT', 'VDD': 'DVDD_3V3', 'GND': 'GND'},
     # diodes: anode -> cathode (architecture 5, 8.5, 2.3)
     'D18': {'A': 'STACK_PG', 'K': 'PG_LOCAL'},
     'D17': {'A': 'VREFP', 'K': 'AVDD_5V'},
@@ -88,6 +89,7 @@ BY_NAME = {
     'D15': {'A': 'DVDD_3V3', 'K': 'MARK_PU'},
 }
 TWO_PIN = {'R99': ('VBAT', 'VBAT_SENSE'), 'R100': ('VBAT_SENSE', 'GND'), 'R92': ('STACK_PG', 'DVDD_3V3'),
+           'R101': ('Y1_OE', 'DVDD_3V3'),
            'R87': ('PG_LOCAL', 'DVDD_3V3'), 'R85': ('PG_LOCAL', 'GPIO2_PG'), 'R86': ('ADS_CS_LOCAL_N', 'DVDD_3V3'),
            'R97': ('REF_BUF', 'REF_MOD'), 'C90': ('REF_MOD', 'GND'), 'R96': ('REF_BUF_DRV', 'REF_BUF'),
            'R58': ('BIASINV', 'BIASINV_OPT'), 'R98': ('REF_FILTERED', 'REF_BUF')}

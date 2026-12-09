@@ -1071,7 +1071,7 @@
 (property "Variant" "BASE" (at 340.36 139.7 0) (effects (font (size 1.016 1.016)) hide))
 (instances (project "neuronic_a07" (path "/8ba59439-2ba9-5f81-b926-e4b3e96e0616" (reference "Y1") (unit 1)))))
 (wire (pts (xy 330.2 142.24) (xy 325.12 142.24)) (stroke (width 0) (type default)) (uuid 42626918-e280-583a-b9fc-82f53f632632))
-(global_label "STACK_PG" (shape bidirectional) (at 325.12 142.24 180) (effects (font (size 1.016 1.016)) (justify right)) (uuid 3892e5d9-396f-5ab2-a205-ff26f4b04777) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 325.12 142.24 180) (effects (font (size 1.016 1.016)) hide)))
+(global_label "Y1_OE" (shape bidirectional) (at 325.12 142.24 180) (effects (font (size 1.016 1.016)) (justify right)) (uuid 3892e5d9-396f-5ab2-a205-ff26f4b04777) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 325.12 142.24 180) (effects (font (size 1.016 1.016)) hide)))
 (wire (pts (xy 340.36 147.32) (xy 340.36 152.4)) (stroke (width 0) (type default)) (uuid bfcdc65f-b9e6-531a-8e98-2bfee24f8f82))
 (wire (pts (xy 340.36 152.4) (xy 345.44 152.4)) (stroke (width 0) (type default)) (uuid 75b3a75b-0b77-52d5-a8f2-613f9e33bd85))
 (global_label "GND" (shape bidirectional) (at 345.44 152.4 0) (effects (font (size 1.016 1.016)) (justify left)) (uuid 233d54fa-10b3-55bf-917c-391c5fcd47c8) (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 345.44 152.4 0) (effects (font (size 1.016 1.016)) hide)))

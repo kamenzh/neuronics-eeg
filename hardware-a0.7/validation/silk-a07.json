@@ -64,6 +64,7 @@
   "R1",
   "R10",
   "R100",
+  "R101",
   "R11",
   "R12",
   "R130",
@@ -287,10 +288,10 @@
   {
    "text": "Y1",
    "owner": "Y1",
-   "own_mm": 1.5,
-   "nearest_other": "C47",
-   "other_mm": 2.85,
-   "ratio": 0.526
+   "own_mm": 0.95,
+   "nearest_other": "J18",
+   "other_mm": 3.0,
+   "ratio": 0.317
   },
   {
    "text": "J19",
@@ -475,11 +476,6 @@
    "group": "5 test points",
    "ok": true,
    "detail": "TP9 (STACK_PG): legend \"SPG\" on its row and nearest"
-  },
-  {
-   "group": "5 DNP",
-   "ok": true,
-   "detail": "D19: legend \"D19 DNP\" present"
   },
   {
    "group": "5 DNP",
@@ -679,7 +675,7 @@
   {
    "group": "6 association",
    "ok": true,
-   "detail": "\"Y1\" -> Y1: own 1.50 mm, nearest other C47 2.85 mm, ratio 0.53 (limit 0.6)"
+   "detail": "\"Y1\" -> Y1: own 0.95 mm, nearest other J18 3.00 mm, ratio 0.32 (limit 0.6)"
   },
   {
    "group": "6 association",

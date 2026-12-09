@@ -103,15 +103,15 @@
       "check": "calculator",
       "command": "hardware-a0.7/tools/check_calcs_a07.py",
       "mutation": "BAT54 VF 0.32 -> 0.80 V (STACK_PG low reaches 1.05 V)",
-      "head": "15b29f0a8b57484ea061623cb323d7c0dbbc5689",
-      "a07_tree_uncommitted": false,
+      "head": "923c05cf8d879333c5e0322730ce8f4558ea761b",
+      "a07_tree_uncommitted": true,
       "clean_exit": 0,
-      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.57 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
+      "clean_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 0.7 V, injection worst 0.213 V over 6 cases, saved output fresh: PASS",
       "mutated_exit": 1,
-      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 1.05 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
-      "mutated_first_problem": "   STACK_PG low 1.05 V (need < 0.99)",
+      "mutated_summary": "calculator: supervisors releasing 2/2, VBAT margin 0.31 V, headroom 0.58 V, CS defaults 3/3, STACK_PG low 1.18 V, injection worst 0.213 V over 6 cases, saved output stale: FAIL",
+      "mutated_first_problem": "   STACK_PG cold low 1.18 V vs VIL 0.97 V",
       "result": "mutation detected",
-      "utc": "2026-12-07T18:55Z"
+      "utc": "2026-12-09T07:52Z"
     },
     "calculator-stale-output": {
       "check": "calculator",
@@ -1148,6 +1148,20 @@
       "mutated_first_problem": "fab FAIL: 7/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
       "result": "mutation detected",
       "utc": "2026-12-09T07:23Z"
+    },
+    "interface-gpio49-rule-missing": {
+      "check": "interface",
+      "command": "hardware-a0.7/tools/check_interface_a07.py",
+      "mutation": "GPIO49 input-until-slot-01 safety rule weakened in interface-a07.json (E-01)",
+      "head": "923c05cf8d879333c5e0322730ce8f4558ea761b",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "interface PASS: 76/76 assertions (J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, GPIO49 & C-11 interlock rules match netlist)",
+      "mutated_exit": 1,
+      "mutated_summary": "FAIL GPIO49 input-until-slot-01 rule missing",
+      "mutated_first_problem": "interface FAIL: 75/76 assertions (J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, GPIO49 & C-11 interlock rules match netlist)",
+      "result": "mutation detected",
+      "utc": "2026-12-09T07:52Z"
     }
   }
 }

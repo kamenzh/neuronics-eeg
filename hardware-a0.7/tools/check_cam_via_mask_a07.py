@@ -5,13 +5,14 @@ Independent of KiCad: parses the extracted PTH drill plot, Edge.Cuts, F.Mask and
 Gerbers with Gerbonara, rasterises them on the exact Edge.Cuts bounds at 1200 dpi
 (~0.021 mm/px), and tests every 0.30 mm via drill against F.Mask and B.Mask:
   - drill_in_opening: 0.15 mm radius around via centre (must be 0; solder wicking);
-  - drill_near_opening: 0.28 mm radius around via centre (0.15 mm drill radius + 0.13 mm,
-    allowing 1 px rasterisation tolerance below the 0.15 mm board rule; must be 0).
+  - drill_near_opening: 0.30 mm radius around via centre (0.15 mm drill radius + full 0.15 mm
+    clearance, rounded UP via math.ceil so raster pixel rounding is conservative; must be 0).
 
 Usage: python -I check_cam_via_mask_a07.py <extracted bare-board dir> <scratch dir>
 Needs gerbonara==1.6.3 and pymupdf; writes only SVG files into the scratch directory.
 Exits non-zero if any via drill reaches or encroaches on a mask opening.
 """
+import math
 import sys
 import warnings
 from pathlib import Path
@@ -54,7 +55,7 @@ def main():
         return int(round(px)), int(round(py))
 
     def dark(pix, x, y, flip, r_mm=0.0):
-        r = int(r_mm / 25.4 * DPI)
+        r = math.ceil(r_mm / 25.4 * DPI) if r_mm > 0 else 0
         cx, cy = to_px(x, y, flip)
         for dy in range(-r, r + 1):
             for dx in range(-r, r + 1):
@@ -74,12 +75,12 @@ def main():
         for x, y in vias:
             if dark(m, x, y, flip, 0.15):
                 in_opening.append((side, round(x, 4), round(y, 4)))
-            elif dark(m, x, y, flip, 0.28):
+            elif dark(m, x, y, flip, 0.30):
                 near_opening.append((side, round(x, 4), round(y, 4)))
 
     bad = in_opening + near_opening
     print(f'cam-via-mask {"FAIL" if bad else "PASS"}: {len(vias)} via drills; y_flip={flip}; '
-          f'in_opening={len(in_opening)}, within_0.13mm={len(near_opening)}')
+          f'in_opening={len(in_opening)}, within_0.15mm={len(near_opening)}')
     for item in bad[:10]:
         print('  FAIL', item)
     return 1 if bad else 0

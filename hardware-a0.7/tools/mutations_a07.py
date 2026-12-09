@@ -329,6 +329,23 @@ def via(net, p):
 '''
 
 
+def _edit_zip_and_manifest(root, zip_rel, member, fn, manifest_bucket):
+    import hashlib
+    import zipfile
+    zp = root / zip_rel
+    with zipfile.ZipFile(zp) as z:
+        items = {n: z.read(n) for n in z.namelist()}
+    items[member] = fn(items[member])
+    with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
+        for n, data in sorted(items.items()):
+            z.writestr(n, data)
+    mp = root / 'hardware-a0.7' / 'fabrication' / 'A0.7' / 'manifest.json'
+    m = json.loads(mp.read_text(encoding='utf-8'))
+    m[manifest_bucket][member] = hashlib.sha256(items[member]).hexdigest()
+    m['archives'][zp.name] = hashlib.sha256(zp.read_bytes()).hexdigest()
+    mp.write_text(json.dumps(m, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
 def _cu(code):
     """A copper fault on the copy's board (CU_HELPERS available)."""
     return _board(CU_HELPERS + code)
@@ -583,6 +600,46 @@ MUTATIONS = {
     'fab-bom-mismatch': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
                          lambda root: _replace_in(root, 'hardware-a0.7/bom/bom-a07-slot2.csv', 'R81', 'R80'),
                          'slot 2 BOM edited after hand-assembly zip was exported (check 9)'),
+    # ---- M6 (review findings F-01, F-02, F-03, F-05, E-01) ----
+    'copper-in1-split': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
+                         _cu("z0 = next(z for z in b.Zones() if z.IsOnLayer(k.In1_Cu))\n"
+                             "o = z0.Outline(); o.RemoveAllContours(); o.NewOutline()\n"
+                             "[o.Append(k.FromMM(x), k.FromMM(y)) for x, y in ((70, 51), (105, 51), (105, 149), (70, 149))]\n"
+                             "o.NewOutline()\n"
+                             "[o.Append(k.FromMM(x), k.FromMM(y)) for x, y in ((115, 51), (143, 51), (143, 149), (115, 149))]\n"
+                             "k.ZONE_FILLER(b).Fill(b.Zones())"),
+                         'In1.Cu GND plane split into two halves across x=105..115 mm (F-02)'),
+    'fab-v07-verdict-go': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                           lambda root: _replace_in(root, 'hardware-a0.7/fabrication/A0.7/manifest.json',
+                                                    '"fabrication_verdict": "NO-GO"', '"fabrication_verdict": "GO"'),
+                           'manifest declares fabrication_verdict GO while V-07 is open (F-01)'),
+    'fab-slot-mismatch': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                          lambda root: _edit_zip_and_manifest(
+                              root, 'hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-bare-board-review.zip',
+                              'neuronic_a07-PTH.drl',
+                              lambda b: b.replace(b'G85', b'G00', 1), 'cam_files'),
+                          'one plated jack slot corrupted in archived PTH.drl with manifest hashes updated (F-03)'),
+    'fab-cam-pcb-drift': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                          lambda root: _edit_zip_and_manifest(
+                              root, 'hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-bare-board-review.zip',
+                              'neuronic_a07-F_Cu.gbr',
+                              lambda b: b.replace(b'D01*', b'D02*', 1), 'cam_files'),
+                          'archived F_Cu.gbr modified with matching manifest hashes to test fresh PCB export binding (F-03)'),
+    'fab-v08-note-missing': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                             lambda root: _edit_zip_and_manifest(
+                                 root, 'hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-hand-assembly.zip',
+                                 'Polarity-notes.txt',
+                                 lambda b: b.replace(b'V-08 STOP CONDITION', b'NOTE'), 'assembly_files'),
+                             'V-08 ESQ coupon prerequisite stripped from archived Polarity-notes.txt (F-05)'),
+    'interface-j11-pin14-wrong': ('interface', ['hardware-a0.7/tools/check_interface_a07.py'],
+                                  lambda root: _replace_in(root, 'hardware-a0.7/interface-a07.json',
+                                                           '"net": "HOST_ADS_CS3_N"', '"net": "HOST_ADS_DRDY2_N"'),
+                                  'J11 pin 14 reverted to A0.6 HOST_ADS_DRDY2_N in interface-a07.json (E-01)'),
+    'interface-gpio49-rule-missing': ('interface', ['hardware-a0.7/tools/check_interface_a07.py'],
+                                      lambda root: _replace_in(root, 'hardware-a0.7/interface-a07.json',
+                                                               'until slot code 01 (A0.7 base) is confirmed on CS1',
+                                                               'until any device answers on CS1'),
+                                      'GPIO49 input-until-slot-01 safety rule weakened in interface-a07.json (E-01)'),
 }
 
 

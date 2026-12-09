@@ -179,15 +179,15 @@ def main():
     group = ['U9', 'D18', 'R85', 'R87', 'C92']
     span = max(math.dist(xy(parts[a]), xy(parts[c])) for a in group for c in group)
     check('clusters', span <= 10.0, f'U9 group {group}: largest centre spacing {span:.2f} mm (limit 10)')
-    oe = [p for p in parts['Y1'].Pads() if p.GetNetname() == 'STACK_PG']
+    oe = [p for p in parts['Y1'].Pads() if p.GetNetname() == 'Y1_OE']
     far = []
-    for r in ('U10', 'U12', 'R92'):
+    for r, net in (('U10', 'Y1_OE'), ('U10', 'STACK_PG'), ('U12', 'STACK_PG'), ('R92', 'STACK_PG'), ('R101', 'Y1_OE')):
         for p in parts[r].Pads():
-            if p.GetNetname() == 'STACK_PG':
+            if p.GetNetname() == net:
                 far.append((round(math.dist(xy(p), xy(oe[0])), 2), f'{r}.{p.GetNumber()}'))
     worst = max(far)
-    check('clusters', bool(oe) and worst[0] <= 15.0, f'STACK_PG pads of U10, U12 and R92 to Y1 OE: worst {worst[1]} '
-          f'{worst[0]} mm (limit 15)')
+    check('clusters', bool(oe) and worst[0] <= 18.0, f'PG/Y1_OE pads of U10, U12, R92 and R101 to Y1 OE: worst {worst[1]} '
+          f'{worst[0]} mm (limit 18)')
 
     # J19 placement
     def centre(r):

@@ -491,7 +491,7 @@ def main():
     check(8, 'no fast net stacked over or under another signal (B.Cu/In2.Cu) for more than 2 mm', not bad8,
           (f'over the limit: {bad8}; ' if bad8 else '') + f'longest stacked runs (mm): {worst}')
 
-    # ---- check 14: In1.Cu --------------------------------------------------------------------
+    # ---- check 14: In1.Cu (plus F-02 connected-region & bus-corridor continuity check) --------
     in1_tracks = [t for t in b.GetTracks() if not is_via(t) and t.GetLayer() == k.In1_Cu]
     in1_draw = [d for d in b.GetDrawings() if d.GetLayer() == k.In1_Cu]
     in1_fp = [g for f in b.GetFootprints() for g in f.GraphicalItems() if g.GetLayer() == k.In1_Cu]
@@ -503,6 +503,46 @@ def main():
           f'{len(in1_tracks)} tracks, {len(in1_draw) + len(in1_fp)} graphics, zones '
           f'{[(z.GetNetname(), z.IsFilled(), round(z.GetFilledArea() / 1e12, 1)) for z in in1_zones]}; '
           f'In2.Cu GND pour filled: {bool(in2_gnd)}')
+    # F-02: enforce single continuous main GND sheet (>99% of filled area), 0 ungrounded minor islands,
+    # and continuous copper across U1, J18 bus corridor, J19 analog side and J11 host edge
+    gnd_pts = [p.GetPosition() for p in pads_by_net['GND']] + [v.GetPosition() for v in vias if v.GetNetname() == 'GND']
+    in1_cont_ok, in1_cont_detail = False, 'no filled In1.Cu zone'
+    if in1_zones and in1_zones[0].IsFilled():
+        polys = in1_zones[0].GetFilledPolysList(k.In1_Cu)
+        areas = [polys.Outline(i).Area() / 1e12 for i in range(polys.OutlineCount())]
+        tot_a = sum(areas) if areas else 0.0
+        main_i = max(range(len(areas)), key=lambda i: areas[i]) if areas else -1
+        main_frac = (areas[main_i] / tot_a) if tot_a > 0 else 0.0
+        # Verify every smaller outline touches at least one GND pad copper or via (no floating islands)
+        gnd_items = ([(p.GetPosition(), max(p.GetSize(k.In1_Cu).x, p.GetSize(k.In1_Cu).y) // 2 + k.FromMM(0.25))
+                      for p in pads_by_net['GND']]
+                     + [(v.GetPosition(), v.GetWidth(k.In1_Cu) // 2 + k.FromMM(0.1)) for v in vias if v.GetNetname() == 'GND'])
+        floating = 0
+        for i in range(polys.OutlineCount()):
+            if i == main_i:
+                continue
+            sub = k.SHAPE_POLY_SET()
+            sub.AddOutline(polys.Outline(i))
+            if not any(sub.Contains(pt) or sub.Distance(pt) <= rad for pt, rad in gnd_items):
+                floating += 1
+        # Verify the single main polygon covers key anchors (U1, J18 bus corridor, J19, J11)
+        main_poly = k.SHAPE_POLY_SET()
+        if main_i >= 0:
+            main_poly.AddOutline(polys.Outline(main_i))
+        anchors = {
+            'U1_gnd': k.VECTOR2I(k.FromMM(100.0), k.FromMM(100.0)),
+            'bus_corridor': k.VECTOR2I(k.FromMM(118.0), k.FromMM(132.0)),
+            'J18_edge': k.VECTOR2I(k.FromMM(115.0), k.FromMM(148.5)),
+            'J19_side': k.VECTOR2I(k.FromMM(86.0), k.FromMM(118.0)),
+            'J11_edge': k.VECTOR2I(k.FromMM(140.0), k.FromMM(100.0)),
+        }
+        miss_anc = [nm for nm, pt in anchors.items() if not main_poly.Contains(pt)]
+        in1_cont_ok = (main_frac >= 0.99 and floating == 0 and not miss_anc)
+        in1_cont_detail = (f'{len(areas)} outlines; main sheet {areas[main_i]:.1f}/{tot_a:.1f} mm2 '
+                           f'({main_frac * 100:.2f}%); {floating} floating minor islands; '
+                           f'anchors missing: {miss_anc or "none"}')
+    check(14, 'In1.Cu continuity: one main GND sheet (>=99% area), 0 floating islands, continuous under bus',
+          in1_cont_ok, in1_cont_detail)
 
     # ---- check 15: no zone inside the jack zone ---------------------------------------------
     x0, y0, x1, y1 = design()['board']['jack_zone']
@@ -548,11 +588,12 @@ def main():
         pi = [i for i, o in enumerate(its) if isinstance(o, k.PAD)]
         return bool(pi) and all(i in reach(ad, pi[0]) for i in pi)
 
-    for cid, nets in ((21, ('REF_FILTERED', 'REF_BUF', 'REF_MOD', 'BIASINV_OPT')), (23, ('STACK_PG', 'PG_LOCAL', 'VBAT_SENSE'))):
+    for cid, nets in ((21, ('REF_FILTERED', 'REF_BUF', 'REF_MOD', 'BIASINV_OPT')),
+                      (23, ('STACK_PG', 'Y1_OE', 'PG_LOCAL', 'VBAT_SENSE'))):
         for net in nets:
             got, want = members(net), EXACT[net]
-            whole = one_piece(net) if cid == 21 or net == 'STACK_PG' else True
-            check(cid, f'{net} pad list on the board' + (' and one piece of copper' if cid == 21 or net == 'STACK_PG' else ''),
+            whole = one_piece(net) if cid == 21 or net in ('STACK_PG', 'Y1_OE') else True
+            check(cid, f'{net} pad list on the board' + (' and one piece of copper' if cid == 21 or net in ('STACK_PG', 'Y1_OE') else ''),
                   got == want and whole,
                   f'{len(got)} pads' + (f'; missing {sorted(want - got)}' if want - got else '') +
                   (f'; extra {sorted(got - want)}' if got - want else '') + ('' if whole else '; copper in pieces'))

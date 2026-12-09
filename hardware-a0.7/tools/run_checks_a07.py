@@ -68,9 +68,11 @@ CHECKS = {
             ['check_drc_a07.py'], False),
     'jlc': ('JLCPCB published capabilities: widths, clearances, drills, rings, gaps, edge, plane, mask, silk',
             'M4', ['check_jlc_a07.py'], True),
-    'C9+C10+C12+C13-fab': ('fabrication package: LF manifest hashes (12), 13 CAM files & Gerbonara re-read (13), '
-                           'Gerber via-mask (3), 10 hand-assembly files & 15-page final drawing (9, 10)',
+    'C9+C10+C12+C13-fab': ('fabrication package: V-07 NO-GO gate, LF hashes (12), fresh CAM match & full drill/slot '
+                           'table (13), 0.15 mm Gerber via-mask (3), V-08 hand-assembly & 15-page drawing (9, 10)',
                            'M5', ['check_fab_a07.py'], False),
+    'interface': ('interface-a07.json matches netlist pin-for-pin on J11/J18/J19, slots, GPIO49 and C-11 interlock',
+                  'M6', ['check_interface_a07.py'], False),
 }
 
 
@@ -107,6 +109,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--milestone', required=True, choices=ORDER)
     ap.add_argument('--m7', action='store_true', help='preservation in M7 mode (status files may differ)')
+    ap.add_argument('--release', action='store_true',
+                    help='enforce release gates (fails non-zero while V-07 or any release gate is open)')
     a = ap.parse_args()
     upto = ORDER.index(a.milestone)
     mutations = {}
@@ -134,6 +138,10 @@ def main():
         results.append({'id': cid, 'description': desc, 'from': first, 'tool': ' '.join(args),
                         'exit': rc, 'result': result, 'summary': summary_line(lines),
                         'mutations': mutations.get(cid, [])})
+    # F-01: explicit open release gates from manifest/interface (V-07 stays open until caliper measurement)
+    mfab = A07 / 'fabrication' / 'A0.7' / 'manifest.json'
+    open_gates = json.loads(mfab.read_text(encoding='utf-8')).get('open_release_gates', ['V-07']) if mfab.exists() else ['V-07']
+    fab_verdict = 'NO-GO' if open_gates else 'GO'
     record = {
         'tool': 'hardware-a0.7/tools/run_checks_a07.py',
         'milestone': a.milestone,
@@ -141,6 +149,8 @@ def main():
         'working_tree_clean_at_start': clean,
         'kicad': kicad_version(),
         'utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+        'fabrication_verdict': fab_verdict,
+        'open_release_gates': open_gates,
         'counts': {k: sum(r['result'] == k for r in results) for k in ('PASS', 'FAIL', 'UNPROVEN', 'MISSING')},
         'checks': results,
     }
@@ -149,10 +159,15 @@ def main():
     print(' | '.join(f'{r["id"]} {r["result"]}' for r in results))
     print(f'{a.milestone} at {record["commit"][:7]} (KiCad {record["kicad"]}): '
           f'{record["counts"]["PASS"]}/{len(results)} PASS, {record["counts"]["FAIL"]} FAIL, '
-          f'{record["counts"]["UNPROVEN"]} UNPROVEN, {record["counts"]["MISSING"]} MISSING')
+          f'{record["counts"]["UNPROVEN"]} UNPROVEN, {record["counts"]["MISSING"]} MISSING | '
+          f'FABRICATION VERDICT: {fab_verdict}'
+          + (f' (open gates: {", ".join(open_gates)})' if open_gates else ''))
     for r in results:
         if r['result'] != 'PASS':
             print(f'  {r["id"]}: {r["result"]}: {r["summary"]}')
+    if a.release and open_gates:
+        print(f'  RELEASE BLOCKED: open release gates {open_gates} (fabrication_verdict={fab_verdict})')
+        return 1
     return 0 if all(r['result'] == 'PASS' for r in results) else 1
 
 

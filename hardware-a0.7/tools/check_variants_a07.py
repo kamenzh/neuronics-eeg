@@ -33,8 +33,8 @@ from a07_common import (A07, SLOTS, catalog, design, designator_table, export_ne
                         load_netlist, slot_table)
 from bom_variants_a07 import PLACEMENT, PURCHASING, SLOT_FILES  # noqa: E402
 
-RECORD_DNP = ('R58', 'R72', 'R98', 'D19')      # architecture sections 6.6, 7, 8.5, 10
-RECORD_FIT = {'D17': SLOTS, 'C15': ('SLOT1',)}  # architecture 8.5 (C-07) and 6.2 (C15 fitted, value in M4)
+RECORD_DNP = ('R58', 'R72', 'R98')             # architecture sections 6.6, 7, 10 (D19 fitted per C-12)
+RECORD_FIT = {'D17': SLOTS, 'D19': SLOTS, 'C15': ('SLOT1',)}  # architecture 8.5 (C-07, C-12) and 6.2
 PROMPT_DNP = ('R58', 'R72', 'R98', 'D17', 'C15')
 
 
