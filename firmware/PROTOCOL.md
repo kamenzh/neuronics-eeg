@@ -92,7 +92,9 @@ records channels 1–6 and 13–18.
 
 A frame read after the 64-entry ISR queue overflowed may hold a later conversion than its
 index, so it is discarded (counted in `frames_discarded`) instead of sent; the lost edges
-count in `queue_drops` and show as a gap. A0.5 frames use only LATE, STATUS_BAD and
+count in `queue_drops` and show as a gap. The overflow shows only at the next edge, so a
+frame read after draining a backlog that is still held when STOP arrives is discarded too;
+edges lost just before that STOP are not counted, because no later edge reveals them. A0.5 frames use only LATE, STATUS_BAD and
 QUEUE_RECOVERED. Per-slot counts and anything
 that does not fit one byte go to STATS. The status nibble order (GPIOD4 first) is an
 assumption checked against RREG GPIO at every MVDD check (WAKE, START, STOP, recovery); see
@@ -119,7 +121,7 @@ assumption checked against RREG GPIO at every MVDD check (WAKE, START, STOP, rec
 | 54 | u16 | reinits |
 | 56 | u32 | drdy_timeouts |
 | 60 | u32 | period_anomalies |
-| 64 | u32 | frames_discarded (settling frames at every epoch start, held frames at epoch breaks, the frame read after an ISR-queue overflow, a held frame when the stack is lost) |
+| 64 | u32 | frames_discarded (settling frames at every epoch start, held frames at epoch breaks, the frame read after an ISR-queue overflow, a held frame read after a backlog when STOP arrives, a held frame when the stack is lost) |
 | 68 | u32 | recovery_attempts_failed |
 | 72 | u8 | variant |
 | 73 | u8 | slot_bitmap |
@@ -223,8 +225,8 @@ deliberately **no** command to enable bias drive or lead-off, and no raw registe
 | `MODE <m>` | READY | writes the mode registers to every module through the write guard and reads them back; `OK MODE` / `ERR MODE READBACK` (IF_EN dropped) |
 | `RATE <sps>` | not running | refused with `ERR RATE BUDGET` when the read-time budget does not fit (`A0_7_FIRMWARE.md` §4); before WAKE the budget assumes three modules. Any other value is a bare `ERR` |
 | `SCLK <hz>` | not running | 1 Hz … `sclk_max_hz`; `ERR SCLK RANGE` above the cap, `ERR SCLK BUDGET` if the current rate no longer fits; `0` or a non-number is a bare `ERR` |
-| `START` | READY after MODE | new session ID; A0.7: MVDD (phase START) and the mode re-applied; RDATAC on every module, START high, then the DRDY interrupt; counters zeroed only when START succeeds; `OK START` |
-| `STOP` | RUNNING | START low, DRDY interrupt off, pending frame committed, 1.25 tDR for the conversion in progress, SDATAC; A0.7: MVDD (phase STOP) and the mode re-applied; frames drained, STATS; `OK STOP` |
+| `START` | READY after MODE | new session ID; A0.7: MVDD (phase START) and the mode re-applied; RDATAC on every module, START high, then the DRDY interrupt; counters zeroed once START passes its preconditions (READY, MODE, budget), even if its MVDD check then fails, so a refused START keeps the previous STATS; `OK START` |
+| `STOP` | RUNNING | START low, DRDY interrupt off, pending frame committed (or discarded if read after a backlog), 1.25 tDR for the conversion in progress (until START + tSETTLE + tDR/4 if no DRDY came yet), SDATAC; A0.7: MVDD (phase STOP) and the mode re-applied; frames drained, STATS; `OK STOP` |
 | `SLEEP` | any | STOP if running; then START, RESET_N and PWDN_N low while every CS is high, then IF_EN low and every J11 output in its boot state; `OK SLEEP` |
 | `REGDUMP` | READY | one REGDUMP per module; `OK REGDUMP` |
 | `STATS` | any | STATS; `OK STATS` |
@@ -235,7 +237,8 @@ first DATA packet with a new ID. While running, an epoch break (DRDY timeout or 
 anomaly) produces a log line, an MVDD packet with phase RECOVERY, and DATA with the next
 epoch number; a lost stack produces a log line, the remaining DATA, then STATS with
 FAULTED, and no further DATA. On TCP, a send that fails or stalls for 50 ms disconnects the
-client; UART output continues.
+client at once, and the server closes its socket within one 250 ms receive poll, ready for
+the next client; UART output continues.
 
 ## Golden fixtures
 

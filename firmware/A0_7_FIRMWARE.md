@@ -115,7 +115,7 @@ After a DRDY timeout or a period anomaly the first SPI transaction again follows
    RDATAC, START high, then the DRDY interrupt on (§1.6), new epoch, discard the settling
    frames.
 
-### 1.6 START, DRDY arming, stale edges and SLEEP (review F-02, F-10)
+### 1.6 START, DRDY arming, stale edges and SLEEP (review F-02, F-10; re-review R-01)
 
 - **START before arming.** START high forces DRDY high, and the first conversion completes
   tSETTLE later [DS-verified SBAS499C §9.4.1.1 p.34]. Acquisition and every MVDD check raise
@@ -124,7 +124,12 @@ After a DRDY timeout or a period anomaly the first SPI transaction again follows
 - **The conversion in progress completes after START low** [DS-verified SBAS499C §9.4.5 p.36:
   "the conversion in progress is allowed to complete"]. STOP and the end of every MVDD check
   disarm DRDY, then wait 1.25 tDR before SDATAC or register traffic, so that completing
-  conversion never overlaps a command [calculated: one tDR plus a quarter for margin].
+  conversion never overlaps a command [calculated: one tDR plus a quarter for margin]. If no
+  DRDY has come since START (a STOP right after START), the conversion in progress is the
+  settling one, which ends tSETTLE after START [DS-verified SBAS499C §9.4.1.1 p.34, Table 7
+  p.35: 32777/16393/8201 tCLK, about 4 tDR], so the wait runs until START + tSETTLE + tDR/4
+  [calculated: the quarter period is 6 % of tSETTLE, more than the ±2.5 % internal-oscillator
+  tolerance].
 - **Stale edges.** An edge stamped earlier than START + tSETTLE/2 cannot be the first
   conversion of the run. It is the completing conversion, or an edge the GPIO block latched
   while DRDY was disarmed and fired on arming, stamped by the ISR at that moment. The core
@@ -252,15 +257,19 @@ constants marked [assumed] are replaced by measurement at the bench. Every frame
 also checked at run time: a read that ends later than 10 µs before the next update, or that
 had a newer DRDY queued behind it, is flagged LATE and counted. If the 64-entry ISR queue
 overflowed (the next edge's sequence jumps), the frame read after draining it may hold a
-later conversion than its index, so it is discarded rather than sent mislabelled. A reader
-that falls more than 1.5 tDR behind gets one more 1.5 tDR before a timeout is declared, so
-draining a backlog does not end the epoch.
+later conversion than its index, so it is discarded rather than sent mislabelled. Only the
+next edge's sequence shows the overflow, so STOP also discards a held frame that was read
+after draining a backlog (re-review R-06). A reader that falls more than 1.5 tDR behind gets
+one more 1.5 tDR before a timeout is declared, so draining a backlog does not end the epoch.
 
 Networking never blocks sampling: `stack_task` only enqueues control packets (log lines,
 HELLO, STATS, MVDD, REGDUMP) into a ring drained by `frame_tx`, without waiting while
 running; a full ring drops the packet and counts it in `tx_errors`. Only `frame_tx` writes
 to UART or TCP, and a TCP send that fails or times out (50 ms) disconnects that client
-(review F-01).
+(review F-01). The server task's `recv()` wakes every 250 ms and closes a client that
+`frame_tx` dropped, so it does not depend on a cross-task `shutdown()` waking a blocked
+`recv()` [assumed for esp-lwip; re-review R-03]. RTOS waits round up in tick units, so no
+wait is short at any `configTICK_RATE_HZ` (re-review R-04).
 
 Period checks use ISR timestamps. At 1000 SPS the ±1 % window is ±10 µs, so ISR latency
 jitter on the P4 (Wi-Fi active, flash cache misses) could end epochs falsely. The ISR is in
@@ -279,8 +288,9 @@ The check runs per module at WAKE (phase INIT), at START, at STOP and after ever
 2. START high, then DRDY armed (§1.6). The first DRDY may take tSETTLE + tDR/2, later ones 1.5 tDR. No
    DRDY → `NO_CLOCK`, session flag MVDD_FAILED, IF_EN low.
 3. RDATA on every module per DRDY. Discard 4 readings, average the next 16.
-4. START low, DRDY disarmed, 1.25 tDR for the completing conversion (§1.6), then the mode
-   registers are written again (§1.4 step 9).
+4. START low, DRDY disarmed, 1.25 tDR for the completing conversion, or until tSETTLE +
+   tDR/4 after START if no DRDY came (§1.6), then the mode registers are written again
+   (§1.4 step 9).
 
 With MUX = 011 channels 1, 2, 5 and 6 measure (AVDD + AVSS)/2 and channels 3 and 4 measure
 DVDD/4 [DS-verified SBAS499C §9.3.1.1.4 p.21]. AVSS is ground on A0.7 [repo-verified
@@ -313,9 +323,14 @@ Every applied mode is read back with the masks in `config.c`; a mismatch drops I
 output, writes the GPIO register on an ADS1299-6, writes CH7SET/CH8SET on a -6, enables bias
 (including BIAS_MEAS) or lead-off (including LOFF_FLIP), or selects a bias MUX. It also flags
 two CS low at once (tracked as a set), SCLK with IF_EN low, SPI before the first reset,
-GPIO49 made an output early, IF_EN raised with a CS low, and RDATAC within 4 tCLK of a DRDY
-[DS-verified SBAS499C §9.5.3.7 p.41, Figure 46]. A test drives each of these by raw HAL
-calls to prove the oracle is not empty (review F-12).
+GPIO49 made an output early, IF_EN raised with a CS low, an RDATAC byte that overlaps the
+4 tCLK keep-out around any DRDY edge, before, after or straddling it [DS-verified SBAS499C
+§9.5.3.7 p.41, Figure 46: "a keep out zone of 4 tCLK cycles around the DRDY pulse"], any
+command while the conversion begun before START low still completes [DS-verified §9.4.5
+p.36; the firmware's own rule from §1.6], and DRDY armed while START is low (§1.6). A test
+drives each of these by raw HAL calls to prove the oracle is not empty (review F-12,
+re-review R-02), and a legal RDATAC well clear of DRDY raises nothing. Seven mutations of the
+core (§10) make the suite fail.
 
 ## 7. Epochs, indices and loss accounting
 
@@ -326,6 +341,8 @@ calls to prove the oracle is not empty (review F-12).
 - STATS `drdy_isr_count` is the same count: the next index, so it equals the last frame's
   `drdy_index` + 1 and includes discarded and skipped indices.
 - At START: 5 settling frames are discarded (`frames_discarded` += 5).
+- At STOP: the held frame is sent, unless it was read after draining a backlog (§4), when it
+  is discarded (`frames_discarded` += 1).
 - At an epoch break: the held frame (the one read before the fault) is discarded, then the
   new epoch discards 5 settling frames. The host sees a gap of exactly 6 indices in the
   DATA stream; `frames_discarded` += 6 per break. The edge that revealed a period anomaly
@@ -442,27 +459,49 @@ The independent review of `c620c59` (Gemini 4 Neon, read-only) is saved verbatim
 [`docs/reviews/a0.7-firmware-c620c59/REPORT.md`](../docs/reviews/a0.7-firmware-c620c59/REPORT.md).
 It found no blocker, 7 major, 5 minor and 1 nit. Every finding was checked against the code
 and the datasheet before it was fixed. Fixes are in commits `bc6c356` (core and simulator),
-`9a89826` (ESP side), `a6b5ff9` (recorder), `0d78605` (tests) and the documentation commit
-that adds this section.
+`9a89826` (ESP side), `a6b5ff9` (recorder), `0d78605` (tests) and `1c8c390` (documentation).
+A focused re-review of those fixes (§10.1) judged F-02 and F-12 only partly fixed; the rows
+below give the state after its fixes.
 
 | Finding | Severity | Disposition | What changed | Test or evidence |
 | --- | --- | --- | --- | --- |
 | F-01 networking blocks `stack_task` | major | **Fixed** | `frame_tx` is the only UART/TCP writer; every other packet goes through a control ring that `stack_task` fills without waiting while running (drops counted in `tx_errors`); replies are queued after their payloads; a failed or stalled TCP send disconnects the client; `frames_sent` counts UART | `gcc -fsyntax-only` against stub IDF headers in three variants; behaviour on the P4 [bench-pending, Stage D step 18 with Wi-Fi on] |
-| F-02 conversion in progress after START low; arming before START | major | **Fixed** | START before arming; 1.25 tDR wait after START low before SDATAC; edges earlier than START + tSETTLE/2 ignored (stronger than the suggested `t < start`, because a latched edge is stamped when it fires after arming); HAL sets `GPIO_INTR_DISABLE` when disarming; the simulator completes the conversion in progress and fires a latched edge on arming | SBAS499C §9.4.5 p.36, §9.4.1.1 p.34; `test_epoch_index_and_stale_edges`, `test_stop_waits_for_last_conversion`; removing the floor or the wait makes tests fail (mutation check, not committed) |
+| F-02 conversion in progress after START low; arming before START | major | **Fixed** (completed by R-01, R-02) | START before arming; after START low, a 1.25 tDR wait before SDATAC, or until START + tSETTLE + tDR/4 when no DRDY came yet (R-01); edges earlier than START + tSETTLE/2 ignored (stronger than the suggested `t < start`, because a latched edge is stamped when it fires after arming); HAL sets `GPIO_INTR_DISABLE` when disarming; the simulator completes the conversion in progress, fires a latched edge on arming, and flags a command before that conversion ends and DRDY armed while START is low (R-02) | SBAS499C §9.4.5 p.36, §9.4.1.1 p.34, Table 7 p.35; `test_epoch_index_and_stale_edges`, `test_stop_waits_for_last_conversion`, `test_stop_before_first_drdy`; seven mutations fail the suite (§10.1, R-02) |
 | F-03 SPI attached under CS1 low | major | **Fixed** | SPI2 attached in `hal_pin_write(IF_EN, 1)` before IF_EN rises, refused if any CS is low (tracked levels, since `gpio_get_level` reads 0 on an output-only pin); a transfer without a bus fails | SBAS499C §9.5.2.1 p.38; the simulator flags IF_EN raised with a CS low; P4 behaviour [bench-pending, Stage C step 10] |
-| F-04 `drdy_isr_count` includes MVDD edges; refused START clears counters | major | **Fixed** | The core counts acquisition edges only and STATS reports that count; transport counters reset only after START succeeds | `test_epoch_index_and_stale_edges` (`drdy_isr_count` = last index + 1) |
-| F-05 `wait_drdy(0)` blocks a tick | major | **Fixed** | 0 polls; other timeouts converted in 64 bits and clamped | Stub syntax check; [bench-pending] |
+| F-04 `drdy_isr_count` includes MVDD edges; refused START clears counters | major | **Fixed** | The core counts acquisition edges only and STATS reports that count; transport counters reset once START passes its preconditions (`neuronic_stack_start_check`, R-05), so a refused START keeps them | `test_epoch_index_and_stale_edges` (`drdy_isr_count` = last index + 1); `test_budget` (start check has no side effect) |
+| F-05 `wait_drdy(0)` blocks a tick | major | **Fixed** | 0 polls; other timeouts converted in 64 bits, rounded up in tick units (R-04) and clamped | Stub syntax check; [bench-pending] |
 | F-06 recorder saves the pre-WAKE HELLO; regdump drops slots; reply matching | major | **Fixed** | HELLO again after WAKE, RATE and MODE (pre-WAKE copy kept as `hello_before_wake`); `command_all()` keeps every reply packet, `command()` returns the latest, OK without its packet fails at once; CLI prints every REGDUMP | `test_session_json_stores_the_hello_after_wake_and_rate`, `test_regdump_control_command_returns_every_module`, `test_ok_without_its_payload_fails_at_once_and_latest_stats_wins` |
 | F-07 failed WAKE leaves a stale identity | major | **Fixed** | `safe_off(OFF)` clears variant, slot bitmap, device bytes and slots; FAULTED keeps them for STATS | `expect_wake_failure` now requires `variant == NONE && slot_bitmap == 0`; `test_readback_failure`, `test_sleep_order` |
 | F-08 FAULTED STATS before the frames; ring overflow flag leaks into the next session | minor | **Fixed** | Drain before the FAULTED STATS; START clears the ring's recovery flag (`neuronic_ring_clear_recovery`) | `test_ring_buffer_drop_recovery_and_wrap` |
 | F-09 bare `ERR` for SCLK above 4 MHz; simulator differs from PROTOCOL.md | minor | **Fixed** | The parser bounds syntax only, so any value above the cap gets `ERR SCLK RANGE`; the simulator caps SCLK at 1 MHz with the budget, allows RATE when not running (N = 3 before WAKE), sends no MVDD for A0.5, sends MVDD STOP on SLEEP while running | `test_command_parser`, `test_regdump_and_sclk`, `test_simulator_follows_protocol_for_sclk_rate_mvdd_and_sleep` |
 | F-10 SLEEP drops IF_EN first; `bus_fail` does not count the held frame | minor | **Fixed** | Commanded SLEEP drives START, RESET_N, PWDN_N low with every CS high, waits 10 µs, then drops IF_EN; `safe_off` counts a held frame | `test_sleep_order`, `test_mvdd_failures_and_bus_fail` |
 | F-11 documentation and citations | minor | **Fixed** | Stage C step 10 GPIO49 expectation; Table 11 note (2) p.44 and §10.1.1 p.61; Table 13 p.46 in `session.py`; §7.7 Figure 1 NOTE p.12 for CPOL/CPHA; the datasheet's own words for the status bits; `host_rules[6]` for per-frame checks and P-06; MARK polarity cited to architecture §9 and T3-08; the 6-per-break statement is now true; Kconfig help for the internal-clock build (which now refuses expansions); `NEURONIC_SESSION_SAFETY_REFUSAL` removed | This section, §1.6, §3, §6, §7, §9 |
-| F-12 simulator and test gaps | minor | **Fixed** | CS tracked as a set; BIAS_MEAS and LOFF_FLIP checks; oracle self-test by raw HAL writes; tests for SLEEP, READBACK, STATUS_BAD, backlog and ISR-queue overflow, REGDUMP in READY, SCLK BUDGET, RATE parsing, MVDD READ_FAILED and no-DRDY, SPI failure mid-acquisition | `test_stack` 28 PASS, `test_core` 10 PASS |
-| F-13 CAL_FREQ `10`; `sleep_until` may return early | nit | **Fixed** | CONFIG2 guard refuses CAL_FREQ `10` [SBAS499C Table 14 p.47]; `sleep_until` loops; `hal_sleep_ms` adds one tick | `test_register_guard` |
+| F-12 simulator and test gaps | minor | **Fixed** (completed by R-02) | CS tracked as a set; BIAS_MEAS and LOFF_FLIP checks; oracle self-tests by raw HAL calls, now also for IF_EN raised under a low CS and RDATAC in the DRDY keep-out (R-02); tests for SLEEP, READBACK, STATUS_BAD, backlog and ISR-queue overflow, REGDUMP in READY, SCLK BUDGET, RATE parsing, MVDD READ_FAILED and no-DRDY, SPI failure mid-acquisition | `test_stack` 29 PASS, `test_core` 10 PASS |
+| F-13 CAL_FREQ `10`; `sleep_until` may return early | nit | **Fixed** | CONFIG2 guard refuses CAL_FREQ `10` [SBAS499C Table 14 p.47]; `sleep_until` loops; `hal_sleep_ms` rounds up in ticks and adds one (R-04) | `test_register_guard` |
 
 Found while fixing (not in the review): after a 64-edge ISR-queue overflow the frame read
 after draining it carried the index of the last queued edge but the data of a later
 conversion, and the next wait started past its deadline and ended the epoch. The core now
 drops that frame and allows one more 1.5 tDR before a timeout (§4); see
 `test_queue_backlog_and_overflow`.
+
+### 10.1 Focused re-review dispositions
+
+Because the fixes changed start-up and bus rules, a focused re-review of `1c8c390` (Gemini 4
+Neon, read-only, prompt §8) checked every disposition above and the new code. It is saved
+verbatim in
+[`docs/reviews/a0.7-firmware-rereview-1c8c390/REPORT.md`](../docs/reviews/a0.7-firmware-rereview-1c8c390/REPORT.md).
+It found no blocker, 2 major, 4 minor and 1 nit, and judged F-01, F-03 to F-11 and F-13
+accurate and F-02 and F-12 partly fixed. Each finding was checked against the code and the
+datasheet before it was fixed. Fixes are in commits `e099cfa` (core, simulator, tests) and
+`6631bd6` (ESP side).
+
+| Finding | Severity | Disposition | What changed | Test or evidence |
+| --- | --- | --- | --- | --- |
+| R-01 STOP before the first DRDY waits only 1.25 tDR, less than tSETTLE | major | **Fixed** | `await_conversion_end()` takes the settling end: STOP with no DRDY yet waits until START + tSETTLE + tDR/4; the MVDD check does the same when it saw no edge | SBAS499C §9.4.1.1 p.34, Table 7 p.35, §9.4.5 p.36; `test_stop_before_first_drdy` (A0.7 and A0.5, then START again); reverting the fix makes it fail with "command 0x11 … while the conversion begun before START low is still completing" |
+| R-02 simulator misses RDATAC straddling DRDY, a missing STOP wait and reversed START/arming; two oracle checks untested | major | **Fixed** | The RDATAC check uses the byte's start and end and the last and next edge, per the datasheet's "around the DRDY pulse"; any command while the post-START-low conversion still completes is flagged; DRDY armed while START is low is flagged; self-tests for IF_EN under a low CS, RDATAC before and straddling an edge, a legal RDATAC, the completing-conversion rule and early arming; A0.5 STOP asserts nothing is still converting | Mutation check (not committed), each fails the suite: START/arm reversed in `begin_epoch` and in `run_mvdd`, STOP wait removed, MVDD wait removed, R-01 reverted, R-06 removed, stale-edge floor removed |
+| R-03 `recv()` without a timeout relies on cross-task `shutdown()` | minor | **Fixed** | `SO_RCVTIMEO` 250 ms; on a timeout the server checks under `s_tcp_mutex` whether `frame_tx` dropped the client, then closes it | Stub syntax check; esp-lwip behaviour [assumed], [bench-pending, Stage D step 18] |
+| R-04 tick conversion truncates below 1000 Hz | minor | **Fixed** | `hal_wait_drdy()` and `hal_sleep_ms()` round up in tick units plus one tick | Stub syntax check; `sdkconfig.defaults` keeps 1000 Hz |
+| R-05 counters reset after START loses MVDD(START) `tx_errors` | minor | **Fixed** | New `neuronic_stack_start_check()`; `app_main` resets `frames_sent`, `tx_errors` and the ring flag after it passes and before `neuronic_stack_start()` queues the MVDD packet | `test_budget` (start check changes neither bus nor state) |
+| R-06 STOP right after an ISR-queue overflow sends the uncertain frame | minor | **Fixed** | The held frame remembers whether it was read after skipping queued edges; STOP discards such a frame. PROTOCOL.md notes that edges lost just before STOP are not counted, since no later edge shows them | `test_queue_backlog_and_overflow` (STOP after a 70-period stall: discarded, raw bytes unmodified) |
+| R-07 stale `ads1299.h` comment, unused `ads1299_drdy_isr_count()`, wrong finding IDs in tests | nit | **Fixed** | Header describes the IF_EN-time attach; the function is removed; test comments cite F-07, F-11 and F-04/F-11 | Review of the diff |
