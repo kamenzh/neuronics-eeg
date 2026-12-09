@@ -147,7 +147,7 @@ mingw32-make test
 packets. `test_stack` runs the core against `sim_stack.c`, a simulated stack of up to three
 ADS1299-6 devices (or one ADS1299) on a shared MISO that models CS, IF_EN, RESET_N, START,
 PWDN_N, the clock, VCAP1, DRDY and the status words, and fails on any bus-rule violation.
-At `6631bd6`: `test_core` 10 and `test_stack` 29 groups pass.
+On this branch `test_core` 10 and `test_stack` 29 groups pass.
 The recorder's tests (`cd software; python -m pytest -q`) decode the same golden files.
 
 The P4 glue (`main/`, `components/ads1299/`) has been checked only with `gcc -fsyntax-only`
@@ -161,7 +161,8 @@ A0.5. USB and electrodes must never be attached to a person.
 Reviews: [`docs/reviews/a0.7-firmware-c620c59/`](../docs/reviews/a0.7-firmware-c620c59/)
 (A0.7 firmware, independent) and
 [`docs/reviews/a0.7-firmware-rereview-1c8c390/`](../docs/reviews/a0.7-firmware-rereview-1c8c390/)
-(focused re-review of the fixes), with dispositions in
+and [`docs/reviews/a0.7-firmware-rereview2-c701a3d/`](../docs/reviews/a0.7-firmware-rereview2-c701a3d/)
+(focused re-reviews of the fixes), with dispositions in
 [`A0_7_FIRMWARE.md` §10](A0_7_FIRMWARE.md#10-independent-review-dispositions), and
 [`docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md`](../docs/reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md)
 (milestone 1).

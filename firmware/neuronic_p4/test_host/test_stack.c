@@ -286,6 +286,18 @@ static void test_oracle_detects_violations(void)
     CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
     h = &rig->sim.hal;
     h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, 9000); /* starts 0-1 us after the edge */
+    CHECK(violation_contains("RDATAC inside the 4 tCLK keep-out around DRDY"));
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, 12000); /* starts 3-4 us after: legal */
+    CHECK(rig->sim.nviol == 0);
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
     raw_byte_slot1_near_edge(NEURONIC_ADS_RDATAC, -1000000);
     CHECK(rig->sim.nviol == 0);
 
@@ -299,6 +311,17 @@ static void test_oracle_detects_violations(void)
     CHECK(rig->sim.finish_pending);
     raw_wreg_slot1(0x01, 0x96);
     CHECK(violation_contains("while the conversion begun before START low is still completing"));
+    /* Second re-review S-01: an SDATAC that straddles that last edge. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 1);
+    h->sleep_ms(h->ctx, 30);
+    h->pin_write(h->ctx, NEURONIC_PIN_START, 0);
+    CHECK(rig->sim.finish_pending && rig->sim.nviol == 0);
+    raw_byte_slot1_near_edge(NEURONIC_ADS_SDATAC, 4000);
+    CHECK(!rig->sim.finish_pending);
+    CHECK(violation_contains("command 0x11 on slot 1 while the conversion begun before START low"));
     puts("PASS simulator oracle detects two CS low (as a set), SCLK with IF_EN low, early SPI, "
          "early GPIO49, forbidden GPIO/CH7SET/bias/lead-off/MUX writes, IF_EN raised under CS, "
          "DRDY armed before START, RDATAC near DRDY, and commands before the last conversion ends");

@@ -89,6 +89,7 @@ typedef struct {
     uint64_t cs_rise_ns[NEURONIC_MAX_SLOTS];
     uint64_t last_byte_end_ns;
     uint64_t byte_start_ns;         /* start of the SPI byte being decoded */
+    bool byte_started_finishing;    /* finish_pending was set when that byte started */
     bool window_has_bytes;
     uint64_t window_gconv;
     uint32_t xfer_overhead_ns;

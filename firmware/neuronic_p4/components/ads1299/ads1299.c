@@ -285,8 +285,9 @@ static int hal_wait_drdy(void *ctx, uint32_t timeout_us, neuronic_drdy_event_t *
     if (event == NULL) {
         return -1;
     }
-    /* 0 polls without blocking. Otherwise round up to whole ticks in 64 bits: a wait may
-     * run up to one tick long, never short. */
+    /* 0 polls without blocking. Otherwise round up to whole ticks in 64 bits and add one,
+     * because the current tick is partly gone: a wait may run up to two ticks long, never
+     * short. */
     TickType_t ticks = 0;
     if (timeout_us != 0u) {
         const uint64_t t =

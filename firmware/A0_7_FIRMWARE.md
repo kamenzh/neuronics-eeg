@@ -288,9 +288,10 @@ The check runs per module at WAKE (phase INIT), at START, at STOP and after ever
 2. START high, then DRDY armed (§1.6). The first DRDY may take tSETTLE + tDR/2, later ones 1.5 tDR. No
    DRDY → `NO_CLOCK`, session flag MVDD_FAILED, IF_EN low.
 3. RDATA on every module per DRDY. Discard 4 readings, average the next 16.
-4. START low, DRDY disarmed, 1.25 tDR for the completing conversion, or until tSETTLE +
-   tDR/4 after START if no DRDY came (§1.6), then the mode registers are written again
-   (§1.4 step 9).
+4. START low, DRDY disarmed, 1.25 tDR for the completing conversion (§1.6), then the mode
+   registers are written again (§1.4 step 9). A check that saw no DRDY waits the same way
+   (it already waited tSETTLE + tDR/2, so the settling bound of §1.6 adds nothing) and then
+   stops with `NO_CLOCK` and IF_EN low, without rewriting the mode.
 
 With MUX = 011 channels 1, 2, 5 and 6 measure (AVDD + AVSS)/2 and channels 3 and 4 measure
 DVDD/4 [DS-verified SBAS499C §9.3.1.1.4 p.21]. AVSS is ground on A0.7 [repo-verified
@@ -326,11 +327,12 @@ two CS low at once (tracked as a set), SCLK with IF_EN low, SPI before the first
 GPIO49 made an output early, IF_EN raised with a CS low, an RDATAC byte that overlaps the
 4 tCLK keep-out around any DRDY edge, before, after or straddling it [DS-verified SBAS499C
 §9.5.3.7 p.41, Figure 46: "a keep out zone of 4 tCLK cycles around the DRDY pulse"], any
-command while the conversion begun before START low still completes [DS-verified §9.4.5
-p.36; the firmware's own rule from §1.6], and DRDY armed while START is low (§1.6). A test
-drives each of these by raw HAL calls to prove the oracle is not empty (review F-12,
-re-review R-02), and a legal RDATAC well clear of DRDY raises nothing. Seven mutations of the
-core (§10) make the suite fail.
+command while the conversion begun before START low still completes, including a command
+byte that straddles its edge [DS-verified §9.4.5 p.36; the firmware's own rule from §1.6],
+and DRDY armed while START is low (§1.6). A test drives each of these by raw HAL calls to
+prove the oracle is not empty, RDATAC ending just before, straddling and starting just after
+an edge included, and legal RDATAC bytes before and after an edge raise nothing (review
+F-12, re-reviews R-02, S-01, S-02). Seven mutations of the core (§10.1) make the suite fail.
 
 ## 7. Epochs, indices and loss accounting
 
@@ -505,3 +507,21 @@ datasheet before it was fixed. Fixes are in commits `e099cfa` (core, simulator, 
 | R-05 counters reset after START loses MVDD(START) `tx_errors` | minor | **Fixed** | New `neuronic_stack_start_check()`; `app_main` resets `frames_sent`, `tx_errors` and the ring flag after it passes and before `neuronic_stack_start()` queues the MVDD packet | `test_budget` (start check changes neither bus nor state) |
 | R-06 STOP right after an ISR-queue overflow sends the uncertain frame | minor | **Fixed** | The held frame remembers whether it was read after skipping queued edges; STOP discards such a frame. PROTOCOL.md notes that edges lost just before STOP are not counted, since no later edge shows them | `test_queue_backlog_and_overflow` (STOP after a 70-period stall: discarded, raw bytes unmodified) |
 | R-07 stale `ads1299.h` comment, unused `ads1299_drdy_isr_count()`, wrong finding IDs in tests | nit | **Fixed** | Header describes the IF_EN-time attach; the function is removed; test comments cite F-07, F-11 and F-04/F-11 | Review of the diff |
+
+The R-02 row was completed by S-01 and S-02 below.
+
+### 10.2 Second focused re-review dispositions
+
+The R-01 fix changed the STOP timing rule, so a second focused re-review of `c701a3d`
+(Gemini 4 Neon, read-only) checked the range `1c8c390..c701a3d`. It is saved verbatim in
+[`docs/reviews/a0.7-firmware-rereview2-c701a3d/REPORT.md`](../docs/reviews/a0.7-firmware-rereview2-c701a3d/REPORT.md).
+It found no blocker, no major, 1 minor and 2 nits, judged R-01 and R-03 to R-07 accurate and
+R-02 mostly fixed, and independently confirmed that the seven core mutations (and an eighth,
+the MVDD stale-edge floor) fail the suite. Its findings concern the simulator, a comment and
+one paragraph, not the firmware's behaviour. Fixes are in the commit after the saved report.
+
+| Finding | Severity | Disposition | What changed | Test or evidence |
+| --- | --- | --- | --- | --- |
+| S-01 the completing-conversion oracle misses a command byte that straddles its edge | minor | **Fixed** | The simulator records whether `finish_pending` was set when each byte started, and checks that as well; in RDATAC mode any non-zero byte counts as a command | New self-test: SDATAC straddling the completing edge is flagged; removing the fix makes it fail (mutation check, not committed) |
+| S-02 no self-test for RDATAC starting just after an edge | nit | **Fixed** | Self-tests for RDATAC starting 0–1 µs after an edge (flagged) and 3–4 µs after (legal) | Weakening the post-edge check to `>=` makes the suite fail (mutation check, not committed) |
+| S-03 `hal_wait_drdy()` comment says one tick; §5 step 4 implies the mode is rewritten after no DRDY | nit | **Fixed** | Comment says up to two ticks long, never short; §5 step 4 says a check without DRDY stops with `NO_CLOCK` and the settling bound adds nothing there | This section; `ads1299.c` |

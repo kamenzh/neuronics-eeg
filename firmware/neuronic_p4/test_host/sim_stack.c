@@ -672,10 +672,13 @@ static uint8_t device_byte(sim_t *sim, int slot, uint8_t in, uint64_t gap_ns)
     }
     const uint8_t frame_len = d->eight_channel ? 27u : 21u;
     uint8_t out = 0x00;
-    const bool opcode = d->rdatac ? in == NEURONIC_ADS_SDATAC : d->phase == PH_IDLE && in != 0x00u;
-    if (opcode && sim->finish_pending) {
+    /* In RDATAC mode any non-zero byte is a command (DIN stays low while reading data). */
+    const bool opcode = d->rdatac ? in != 0x00u : d->phase == PH_IDLE && in != 0x00u;
+    if (opcode && (sim->finish_pending || sim->byte_started_finishing)) {
         /* SBAS499C §9.4.5 p.36: after START low the conversion in progress still completes
-         * and updates the data. The firmware waits it out before its next command. */
+         * and updates the data. The firmware waits it out before its next command. A byte
+         * that straddles that last edge counts too: the edge clears finish_pending before
+         * the byte is decoded. */
         sim_violation(sim, "command 0x%02X on slot %d while the conversion begun before START low "
                            "is still completing", in, slot);
     }
@@ -819,6 +822,7 @@ static int hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t le
     for (size_t i = 0; i < len; ++i) {
         const uint64_t gap = sim->window_has_bytes ? sim->now_ns - sim->last_byte_end_ns : SIM_NEVER;
         sim->byte_start_ns = sim->now_ns;
+        sim->byte_started_finishing = sim->finish_pending;
         advance_to(sim, sim->now_ns + byte_ns);
         const uint8_t in = tx != NULL ? tx[i] : 0x00u;
         uint8_t out = 0x00;
