@@ -568,6 +568,9 @@ static void check_write(sim_t *sim, const sim_device_t *d, int slot, uint8_t add
         sim_violation(sim, "WREG 0x%02X on slot %d after a non-compliant reset (clock < tPOR or "
                            "VCAP1 not ready)", address, slot);
     }
+    if (address == 0x14u && !d->eight_channel) {
+        sim_violation(sim, "GPIO register written on slot %d (A0.7 never writes it, REV-10)", slot);
+    }
     if (address == 0x14u && (value & 0x0Fu) != 0x0Fu) {
         sim_violation(sim, "ADS GPIO output enabled on slot %d (GPIOC 0x%X)%s", slot, value & 0x0Fu,
                       (value & 0x02u) == 0u ? " including GPIO2" : "");

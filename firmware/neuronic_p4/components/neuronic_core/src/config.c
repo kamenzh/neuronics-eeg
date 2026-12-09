@@ -147,9 +147,10 @@ bool neuronic_register_write_allowed(neuronic_variant_t variant, uint8_t address
     case 0x16: /* MISC2: reserved */
     case 0x17: /* CONFIG4: continuous conversion, lead-off comparators off */
         return value == 0x00u;
-    case 0x14: /* GPIO: every GPIOC bit 1 = input. An ADS GPIO2 output latches the stack
-                * clock off (REV-10); GPIO1/3/4 carry MARK and the slot straps. */
-        return value == 0x0Fu;
+    case 0x14: /* GPIO. A0.7: never written. An ADS GPIO2 output latches the whole stack
+                * clock off until a power cycle (REV-10), so the reset value 0x0F (all
+                * inputs) is only read back. A0.5 (milestone 1): 0x0F only. */
+        return variant == NEURONIC_VARIANT_A05 && value == 0x0Fu;
     default: /* ID, LOFF_STATP, LOFF_STATN are read-only. */
         return false;
     }

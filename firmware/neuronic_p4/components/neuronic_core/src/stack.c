@@ -293,7 +293,9 @@ static neuronic_result_t apply_mode_registers(neuronic_stack_t *s, neuronic_mode
             r = guarded_write(s, slot, 0x0Du, &image[0x0D], 5u); /* BIAS_SENSP..LOFF_FLIP */
         }
         if (r == NEURONIC_OK) {
-            r = guarded_write(s, slot, 0x14u, &image[0x14], 4u); /* GPIO..CONFIG4 */
+            /* A0.7 never writes GPIO (REV-10): MISC1..CONFIG4 only, GPIO is read back. */
+            const uint8_t first = s->variant == NEURONIC_VARIANT_A07 ? 0x15u : 0x14u;
+            r = guarded_write(s, slot, first, &image[first], (uint8_t)(0x18u - first));
         }
         if (r != NEURONIC_OK) {
             return r;

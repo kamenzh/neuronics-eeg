@@ -255,7 +255,9 @@ static void test_register_guard(void)
         const neuronic_variant_t v = (neuronic_variant_t)variant;
         for (unsigned value = 0; value < 256u; ++value) {
             const uint8_t b = (uint8_t)value;
-            assert(neuronic_register_write_allowed(v, 0x14, b) == (b == 0x0Fu));
+            /* A0.7 never writes GPIO (REV-10); A0.5 keeps the milestone-1 0x0F write. */
+            assert(neuronic_register_write_allowed(v, 0x14, b) ==
+                   (v == NEURONIC_VARIANT_A05 && b == 0x0Fu));
             assert(neuronic_register_write_allowed(v, 0x03, b) == (b == 0xE8u));
             assert(!neuronic_register_write_allowed(v, 0x00, b));
             assert(!neuronic_register_write_allowed(v, 0x12, b));
@@ -290,6 +292,8 @@ static void test_register_guard(void)
     const uint8_t loff = 0xFF;
     const uint8_t mixed[3] = {0x50, 0x56, 0x50}; /* one bias-drive MUX byte */
     CHECK(neuronic_stack_write_registers(&rig->stack, 1, 0x14, &gpio2_output, 1) == NEURONIC_ERR_REFUSED);
+    const uint8_t gpio_inputs = 0x0F;
+    CHECK(neuronic_stack_write_registers(&rig->stack, 2, 0x14, &gpio_inputs, 1) == NEURONIC_ERR_REFUSED);
     CHECK(neuronic_stack_write_registers(&rig->stack, 2, 0x0B, &ch7, 1) == NEURONIC_ERR_REFUSED);
     CHECK(neuronic_stack_write_registers(&rig->stack, 3, 0x03, &bias_on, 1) == NEURONIC_ERR_REFUSED);
     CHECK(neuronic_stack_write_registers(&rig->stack, 1, 0x0F, &loff, 1) == NEURONIC_ERR_REFUSED);
