@@ -23,6 +23,7 @@ typedef struct {
 
 typedef struct {
     gpio_num_t gpio[NEURONIC_PIN_COUNT];
+    uint8_t level[NEURONIC_PIN_COUNT]; /* last level driven, or the pull of an input */
     spi_device_handle_t device;
     bool bus_active;
     uint32_t sclk_hz;
@@ -76,7 +77,7 @@ static int add_device(void)
 {
     const spi_device_interface_config_t device = {
         .clock_speed_hz = (int)s_ads.sclk_hz,
-        .mode = 1, /* CPOL 0, CPHA 1 [DS-verified SBAS499C 9.5.1 p.38] */
+        .mode = 1, /* CPOL 0, CPHA 1 [DS-verified SBAS499C §7.7 Figure 1 NOTE p.12] */
         .spics_io_num = -1,
         .queue_size = 1
     };
@@ -151,7 +152,11 @@ static int hal_pin_mode(void *ctx, neuronic_pin_t pin, neuronic_pin_mode_t mode)
     default:
         return -1;
     }
-    return gpio_config(&config) == ESP_OK ? 0 : -1;
+    if (gpio_config(&config) != ESP_OK) {
+        return -1;
+    }
+    s_ads.level[pin] = mode == NEURONIC_PIN_OUTPUT_HIGH || mode == NEURONIC_PIN_INPUT_PULLUP;
+    return 0;
 }
 
 static int hal_pin_write(void *ctx, neuronic_pin_t pin, int level)
@@ -160,7 +165,21 @@ static int hal_pin_write(void *ctx, neuronic_pin_t pin, int level)
     if ((unsigned)pin >= NEURONIC_PIN_COUNT || is_spi_pin(pin)) {
         return -1;
     }
-    return gpio_set_level(s_ads.gpio[pin], level ? 1u : 0u) == ESP_OK ? 0 : -1;
+    if (pin == NEURONIC_PIN_IF_EN && level) {
+        /* Hand SCLK/MOSI/MISO to SPI2 while IF_EN is still low (B side isolated) and every
+         * CS is high, so no GPIO-matrix or peripheral-reset glitch can reach an ADS with CS
+         * low [DS-verified SBAS499C §9.5.2.1 p.38: CS high resets the serial interface]. */
+        /* Levels as driven: gpio_get_level() reads 0 on an output-only pin. */
+        if (s_ads.level[NEURONIC_PIN_CS1] == 0u || s_ads.level[NEURONIC_PIN_CS2] == 0u ||
+            s_ads.level[NEURONIC_PIN_CS3] == 0u || bus_attach() != 0) {
+            return -1;
+        }
+    }
+    if (gpio_set_level(s_ads.gpio[pin], level ? 1u : 0u) != ESP_OK) {
+        return -1;
+    }
+    s_ads.level[pin] = level ? 1u : 0u;
+    return 0;
 }
 
 static int hal_pin_read(void *ctx, neuronic_pin_t pin)
@@ -194,8 +213,8 @@ static int hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t le
     if (len == 0u || len > ADS_MAX_TRANSFER) {
         return -1;
     }
-    if (bus_attach() != 0) {
-        return -1;
+    if (!s_ads.bus_active || s_ads.device == NULL) {
+        return -1; /* attached only when IF_EN goes high, never under a low CS */
     }
     spi_transaction_t transaction = {
         .length = len * 8u,
@@ -217,8 +236,8 @@ static void hal_sleep_ms(void *ctx, uint32_t ms)
     if (ms == 0u) {
         return;
     }
-    TickType_t ticks = pdMS_TO_TICKS(ms);
-    vTaskDelay(ticks > 0 ? ticks : 1);
+    /* +1 tick: vTaskDelay can return up to one tick early; a wait is never short. */
+    vTaskDelay(pdMS_TO_TICKS(ms) + 1);
 }
 
 static uint64_t hal_now_us(void *ctx)
@@ -232,7 +251,11 @@ static int hal_drdy_enable(void *ctx, bool enable)
     (void)ctx;
     const gpio_num_t drdy = s_ads.gpio[NEURONIC_PIN_DRDY];
     if (!enable) {
+        /* Type DISABLE as well as masking, so the GPIO block stops latching DRDY edges while
+         * disarmed [assumed from the ESP32-P4 TRM GPIO interrupt model; bench-pending]. The
+         * core still ignores any edge earlier than START + tSETTLE/2. */
         (void)gpio_intr_disable(drdy);
+        (void)gpio_set_intr_type(drdy, GPIO_INTR_DISABLE);
         if (s_ads.isr_armed) {
             (void)gpio_isr_handler_remove(drdy);
             s_ads.isr_armed = false;
@@ -265,8 +288,14 @@ static int hal_wait_drdy(void *ctx, uint32_t timeout_us, neuronic_drdy_event_t *
     if (event == NULL) {
         return -1;
     }
-    /* Round up to whole ticks: a wait may run up to one tick long, never short. */
-    TickType_t ticks = pdMS_TO_TICKS((timeout_us + 999u) / 1000u) + 1u;
+    /* 0 polls without blocking. Otherwise round up to whole ticks in 64 bits: a wait may
+     * run up to one tick long, never short. */
+    TickType_t ticks = 0;
+    if (timeout_us != 0u) {
+        const uint64_t ms = ((uint64_t)timeout_us + 999u) / 1000u;
+        const uint64_t t = ms * (uint64_t)configTICK_RATE_HZ / 1000u + 1u;
+        ticks = t >= (uint64_t)portMAX_DELAY ? (TickType_t)(portMAX_DELAY - 1u) : (TickType_t)t;
+    }
     isr_event_t raw;
     if (xQueueReceive(s_ads.queue, &raw, ticks) != pdTRUE) {
         return 0;

@@ -58,6 +58,13 @@ bool neuronic_ring_pop(neuronic_ring_t *ring, neuronic_frame_t *frame)
     return true;
 }
 
+void neuronic_ring_clear_recovery(neuronic_ring_t *ring)
+{
+    if (ring != NULL) {
+        ring->recovery_pending = false;
+    }
+}
+
 uint16_t neuronic_ring_depth(const neuronic_ring_t *ring)
 {
     if (ring == NULL) {

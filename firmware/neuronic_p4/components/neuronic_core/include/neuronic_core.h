@@ -278,6 +278,9 @@ void neuronic_ring_init(neuronic_ring_t *ring);
 bool neuronic_ring_push(neuronic_ring_t *ring, const neuronic_frame_t *frame);
 bool neuronic_ring_pop(neuronic_ring_t *ring, neuronic_frame_t *frame);
 uint16_t neuronic_ring_depth(const neuronic_ring_t *ring);
+/* Producer side only: forget an overflow of a previous session, so the first frame of the
+ * next session is not flagged QUEUE_RECOVERED. */
+void neuronic_ring_clear_recovery(neuronic_ring_t *ring);
 
 /* ---- Registers (SBAS499C §9.6) ---- */
 extern const uint8_t neuronic_register_readback_masks[24];

@@ -172,7 +172,20 @@ static void test_ring_buffer_drop_recovery_and_wrap(void)
     ++drdy_index;
     assert(drdy_index == 0u);
 
-    puts("PASS bounded ring drop/recovery and u32 wrap");
+    /* F-08: an overflow at the end of one session does not flag the next session's first
+     * frame once START clears it. */
+    neuronic_ring_init(&ring);
+    input.flags = 0;
+    for (uint32_t i = 0; i <= NEURONIC_RING_CAPACITY; ++i) {
+        (void)neuronic_ring_push(&ring, &input);
+    }
+    while (neuronic_ring_pop(&ring, &output)) {
+    }
+    neuronic_ring_clear_recovery(&ring);
+    assert(neuronic_ring_push(&ring, &input));
+    assert(neuronic_ring_pop(&ring, &output) && (output.flags & NEURONIC_FLAG_QUEUE_RECOVERED) == 0u);
+
+    puts("PASS bounded ring drop/recovery, u32 wrap, recovery cleared between sessions");
 }
 
 static void test_register_profiles_and_masks(void)

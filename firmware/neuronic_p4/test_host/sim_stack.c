@@ -549,6 +549,10 @@ static int hal_pin_write(void *ctx, neuronic_pin_t pin, int level)
         return 0;
     }
     const int before = sim->level[pin];
+    if (pin == NEURONIC_PIN_IF_EN && level && before == 0 && sim->cs_mask != 0u) {
+        /* The ESP HAL attaches SPI2 as IF_EN rises and refuses while a CS is low. */
+        sim_violation(sim, "IF_EN raised while a CS is low (SPI attach under CS)");
+    }
     sim->level[pin] = level ? 1 : 0;
     const int slot = cs_slot(pin);
     if (slot != 0 && before != sim->level[pin]) {

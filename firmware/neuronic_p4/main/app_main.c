@@ -4,7 +4,10 @@
  * - stack_task (high priority, pinned) owns the portable stack core. It runs every command
  *   that touches the bus and, while running, reads one frame per DRDY, checks it, and
  *   pushes it to the frame ring. Nothing else touches SPI or the J11 GPIOs.
- * - frame_tx batches frames from the ring into protocol v3 DATA packets.
+ * - frame_tx is the only task that writes to UART or TCP. It sends queued control packets
+ *   (log lines, HELLO, STATS, MVDD, REGDUMP, command replies) and batches frames from the
+ *   ring into protocol v3 DATA packets. stack_task only enqueues, never waits on a lock or
+ *   a socket, and drops (and counts) telemetry when the control queue is full.
  * - uart_cmd / tcp_server parse command lines and hand them to stack_task.
  *
  * BENCH ONLY: electrodes stay off people on this unqualified assembly. Bias and lead-off
@@ -27,6 +30,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "freertos/queue.h"
+#include "freertos/ringbuf.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "lwip/inet.h"
@@ -54,6 +58,8 @@
 #define TX_DRAIN_TIMEOUT_MS 5000
 #define STATS_INTERVAL_US 1000000
 #define LOG_TEXT_MAX 256
+#define CONTROL_BUFFER_BYTES 16384 /* queued control packets: type byte + payload each */
+#define REPLY_ENQUEUE_MS 1000      /* command tasks may wait for queue space; stack_task never */
 #define TCP_PORT 5299
 #define WIFI_CONNECTED_BIT BIT0
 
@@ -100,21 +106,41 @@ static neuronic_ring_t s_frames;
 static QueueHandle_t s_command_queue;
 static SemaphoreHandle_t s_command_done;
 static SemaphoreHandle_t s_command_mutex;
-static SemaphoreHandle_t s_tx_mutex;
 static SemaphoreHandle_t s_transmit_drained;
+static RingbufHandle_t s_control; /* control packets for frame_tx: type byte + payload */
 static _Atomic bool s_running;
 static _Atomic bool s_tx_drain_requested;
 static _Atomic uint32_t s_frames_sent;
 static _Atomic uint32_t s_tx_errors;
-static uint32_t s_isr_count_at_start;
 static int64_t s_boot_time_us;
 #if CONFIG_NEURONIC_WIFI_TCP
 static EventGroupHandle_t s_wifi_events;
-static int s_tcp_client = -1;
+static SemaphoreHandle_t s_tcp_mutex; /* frame_tx and tcp_server only, never stack_task */
+static int s_tcp_client = -1;         /* guarded by s_tcp_mutex */
 #endif
-static uint8_t s_tx_packet[NEURONIC_PACKET_MAX_SIZE]; /* guarded by s_tx_mutex */
+static uint8_t s_tx_packet[NEURONIC_PACKET_MAX_SIZE]; /* frame_tx only */
 
-static bool send_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len);
+/* Queue one control packet for frame_tx. stack_task and the log hook pass wait 0: a full
+ * queue drops the packet and counts it in tx_errors instead of stalling sampling. */
+static bool enqueue_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len, TickType_t wait)
+{
+    if (s_control == NULL || payload_len > NEURONIC_PACKET_MAX_PAYLOAD) {
+        return false;
+    }
+    /* Reserve the item in the ring and fill it in place: no copy on the caller's stack, so
+     * the log hook stays safe on small system-task stacks. */
+    void *item = NULL;
+    if (xRingbufferSendAcquire(s_control, &item, 1u + (size_t)payload_len, wait) != pdTRUE || item == NULL) {
+        atomic_fetch_add(&s_tx_errors, 1u);
+        return false;
+    }
+    uint8_t *bytes = item;
+    bytes[0] = type;
+    if (payload_len != 0u) {
+        memcpy(bytes + 1, payload, payload_len);
+    }
+    return xRingbufferSendComplete(s_control, item) == pdTRUE;
+}
 
 #if CONFIG_NEURONIC_WIFI_TCP
 static bool tcp_send_packet(int socket, const uint8_t *packet, size_t length)
@@ -131,41 +157,43 @@ static bool tcp_send_packet(int socket, const uint8_t *packet, size_t length)
 }
 #endif
 
-static bool send_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len)
+/* frame_tx only. Returns whether UART took the whole packet. A TCP send failure (including
+ * the 50 ms send timeout of a stalled client) counts a tx_error and disconnects that client
+ * instead of stalling every later packet. */
+static bool transmit_packet(uint8_t type, const uint8_t *payload, uint16_t payload_len)
 {
-    if (s_tx_mutex == NULL || xSemaphoreTake(s_tx_mutex, pdMS_TO_TICKS(100)) != pdTRUE) {
-        return false;
-    }
-    /* One static buffer under the mutex: a 1 KB buffer on every logging task's stack
-     * would overflow small system-task stacks. */
     const size_t packet_len =
         neuronic_packet_encode(type, payload, payload_len, s_tx_packet, sizeof(s_tx_packet));
-    bool sent = false;
-    if (packet_len != 0u) {
-        const int uart_result = uart_write_bytes(UART_PORT, s_tx_packet, packet_len);
-        sent = uart_result == (int)packet_len;
-#if CONFIG_NEURONIC_WIFI_TCP
-        if (s_tcp_client >= 0 && !tcp_send_packet(s_tcp_client, s_tx_packet, packet_len)) {
-            sent = false;
-        }
-#endif
+    if (packet_len == 0u) {
+        return false;
     }
-    xSemaphoreGive(s_tx_mutex);
-    return sent;
+    const bool uart_ok = uart_write_bytes(UART_PORT, s_tx_packet, packet_len) == (int)packet_len;
+#if CONFIG_NEURONIC_WIFI_TCP
+    if (xSemaphoreTake(s_tcp_mutex, portMAX_DELAY) == pdTRUE) {
+        if (s_tcp_client >= 0 && !tcp_send_packet(s_tcp_client, s_tx_packet, packet_len)) {
+            (void)shutdown(s_tcp_client, SHUT_RDWR); /* tcp_server sees recv() end and closes */
+            s_tcp_client = -1;
+            atomic_fetch_add(&s_tx_errors, 1u);
+        }
+        xSemaphoreGive(s_tcp_mutex);
+    }
+#endif
+    return uart_ok;
 }
 
 static void reply_text(const char *text)
 {
     const size_t length = strlen(text);
     if (length <= NEURONIC_PACKET_MAX_PAYLOAD) {
-        (void)send_packet(NEURONIC_TYPE_TEXT, (const uint8_t *)text, (uint16_t)length);
+        (void)enqueue_packet(NEURONIC_TYPE_TEXT, (const uint8_t *)text, (uint16_t)length,
+                             pdMS_TO_TICKS(REPLY_ENQUEUE_MS));
     }
 }
 
 static int packet_log_vprintf(const char *format, va_list args)
 {
     if (xPortInIsrContext()) {
-        return 0; /* the TX mutex cannot be taken from an interrupt */
+        return 0; /* log lines from an interrupt are not forwarded */
     }
     char text[LOG_TEXT_MAX]; /* longer log lines are truncated */
     const int written = vsnprintf(text, sizeof(text), format, args);
@@ -173,7 +201,7 @@ static int packet_log_vprintf(const char *format, va_list args)
         return written;
     }
     const size_t length = (size_t)written < sizeof(text) ? (size_t)written : sizeof(text) - 1u;
-    (void)send_packet(NEURONIC_TYPE_TEXT, (const uint8_t *)text, (uint16_t)length);
+    (void)enqueue_packet(NEURONIC_TYPE_TEXT, (const uint8_t *)text, (uint16_t)length, 0);
     return written;
 }
 
@@ -184,13 +212,19 @@ static void stack_log(const char *text)
     ESP_LOGI(APP_TAG, "%s", text);
 }
 
+/* stack_task may wait for control-queue space only while it is not sampling. */
+static TickType_t control_wait(void)
+{
+    return s_stack.state == NEURONIC_STACK_RUNNING ? 0 : pdMS_TO_TICKS(REPLY_ENQUEUE_MS);
+}
+
 static void on_mvdd(void *user, const neuronic_mvdd_report_t *report)
 {
     (void)user;
     uint8_t payload[NEURONIC_V3_MVDD_MAX_PAYLOAD];
     const size_t length = neuronic_v3_mvdd_encode(report, payload);
     if (length != 0u) {
-        (void)send_packet(NEURONIC_TYPE_MVDD, payload, (uint16_t)length);
+        (void)enqueue_packet(NEURONIC_TYPE_MVDD, payload, (uint16_t)length, control_wait());
     }
 }
 
@@ -276,17 +310,17 @@ static void send_hello(void)
         s->cfg.bench_internal_clock ? "true" : "false",
         BENCH_NOTICE);
     if (length > 0 && (size_t)length < sizeof(json)) {
-        (void)send_packet(NEURONIC_TYPE_HELLO, (const uint8_t *)json, (uint16_t)length);
+        (void)enqueue_packet(NEURONIC_TYPE_HELLO, (const uint8_t *)json, (uint16_t)length, control_wait());
     }
 }
 
-/* STATS v3: the core's counters plus the transport's. stack_task only. */
+/* STATS v3: the core's counters plus the transport's. stack_task only. drdy_isr_count is
+ * the core's count of acquisition edges (MVDD-check edges excluded, firmware/PROTOCOL.md). */
 static void send_stats(void)
 {
     neuronic_stats_v3_t stats = s_stack.stats;
     stats.base.session_id = s_stack.session_id;
     stats.base.uptime_us = (uint64_t)(esp_timer_get_time() - s_boot_time_us);
-    stats.base.drdy_isr_count = ads1299_drdy_isr_count() - s_isr_count_at_start;
     stats.base.frames_sent = atomic_load(&s_frames_sent);
     stats.base.tx_errors = atomic_load(&s_tx_errors);
     stats.base.queue_depth = neuronic_ring_depth(&s_frames);
@@ -296,7 +330,7 @@ static void send_stats(void)
     stats.slot_bitmap = s_stack.slot_bitmap;
     uint8_t payload[NEURONIC_V3_STATS_PAYLOAD_SIZE];
     neuronic_v3_stats_encode(&stats, payload);
-    (void)send_packet(NEURONIC_TYPE_STATS, payload, sizeof(payload));
+    (void)enqueue_packet(NEURONIC_TYPE_STATS, payload, sizeof(payload), control_wait());
 }
 
 static neuronic_result_t send_regdumps(void)
@@ -312,7 +346,7 @@ static neuronic_result_t send_regdumps(void)
         }
         uint8_t payload[NEURONIC_V3_REGDUMP_PAYLOAD_SIZE];
         neuronic_v3_regdump_encode(s_stack.session_id, s_stack.stats.epoch, slot, registers, payload);
-        (void)send_packet(NEURONIC_TYPE_REGDUMP, payload, sizeof(payload));
+        (void)enqueue_packet(NEURONIC_TYPE_REGDUMP, payload, sizeof(payload), control_wait());
     }
     return NEURONIC_OK;
 }
@@ -417,11 +451,14 @@ static void handle_command(const command_request_t *request)
             (void)snprintf(response, size, "ERR START BUSY");
             break;
         }
-        atomic_store(&s_frames_sent, 0u);
-        atomic_store(&s_tx_errors, 0u);
-        s_isr_count_at_start = ads1299_drdy_isr_count();
         r = neuronic_stack_start(&s_stack, new_session_id(s_stack.session_id));
         if (r == NEURONIC_OK) {
+            /* Reset the transport counters only for a session that really starts, so a
+             * refused START keeps the previous session's STATS. The ring was drained when
+             * the previous session ended; forget an overflow from it. */
+            atomic_store(&s_frames_sent, 0u);
+            atomic_store(&s_tx_errors, 0u);
+            neuronic_ring_clear_recovery(&s_frames);
             atomic_store(&s_running, true);
             (void)snprintf(response, size, "OK START");
         } else {
@@ -485,6 +522,10 @@ static void stack_task(void *argument)
         if (step == NEURONIC_STEP_FAILED) {
             atomic_store(&s_running, false);
             ESP_LOGE(APP_TAG, "stack lost during acquisition; IF_EN low until the next WAKE");
+            /* Every frame of the session goes out before the FAULTED STATS. */
+            if (!drain_transmit()) {
+                ESP_LOGW(APP_TAG, "frame queue not drained within %d ms", TX_DRAIN_TIMEOUT_MS);
+            }
             send_stats();
             continue;
         }
@@ -502,15 +543,32 @@ static bool same_packet(const neuronic_frame_t *a, const neuronic_frame_t *b)
            a->slot_bitmap == b->slot_bitmap && a->device_bytes == b->device_bytes;
 }
 
+/* frames_sent counts frames UART accepted; a TCP failure is a separate tx_error. */
 static void send_data_batch(const neuronic_frame_t *frames, uint8_t count)
 {
     static uint8_t payload[NEURONIC_PACKET_MAX_PAYLOAD]; /* frame_tx only */
     const size_t length = neuronic_v3_data_encode(frames, count, payload, sizeof(payload));
-    if (length == 0u || !send_packet(NEURONIC_TYPE_DATA, payload, (uint16_t)length)) {
+    if (length == 0u || !transmit_packet(NEURONIC_TYPE_DATA, payload, (uint16_t)length)) {
         atomic_fetch_add(&s_tx_errors, 1u);
         return;
     }
     atomic_fetch_add(&s_frames_sent, count);
+}
+
+/* frame_tx only: send at most one queued control packet. */
+static bool transmit_control(void)
+{
+    size_t size = 0u;
+    uint8_t *item = xRingbufferReceive(s_control, &size, 0);
+    if (item == NULL) {
+        return false;
+    }
+    if (size < 1u || size > 1u + NEURONIC_PACKET_MAX_PAYLOAD ||
+        !transmit_packet(item[0], item + 1, (uint16_t)(size - 1u))) {
+        atomic_fetch_add(&s_tx_errors, 1u);
+    }
+    vRingbufferReturnItem(s_control, item);
+    return true;
 }
 
 static void transmit_task(void *argument)
@@ -521,6 +579,8 @@ static void transmit_task(void *argument)
     uint8_t limit = 1u;
     TickType_t last_send = xTaskGetTickCount();
     for (;;) {
+        /* Control packets and frames alternate, so neither can starve the other. */
+        const bool sent_control = transmit_control();
         neuronic_frame_t frame;
         if (neuronic_ring_pop(&s_frames, &frame)) {
             /* One DATA packet never mixes sessions, epochs or layouts. */
@@ -551,7 +611,9 @@ static void transmit_task(void *argument)
             neuronic_ring_depth(&s_frames) == 0u) {
             xSemaphoreGive(s_transmit_drained);
         }
-        vTaskDelay(TX_IDLE_TICKS);
+        if (!sent_control) {
+            vTaskDelay(TX_IDLE_TICKS);
+        }
     }
 }
 
@@ -715,9 +777,9 @@ static void tcp_server_task(void *argument)
         }
         const struct timeval timeout = {.tv_sec = 0, .tv_usec = 50000};
         (void)setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
-        if (xSemaphoreTake(s_tx_mutex, portMAX_DELAY) == pdTRUE) {
+        if (xSemaphoreTake(s_tcp_mutex, portMAX_DELAY) == pdTRUE) {
             s_tcp_client = client;
-            xSemaphoreGive(s_tx_mutex);
+            xSemaphoreGive(s_tcp_mutex);
         }
         /* Greet the new client through stack_task so HELLO reflects the current state. */
         const neuronic_command_t hello = {.kind = NEURONIC_CMD_HELLO};
@@ -734,9 +796,12 @@ static void tcp_server_task(void *argument)
                 feed_command_byte(line, &length, buffer[i]);
             }
         }
-        if (xSemaphoreTake(s_tx_mutex, portMAX_DELAY) == pdTRUE) {
-            s_tcp_client = -1;
-            xSemaphoreGive(s_tx_mutex);
+        /* frame_tx may already have cleared it after a send failure. */
+        if (xSemaphoreTake(s_tcp_mutex, portMAX_DELAY) == pdTRUE) {
+            if (s_tcp_client == client) {
+                s_tcp_client = -1;
+            }
+            xSemaphoreGive(s_tcp_mutex);
         }
         (void)shutdown(client, SHUT_RDWR);
         (void)close(client);
@@ -778,15 +843,21 @@ void app_main(void)
     const neuronic_result_t boot = neuronic_stack_boot_pins(&s_stack);
     s_boot_time_us = esp_timer_get_time();
 
-    s_tx_mutex = xSemaphoreCreateMutex();
+    s_control = xRingbufferCreate(CONTROL_BUFFER_BYTES, RINGBUF_TYPE_NOSPLIT);
     s_command_mutex = xSemaphoreCreateMutex();
     s_command_done = xSemaphoreCreateBinary();
     s_transmit_drained = xSemaphoreCreateBinary();
     s_command_queue = xQueueCreate(COMMAND_QUEUE_LENGTH, sizeof(command_request_t));
-    if (s_tx_mutex == NULL || s_command_mutex == NULL || s_command_done == NULL ||
+    if (s_control == NULL || s_command_mutex == NULL || s_command_done == NULL ||
         s_transmit_drained == NULL || s_command_queue == NULL) {
         abort();
     }
+#if CONFIG_NEURONIC_WIFI_TCP
+    s_tcp_mutex = xSemaphoreCreateMutex();
+    if (s_tcp_mutex == NULL) {
+        abort();
+    }
+#endif
     neuronic_ring_init(&s_frames);
 
     const uart_config_t uart_config = {

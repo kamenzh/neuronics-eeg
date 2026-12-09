@@ -107,8 +107,10 @@ config NEURONIC_BENCH_INTERNAL_CLOCK
     bool "Bench fallback: base module on its internal oscillator (R72 fitted)"
     default n
     help
-        Single-board bring-up only. Expansions are refused, the period tolerance widens by
-        25000 ppm, and STATS carries the BENCH_INTERNAL_CLOCK session flag.
+        Single-board bring-up only. WAKE still probes CS2 and CS3 and refuses with
+        ERR WAKE BOARD (IF_EN dropped) if an expansion answers, so remove expansions first.
+        The period tolerance widens by 25000 ppm and STATS carries the BENCH_INTERNAL_CLOCK
+        session flag.
 
 comment "Transport"
 
