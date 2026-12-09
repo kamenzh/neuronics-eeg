@@ -216,7 +216,16 @@ static void test_command_parser(void)
     assert(command.sclk_hz == 1000000u);
     assert(!neuronic_parse_command("MODE BIAS", &command));
     assert(!neuronic_parse_command("SCLK 0", &command));
-    assert(!neuronic_parse_command("SCLK 4000001", &command));
+    /* The parser bounds only the syntax; the build cap (sclk_max_hz) is enforced by
+     * neuronic_stack_set_sclk, so the limit lives in one place. */
+    assert(neuronic_parse_command("SCLK 4000001", &command) && command.sclk_hz == 4000001u);
+    assert(!neuronic_parse_command("SCLK 99999999999", &command));
+    assert(neuronic_parse_command("RATE 250", &command) && command.kind == NEURONIC_CMD_RATE &&
+           command.rate_sps == 250u);
+    assert(neuronic_parse_command("RATE 1000", &command) && command.rate_sps == 1000u);
+    assert(!neuronic_parse_command("RATE 2000", &command));
+    assert(!neuronic_parse_command("RATE 0", &command));
+    assert(!neuronic_parse_command("RATE", &command));
     assert(!neuronic_parse_command("SCLK 12x", &command));
     assert(!neuronic_parse_command("START extra", &command));
     assert(!neuronic_parse_command("unknown", &command));

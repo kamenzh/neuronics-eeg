@@ -19,8 +19,8 @@ static bool parse_sclk(const char *text, uint32_t *frequency)
         }
         value = value * 10u + digit;
     }
-    if (value == 0u || value > 4000000u) {
-        return false;
+    if (value == 0u) {
+        return false; /* the stack refuses values above its cap with ERR SCLK RANGE */
     }
     *frequency = value;
     return true;

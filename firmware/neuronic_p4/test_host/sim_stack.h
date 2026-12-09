@@ -29,6 +29,8 @@ typedef struct {
     bool status_reversed;
     bool miso_stuck_high;
     bool pg_register_low; /* GPIO2 reads low in RREG GPIO */
+    int64_t status_bad_at; /* status word top nibble wrong at this conversion */
+    int corrupt_reg;       /* RREG returns this register with bit 4 flipped, -1 = off */
     /* state */
     uint8_t regs[NEURONIC_REGISTER_COUNT];
     bool rdatac;
@@ -81,6 +83,9 @@ typedef struct {
 
     /* bus */
     int cs_low;                     /* slot whose CS is low, 0 = none */
+    uint8_t cs_mask;                /* bit (slot - 1) set while that CS is low */
+    int if_en_falls;
+    uint8_t pins_at_if_en_fall;     /* START | RESET_N << 1 | PWDN_N << 2 at the last IF_EN fall */
     uint64_t cs_rise_ns[NEURONIC_MAX_SLOTS];
     uint64_t last_byte_end_ns;
     bool window_has_bytes;
@@ -90,6 +95,10 @@ typedef struct {
 
     /* conversions and DRDY */
     uint64_t next_drdy_ns;
+    bool finish_pending;            /* START fell: the conversion in progress still completes */
+    bool latched_edge;              /* an edge occurred while the interrupt was disarmed */
+    bool stale_irq_on_arm;          /* model: a latched edge fires once when DRDY is armed */
+    uint32_t stale_events;
     uint64_t gconv;                 /* conversions since sim start (all epochs and MVDD) */
     uint32_t latch_seq;             /* ISR sequence number of the edge that loaded the latches */
     uint64_t gconv_of_seq[4096];    /* conversion number of each ISR edge (seq % 4096) */

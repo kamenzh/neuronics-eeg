@@ -72,11 +72,18 @@ static void drain(void)
     }
 }
 
+/* Runs `count` steps that consume a DRDY edge; IDLE steps (a stale latched edge ignored)
+ * do not count, with a bound so a stuck stack still ends the loop. */
 static int run_steps(int count, int *recovered, int *failed)
 {
     int frames = 0;
+    int idle = 0;
     for (int i = 0; i < count; ++i) {
         const neuronic_step_t step = neuronic_stack_step(&rig->stack, &rig->ring);
+        if (step == NEURONIC_STEP_IDLE && ++idle <= 8) {
+            --i;
+            continue;
+        }
         if (step == NEURONIC_STEP_FRAME) {
             ++frames;
         } else if (step == NEURONIC_STEP_RECOVERED && recovered != NULL) {
@@ -112,8 +119,7 @@ static bool violation_contains(const char *needle)
 
 static uint64_t gconv_of_frame(const neuronic_frame_t *frame)
 {
-    const uint32_t seq = frame->drdy_index + rig->stack.seq_origin;
-    return rig->sim.gconv_of_seq[seq % 4096u];
+    return rig->sim.gconv_of_seq[frame->isr_seq % 4096u];
 }
 
 /* Raw bytes in each frame equal the bytes the simulated devices shifted out. */
@@ -121,7 +127,7 @@ static void check_raw_unmodified(void)
 {
     for (int f = 0; f < rig->nframes; ++f) {
         const neuronic_frame_t *frame = &rig->frames[f];
-        const uint32_t seq = frame->drdy_index + rig->stack.seq_origin;
+        const uint32_t seq = frame->isr_seq;
         uint8_t expected[NEURONIC_RAW_MAX];
         uint8_t len = 0;
         for (int i = 0; i < rig->sim.nserved; ++i) {
@@ -133,6 +139,21 @@ static void check_raw_unmodified(void)
         CHECK(len == frame->raw_len);
         CHECK(memcmp(expected, frame->raw, len) == 0);
     }
+}
+
+/* One WREG of one byte on slot 1, bypassing the register guard (oracle self-tests only). */
+static void raw_wreg_slot1(uint8_t address, uint8_t value)
+{
+    neuronic_hal_t *h = &rig->sim.hal;
+    const uint8_t bytes[3] = {(uint8_t)(NEURONIC_ADS_WREG | address), 0x00, value};
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 0);
+    h->delay_us(h->ctx, 2);
+    for (int i = 0; i < 3; ++i) {
+        h->spi_transfer(h->ctx, &bytes[i], NULL, 1);
+        h->delay_us(h->ctx, 3);
+    }
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 1);
+    h->delay_us(h->ctx, 2);
 }
 
 /* ------------------------------------------------------------------ bus rules -------- */
@@ -185,7 +206,38 @@ static void test_oracle_detects_violations(void)
     h->pin_write(h->ctx, NEURONIC_PIN_CS1, 1);
     h->pin_mode(h->ctx, NEURONIC_PIN_CS3, NEURONIC_PIN_OUTPUT_HIGH);
     CHECK(violation_contains("GPIO49 (CS3) made an output"));
-    puts("PASS simulator oracle detects two CS low, SCLK with IF_EN low, early SPI, early GPIO49");
+
+    /* F-12: the write oracle sees forbidden values that bypass the register guard. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    CHECK(rig->sim.nviol == 0);
+    raw_wreg_slot1(0x14, 0x0D);
+    CHECK(violation_contains("GPIO register written on slot 1"));
+    CHECK(violation_contains("ADS GPIO output enabled on slot 1"));
+    raw_wreg_slot1(0x0B, 0x50);
+    CHECK(violation_contains("CH7SET written on an ADS1299-6"));
+    raw_wreg_slot1(0x03, 0xF8); /* BIAS_MEAS only */
+    CHECK(violation_contains("bias enabled in CONFIG3 (0xF8)"));
+    raw_wreg_slot1(0x11, 0x01); /* LOFF_FLIP */
+    CHECK(violation_contains("lead-off configured (0x11=0x01)"));
+    raw_wreg_slot1(0x05, 0x56); /* BIAS_DRP MUX */
+    CHECK(violation_contains("bias MUX selected in CH1SET"));
+
+    /* F-12: overlapping CS assertions are tracked as a set, not only the last one. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    h = &rig->sim.hal;
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 0);
+    h->pin_write(h->ctx, NEURONIC_PIN_CS2, 0);
+    CHECK(violation_contains("CS2 asserted while CS1 is low"));
+    h->pin_write(h->ctx, NEURONIC_PIN_CS1, 1);
+    h->pin_write(h->ctx, NEURONIC_PIN_CS3, 0);
+    CHECK(violation_contains("CS3 asserted while CS2 is low"));
+    h->pin_write(h->ctx, NEURONIC_PIN_CS2, 1);
+    h->pin_write(h->ctx, NEURONIC_PIN_CS3, 1);
+    CHECK(rig->sim.cs_mask == 0u && rig->sim.cs_low == 0);
+    puts("PASS simulator oracle detects two CS low (as a set), SCLK with IF_EN low, early SPI, "
+         "early GPIO49, and forbidden GPIO/CH7SET/bias/lead-off/MUX writes");
 }
 
 static void test_plain_c_fails_where_c_prime_passes(void)
@@ -386,7 +438,9 @@ static void expect_wake_failure(neuronic_result_t expected, const char *message_
     CHECK(rig->sim.mode[NEURONIC_PIN_MOSI] == NEURONIC_PIN_OUTPUT_LOW && rig->sim.level[NEURONIC_PIN_MOSI] == 0);
     CHECK(rig->sim.mode[NEURONIC_PIN_MISO] == NEURONIC_PIN_INPUT_PULLDOWN);
     CHECK(rig->stack.state == NEURONIC_STACK_OFF);
-    CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE || expected == NEURONIC_ERR_BOARD);
+    /* F-10: no stale identity survives a failed WAKE. */
+    CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE && rig->stack.slot_bitmap == 0u);
+    CHECK(rig->stack.device_bytes == 0u);
     const uint32_t calls = rig->sim.spi_calls;
     uint8_t regs[24];
     CHECK(neuronic_stack_regdump(&rig->stack, 1, regs) == NEURONIC_ERR_STATE);
@@ -666,7 +720,7 @@ static void test_recovery_timeout(void)
     const int last0 = last_frame_of_epoch(0);
     CHECK(last0 >= 0);
     /* The frame read at the last good DRDY (held in the one-frame delay line) is dropped. */
-    CHECK(rig->frames[last0].drdy_index + rig->stack.seq_origin == last_seq_before - 1u);
+    CHECK(rig->frames[last0].isr_seq == last_seq_before - 1u);
     int recovery_reports = 0;
     for (int i = 0; i < rig->nmvdd; ++i) {
         if (rig->mvdd[i].phase == NEURONIC_MVDD_PHASE_RECOVERY) {
@@ -796,11 +850,18 @@ static void test_budget(void)
 
 static void test_bench_internal_clock(void)
 {
+    /* F-07: expansions answering in internal-clock mode refuse WAKE (base only). */
     rig_reset();
     sim_a07_stack(&rig->sim, 0x07);
     rig->sim.clock_on_pwdn = true;
     neuronic_stack_config_t config = sim_default_config();
     config.bench_internal_clock = true;
+    rig_stack(&config);
+    expect_wake_failure(NEURONIC_ERR_BOARD, "internal");
+
+    rig_reset();
+    sim_a07_stack(&rig->sim, 0x01);
+    rig->sim.clock_on_pwdn = true;
     rig_stack(&config);
     wake_mode_start(19);
     CHECK(rig->stack.slot_bitmap == 0x01u); /* single board only */
@@ -811,7 +872,182 @@ static void test_bench_internal_clock(void)
     run_steps(10, NULL, NULL);
     CHECK(rig->stack.stats.period_anomalies == 0u);
     CHECK(rig->sim.nviol == 0);
-    puts("PASS bench internal-clock mode: base only, flagged in STATS, wider period tolerance");
+    puts("PASS bench internal-clock mode: refused with expansions, base only, flagged, wider tolerance");
+}
+
+/* ------------------------------------------------------------------ review fixes ----- */
+
+static void test_sleep_order(void)
+{
+    rig_default(0x07);
+    wake_mode_start(20);
+    run_steps(20, NULL, NULL);
+    CHECK(rig->stack.have_pending);
+    const uint32_t discarded = rig->stack.stats.frames_discarded;
+    const int falls = rig->sim.if_en_falls;
+    neuronic_stack_sleep(&rig->stack);
+    CHECK(rig->sim.if_en_falls == falls + 1);
+    CHECK(rig->sim.pins_at_if_en_fall == 0u); /* START, RESET_N, PWDN_N low before IF_EN */
+    CHECK(rig->stack.state == NEURONIC_STACK_OFF);
+    CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE && rig->stack.slot_bitmap == 0u);
+    CHECK(rig->stack.stats.frames_discarded == discarded + 1u); /* the held frame */
+    CHECK(rig->sim.mode[NEURONIC_PIN_CS3] == NEURONIC_PIN_INPUT_PULLUP);
+    const uint32_t calls = rig->sim.spi_calls;
+    CHECK(neuronic_stack_start(&rig->stack, 1) == NEURONIC_ERR_STATE);
+    CHECK(rig->sim.spi_calls == calls);
+    CHECK(rig->sim.nviol == 0);
+    /* WAKE after SLEEP starts again from a clean identity. */
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    CHECK(rig->stack.slot_bitmap == 0x07u && rig->sim.nviol == 0);
+    puts("PASS SLEEP powers the modules down before IF_EN drops, clears identity, counts the held frame");
+}
+
+static void test_readback_failure(void)
+{
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    rig->sim.dev[1].corrupt_reg = 0x05; /* CH1SET on slot 2 reads back wrong */
+    CHECK(neuronic_stack_apply_mode(&rig->stack, NEURONIC_MODE_NORMAL) == NEURONIC_ERR_READBACK);
+    CHECK(strstr(rig->stack.message, "read-back slot 2 register 0x05") != NULL);
+    CHECK(rig->stack.state == NEURONIC_STACK_OFF && rig->sim.eff[NEURONIC_PIN_IF_EN] == 0);
+    CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE && rig->stack.slot_bitmap == 0u);
+    CHECK(rig->stack.stats.base.spi_errors >= 1u);
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS register read-back mismatch drops IF_EN and clears the stack identity");
+}
+
+static void test_status_bad_frame(void)
+{
+    rig_default(0x07);
+    wake_mode_start(21);
+    run_steps(20, NULL, NULL);
+    const int64_t g = (int64_t)rig->sim.gconv + 5;
+    rig->sim.dev[2].status_bad_at = g;
+    run_steps(10, NULL, NULL);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    drain();
+    const int f = find_frame_with_gconv((uint64_t)g);
+    CHECK(f >= 0 && (rig->frames[f].flags & NEURONIC_FLAG_STATUS_BAD) != 0u);
+    CHECK(rig->stack.stats.slot_status_bad[2] == 1u && rig->stack.stats.slot_status_bad[0] == 0u);
+    CHECK(rig->stack.stats.base.status_errors == 1u);
+    for (int i = 0; i < rig->nframes; ++i) {
+        if (i != f) {
+            CHECK((rig->frames[i].flags & NEURONIC_FLAG_STATUS_BAD) == 0u);
+        }
+    }
+    check_raw_unmodified(); /* the bad status bytes are passed through as read */
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS a bad status-word prefix flags STATUS_BAD on that frame and slot only");
+}
+
+static void test_queue_backlog_and_overflow(void)
+{
+    rig_default(0x07);
+    wake_mode_start(22);
+    run_steps(20, NULL, NULL);
+    neuronic_hal_t *h = &rig->sim.hal;
+    /* Reader stalls 2.5 periods: two edges are queued, the older one is skipped. */
+    h->sleep_ms(h->ctx, 10);
+    const uint32_t drops0 = rig->stack.stats.base.queue_drops;
+    CHECK(neuronic_stack_step(&rig->stack, &rig->ring) == NEURONIC_STEP_FRAME);
+    CHECK(rig->stack.stats.base.queue_drops == drops0 + 1u);
+    CHECK((rig->stack.pending.flags & NEURONIC_FLAG_LATE) != 0u);
+    run_steps(10, NULL, NULL);
+    /* Reader stalls 70 periods: the 64-entry queue keeps the oldest 64 edges, so the frame
+     * read after draining it is held and then dropped instead of being mislabeled. */
+    const uint32_t discarded0 = rig->stack.stats.frames_discarded;
+    const uint32_t drops1 = rig->stack.stats.base.queue_drops;
+    h->sleep_ms(h->ctx, 280);
+    run_steps(20, NULL, NULL);
+    CHECK(rig->stack.stats.base.queue_drops == drops1 + 63u + 6u);
+    CHECK(rig->stack.stats.frames_discarded == discarded0 + 1u);
+    CHECK(rig->stack.stats.drdy_timeouts == 0u && rig->stack.stats.epoch == 0u);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    drain();
+    check_raw_unmodified(); /* every emitted index still names the conversion it holds */
+    for (int i = 1; i < rig->nframes; ++i) {
+        CHECK(rig->frames[i].drdy_index > rig->frames[i - 1].drdy_index);
+    }
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS ISR backlog: skipped edges counted and LATE; queue overflow drops the uncertain frame");
+}
+
+static void test_regdump_and_sclk(void)
+{
+    rig_default(0x07);
+    uint8_t regs[NEURONIC_REGISTER_COUNT];
+    CHECK(neuronic_stack_regdump(&rig->stack, 1, regs) == NEURONIC_ERR_STATE);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    CHECK(neuronic_stack_apply_mode(&rig->stack, NEURONIC_MODE_NORMAL) == NEURONIC_OK);
+    for (uint8_t slot = 1; slot <= 3; ++slot) {
+        CHECK(neuronic_stack_regdump(&rig->stack, slot, regs) == NEURONIC_OK);
+        CHECK((regs[0x00] & 0x1Fu) == NEURONIC_ID_ADS1299_6);
+        CHECK(regs[0x03] == 0xE8u && regs[0x05] == 0x50u);
+        CHECK(((regs[0x14] >> 6) & 3u) == slot);
+    }
+    CHECK(rig->sim.nviol == 0);
+
+    /* SCLK: 0 is refused by the parser; above the build cap it is ARG; at the cap a
+     * failing read budget is BUDGET. */
+    neuronic_command_t command;
+    assert(!neuronic_parse_command("SCLK 0", &command));
+    assert(neuronic_parse_command("SCLK 8000000", &command) && command.sclk_hz == 8000000u);
+    CHECK(neuronic_stack_set_sclk(&rig->stack, 8000000u) == NEURONIC_ERR_ARG);
+    rig->stack.cfg.sclk_max_hz = 4000000u;
+    CHECK(neuronic_stack_set_sclk(&rig->stack, 4000000u) == NEURONIC_OK);
+    CHECK(neuronic_stack_set_rate(&rig->stack, 1000) == NEURONIC_OK); /* N=3 fits at 4 MHz */
+    CHECK(neuronic_stack_set_sclk(&rig->stack, 1000000u) == NEURONIC_ERR_BUDGET);
+    CHECK(rig->stack.cfg.sclk_hz == 4000000u);
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS REGDUMP per slot in READY; SCLK refused above the cap or when 1000 SPS no longer fits");
+}
+
+static void test_epoch_index_and_stale_edges(void)
+{
+    rig_default(0x07);
+    wake_mode_start(23);
+    /* START, STOP and every epoch break run MVDD conversions; none of them count. */
+    run_steps(40, NULL, NULL);
+    CHECK(rig->sim.stale_events >= 1u); /* the latched edge from the INIT MVDD fired */
+    rig->sim.anomaly_at = (int64_t)rig->sim.gconv + 5;
+    rig->sim.anomaly_shift_ns = 80000;
+    int recovered = 0;
+    run_steps(100, &recovered, NULL);
+    CHECK(recovered == 1);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    drain();
+    const int last0 = last_frame_of_epoch(0);
+    CHECK(last0 >= 0 && last0 + 1 < rig->nframes);
+    /* F-13: across a break exactly 6 indices go missing (held frame + 5 settling). The
+     * anomalous edge itself ends epoch 0 and is not counted. */
+    CHECK(rig->frames[last0 + 1].drdy_index - rig->frames[last0].drdy_index == 1u + 6u);
+    CHECK(rig->stack.stats.base.drdy_isr_count == rig->frames[rig->nframes - 1].drdy_index + 1u);
+    for (int i = 0; i < rig->nframes; ++i) {
+        CHECK(rig->sim.gconv_of_seq[rig->frames[i].isr_seq % 4096u] != UINT64_MAX); /* no stale edge */
+        if (i > 0 && i != last0 + 1) {
+            CHECK(rig->frames[i].drdy_index == rig->frames[i - 1].drdy_index + 1u);
+        }
+    }
+    check_raw_unmodified();
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS acquisition index excludes MVDD edges, skips exactly 6 per break, ignores stale latched edges");
+}
+
+static void test_stop_waits_for_last_conversion(void)
+{
+    rig_default(0x07);
+    wake_mode_start(24);
+    run_steps(10, NULL, NULL);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    /* SBAS499C §9.4.5 p.36: the conversion in progress after START low completes. STOP
+     * waited for it before SDATAC, and MVDD STOP still reads clean data. */
+    CHECK(rig->sim.next_drdy_ns == SIM_NEVER && !rig->sim.finish_pending);
+    CHECK(rig->nmvdd == 3 && rig->mvdd[2].phase == NEURONIC_MVDD_PHASE_STOP);
+    for (int e = 0; e < rig->mvdd[2].count; ++e) {
+        CHECK(rig->mvdd[2].entries[e].flags == 0u);
+    }
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS STOP waits out the completing conversion; MVDD STOP is unaffected");
 }
 
 int main(void)
@@ -838,6 +1074,13 @@ int main(void)
     test_recovery_terminal();
     test_budget();
     test_bench_internal_clock();
+    test_sleep_order();
+    test_readback_failure();
+    test_status_bad_frame();
+    test_queue_backlog_and_overflow();
+    test_regdump_and_sclk();
+    test_epoch_index_and_stale_edges();
+    test_stop_waits_for_last_conversion();
     free(rig);
     puts("All stack tests passed.");
     return 0;

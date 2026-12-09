@@ -80,7 +80,7 @@ bool neuronic_register_image(neuronic_variant_t variant,
         return false;
     }
     registers[0x01] = config1;
-    /* ADS1299-6: CH7SET/CH8SET do not exist and read 00h [DS-verified SBAS499C Table 9
+    /* ADS1299-6: CH7SET/CH8SET do not exist and read 00h [DS-verified SBAS499C Table 11
      * note 2 p.44]; they are never written. */
     for (uint8_t channel = channels; channel < 8u; ++channel) {
         registers[0x05 + channel] = 0x00u;
@@ -123,8 +123,9 @@ bool neuronic_register_write_allowed(neuronic_variant_t variant, uint8_t address
     switch (address) {
     case 0x01: /* CONFIG1: only the three supported rates, daisy and CLK output off. */
         return value == 0x96u || value == 0x95u || value == 0x94u;
-    case 0x02: /* CONFIG2: reserved bits 110x0xxx; test-signal fields free. */
-        return (value & 0xE8u) == 0xC0u;
+    case 0x02: /* CONFIG2: reserved bits 110x0xxx; CAL_FREQ 10 is "do not use"
+                * [DS-verified SBAS499C Table 14 p.47]. */
+        return (value & 0xE8u) == 0xC0u && (value & 0x03u) != 0x02u;
     case 0x03: /* CONFIG3: internal reference on, bias buffer and bias sense off. */
         return value == 0xE8u;
     case 0x05:

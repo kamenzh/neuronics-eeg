@@ -39,13 +39,23 @@ static uint64_t now(const neuronic_stack_t *s)
     return s->hal->now_us(s->hal->ctx);
 }
 
+/* Waits at least until target_us: an RTOS delay can end up to one tick early. */
 static void sleep_until(const neuronic_stack_t *s, uint64_t target_us)
 {
-    const uint64_t current = now(s);
-    if (target_us > current) {
+    for (uint64_t current = now(s); current < target_us; current = now(s)) {
         const uint64_t ms = (target_us - current + 999u) / 1000u;
         s->hal->sleep_ms(s->hal->ctx, ms > UINT32_MAX ? UINT32_MAX : (uint32_t)ms);
     }
+}
+
+/* START low lets the conversion in progress complete [DS-verified SBAS499C §9.4.5 p.36], so
+ * one more DRDY edge and data update can follow within one tDR. Wait it out before the next
+ * command, so no update falls inside an SDATAC/RDATAC/WREG and no stale edge reaches the next
+ * epoch or MVDD check. */
+static void await_conversion_end(const neuronic_stack_t *s)
+{
+    const uint32_t period = neuronic_period_us(s->cfg.rate_sps);
+    sleep_until(s, now(s) + period + period / 4u);
 }
 
 /* Drop IF_EN first so the bus is isolated, then return every host pin to its boot state. */
@@ -68,10 +78,21 @@ static void safe_off(neuronic_stack_t *s, neuronic_stack_state_t next)
     (void)h->pin_mode(h->ctx, NEURONIC_PIN_MISO, NEURONIC_PIN_INPUT_PULLDOWN);
     s->cs3_output = false;
     s->mode_applied = false;
+    if (s->have_pending) {
+        s->stats.frames_discarded++; /* the held frame never reaches the ring */
+    }
     s->have_pending = false;
     s->state = next;
     if (next == NEURONIC_STACK_FAULTED) {
         s->stats.session_flags |= NEURONIC_SESSION_FAULTED;
+    } else {
+        /* OFF: nothing is identified any more, so HELLO reports no variant and the read
+         * budget falls back to three modules. FAULTED keeps the identity of the lost session
+         * for STATS and HELLO; the next WAKE clears it. */
+        s->variant = NEURONIC_VARIANT_NONE;
+        s->slot_bitmap = 0;
+        s->device_bytes = 0;
+        memset(s->slot, 0, sizeof(s->slot));
     }
 }
 
@@ -369,15 +390,24 @@ static neuronic_result_t run_mvdd(neuronic_stack_t *s, neuronic_mvdd_phase_t pha
     bool no_drdy = false;
 
     const uint32_t period = neuronic_period_us(s->cfg.rate_sps);
-    if (s->hal->drdy_enable(s->hal->ctx, true) != 0 ||
-        s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 1) != 0) {
+    /* START first: it forces DRDY high and the first edge follows tSETTLE later
+     * [DS-verified SBAS499C §9.4.1.1 p.34], so arming DRDY afterwards misses nothing. */
+    if (s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 1) != 0) {
         return bus_fail(s, "START for MVDD");
+    }
+    /* The first edge cannot come before tSETTLE; an earlier one is stale (see step()). */
+    const uint64_t first_edge_floor = now(s) + neuronic_settle_us(s->cfg.rate_sps) / 2u;
+    if (s->hal->drdy_enable(s->hal->ctx, true) != 0) {
+        return bus_fail(s, "DRDY enable for MVDD");
     }
     for (unsigned k = 0; k < MVDD_DISCARD + MVDD_AVERAGE; ++k) {
         neuronic_drdy_event_t event;
         const uint32_t timeout = k == 0u ? neuronic_settle_us(s->cfg.rate_sps) + period / 2u
                                          : period + period / 2u;
-        const int got = s->hal->wait_drdy(s->hal->ctx, timeout, &event);
+        int got = s->hal->wait_drdy(s->hal->ctx, timeout, &event);
+        while (got == 1 && k == 0u && event.t_us < first_edge_floor) {
+            got = s->hal->wait_drdy(s->hal->ctx, timeout, &event); /* stale edge */
+        }
         if (got < 0) {
             return bus_fail(s, "DRDY wait");
         }
@@ -412,6 +442,7 @@ static neuronic_result_t run_mvdd(neuronic_stack_t *s, neuronic_mvdd_phase_t pha
     }
     (void)s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 0);
     (void)s->hal->drdy_enable(s->hal->ctx, false);
+    await_conversion_end(s);
 
     bool avdd_low = false;
     for (uint8_t slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
@@ -676,7 +707,7 @@ neuronic_result_t neuronic_stack_wake(neuronic_stack_t *s)
     if (s->variant == NEURONIC_VARIANT_A07 && !neuronic_gpio_pg(gpio_after)) {
         pg_transient = true;
     }
-    if (s->variant == NEURONIC_VARIANT_A07 && !s->cfg.bench_internal_clock) {
+    if (s->variant == NEURONIC_VARIANT_A07) {
         for (uint8_t slot = 2; slot <= NEURONIC_MAX_SLOTS; ++slot) {
             uint8_t eid = 0;
             uint8_t egpio = 0;
@@ -700,6 +731,12 @@ neuronic_result_t neuronic_stack_wake(neuronic_stack_t *s)
                 pg_transient = true;
             }
         }
+    }
+    if (s->cfg.bench_internal_clock && s->slot_bitmap != 0x01u) {
+        say(s, "ERR bench internal-clock build accepts the base only, but slots %s answered; "
+               "IF_EN dropped", slot_map_text(s->slot_bitmap));
+        safe_off(s, NEURONIC_STACK_OFF);
+        return NEURONIC_ERR_BOARD;
     }
     /* Step 9: CONFIG3, reference wait, MVDD (A0.7). The mode follows with MODE. */
     s->mode_applied = false;
@@ -840,11 +877,19 @@ static neuronic_result_t begin_epoch(neuronic_stack_t *s)
     s->have_pending = false;
     s->prev_mark = NEURONIC_MARK_NONE;
     s->settle_remaining = neuronic_settle_frames(s->cfg.rate_sps);
-    if (s->hal->drdy_enable(s->hal->ctx, true) != 0 ||
-        s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 1) != 0) {
+    /* Indices continue across epochs: the new epoch starts after the last accepted edge. */
+    s->seq_origin_set = false;
+    s->index_base = s->next_index;
+    /* START first (DRDY goes high, first edge after tSETTLE), then arm DRDY. An edge before
+     * half of tSETTLE is stale and ignored by neuronic_stack_step(). */
+    if (s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 1) != 0) {
         return bus_fail(s, "START");
     }
     s->start_t_us = now(s);
+    s->first_edge_floor_us = s->start_t_us + neuronic_settle_us(s->cfg.rate_sps) / 2u;
+    if (s->hal->drdy_enable(s->hal->ctx, true) != 0) {
+        return bus_fail(s, "DRDY enable");
+    }
     s->state = NEURONIC_STACK_RUNNING;
     return NEURONIC_OK;
 }
@@ -867,7 +912,7 @@ neuronic_result_t neuronic_stack_start(neuronic_stack_t *s, uint32_t session_id)
         s->stats.session_flags |= NEURONIC_SESSION_BENCH_INTERNAL_CLOCK;
     }
     s->session_id = session_id;
-    s->seq_origin_set = false;
+    s->next_index = 0;
 
     neuronic_result_t r = run_mvdd(s, NEURONIC_MVDD_PHASE_START);
     if (r == NEURONIC_OK && s->variant == NEURONIC_VARIANT_A07) {
@@ -912,6 +957,13 @@ static timing_t check_interval(neuronic_stack_t *s, const neuronic_drdy_event_t 
     }
     if (gap > 1u) {
         s->stats.base.queue_drops += gap - 1u; /* edges the ISR queue could not hold */
+        if (s->have_pending) {
+            /* The full queue lost the newest edges, so the held frame, read after the queue
+             * was drained, may hold a later conversion than its index says. Drop it rather
+             * than mislabel it; its index joins the visible gap. */
+            s->have_pending = false;
+            s->stats.frames_discarded++;
+        }
     }
     const uint64_t dt = event->t_us - s->last_event_t_us;
     const uint64_t expected = (uint64_t)gap * period;
@@ -1018,7 +1070,10 @@ neuronic_step_t neuronic_stack_step(neuronic_stack_t *s, neuronic_ring_t *ring)
                                   ? s->last_event_t_us + period + period / 2u
                                   : s->start_t_us + neuronic_settle_us(s->cfg.rate_sps) + period / 2u;
     const uint64_t current = now(s);
-    const uint64_t timeout = deadline > current ? deadline - current : 0u;
+    /* A reader already past the deadline fell behind (it drained a backlog whose newest
+     * edges the full ISR queue lost, or it was preempted). Queued edges return at once;
+     * otherwise it gets one more period and a half, so a stopped clock is still caught. */
+    const uint64_t timeout = deadline > current ? deadline - current : period + period / 2u;
 
     neuronic_drdy_event_t event;
     int got = h->wait_drdy(h->ctx, timeout > UINT32_MAX ? UINT32_MAX : (uint32_t)timeout, &event);
@@ -1029,6 +1084,23 @@ neuronic_step_t neuronic_stack_step(neuronic_stack_t *s, neuronic_ring_t *ring)
     if (got == 0) {
         const uint64_t since = s->have_last_event ? now(s) - s->last_event_t_us : now(s) - s->start_t_us;
         return end_epoch(s, TIMING_TIMEOUT, since);
+    }
+    /* The first edge of an epoch comes tSETTLE after START [DS-verified SBAS499C §9.4.1.1
+     * p.34, Table 7 p.35]. An earlier one is stale: the conversion that completed after the
+     * previous START low, or an interrupt latched while DRDY was disarmed, which the ISR
+     * stamps when it runs, after arming. It belongs to no epoch and is not counted. */
+    while (!s->have_last_event && event.t_us < s->first_edge_floor_us) {
+        if (event.backlog == 0u) {
+            return NEURONIC_STEP_IDLE;
+        }
+        got = h->wait_drdy(h->ctx, 0u, &event);
+        if (got < 0) {
+            (void)bus_fail(s, "DRDY wait");
+            return NEURONIC_STEP_FAILED;
+        }
+        if (got == 0) {
+            return NEURONIC_STEP_IDLE;
+        }
     }
 
     bool skipped = false;
@@ -1045,6 +1117,11 @@ neuronic_step_t neuronic_stack_step(neuronic_stack_t *s, neuronic_ring_t *ring)
             s->seq_origin = event.seq;
             s->seq_origin_set = true;
         }
+        /* Acquisition edges only: MVDD-check edges and the time between epochs are excluded,
+         * so an epoch break skips exactly the held frame and the settling frames. */
+        s->last_index = s->index_base + (event.seq - s->seq_origin);
+        s->next_index = s->last_index + 1u;
+        s->stats.base.drdy_isr_count = s->next_index;
         if (event.backlog == 0u) {
             break;
         }
@@ -1106,7 +1183,8 @@ neuronic_step_t neuronic_stack_step(neuronic_stack_t *s, neuronic_ring_t *ring)
 
     neuronic_frame_t frame;
     memset(&frame, 0, sizeof(frame));
-    frame.drdy_index = s->last_event_seq - s->seq_origin;
+    frame.drdy_index = s->last_index;
+    frame.isr_seq = s->last_event_seq;
     frame.t_us = s->last_event_t_us;
     frame.flags = (uint8_t)(flags | verdict.flags);
     frame.raw_len = offset;
@@ -1135,6 +1213,7 @@ neuronic_result_t neuronic_stack_stop(neuronic_stack_t *s, neuronic_ring_t *ring
     (void)s->hal->pin_write(s->hal->ctx, NEURONIC_PIN_START, 0);
     (void)s->hal->drdy_enable(s->hal->ctx, false);
     commit_pending(s, ring, NEURONIC_MARK_NONE);
+    await_conversion_end(s);
     for (uint8_t slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
         if (slot_present(s, slot) && ads_command(s, slot, NEURONIC_ADS_SDATAC) != 0) {
             return bus_fail(s, "SDATAC");
@@ -1150,12 +1229,17 @@ neuronic_result_t neuronic_stack_stop(neuronic_stack_t *s, neuronic_ring_t *ring
 
 void neuronic_stack_sleep(neuronic_stack_t *s)
 {
-    if (s->have_pending) {
-        s->stats.frames_discarded++;
+    if (s->state == NEURONIC_STACK_READY || s->state == NEURONIC_STACK_RUNNING) {
+        /* Commanded SLEEP: power the modules down while IF_EN still drives the bus and every
+         * CS is high, then isolate (pre-order T3-05). Fault paths drop IF_EN first. */
+        const neuronic_hal_t *h = s->hal;
+        (void)h->drdy_enable(h->ctx, false);
+        (void)h->pin_write(h->ctx, NEURONIC_PIN_START, 0);
+        (void)h->pin_write(h->ctx, NEURONIC_PIN_RESET_N, 0);
+        (void)h->pin_write(h->ctx, NEURONIC_PIN_PWDN_N, 0);
+        h->delay_us(h->ctx, NEURONIC_RESET_LOW_US);
     }
-    safe_off(s, NEURONIC_STACK_OFF);
-    s->variant = NEURONIC_VARIANT_NONE;
-    s->slot_bitmap = 0;
+    safe_off(s, NEURONIC_STACK_OFF); /* counts a held frame as discarded */
 }
 
 const char *neuronic_result_name(neuronic_result_t result)

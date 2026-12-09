@@ -246,11 +246,15 @@ typedef struct {
 
     /* Acquisition */
     uint64_t start_t_us;
+    uint64_t first_edge_floor_us; /* start_t_us + tSETTLE / 2: earlier edges are stale */
     bool have_last_event;
     uint64_t last_event_t_us;
     uint32_t last_event_seq;
     bool seq_origin_set;
-    uint32_t seq_origin;
+    uint32_t seq_origin;  /* ISR sequence of the first edge of the current epoch */
+    uint32_t index_base;  /* drdy_index of that edge */
+    uint32_t last_index;  /* drdy_index of the last accepted edge */
+    uint32_t next_index;  /* acquisition edges since START (STATS drdy_isr_count) */
     uint8_t settle_remaining;
     bool have_pending;
     neuronic_frame_t pending;

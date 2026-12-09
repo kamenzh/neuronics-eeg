@@ -246,7 +246,7 @@ static void convert(sim_t *sim, sim_device_t *d)
     if (d->status_reversed) {
         nibble = reverse4(nibble);
     }
-    d->latch[0] = 0xC0;
+    d->latch[0] = (d->status_bad_at >= 0 && k == d->status_bad_at) ? 0x80u : 0xC0u;
     d->latch[1] = 0x00;
     d->latch[2] = nibble;
     const bool stalled = d->stall_from >= 0 && k >= d->stall_from && d->have_latch;
@@ -283,6 +283,9 @@ static void do_edge(sim_t *sim)
         }
     }
     sim->latch_seq = 0;
+    if (!sim->irq) {
+        sim->latched_edge = true; /* GPIO interrupt status stays set while disarmed */
+    }
     if (sim->irq) {
         const uint32_t seq = ++sim->isr_seq;
         sim->latch_seq = seq;
@@ -298,7 +301,8 @@ static void do_edge(sim_t *sim)
     if (sim->anomaly_at >= 0 && (int64_t)sim->gconv + 1 == sim->anomaly_at) {
         next = (uint64_t)((int64_t)next + sim->anomaly_shift_ns);
     }
-    sim->next_drdy_ns = next;
+    sim->next_drdy_ns = sim->finish_pending ? SIM_NEVER : next;
+    sim->finish_pending = false;
 }
 
 static uint64_t next_edge(sim_t *sim)
@@ -324,6 +328,7 @@ static void advance_to(sim_t *sim, uint64_t t)
             sim->now_ns = sim->off_from_ns;
             sim->outage_applied = true;
             sim->next_drdy_ns = SIM_NEVER;
+            sim->finish_pending = false;
             for (int i = 0; i < (int)NEURONIC_MAX_SLOTS; ++i) {
                 if (sim->dev[i].fitted) {
                     dev_defaults(&sim->dev[i]);
@@ -408,6 +413,7 @@ static void on_reset_release(sim_t *sim)
             }
         }
         sim->next_drdy_ns = sim->eff[NEURONIC_PIN_START] ? sim->now_ns + settle_ns(sim) : SIM_NEVER;
+        sim->finish_pending = false;
     }
 }
 
@@ -437,6 +443,7 @@ static void eval_edges(sim_t *sim)
             sim->reset_fall_valid = false;
         } else {
             sim->next_drdy_ns = SIM_NEVER;
+            sim->finish_pending = false;
         }
         for (int i = 0; i < (int)NEURONIC_MAX_SLOTS; ++i) {
             if (sim->dev[i].fitted) {
@@ -458,8 +465,13 @@ static void eval_edges(sim_t *sim)
     }
     if (now_eff[NEURONIC_PIN_START] != sim->eff[NEURONIC_PIN_START]) {
         sim->eff[NEURONIC_PIN_START] = now_eff[NEURONIC_PIN_START];
+        sim->finish_pending = false;
         if (now_eff[NEURONIC_PIN_START] && clock_running(sim, sim->now_ns) && pwdn_high(sim)) {
             sim->next_drdy_ns = sim->now_ns + settle_ns(sim);
+        } else if (!now_eff[NEURONIC_PIN_START] && sim->next_drdy_ns != SIM_NEVER && pwdn_high(sim)) {
+            /* SBAS499C §9.4.5 p.36: START low lets the conversion in progress complete, so
+             * one more DRDY edge (and data update) follows. */
+            sim->finish_pending = true;
         } else {
             sim->next_drdy_ns = SIM_NEVER;
         }
@@ -473,10 +485,13 @@ static int cs_slot(neuronic_pin_t pin)
 
 static void cs_changed(sim_t *sim, int slot, int level)
 {
+    const uint8_t bit = (uint8_t)(1u << (slot - 1));
     if (level == 0) {
-        if (sim->cs_low != 0 && sim->cs_low != slot) {
-            sim_violation(sim, "CS%d asserted while CS%d is low", slot, sim->cs_low);
+        if ((sim->cs_mask & (uint8_t)~bit) != 0u) {
+            sim_violation(sim, "CS%d asserted while CS%d is low", slot,
+                          (sim->cs_mask & 1u) ? 1 : (sim->cs_mask & 2u) ? 2 : 3);
         }
+        sim->cs_mask |= bit;
         if (sim->cs_rise_ns[slot - 1] != SIM_NEVER &&
             sim->now_ns - sim->cs_rise_ns[slot - 1] < TCLK2_NS) {
             sim_violation(sim, "CS%d high for less than tCSH", slot);
@@ -492,8 +507,10 @@ static void cs_changed(sim_t *sim, int slot, int level)
         if (sim->window_has_bytes && sim->now_ns - sim->last_byte_end_ns < TCLK4_NS) {
             sim_violation(sim, "CS%d released less than tSCCS after the last SCLK", slot);
         }
+        sim->cs_mask &= (uint8_t)~bit;
         if (sim->cs_low == slot) {
-            sim->cs_low = 0;
+            /* Another CS still low (already a violation) keeps that device selected. */
+            sim->cs_low = (sim->cs_mask & 1u) ? 1 : (sim->cs_mask & 2u) ? 2 : (sim->cs_mask & 4u) ? 3 : 0;
         }
         sim->cs_rise_ns[slot - 1] = sim->now_ns;
     }
@@ -537,6 +554,12 @@ static int hal_pin_write(void *ctx, neuronic_pin_t pin, int level)
     if (slot != 0 && before != sim->level[pin]) {
         cs_changed(sim, slot, sim->level[pin]);
     }
+    if (pin == NEURONIC_PIN_IF_EN && before == 1 && sim->level[pin] == 0) {
+        sim->if_en_falls++;
+        sim->pins_at_if_en_fall = (uint8_t)(sim->level[NEURONIC_PIN_START] |
+                                            (sim->level[NEURONIC_PIN_RESET_N] << 1) |
+                                            (sim->level[NEURONIC_PIN_PWDN_N] << 2));
+    }
     eval_edges(sim);
     return 0;
 }
@@ -578,13 +601,13 @@ static void check_write(sim_t *sim, const sim_device_t *d, int slot, uint8_t add
     if (!d->eight_channel && (address == 0x0Bu || address == 0x0Cu)) {
         sim_violation(sim, "CH%dSET written on an ADS1299-6 (slot %d)", address - 4, slot);
     }
-    if (address == 0x03u && (value & 0x06u) != 0u) {
+    if (address == 0x03u && (value & 0x16u) != 0u) { /* BIAS_MEAS, PD_BIAS, BIAS_LOFF_SENS */
         sim_violation(sim, "bias enabled in CONFIG3 (0x%02X) on slot %d", value, slot);
     }
     if ((address == 0x0Du || address == 0x0Eu) && value != 0u) {
         sim_violation(sim, "bias derivation enabled (0x%02X=0x%02X) on slot %d", address, value, slot);
     }
-    if ((address == 0x04u || address == 0x0Fu || address == 0x10u) && value != 0u) {
+    if ((address == 0x04u || address == 0x0Fu || address == 0x10u || address == 0x11u) && value != 0u) {
         sim_violation(sim, "lead-off configured (0x%02X=0x%02X) on slot %d", address, value, slot);
     }
     if (address == 0x17u && (value & 0x02u) != 0u) {
@@ -666,6 +689,11 @@ static uint8_t device_byte(sim_t *sim, int slot, uint8_t in, uint64_t gap_ns)
     switch (d->phase) {
     case PH_IDLE:
         if (in == NEURONIC_ADS_RDATAC) {
+            /* SBAS499C §9.5.3.7 p.41, Figure 46: 4 tCLK keep-out before the DRDY pulse. */
+            if (sim->next_drdy_ns != SIM_NEVER && sim->next_drdy_ns >= sim->now_ns &&
+                sim->next_drdy_ns - sim->now_ns < TCLK4_NS) {
+                sim_violation(sim, "RDATAC inside the 4 tCLK update window before DRDY (slot %d)", slot);
+            }
             d->rdatac = true;
             d->pos = 0;
         } else if (in == NEURONIC_ADS_RDATA) {
@@ -694,6 +722,9 @@ static uint8_t device_byte(sim_t *sim, int slot, uint8_t in, uint64_t gap_ns)
             for (uint8_t i = 0; i < d->count && d->start + i < NEURONIC_REGISTER_COUNT; ++i) {
                 const uint8_t address = (uint8_t)(d->start + i);
                 d->out[i] = address == 0x14u ? gpio_register_value(sim, d) : d->regs[address];
+                if ((int)address == d->corrupt_reg) {
+                    d->out[i] ^= 0x10u;
+                }
             }
             d->out_len = d->count;
             d->phase = PH_RREG_OUT;
@@ -807,6 +838,17 @@ static int hal_drdy_enable(void *ctx, bool enable)
     sim->irq = enable;
     sim->qhead = 0;
     sim->qcount = 0;
+    if (enable && sim->latched_edge && sim->stale_irq_on_arm) {
+        /* Pessimistic ESP model: an edge latched while disarmed fires once on arming, and
+         * the ISR stamps it with the arming time. */
+        const uint32_t seq = ++sim->isr_seq;
+        sim->gconv_of_seq[seq % 4096u] = UINT64_MAX;
+        sim->q[0].seq = seq;
+        sim->q[0].t_ns = sim->now_ns + sim->isr_latency_ns;
+        sim->qcount = 1;
+        sim->stale_events++;
+    }
+    sim->latched_edge = false;
     return 0;
 }
 
@@ -865,6 +907,7 @@ void sim_init(sim_t *sim)
     sim->anomaly_at = -1;
     sim->ref_fault_from = -1;
     sim->isr_latency_ns = 30000u;
+    sim->stale_irq_on_arm = true; /* pessimistic: assume the ESP GPIO latch survives disarm */
     sim->xfer_overhead_ns = 2000u;
     for (int i = 0; i < (int)NEURONIC_MAX_SLOTS; ++i) {
         sim->cs_rise_ns[i] = SIM_NEVER;
@@ -898,6 +941,8 @@ void sim_fit(sim_t *sim, uint8_t slot, uint8_t id, uint8_t code, bool eight_chan
     d->stall_from = -1;
     d->gpio2_low_at = -1;
     d->code_wrong_at = -1;
+    d->status_bad_at = -1;
+    d->corrupt_reg = -1;
     d->rng = 0x9E3779B9u * (uint32_t)(slot + 1u);
     dev_defaults(d);
 }

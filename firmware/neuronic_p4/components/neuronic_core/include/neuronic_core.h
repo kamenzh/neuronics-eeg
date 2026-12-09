@@ -62,7 +62,6 @@
 #define NEURONIC_SESSION_MVDD_FAILED 0x02u
 #define NEURONIC_SESSION_FAULTED 0x04u
 #define NEURONIC_SESSION_BENCH_INTERNAL_CLOCK 0x08u
-#define NEURONIC_SESSION_SAFETY_REFUSAL 0x10u
 
 /* MVDD entry flags and phases. */
 #define NEURONIC_MVDD_AVDD_LOW 0x01u
@@ -104,6 +103,7 @@ typedef struct {
     uint8_t variant;
     uint8_t slot_bitmap;
     uint8_t device_bytes;
+    uint32_t isr_seq; /* ISR sequence number of the edge (diagnostics and tests, not sent) */
 } neuronic_frame_t;
 
 typedef void (*neuronic_packet_callback_t)(uint8_t type,
