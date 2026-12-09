@@ -12,9 +12,9 @@ Assertions:
   - each slot fits exactly one CS link and it joins the local CS pin to that slot's CS line,
     and the fitted strap pull-ups give that slot's GPIO4/GPIO3 pattern (section 2.2), traced
     through the netlist;
-  - the parts the record keeps unfitted (R58, R72, R98, D19) are DNP in every output;
-  - D17 is fitted on every board and C15 on the base (record sections 8.5 and 6.2; both deviate
-    from the prompt's DNP list and are flagged for Kamen in the run plan);
+  - the parts the record keeps unfitted (R58, R72, R98) are DNP in every output;
+  - D17 and D19 are fitted on every board and C15 on the base (record sections 8.5 and 6.2; all
+    three deviate from the prompt's early DNP list and are flagged for Kamen in the run plan);
   - purchasing quantities equal the per-slot BOM sums;
   - from milestone M3 (once the board exists) the three placement files list exactly the
     fitted parts of each slot, and every board footprint carries the data's Variant field,

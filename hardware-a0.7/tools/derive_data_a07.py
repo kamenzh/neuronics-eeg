@@ -78,8 +78,8 @@ add('J11', 'Connector_Generic:Conn_02x07_Odd_Even', {
     '14': 'HOST_ADS_CS3_N'}, R, 340, 82, 'BASE')
 text(R, 'J11 2x7 (base only): pins 1-13 as A0.6; pin 14 is now CS3 (host -> board), was DRDY2.', 300, 105)
 text(R, 'Pin 2 keyed: pad isolated, post removed, cavity blocked. A0.7 J11 contract: interface-a07.json (M7).', 300, 110)
-add('Y1', 'Neuronic:SIT8008_OE', {'1': 'STACK_PG', '2': 'GND', '3': 'Y1_OUT', '4': 'DVDD_3V3'}, R, 340, 140, 'BASE')
-text(R, 'Y1 OE = STACK_PG: the clock runs only while every AVDD, the DVDD and VBAT are good (architecture 5).', 300, 155)
+add('Y1', 'Neuronic:SIT8008_OE', {'1': 'Y1_OE', '2': 'GND', '3': 'Y1_OUT', '4': 'DVDD_3V3'}, R, 340, 140, 'BASE')
+text(R, 'Y1 OE = Y1_OE (U10 RESET_N, R101 10k, C-11): STACK_PG feeds U10 MR_N so AVDD/DVDD/VBAT faults hold CLK low 12-28 ms (arch 5).', 300, 155)
 text(R, 'Fallback: omit Y1/R70, fit R72 on the base -> U1 internal clock; architecture 6.6.', 300, 160)
 grid_rc([
     ('R30', 'ADS_CS1_N', 'GND', 'BASE'), ('R130', 'ADS_CS2_N', 'GND', 'BASE'), ('R89', 'ADS_CS3_N', 'GND', 'BASE'),
@@ -152,8 +152,8 @@ for j, row in enumerate(bypass):
        kind='C_Polarized' if ref == 'C24' else 'C')
 text(P, 'U1 decoupling C24-C42 per SBAS499C Figure 77. C20/C21 regulator caps on every module; C22 (U3 input) base only; C23 4.7uF DVDD on every module.', 18, 108)
 add('D17', 'Neuronic:BAT54_SOT23', {'1': 'VREFP', '2': None, '3': 'AVDD_5V'}, P, 60, 205)
-add('D19', 'Neuronic:BAT54_SOT23', {'1': 'AVDD_5V', '2': None, '3': 'VBAT'}, P, 140, 205, 'DNP')
-text(P, 'D17 BAT54 VREFP -> AVDD fitted on every module (C-07): VREFP > AVDD + 0.3 V at every power-off. D19 AVDD -> VBAT DNP (TPS7A24 Fig 8-1; P-03 decides).', 18, 195)
+add('D19', 'Neuronic:BAT54_SOT23', {'1': 'AVDD_5V', '2': None, '3': 'VBAT'}, P, 140, 205)
+text(P, 'D17 (VREFP -> AVDD, C-07) and D19 (AVDD -> VBAT, C-12, TPS7A24 Fig 8-1) BAT54 fitted on every module; P-03 verifies both.', 18, 195)
 text(P, 'Bias (base only): BIASOUT -> R20 1M || C10 1.5nF -> BIASINV; BIASOUT -> R21 -> R22 (499k each) -> J10. R58 0R DNP joins BIASINV to J19.11 (all or none).', 18, 236)
 grid_rc([('R20', 'BIASOUT', 'BIASINV', 'BASE'), ('C10', 'BIASOUT', 'BIASINV', 'BASE'),
          ('R21', 'BIASOUT', 'BIAS_LIMIT_MID', 'BASE'), ('R22', 'BIAS_LIMIT_MID', 'CONTACT_BIAS', 'BASE'),
@@ -243,14 +243,15 @@ grid_rc([('C92', 'DVDD_3V3', 'GND'), ('R87', 'PG_LOCAL', 'DVDD_3V3'), ('R85', 'P
 add('D18', 'Neuronic:BAT54_SOT23', {'1': 'STACK_PG', '2': None, '3': 'PG_LOCAL'}, S, 360, 150)
 text(S, 'U9 TPS3702CX50 window (every module, C-03): SENSE = AVDD, SET = DVDD (+/-4 %): UV 4.757-4.843 V, OV 5.153-5.247 V; UV and OV open drain to PG_LOCAL.', 140, 120)
 text(S, 'D18 BAT54: anode STACK_PG, cathode PG_LOCAL. Any module stops the clock; one module cannot pull another module PG_LOCAL low.', 140, 175)
-add('U10', 'Neuronic:TPS3808_DBV', {'1': 'STACK_PG', '2': 'GND', '3': None, '4': None, '5': 'DVDD_3V3',
+add('U10', 'Neuronic:TPS3808_DBV', {'1': 'Y1_OE', '2': 'GND', '3': 'STACK_PG', '4': None, '5': 'DVDD_3V3',
                                     '6': 'DVDD_3V3'}, S, 170, 225, 'BASE')
 add('U12', 'Neuronic:TPS3808_DBV', {'1': 'STACK_PG', '2': 'GND', '3': None, '4': None, '5': 'VBAT_SENSE',
                                     '6': 'DVDD_3V3'}, S, 260, 225, 'BASE')
 grid_rc([('R92', 'STACK_PG', 'DVDD_3V3', 'BASE'), ('R99', 'VBAT', 'VBAT_SENSE', 'BASE'),
-         ('R100', 'VBAT_SENSE', 'GND', 'BASE'), ('C93', 'DVDD_3V3', 'GND', 'BASE')], S, 320, 215, cols=2, dx=45)
-text(S, 'Base only: U10 TPS3808G33 on DVDD and U12 TPS3808G01 on VBAT (R99 121k / R100 10k 0.1 %: trip 5.19-5.42 V, C-08); CT open (12-28 ms), MR open.', 18, 262)
-text(S, 'R92 10k pulls STACK_PG (J18.8) up to DVDD on the base. STACK_PG low <= 0.57 V against Y1 OE VIL 0.99 V (calculator 9).', 18, 268)
+         ('R100', 'VBAT_SENSE', 'GND', 'BASE'), ('C93', 'DVDD_3V3', 'GND', 'BASE'),
+         ('R101', 'Y1_OE', 'DVDD_3V3', 'BASE')], S, 320, 215, cols=2, dx=45)
+text(S, 'Base only: U10 TPS3808G33 (DVDD, MR=STACK_PG, RESET=Y1_OE, CT open 12-28 ms, C-11) and U12 TPS3808G01 (VBAT 127k/10k 0.1%: 5.43-5.67 V, C-10).', 18, 262)
+text(S, 'R92 10k pulls STACK_PG (J18.8) up to DVDD -> U10 MR_N; R101 10k pulls Y1_OE up to DVDD (U10 RESET_N direct <= 0.40 V, C-11, calc 9).', 18, 268)
 
 # ---------------------------------------------------------------------------------------------
 # Catalog
@@ -309,10 +310,8 @@ GROUPS = [
     group(['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D9', 'D16'], 'BAV199,215',
           review='Pin 1 anode to GND, pin 2 cathode to AVDD (DVDD for D16), pin 3 the protected node. D9 and D16 base only.'),
     group(['D10'], 'SS14-E3/61T', review='Base only. Battery reverse-polarity diode.'),
-    group(['D15', 'D17', 'D18'], 'BAT54,215',
-          review='SOT-23: 1 anode, 2 NC, 3 cathode. D15 marker pull-up (base). D17 VREFP -> AVDD, every module (C-07). D18 STACK_PG -> PG_LOCAL, every module.'),
-    group(['D19'], 'BAT54,215', value='BAT54 DNP', dnp=True,
-          review='DNP footprint (C-07, review S-02): AVDD (anode) -> VBAT (cathode), TPS7A24 reverse-current clamp per SBVS386 Figure 8-1. P-03 decides.'),
+    group(['D15', 'D17', 'D18', 'D19'], 'BAT54,215',
+          review='SOT-23: 1 anode, 2 NC, 3 cathode. D15 marker pull-up (base). D17 VREFP -> AVDD, every module (C-07). D18 STACK_PG -> PG_LOCAL, every module. D19 AVDD -> VBAT TPS7A24 clamp, every module (C-12).'),
     group(['F1'], 'MF-MSMF020/33X-2', base='MF-MSMF014-2', value='200mA_HOLD', manufacturer='Bourns',
           specification='PTC resettable fuse, 0.20 A hold, 0.40 A trip, 33 V, R1max 5.0 ohm, 1812',
           source='https://www.bourns.com/docs/Product-Datasheets/mf-msmf.pdf', origin='changed',

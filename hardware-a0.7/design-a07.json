@@ -96,7 +96,7 @@
   },
   {
    "sheet": "neuronic_a07",
-   "text": "Y1 OE = STACK_PG: the clock runs only while every AVDD, the DVDD and VBAT are good (architecture 5).",
+   "text": "Y1 OE = Y1_OE (U10 RESET_N, R101 10k, C-11): STACK_PG feeds U10 MR_N so AVDD/DVDD/VBAT faults hold CLK low 12-28 ms (arch 5).",
    "xy": [
     300,
     155
@@ -276,7 +276,7 @@
   },
   {
    "sheet": "power",
-   "text": "D17 BAT54 VREFP -> AVDD fitted on every module (C-07): VREFP > AVDD + 0.3 V at every power-off. D19 AVDD -> VBAT DNP (TPS7A24 Fig 8-1; P-03 decides).",
+   "text": "D17 (VREFP -> AVDD, C-07) and D19 (AVDD -> VBAT, C-12, TPS7A24 Fig 8-1) BAT54 fitted on every module; P-03 verifies both.",
    "xy": [
     18,
     195
@@ -447,7 +447,7 @@
   },
   {
    "sheet": "stack",
-   "text": "Base only: U10 TPS3808G33 on DVDD and U12 TPS3808G01 on VBAT (R99 127k / R100 10k 0.1 %: trip 5.43-5.67 V, C-10); CT open (12-28 ms), MR open.",
+   "text": "Base only: U10 TPS3808G33 (DVDD, MR=STACK_PG, RESET=Y1_OE, CT open 12-28 ms, C-11) and U12 TPS3808G01 (VBAT 127k/10k 0.1%: 5.43-5.67 V, C-10).",
    "xy": [
     18,
     262
@@ -456,7 +456,7 @@
   },
   {
    "sheet": "stack",
-   "text": "R92 10k pulls STACK_PG (J18.8) up to DVDD on the base. STACK_PG low <= 0.57 V against Y1 OE VIL 0.99 V (calculator 9).",
+   "text": "R92 10k pulls STACK_PG (J18.8) up to DVDD -> U10 MR_N; R101 10k pulls Y1_OE up to DVDD (U10 RESET_N direct <= 0.40 V, C-11, calc 9).",
    "xy": [
     18,
     268
@@ -4236,14 +4236,6 @@
     "xy": [
      105.4,
      83.6
-    ],
-    "size": 1.0
-   },
-   {
-    "text": "D19 DNP",
-    "xy": [
-     120.5,
-     89.8
     ],
     "size": 1.0
    },

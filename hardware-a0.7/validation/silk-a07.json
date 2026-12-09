@@ -174,14 +174,6 @@
    "ratio": 0.484
   },
   {
-   "text": "D19 DNP",
-   "owner": "D19",
-   "own_mm": 2.05,
-   "nearest_other": "R43",
-   "other_mm": 4.05,
-   "ratio": 0.507
-  },
-  {
    "text": "J11 KEY 2",
    "owner": "J11",
    "own_mm": 4.75,
@@ -493,6 +485,11 @@
    "detail": "R98: legend \"R98 DNP\" present"
   },
   {
+   "group": "5 DNP",
+   "ok": true,
+   "detail": "no stale \"REF DNP\" legends on fitted parts (found: none)"
+  },
+  {
    "group": "5 jumpers and connectors",
    "ok": true,
    "detail": "R80: named on the silkscreen"
@@ -601,11 +598,6 @@
    "group": "6 association",
    "ok": true,
    "detail": "\"R72 DNP\" -> R72: own 1.73 mm, nearest other C37 3.57 mm, ratio 0.48 (limit 0.6)"
-  },
-  {
-   "group": "6 association",
-   "ok": true,
-   "detail": "\"D19 DNP\" -> D19: own 2.05 mm, nearest other R43 4.05 mm, ratio 0.51 (limit 0.6)"
   },
   {
    "group": "6 association",

@@ -40419,17 +40419,6 @@
 			)
 		)
 	)
-	(gr_text "D19 DNP"
-		(at 120.5 89.8 0)
-		(layer "F.SilkS")
-		(uuid "38d77bb9-4c98-4660-821a-d6b14a0396d9")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "DRDY"
 		(at 137.9 125.6 0)
 		(layer "F.SilkS")

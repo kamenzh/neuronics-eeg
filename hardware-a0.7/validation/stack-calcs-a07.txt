@@ -119,8 +119,8 @@ Per-module REF node: C9 + C15 = 367 pF with ~6 pF local stray (start 360 pF C0G 
   Host sag allowance: pack + wiring <= 1.1 ohm and host peak <= 0.5 A -> <= 0.55 V (carrier requirement, C-10)
   SENSE leakage 25 nA x 9.3 k = 0.23 mV (0.06 % of 0.405 V)
   Ride-through after the clock stops: 20 uF of module AVDD at 28 mA falls 4.90 -> 4.75 V in 107 us [assume capacitance]; supervisor SENSE-to-RESET 20 us max [SBVS050N 6.6]
-  STACK_PG (U10 MR_N, C-11) sink <= 0.38 mA (< 1 mA): low <= 0.57 V at 25 C, <= 0.70 V at -40 C [assume -2 mV/C] against U10 MR VIL 0.97 V (30 % of 3.23 V): pass (cold margin 0.27 V)
-  Y1_OE (U10 RESET_N -> Y1 OE, C-11): direct <= 0.40 V (-40..125 C, no diode) against SiT8008 OE VIL 0.97 V (0.99 V at 3.3 V): pass (margin 0.57 V); any U9 trip stretches clock stop to 12-28 ms (U10 t_d, CT open)
+  STACK_PG (U10 MR_N, C-11) sink <= 0.38 mA (< 1 mA): low <= 0.57 V at 25 C [DS], <= 0.70 V at -40 C [assume -2 mV/C estimate, not DS cold max; verify P-05] against U10 MR VIL 0.97 V (30 % of 3.23 V): pass (estimated cold margin 0.27 V)
+  Y1_OE (U10 RESET_N -> Y1 OE, C-11): direct <= 0.40 V (-40..125 C [DS], no diode) against SiT8008 OE VIL 0.97 V (0.99 V at 3.3 V): pass (margin 0.57 V); recognized U10 MR_N assertion stretches clock stop to 12-28 ms [DS min/max]
 
 10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]
 ----------------------------------------------------------------------------------------------

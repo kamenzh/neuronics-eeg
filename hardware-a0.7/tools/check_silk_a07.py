@@ -149,10 +149,12 @@ def main():
             nearest_tp = min(tps, key=lambda q: math.dist(t[1], (mm(tps[q].GetPosition().x), mm(tps[q].GetPosition().y))))
             ok = nearest_tp == r
         check('5 test points', ok, f'{r} ({net}): legend "{want}" {"on its row and nearest" if ok else "missing or not nearest"}')
-    for r, fp in sorted(parts.items()):
-        if fp.GetAttributes() & k.FP_DNP:
-            ok = any(t[0] == f'{r} DNP' for t in legends)
-            check('5 DNP', ok, f'{r}: legend "{r} DNP" {"present" if ok else "missing"}')
+    dnp_refs = {r for r, fp in parts.items() if fp.GetAttributes() & k.FP_DNP}
+    for r in sorted(dnp_refs):
+        ok = any(t[0] == f'{r} DNP' for t in legends)
+        check('5 DNP', ok, f'{r}: legend "{r} DNP" {"present" if ok else "missing"}')
+    stale_dnp = [t[0] for t in legends if re.fullmatch(r'[A-Z]+\d+ DNP', t[0]) and t[0].split()[0] not in dnp_refs]
+    check('5 DNP', not stale_dnp, f'no stale "REF DNP" legends on fitted parts (found: {stale_dnp or "none"})')
     for r in JUMPERS + sorted(q for q in parts if q.startswith('J') and int(re.sub(r'\D', '', q)) > 10):
         ok = any(t[2] == r for t in texts) or any(re.match(rf'^{r}\b', t[0]) for t in legends)
         check('5 jumpers and connectors', ok, f'{r}: {"named on the silkscreen" if ok else "no silkscreen text names it"}')

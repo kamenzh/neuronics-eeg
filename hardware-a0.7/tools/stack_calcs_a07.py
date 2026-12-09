@@ -347,13 +347,13 @@ pg_low_m40 = max(0.40, 0.25 + BAT54_VF_1MA + 0.13)  # cold -40 C estimate (+2 mV
 vil_min = 0.30 * DVDD_MIN                       # U10 MR VIL and SiT8008 OE VIL at lowest regulated DVDD (3.234 V)
 i_spg_max = DVDD_MAX / (1.0 / (1.0 / 10e3 + 1.0 / 70e3))  # R92 10k || U10 R_MR 70k min [DS SBVS050N 6.5]
 y1_oe_low = 0.40                                # U10 RESET_N direct (TPS3808 VOL <= 0.40 V at 1 mA, -40..125 C [DS SBVS050N 6.5])
-print(f'  STACK_PG (U10 MR_N, C-11) sink <= {i_spg_max * 1e3:.2f} mA (< 1 mA): low <= {pg_low_25:.2f} V at 25 C, '
-      f'<= {pg_low_m40:.2f} V at -40 C [assume -2 mV/C] against U10 MR VIL {vil_min:.2f} V '
-      f'(30 % of {DVDD_MIN:.2f} V): {"pass" if pg_low_m40 < vil_min else "FAIL"} '
-      f'(cold margin {vil_min - pg_low_m40:.2f} V)')
-print(f'  Y1_OE (U10 RESET_N -> Y1 OE, C-11): direct <= {y1_oe_low:.2f} V (-40..125 C, no diode) '
+print(f'  STACK_PG (U10 MR_N, C-11) sink <= {i_spg_max * 1e3:.2f} mA (< 1 mA): low <= {pg_low_25:.2f} V at 25 C [DS], '
+      f'<= {pg_low_m40:.2f} V at -40 C [assume -2 mV/C estimate, not DS cold max; verify P-05] against U10 MR VIL '
+      f'{vil_min:.2f} V (30 % of {DVDD_MIN:.2f} V): {"pass" if pg_low_m40 < vil_min else "FAIL"} '
+      f'(estimated cold margin {vil_min - pg_low_m40:.2f} V)')
+print(f'  Y1_OE (U10 RESET_N -> Y1 OE, C-11): direct <= {y1_oe_low:.2f} V (-40..125 C [DS], no diode) '
       f'against SiT8008 OE VIL {vil_min:.2f} V (0.99 V at 3.3 V): {"pass" if y1_oe_low < vil_min else "FAIL"} '
-      f'(margin {vil_min - y1_oe_low:.2f} V); any U9 trip stretches clock stop to 12-28 ms (U10 t_d, CT open)')
+      f'(margin {vil_min - y1_oe_low:.2f} V); recognized U10 MR_N assertion stretches clock stop to 12-28 ms [DS min/max]')
 
 section('10. Emergency fallback, buffer bypassed (U11 off, R98 fitted, C_MOD off): base C9 + C15 [calc]')
 for n in (1, 2, 3):

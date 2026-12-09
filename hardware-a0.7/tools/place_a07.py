@@ -124,7 +124,7 @@ TEXTS = [
     {'text': 'J11 KEY 2', 'xy': [139.0, 90.4], 'size': 1.0}, {'text': '1+ 2-', 'xy': [138.0, 73.0], 'size': 1.0},
     {'text': 'POWER SW', 'xy': [104.0, 73.6], 'size': 1.0},
     {'text': 'R58 DNP', 'xy': [93.0, 81.2], 'size': 1.0}, {'text': 'R72 DNP', 'xy': [105.4, 83.6], 'size': 1.0},
-    {'text': 'D19 DNP', 'xy': [120.5, 89.8], 'size': 1.0}, {'text': 'R98 DNP', 'xy': [95.5, 140.3], 'size': 1.0},
+    {'text': 'R98 DNP', 'xy': [95.5, 140.3], 'size': 1.0},
     {'text': '▲ JACKS THIS SIDE', 'xy': [79.5, 100.0], 'size': 1.0, 'rot': 90},
 ] + [{'text': lbl, 'xy': [73.0, jack_y(lbl) - 2.4], 'size': 1.0} for lbl in JACK_ORDER]
 
