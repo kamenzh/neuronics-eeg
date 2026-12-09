@@ -1,10 +1,10 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
   "milestone": "M6",
-  "commit": "7dcfbbe00c79a953cd97bbf8e661721425a9f4f1",
-  "working_tree_clean_at_start": false,
+  "commit": "57fab33b08c6c3433e496fe39817aad0dd9dec1f",
+  "working_tree_clean_at_start": true,
   "kicad": "10.0.7",
-  "utc": "2026-12-09T08:06Z",
+  "utc": "2026-12-09T08:07Z",
   "fabrication_verdict": "NO-GO",
   "open_release_gates": [
     "V-07"
