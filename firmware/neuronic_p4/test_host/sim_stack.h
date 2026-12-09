@@ -98,6 +98,7 @@ typedef struct {
     bool finish_pending;            /* START fell: the conversion in progress still completes */
     bool latched_edge;              /* an edge occurred while the interrupt was disarmed */
     bool stale_irq_on_arm;          /* model: a latched edge fires once when DRDY is armed */
+    uint32_t spi_fail_at;           /* spi_transfer call number that fails, 0 = never */
     uint32_t stale_events;
     uint64_t gconv;                 /* conversions since sim start (all epochs and MVDD) */
     uint32_t latch_seq;             /* ISR sequence number of the edge that loaded the latches */

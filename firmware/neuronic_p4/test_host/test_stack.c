@@ -1050,6 +1050,54 @@ static void test_stop_waits_for_last_conversion(void)
     puts("PASS STOP waits out the completing conversion; MVDD STOP is unaffected");
 }
 
+static void test_mvdd_failures_and_bus_fail(void)
+{
+    /* A bad status word during the START MVDD check: entry READ_FAILED, session flag
+     * MVDD_FAILED, acquisition still starts. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    CHECK(neuronic_stack_apply_mode(&rig->stack, NEURONIC_MODE_NORMAL) == NEURONIC_OK);
+    rig->sim.dev[1].status_bad_at = (int64_t)rig->sim.gconv + 3;
+    CHECK(neuronic_stack_start(&rig->stack, 25) == NEURONIC_OK);
+    CHECK(rig->mvdd[1].phase == NEURONIC_MVDD_PHASE_START);
+    CHECK((rig->mvdd[1].entries[1].flags & NEURONIC_MVDD_READ_FAILED) != 0u);
+    CHECK(rig->mvdd[1].entries[0].flags == 0u && rig->mvdd[1].entries[2].flags == 0u);
+    CHECK((rig->stack.stats.session_flags & NEURONIC_SESSION_MVDD_FAILED) != 0u);
+    CHECK(run_steps(20, NULL, NULL) == 15);
+    CHECK(neuronic_stack_stop(&rig->stack, &rig->ring) == NEURONIC_OK);
+    CHECK(rig->sim.nviol == 0);
+
+    /* No DRDY during the START MVDD check: NO_CLOCK, IF_EN low, identity cleared. */
+    rig_default(0x07);
+    CHECK(neuronic_stack_wake(&rig->stack) == NEURONIC_OK);
+    CHECK(neuronic_stack_apply_mode(&rig->stack, NEURONIC_MODE_NORMAL) == NEURONIC_OK);
+    sim_add_clock_stop(&rig->sim, rig->sim.now_ns + 1000000u, 2000000000ull);
+    CHECK(neuronic_stack_start(&rig->stack, 26) == NEURONIC_ERR_NO_CLOCK);
+    CHECK((rig->stack.stats.session_flags & NEURONIC_SESSION_MVDD_FAILED) != 0u);
+    CHECK(rig->stack.state == NEURONIC_STACK_OFF && rig->sim.eff[NEURONIC_PIN_IF_EN] == 0);
+    CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE);
+    CHECK(rig->sim.nviol == 0);
+
+    /* SPI driver failure mid-acquisition: STEP_FAILED, FAULTED, IF_EN low, the held frame
+     * counted as discarded (review F-10). */
+    rig_default(0x07);
+    wake_mode_start(27);
+    run_steps(10, NULL, NULL);
+    CHECK(rig->stack.have_pending);
+    const uint32_t discarded = rig->stack.stats.frames_discarded;
+    rig->sim.spi_fail_at = rig->sim.spi_calls + 2u;
+    int failed = 0;
+    run_steps(5, NULL, &failed);
+    CHECK(failed == 1);
+    CHECK(rig->stack.state == NEURONIC_STACK_FAULTED && rig->sim.eff[NEURONIC_PIN_IF_EN] == 0);
+    CHECK((rig->stack.stats.session_flags & NEURONIC_SESSION_FAULTED) != 0u);
+    CHECK(rig->stack.stats.frames_discarded == discarded + 1u);
+    CHECK(rig->stack.stats.base.spi_errors == 1u);
+    CHECK(strstr(rig->stack.message, "frame read") != NULL);
+    CHECK(rig->sim.nviol == 0);
+    puts("PASS MVDD read failure flagged, MVDD without DRDY stops, SPI failure faults the session");
+}
+
 int main(void)
 {
     rig = calloc(1, sizeof(*rig));
@@ -1081,6 +1129,7 @@ int main(void)
     test_regdump_and_sclk();
     test_epoch_index_and_stale_edges();
     test_stop_waits_for_last_conversion();
+    test_mvdd_failures_and_bus_fail();
     free(rig);
     puts("All stack tests passed.");
     return 0;

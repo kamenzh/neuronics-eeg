@@ -780,6 +780,9 @@ static int hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t le
 {
     sim_t *sim = ctx;
     sim->spi_calls++;
+    if (sim->spi_fail_at != 0u && sim->spi_calls == sim->spi_fail_at) {
+        return -1; /* injected driver failure */
+    }
     if (!sim->eff[NEURONIC_PIN_IF_EN]) {
         sim->transfers_with_if_en_low++;
         sim_violation(sim, "SCLK while IF_EN is low");
