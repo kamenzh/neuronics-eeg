@@ -481,6 +481,8 @@ def main():
     ap.add_argument('--safe', type=float, default=SAFE, help='extra clearance margin in mm (default 0.03)')
     ap.add_argument('--via-cost', type=float, default=VIA_COST, help='via penalty (default 12)')
     ap.add_argument('--start-via', help='X,Y in mm of a hand-placed escape via to start from')
+    ap.add_argument('--start-fcu', help='X,Y in mm of a hand-placed F.Cu stub end to start from')
+    ap.add_argument('--width', type=float, help='override track width in mm (e.g. 0.15 for fine-pitch escape)')
     ap.add_argument('--move', action='store_true', help='twin: move the via out of a pad instead (review R-01)')
     ap.add_argument('--replace', help='twin: stored twin of this via whose via and stubs are removed')
     ap.add_argument('--max-r', type=float, default=2.5, help='twin/move: farthest new via position in mm (default 2.5)')
@@ -506,10 +508,12 @@ def main():
     start, goal = (ends[1], ends[0]) if args.reverse else ends
     if args.start_via:
         start = (tuple(float(v) for v in args.start_via.split(',')), list(names))
+    elif args.start_fcu:
+        start = (tuple(float(v) for v in args.start_fcu.split(',')), ['F.Cu'])
     if not start[1] or not goal[1]:
         raise SystemExit('An end is not on a routing layer')
     # Net-class widths as exported to the router (route DSN classes kicad_default 0.2, Power 0.25).
-    width = 0.25 if net in POWER_NETS else 0.2
+    width = args.width if args.width is not None else (0.25 if net in POWER_NETS else 0.2)
     half = width / 2
     m = args.margin
     x0 = start[0][0] - RES * math.ceil((start[0][0] - min(start[0][0], goal[0][0]) + m) / RES)
@@ -531,7 +535,7 @@ def main():
                             'items': items}
     save_store(full)
     print(f'{name}: {net} w{width} {len(items)} items, '
-          f'{sum(1 for it in items if it[0] == "V")} vias, layers {sorted({it[1] for it in items if it[0] == "T"})}')
+          f'{sum(1 for it in items if it[0] == "V")} vias, layers {sorted({it[2] for it in items if it[0] == "T"})}')
     for it in items:
         print('  ', it)
 

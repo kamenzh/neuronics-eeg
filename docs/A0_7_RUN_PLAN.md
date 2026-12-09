@@ -18,9 +18,9 @@ or BLOCKED deletes the resume schedule below and exits.
 | Field | Value |
 | --- | --- |
 | Status | HELD |
-| Holder | Lead session continued: Gemini 4 Neon through the Antigravity harness in T3 Code, continuing T3 thread `6a1887cf-7fdf-41b8-9aef-78895d7a2a2e` |
-| Acquired | 2026-12-08T21:26Z (takeover, see below) |
-| Heartbeat | 2026-12-08T21:26Z |
+| Holder | Scheduled resume run: Gemini 4 Neon (High) through the Antigravity harness in T3 Code, conversation `f5bcd36c-9e52-407a-ba47-ef622e9cc5c4` |
+| Acquired | 2026-12-09T06:28Z (takeover, see below) |
+| Heartbeat | 2026-12-09T07:18Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -60,6 +60,13 @@ unconnected, 0 errors, 0 warnings) and the `maze_a07.py list` None-index fix. Pe
 (2026-12-08), native `claudeAgent` is unavailable (org subscription block); delegations still
 use GitHub Copilot (`acpRegistry_github_copilot` / `auto`) first per §8, and M6 review (E)
 second opinion (or fallback) uses Codex (`codex` / `gpt-6.1-terra`) per §8.3–8.4.
+
+Takeover record, 2026-12-09T06:28Z: the previous run stopped after adding handroutes/maze routes to
+`neuronic_a07.kicad_pcb` (last file write `2026-12-08T21:42:25Z`, ~8.7 h ago). Its last beat was
+`2026-12-08T21:26Z` (542 min old, > 150 min), no file under `hardware-a0.7/` or `docs/A0_7_*`
+changed in the last 60 minutes (0 files), no `java` or `kicad-cli` process is running, and
+`origin/a0.7/stackable-ads1299-6` still equals `8f2ebe7`. Uncommitted work kept as found:
+`neuronic_a07.kicad_pcb`, `handroutes-a07.json`, and the `maze_a07.py` layer-index print fix.
 
 ## Baseline and authorization
 
@@ -112,7 +119,7 @@ delegate is recorded here with provider, model and task ID.
 | 1 | Close V-01..V-06 and V-08 from primary sources; ADS1299-6 64-pin appendix; three independent architecture reviews (Copilot first, plus a second-opinion reviewer of another family for the analog scope); dispositions | done (this commit): closures and Appendix A in `7317af0` (V-01..V-06 closed, V-07/V-08 open, C-01 F1 change); four reviews of `7317af0` returned (41 findings: 1 blocker, 21 major, 19 minor) and dispositioned in §17 with LD-01..LD-04; design changes C-03..C-08 (§16) |
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | done, gate below: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); Copilot review MR-01..MR-03 dispositioned; full mutation suite 59/59 detected. V-07 still needs Kamen's calipers |
-| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | in progress: `check_routing_a07.py` written (checks 1-4, 7, 8, 14, 15, 16/21/23 on the board, C9 + C15 estimate); `route_a07.py` (guarded Freerouting import, copied from A0.6), `handroute_a07.py` (the only board writer) and `seed_a07.py` (proposals). Board so far: In1/In2 GND zones from x = 69 mm (jack zone x 50-69 in `design-a07.json`), 346 A0.6 copper items reused where A0.7 kept A0.6 placement (U1 half moved +8 mm), REF_FILTERED and REF_MOD by hand, 45 GND fanouts, then Freerouting job 1 (record below); DRC 0 errors, 0 parity, 1 warning (a dangling EEG4 router via), 68 unconnected. New checks `check_drc_a07.py` (DRC gate, as saved and refilled) and `check_jlc_a07.py` (verdict per limit) with runner entries |
+| 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | done, gate below: 1338 tracks, 240 vias (all locked), In1.Cu 0 tracks (`6956.8 mm²` GND plane), In2.Cu GND pour `6429.8 mm²`; DRC 0/0/0/0/0 (as saved and refilled); routing 28/28 PASS; JLC 17/17 PASS; C9 + C15 = 447.5 pF → C15 = 17.5 pF (15 pF fitted + 18 pF trim stock); routed preview `validation/pcb-routed-a07.png` and copper inspection in `docs/A0_7_ROUTING.md`; mutations 79/79 detected |
 | 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
 | 7 | Bench plan, firmware handoff, `interface-a07.json` and its check, handoff with four verdicts, status rows | pending |
@@ -125,6 +132,7 @@ delegate is recorded here with provider, model and task ID.
 | M1 | this commit | Every finding has one disposition (architecture §17). The 41 review findings: 34 fixed, 4 accepted (A-08, A-09, S-04, S-14, all minor, each carried to a bench step or M7) and 3 rejected with evidence (A-02, A-05, the B-07 bus case); no major is left accepted. Lead findings: LD-01, LD-02 and LD-04 fixed, LD-03 (minor) carried to V-08. `run_checks_a07.py --milestone M1`: preservation, calculator and pin-table PASS (3/3). The calculator reruns clean and its saved output is fresh; its 7 mutations are all detected (`validation/mutations-a07.json`) |
 | M2 | checks at `837cec8` (clean tree), recorded in the gate commit | `run_checks_a07.py --milestone M2` at `837cec8`, working tree clean at start, KiCad 10.0.7: 10/10 PASS (preservation, calculator, pin-table, erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection worst 0.213 V base / 0.182 V expansion, padmap 132/132), each proven by a detected mutation. `mutations_a07.py` at `08abc0d`: 36/36 detected (5 preservation, 7 calculator, 1 pin-table, 23 M2; `validation/mutations-a07.json`, committed in `837cec8`). Second-agent report saved and every finding dispositioned |
 | M3 | checks at `89e3dc2` (clean tree), recorded in the gate commit | **Passed with V-07 open** (plug grip and adjacent-plug fit need Kamen's calipers; fabrication stays NO-GO until then). `run_checks_a07.py --milestone M3` at `89e3dc2`, working tree clean at start, KiCad 10.0.7: 14/14 PASS, each proven by a detected mutation. Results: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7, plus the ten M0–M2 checks. Mutations 59/59 detected (`validation/mutations-a07.json`). Copilot review of `15b29f0`: MR-01..MR-03 dispositioned (MR-03 fixed in `89e3dc2`). Lead review SR-01..SR-03 accepted with reasons. The gate run rewrote only timestamps in the validation outputs |
+| M4 | checks at the M4 (1/2) commit (clean tree), recorded in the M4 gate (2/2) commit | `run_checks_a07.py --milestone M4`, working tree clean at start, KiCad 10.0.7: 17/17 PASS, each proven by a detected mutation (79/79 detected in `validation/mutations-a07.json`, including 20 M4 mutations). Results: routing 28/28 PASS (0 exceptions), DRC 2/2 PASS (0 errors, 0 warnings, 0 exclusions, 0 unconnected, 0 parity, as saved and refilled), JLC 17/17 PASS, preservation 418/418, plus all M1–M3 checks. Copper inspection and C9 + C15 recompute (447.5 pF → C15 = 17.5 pF) in `docs/A0_7_ROUTING.md` and `validation/pcb-routed-a07.png` |
 
 ## Primary sources in hand
 
@@ -297,13 +305,23 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
   `route_a07.py import --allow-unconnected`: 39 dangling router items removed, DRC 0 errors,
   0 warnings, 0 parity, 27 unconnected.
 
+- **Hand/maze completion and checks.** Remaining 27 pairs finished via `maze_a07.py` and declared
+  unblockers/escapes in `handroute_a07.py` (`ROUTES`) and `handroutes-a07.json` to reach 0 unconnected.
+  Then fixed Check 3 (5 GND via moves), Check 7 (3 AVDD twin vias + exclusive `R50.1`/`R52.1` AVDD
+  vias joined on `B.Cu`), Check 2 (perpendicular 0805 pad exits and two-pin courtyard detours),
+  Check 4 (`c4_overlaps`, `tidy-overlaps`, `tidy-short`), and Check 8 (90° `SPI_MOSI`/`ADS_CS1_N`
+  crossings). All copper locked (1338 tracks, 240 vias). Full routing record and copper inspection
+  saved in `docs/A0_7_ROUTING.md` and `validation/pcb-routed-a07.png`. Fixed two M4 mutation targets
+  in `mutations_a07.py` (`copper-gnd-near-ref-path` targeting the C9 → U11 +IN segment, `drc-short`
+  shorting from a real GND via so KiCad 10 does not re-net a floating track): 79/79 mutations detected.
+
 ## Exact next action
 
-M4, routing. Board is at 27 unconnected items, 0 DRC errors/warnings. Next:
+M5, fabrication outputs:
 
-1. Finish the 27 unconnected pairs with `maze_a07.py` proposals (or declared routes) through
-   `handroute_a07.py` to reach 0 unconnected, 0 errors, 0 warnings, 0 parity.
-2. Clean up what `check_routing_a07.py` flags (check 2 courtyard crossings, check 3 via-to-mask
-   from the 5 close GND vias, check 4 overlaps/short segments, check 7 AVDD twin vias and bleed
-   vias), verify `check_drc_a07.py` and `check_jlc_a07.py`, inspect copper, run M4 mutations,
-   and close M4 gate.
+1. Write `hardware-a0.7/fabrication/A0.7/Shop-notes.txt`, `hardware-a0.7/tools/export_fab_a07.py`,
+   `hardware-a0.7/tools/check_fab_a07.py` (manifest LF-hash check 12, file-count check 13, Gerber
+   re-read with Gerbonara, via-mask check, DNP/assembly checks 9 & 10 with minimum text/scale per
+   MR-02), and `hardware-a0.7/tools/check_cam_via_mask_a07.py`.
+2. Export the A0.7 fabrication package, prove M5 checks with mutations, pass M5 gate, and start M6
+   independent reviews (E on Copilot + Codex second opinion, L on Copilot).

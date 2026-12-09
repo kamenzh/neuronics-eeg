@@ -486,12 +486,14 @@ MUTATIONS = {
                                _cu("fps['R18'].Move(at(0.3, 0))"),
                                'R18 moved 0.3 mm: the REF chain no longer matches channel 1'),
     'copper-gnd-near-ref-path': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
-                                 _cu("t = longest('REF_FILTERED', 'F.Cu'); (sx, sy), (ex, ey) = pts(t)\n"
+                                 _cu("t = max((x for x in b.GetTracks() if x.GetClass() == 'PCB_TRACK' and x.GetNetname() == 'REF_FILTERED'\n"
+                                     "         and b.GetLayerName(x.GetLayer()) == 'F.Cu' and min(pts(x)[0][0], pts(x)[1][0]) >= 88.2),\n"
+                                     "        key=lambda x: x.GetLength()); (sx, sy), (ex, ey) = pts(t)\n"
                                      "dx, dy = ex - sx, ey - sy; n = (dx * dx + dy * dy) ** 0.5\n"
                                      "off = 0.1 + 0.35 + 0.1\n"
                                      "track('GND', 'F.Cu', 0.2, (sx + dx * 0.3 - dy / n * off, sy + dy * 0.3 + dx / n * off),\n"
                                      "      (sx + dx * 0.7 - dy / n * off, sy + dy * 0.7 + dx / n * off))"),
-                                 'a GND track 0.35 mm (edge to edge) beside the REF_FILTERED path'),
+                                 'a GND track 0.35 mm (edge to edge) beside the C9 -> U11 +IN REF_FILTERED path'),
     'copper-track-across-r1': ('C1-4+C7+C8+C14-16+C21+C23-copper', COPPER,
                                _cu("p1, p2 = fps['R1'].FindPadByNumber('1'), fps['R1'].FindPadByNumber('2')\n"
                                    "track(p1.GetNetname(), 'F.Cu', 0.2, xy(p1.GetPosition()), xy(p2.GetPosition()))"),
@@ -540,9 +542,11 @@ MUTATIONS = {
                                "na, nc = a.GetNet(), c.GetNet(); a.SetNet(nc); c.SetNet(na)"),
                            'D18 anode and cathode nets exchanged on the board'),
     'drc-short': ('drc', ['hardware-a0.7/tools/check_drc_a07.py'],
-                  _cu("t = longest('SPI_MOSI', 'F.Cu'); s, e = pts(t)\n"
-                      "track('GND', 'F.Cu', 0.2, s, e)"),
-                  'a GND track laid over an SPI_MOSI track (short and clearance error)'),
+                  _cu("t = longest('SPI_MOSI', 'F.Cu'); m = mid(t)\n"
+                      "gv = min((v for v in b.GetTracks() if v.GetClass() == 'PCB_VIA' and v.GetNetname() == 'GND'),\n"
+                      "         key=lambda v: (xy(v.GetPosition())[0] - m[0]) ** 2 + (xy(v.GetPosition())[1] - m[1]) ** 2)\n"
+                      "track('GND', 'F.Cu', 0.2, xy(gv.GetPosition()), m)"),
+                  'a GND track from the nearest GND via shorted onto an SPI_MOSI F.Cu track'),
     'drc-added-exclusion': ('drc', ['hardware-a0.7/tools/check_drc_a07.py'],
                             lambda root: _replace_in(root, 'hardware-a0.7/kicad/neuronic_a07.kicad_pro',
                                                      '"copper_edge_clearance": "error"', '"copper_edge_clearance": "ignore"'),

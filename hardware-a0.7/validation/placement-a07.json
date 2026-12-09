@@ -149,7 +149,7 @@
   {
    "rule": "DRC placement",
    "ok": true,
-   "detail": "DRC: 0 violations , 0 parity errors, 374 unconnected items (expected before routing)"
+   "detail": "DRC: 0 violations , 0 parity errors, 0 unconnected items (expected before routing)"
   }
  ]
 }

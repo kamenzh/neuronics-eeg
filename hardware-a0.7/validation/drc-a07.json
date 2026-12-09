@@ -1,0 +1,27 @@
+{
+  "board": "neuronic_a07.kicad_pcb",
+  "as saved": {
+    "counts": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    },
+    "kicad": "10.0.7",
+    "examples": [],
+    "pass": true
+  },
+  "zones refilled": {
+    "counts": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    },
+    "kicad": "10.0.7",
+    "examples": [],
+    "pass": true
+  }
+}

@@ -1,13 +1,13 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
-  "milestone": "M3",
-  "commit": "89e3dc267a1628f94cd4f10b6e89b8827e2a3477",
-  "working_tree_clean_at_start": true,
+  "milestone": "M4",
+  "commit": "8f2ebe77a3eff31ed60d5d2a3553e67be8eb5c6e",
+  "working_tree_clean_at_start": false,
   "kicad": "10.0.7",
-  "utc": "2026-12-07T19:05Z",
+  "utc": "2026-12-09T07:17Z",
   "counts": {
-    "PASS": 14,
-    "FAIL": 0,
+    "PASS": 16,
+    "FAIL": 1,
     "UNPROVEN": 0,
     "MISSING": 0
   },
@@ -91,9 +91,9 @@
       "description": "three slot BOMs and the purchasing view equal a fresh build from the data",
       "from": "M2",
       "tool": "bom_variants_a07.py --check",
-      "exit": 0,
-      "result": "PASS",
-      "summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
+      "exit": 1,
+      "result": "FAIL",
+      "summary": "bom-variants FAIL: 3 of 7 BOM and placement files stale or missing: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutations": [
         "bom-stale",
         "bom-hand-edit",
@@ -223,6 +223,59 @@
       "summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts; every whole-board page labels every reference, including 13 jacks and connectors; written assembly-a07-draft.pdf",
       "mutations": [
         "assembly-page-cuts-jacks"
+      ]
+    },
+    {
+      "id": "C1-4+C7+C8+C14-16+C21+C23-copper",
+      "description": "copper: jack links, REF chain and REF_FILTERED path (1), two-pin courtyards (2), via to mask (3), overlaps (4), bleed and AVDD vias (7), stacked runs (8), In1 (14), jack zone (15), J18/J19 (16), REF (21), STACK_PG (23)",
+      "from": "M4",
+      "tool": "check_routing_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "routing PASS: 28/28 assertions (by check 1:10/10 2:2/2 3:1/1 4:1/1 7:1/1 8:1/1 14:1/1 15:1/1 16:1/1 21:4/4 23:4/4); 1338 tracks, 240 vias",
+      "mutations": [
+        "copper-jack-link-via",
+        "copper-ref-filtered-via",
+        "copper-ref-chain-moved",
+        "copper-gnd-near-ref-path",
+        "copper-track-across-r1",
+        "copper-via-in-c1-pad",
+        "copper-overlap",
+        "copper-short-segment",
+        "copper-bleed-via-removed",
+        "copper-stacked-sclk",
+        "copper-in1-track",
+        "copper-zone-in-jack-zone",
+        "copper-j18-pad-net",
+        "copper-tp7-net",
+        "copper-d18-swapped"
+      ]
+    },
+    {
+      "id": "drc",
+      "description": "full schematic-parity DRC 0/0/0/0, as saved and with zones refilled; no added exclusions",
+      "from": "M4",
+      "tool": "check_drc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "drc PASS: 2/2 runs with 0 errors, 0 warnings, 0 exclusions, 0 unconnected, 0 parity",
+      "mutations": [
+        "drc-short",
+        "drc-added-exclusion",
+        "drc-cli-fails-stale-report"
+      ]
+    },
+    {
+      "id": "jlc",
+      "description": "JLCPCB published capabilities: widths, clearances, drills, rings, gaps, edge, plane, mask, silk",
+      "from": "M4",
+      "tool": "check_jlc_a07.py",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "jlc PASS: 17/17 limits met (JLCPCB published capabilities as read 2026-12-06)",
+      "mutations": [
+        "jlc-thin-track",
+        "jlc-small-via"
       ]
     }
   ]
