@@ -1,0 +1,32 @@
+NEURONIC A0.7   ENGINEERING REVIEW COPY   2026-12-09
+Bare PCB for instrumented bench evaluation (stackable 6-ch ADS1299-6 module).
+NOT RELEASED FOR ORDER: hold fabrication pending V-07 plug-grip caliper check,
+the owner's "Before I order" list, and a supplier DFM review.
+
+Outline 94.00 x 100.00 mm on profile centreline (<= 100 x 100 mm).
+Thickness 1.60 mm nominal (+/-10 %).
+4 copper layers, design proposal JLC04161H-7628 or equivalent: prepreg 0.21 mm
+L1-L2 and L3-L4, core 1.065 mm. 35 um (1 oz) outer copper; 0.5 oz inner copper.
+Physical stack TOP to BOTTOM: F_Cu / In1_Cu (solid ground plane, no tracks) /
+In2_Cu (routing + ground pour) / B_Cu. Top and bottom mask; top legend only.
+X2 Gerbers, Gerber job file (.gbrjob), and separate absolute metric PTH / NPTH
+Excellon drills share a common origin. No mirroring. Drill sizes are nominal
+FINISHED bores; shop compensates plating.
+
+P1 touch-proof jacks (8: J1-J6, J9, J10): 8 plated round 2.10 mm signal holes
+(minimum finished 2.00) and 16 plated rounded slots, 4.20 long x 2.10 wide
+(minimum 4.10 x 2.00), isolated retention pads; preserve plating, oval shape
+and copper. Signal-to-slot position error assumed <= 0.15 mm per axis.
+Jack pitch 10.00 mm.
+Samtec ESQ stack headers (J18 2x12, J19 2x6): 36 plated 1.02 mm holes per
+Samtec ESQ-SDT drawing (2.54 mm pitch).
+J11 (2x7 box header) and SW1 (2-pin header): 16 plated 1.10 mm holes.
+J12 (battery) and J17 (marker, bench only) JST XH 2-pin: 4 plated 1.00 mm holes.
+Vias: 239 plated 0.30 mm drill, 0.60 mm pad, tented both sides. Every via drill
+edge is >= 0.15 mm outside every SMD and PTH solder-mask opening (0 exceptions).
+Mechanical mounting holes (H1-H4): 4 non-plated 3.20 mm holes (M3 standoffs;
+H1 is intentionally offset 2.0 mm for stack keying).
+Minimum track 0.15 mm; design clearance 0.20 mm; copper to edge 0.50 mm.
+Mask expansion 0; review mask webs at U1 TQFP-64 (0.30 mm pads, 0.50 mm pitch).
+Lead-free HASL or ENIG to be agreed for hand assembly of U1 (0.50 mm pitch).
+Return any CAM/DFM deviations for design review. No submission has been made.

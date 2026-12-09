@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Verify the A0.7 M5 fabrication outputs (prompt M5; checks 9, 10, 12, 13, Gerber re-read, via-mask).
+
+Checks:
+  - Check 12: manifest.json LF-normalised source SHA-256 matches disk (LF-folded) and `git show`
+    blob content for every unmodified tracked source; archive and inner-file hashes match bytes.
+  - Check 13: bare-board zip contains the exact 9 X2 Gerbers, .gbrjob, PTH/NPTH drills and
+    Shop-notes.txt (13 files). Every Gerber and drill is re-read with Gerbonara (in the scratch
+    venv via `python -I`), verifying outline dimensions (94 x 100 mm), 4-layer .gbrjob, PTH/NPTH
+    drill counts (240 vias + 80 PTH pads/slots, 4 NPTH).
+  - Via-mask CAM cross-check: runs check_cam_via_mask_a07.py on the extracted Gerbers and asserts
+    0 via drills in or encroaching on F_Mask / B_Mask openings.
+  - Checks 9 & 10 on fabrication outputs: hand-assembly zip contains all 3 slot BOMs, purchasing
+    BOM, all 3 placement CSVs (matching hardware-a0.7/bom/ byte for byte), Polarity-notes.txt,
+    Assembly-top-kicad-fab.pdf, and 15-page Assembly-top.pdf with the slot table and jig note.
+
+Writes hardware-a0.7/validation/fab-a07.json. Exits non-zero on any FAIL.
+"""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+A07 = Path(__file__).resolve().parents[1]
+ROOT = A07.parent
+FAB = A07 / 'fabrication' / 'A0.7'
+OUT = A07 / 'validation' / 'fab-a07.json'
+SCRATCH_PY = Path('C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/'
+                  'f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/venv/Scripts/python.exe')
+LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts']
+EXPECTED_CAM = {f'neuronic_a07-{l.replace(".", "_")}.gbr' for l in LAYERS} | {
+    'neuronic_a07-job.gbrjob', 'neuronic_a07-PTH.drl', 'neuronic_a07-NPTH.drl', 'Shop-notes.txt',
+}
+EXPECTED_ASM = {
+    'BOM-slot1-base.csv', 'BOM-slot2.csv', 'BOM-slot3.csv', 'BOM-purchasing.csv',
+    'Placement-slot1.csv', 'Placement-slot2.csv', 'Placement-slot3.csv',
+    'Assembly-top.pdf', 'Assembly-top-kicad-fab.pdf', 'Polarity-notes.txt',
+}
+BOM_MAP = {
+    'BOM-slot1-base.csv': 'bom-a07-slot1-base.csv',
+    'BOM-slot2.csv': 'bom-a07-slot2.csv',
+    'BOM-slot3.csv': 'bom-a07-slot3.csv',
+    'BOM-purchasing.csv': 'bom-a07-purchasing.csv',
+    'Placement-slot1.csv': 'pos-a07-slot1.csv',
+    'Placement-slot2.csv': 'pos-a07-slot2.csv',
+    'Placement-slot3.csv': 'pos-a07-slot3.csv',
+}
+CRLF, LF = bytes((13, 10)), bytes((10,))
+
+GERBONARA_READER = r'''
+import json, sys, warnings
+from pathlib import Path
+warnings.filterwarnings('ignore')
+import pymupdf
+from gerbonara import ExcellonFile, GerberFile
+from gerbonara.graphic_objects import Flash
+from gerbonara.utils import MM
+
+cam_dir, asm_pdf = Path(sys.argv[1]), Path(sys.argv[2])
+out = {'gerbers': {}, 'drills': {}, 'pdf': {}}
+for g in sorted(cam_dir.glob('*.gbr')):
+    gf = GerberFile.open(g)
+    bb = gf.bounding_box(unit=MM)
+    w = round(bb[1][0] - bb[0][0], 3) if bb else 0.0
+    h = round(bb[1][1] - bb[0][1], 3) if bb else 0.0
+    out['gerbers'][g.name] = {'objects': len(gf.objects), 'w_mm': w, 'h_mm': h}
+for d in sorted(cam_dir.glob('*.drl')):
+    ef = ExcellonFile.open(d)
+    vias = 0
+    for o in ef.objects:
+        if isinstance(o, Flash):
+            dia = o.aperture.diameter if o.unit is None else o.unit.convert_to(MM, o.aperture.diameter)
+            if abs(dia - 0.30) < 0.01:
+                vias += 1
+    out['drills'][d.name] = {'objects': len(ef.objects), 'vias_030': vias}
+doc = pymupdf.open(asm_pdf)
+p1 = doc[0].get_text() if len(doc) else ''
+out['pdf'] = {'pages': len(doc), 'has_jig_note': 'SOLDER J18/J19 LAST WITH THE JIG' in p1,
+              'has_slot_table': 'Slot straps:' in p1, 'has_draft': 'M3 DRAFT' in p1}
+print(json.dumps(out))
+'''
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha_lf(path):
+    return sha(Path(path).read_bytes().replace(CRLF, LF))
+
+
+def git_blob_sha(rel):
+    st = subprocess.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--', rel],
+                        capture_output=True, text=True, encoding='utf-8')
+    if st.returncode != 0 or st.stdout.strip():
+        return None   # modified or untracked; disk LF hash still checked
+    p = subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:{rel}'], capture_output=True)
+    return sha(p.stdout) if p.returncode == 0 else None
+
+
+def main():
+    results = []
+
+    def check(cid, rule, ok, detail=''):
+        results.append({'check': cid, 'rule': rule, 'ok': bool(ok), 'detail': detail})
+
+    mpath = FAB / 'manifest.json'
+    if not mpath.exists():
+        print('fab FAIL: manifest.json missing')
+        return 1
+    manifest = json.loads(mpath.read_text(encoding='utf-8'))
+
+    # ---- Check 12: LF-normalised source hashes equal disk and git show ----
+    src_bad, git_checked = [], 0
+    for rel, want in manifest.get('source_sha256', {}).items():
+        p = ROOT / rel
+        if not p.exists():
+            src_bad.append(f'{rel}: missing')
+            continue
+        got = sha_lf(p)
+        if got != want:
+            src_bad.append(f'{rel}: disk LF hash != manifest')
+        gsha = git_blob_sha(rel)
+        if gsha is not None:
+            git_checked += 1
+            if gsha != want:
+                src_bad.append(f'{rel}: git show blob hash != manifest')
+    check(12, 'manifest source SHA-256 matches LF-normalised sources and git show blobs',
+          bool(manifest.get('source_sha256')) and not src_bad,
+          f'{len(manifest.get("source_sha256", {}))} sources ({git_checked} matched git show); '
+          + ('; '.join(src_bad[:6]) if src_bad else 'all match'))
+
+    # ---- Archives and Check 13 file sets ----
+    bare = FAB / 'Neuronic-A0.7-bare-board-review.zip'
+    hand = FAB / 'Neuronic-A0.7-hand-assembly.zip'
+    arch_bad = []
+    for zpath in (bare, hand):
+        if not zpath.exists():
+            arch_bad.append(f'{zpath.name}: missing')
+        elif sha(zpath.read_bytes()) != manifest.get('archives', {}).get(zpath.name):
+            arch_bad.append(f'{zpath.name}: archive hash mismatch')
+    check(12, 'archive SHA-256 hashes match manifest', not arch_bad,
+          '; '.join(arch_bad) if arch_bad else 'both archives match')
+
+    if arch_bad:
+        for r in results:
+            if not r['ok']:
+                print(f'  FAIL check {r["check"]}: {r["rule"]} | {r["detail"]}')
+        print('fab FAIL: archive missing or corrupt')
+        return 1
+
+    with tempfile.TemporaryDirectory(prefix='a07fabchk-') as t:
+        tmp = Path(t)
+        cam_dir, asm_dir = tmp / 'cam', tmp / 'asm'
+        cam_dir.mkdir(); asm_dir.mkdir()
+        with zipfile.ZipFile(bare) as z:
+            cam_names = set(z.namelist())
+            z.extractall(cam_dir)
+        with zipfile.ZipFile(hand) as z:
+            asm_names = set(z.namelist())
+            z.extractall(asm_dir)
+
+        # Check 13: exact CAM file list and inner hashes
+        cam_hash_bad = [n for n in sorted(cam_names)
+                        if sha((cam_dir / n).read_bytes()) != manifest.get('cam_files', {}).get(n)]
+        check(13, 'bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt',
+              cam_names == EXPECTED_CAM and not cam_hash_bad,
+              f'{len(cam_names)}/{len(EXPECTED_CAM)} files; '
+              + (f'diff {sorted(cam_names ^ EXPECTED_CAM)}; ' if cam_names != EXPECTED_CAM else '')
+              + (f'hash mismatch {cam_hash_bad}' if cam_hash_bad else 'all inner hashes match'))
+
+        # Parse .gbrjob
+        gbrjob = json.loads((cam_dir / 'neuronic_a07-job.gbrjob').read_text(encoding='utf-8'))
+        layers_n = gbrjob.get('GeneralSpecs', {}).get('LayerNumber')
+        size_xy = gbrjob.get('GeneralSpecs', {}).get('Size', {})
+        check(13, 'gbrjob reports 4 copper layers and 94 x 100 mm outline',
+              layers_n == 4 and abs(size_xy.get('X', 0) - 94.0) < 0.2 and abs(size_xy.get('Y', 0) - 100.0) < 0.2,
+              f'LayerNumber={layers_n}, Size={size_xy}')
+
+        # Check 9 & 10: hand-assembly zip contents, BOM/placement agreement
+        asm_hash_bad = [n for n in sorted(asm_names)
+                        if sha((asm_dir / n).read_bytes()) != manifest.get('assembly_files', {}).get(n)]
+        bom_mismatch = [n for n, src in BOM_MAP.items()
+                        if (asm_dir / n).exists() and (asm_dir / n).read_bytes() != (A07 / 'bom' / src).read_bytes()]
+        check(9, 'hand-assembly zip has exact 10 files and matches slot BOMs and placement CSVs',
+              asm_names == EXPECTED_ASM and not asm_hash_bad and not bom_mismatch,
+              f'{len(asm_names)}/{len(EXPECTED_ASM)} files; '
+              + (f'diff {sorted(asm_names ^ EXPECTED_ASM)}; ' if asm_names != EXPECTED_ASM else '')
+              + (f'hash mismatch {asm_hash_bad}; ' if asm_hash_bad else '')
+              + (f'bom/pos mismatch {bom_mismatch}' if bom_mismatch else 'all BOMs/pos match'))
+
+        # Gerbonara re-read & PDF check (isolated scratch venv)
+        reader = tmp / 'read_cam.py'
+        reader.write_text(GERBONARA_READER, encoding='utf-8')
+        p_gr = subprocess.run([str(SCRATCH_PY), '-I', str(reader), str(cam_dir), str(asm_dir / 'Assembly-top.pdf')],
+                              capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if p_gr.returncode != 0:
+            check(13, 'Gerbonara re-read of all 9 Gerbers and 2 drill files', False,
+                  f'exit {p_gr.returncode}: {(p_gr.stderr or p_gr.stdout).strip()[-300:]}')
+            cam_info = {}
+        else:
+            cam_info = json.loads(p_gr.stdout)
+            edge = cam_info['gerbers'].get('neuronic_a07-Edge_Cuts.gbr', {})
+            in1 = cam_info['gerbers'].get('neuronic_a07-In1_Cu.gbr', {})
+            pth = cam_info['drills'].get('neuronic_a07-PTH.drl', {})
+            npth = cam_info['drills'].get('neuronic_a07-NPTH.drl', {})
+            nonempty = all(v['objects'] > 0 for k_, v in cam_info['gerbers'].items() if 'B_Silkscreen' not in k_)
+            ok_geo = (len(cam_info['gerbers']) == 9 and nonempty
+                      and abs(edge.get('w_mm', 0) - 94.0) < 0.2 and abs(edge.get('h_mm', 0) - 100.0) < 0.2
+                      and in1.get('objects', 0) > 0
+                      and pth.get('vias_030') == 239 and pth.get('objects') == 319 and npth.get('objects') == 4)
+            check(13, 'Gerbonara re-read: 9 Gerbers, 94x100 mm edge, 239 vias, 319 PTH, 4 NPTH', ok_geo,
+                  f'edge {edge.get("w_mm")}x{edge.get("h_mm")} mm, PTH {pth}, NPTH {npth}, In1 objs {in1.get("objects")}')
+            pdf = cam_info['pdf']
+            ok_pdf = pdf.get('pages') == 15 and pdf.get('has_jig_note') and pdf.get('has_slot_table') and not pdf.get('has_draft')
+            check(10, 'Assembly-top.pdf has 15 pages, slot table, jig note, and no draft tag', ok_pdf, str(pdf))
+
+        # Gerber-level via-mask check
+        p_vm = subprocess.run([str(SCRATCH_PY), '-I', str(A07 / 'tools' / 'check_cam_via_mask_a07.py'),
+                               str(cam_dir), str(tmp / 'vm')],
+                              capture_output=True, text=True, encoding='utf-8', errors='replace')
+        vm_line = (p_vm.stdout or p_vm.stderr).strip().splitlines()[-1] if (p_vm.stdout or p_vm.stderr).strip() else ''
+        check(3, 'Gerber-level via-mask check clean (0 via drills in or encroaching on mask)',
+              p_vm.returncode == 0, vm_line)
+
+    failed = [r for r in results if not r['ok']]
+    OUT.write_text(json.dumps({'tool': 'hardware-a0.7/tools/check_fab_a07.py', 'results': results,
+                               'cam_summary': cam_info}, indent=2) + '\n', encoding='utf-8', newline='\n')
+    for r in failed:
+        print(f'  FAIL check {r["check"]}: {r["rule"]} | {r["detail"]}')
+    print(f'fab {"FAIL" if failed else "PASS"}: {len(results) - len(failed)}/{len(results)} checks '
+          f'(manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

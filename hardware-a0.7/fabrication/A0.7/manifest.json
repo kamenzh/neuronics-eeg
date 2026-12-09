@@ -1,0 +1,78 @@
+{
+  "revision": "A0.7",
+  "tool": "10.0.7",
+  "drc_gate": {
+    "as saved": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    },
+    "zones refilled": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    }
+  },
+  "gerber_layers": [
+    "F.Cu",
+    "In1.Cu",
+    "In2.Cu",
+    "B.Cu",
+    "F.Mask",
+    "B.Mask",
+    "F.Silkscreen",
+    "B.Silkscreen",
+    "Edge.Cuts"
+  ],
+  "expected_cam_file_count": 13,
+  "source_sha256": {
+    "hardware-a0.7/kicad/inputs.kicad_sch": "a34011e8b61a2177d921c306bddb9840a5556248775f44cf57e35cf869e6865f",
+    "hardware-a0.7/kicad/interface.kicad_sch": "238dbcec21993cbf01ee22cff25279e74a79f305ffb86b9963e6df399b33a7fe",
+    "hardware-a0.7/kicad/marker.kicad_sch": "075e87741980273a9d297ad6173f833a6340e84d41435aaff7b65e4915ad53eb",
+    "hardware-a0.7/kicad/neuronic_a07.kicad_pcb": "8c2954454127bd1a3a910bc91c403dc32629de44308d09742129fba9866c07c4",
+    "hardware-a0.7/kicad/neuronic_a07.kicad_pro": "c2d32a671bb083fe6faa209e073237d7387b42589fc41089da53e8b365bc6751",
+    "hardware-a0.7/kicad/neuronic_a07.kicad_sch": "6caade0bac5d0311942ec6ae70380e8ea855e12d8228a78fb7e3d4407dc46132",
+    "hardware-a0.7/kicad/power.kicad_sch": "dbe4acc94958f19ce636fb2eae1e72719e896d519ba20201bb5e2d58defa29fc",
+    "hardware-a0.7/kicad/stack.kicad_sch": "1e4e1ddbbf81d3b3798e5c3fcd131d7ae33b1ad47beb31004122d2aea6e52af5",
+    "hardware-a0.7/design-a07.json": "6853e4450a00ca536b26f291414014415ade873f23693fcbbefa733ee5ec44dc",
+    "hardware-a0.7/parts-a07.json": "8ba0c3b77616cac011bbf6b8535eff9875c7e4195c9395f565a896d44e66b258"
+  },
+  "source_hash_convention": "SHA-256 of each text source file with CRLF folded to LF, matching Git blob content (check 12 / review R-04). Archive, CAM and assembly hashes are of the exact bytes.",
+  "archives": {
+    "Neuronic-A0.7-bare-board-review.zip": "5977fd10e606166e297464cb27ac27605770f5a6f8bb2d3c58aa3ba005f98407",
+    "Neuronic-A0.7-hand-assembly.zip": "2ad756d1a06eddb0621dfd66136d0cc021d69f61eb9768617a9493cd18841564"
+  },
+  "cam_files": {
+    "Shop-notes.txt": "3f910c482c4b61514adf2ad5a60d7c9cbb4e20d3e92552ce7f0f8301da5f0226",
+    "neuronic_a07-B_Cu.gbr": "aa698d2ac77ae487f4faba65fa457abaa3afc998333cb396d1524fc84506182e",
+    "neuronic_a07-B_Mask.gbr": "9aafefebb25e0b12587a23c451055d74a49ae939404992a1265934afd8796cb2",
+    "neuronic_a07-B_Silkscreen.gbr": "41c25e22c130ee8589e909801ddb072089f0b138bd6324ed9d547f50ff6d2aa4",
+    "neuronic_a07-Edge_Cuts.gbr": "293c55514f0acdd3ac16649d8b82fc7393fb2767c3de58a19247e8b588a4c6d7",
+    "neuronic_a07-F_Cu.gbr": "2d451b24a4a8d9fd5e16512422e9cb5c3ab5769df7226f7d76c0152f1a31e6c9",
+    "neuronic_a07-F_Mask.gbr": "4dbd59a28bcf6a4cfa2163ec3b692bc0f685eac8150c3107adb26944fb40d781",
+    "neuronic_a07-F_Silkscreen.gbr": "90893f077791a6c6896da710bcd8cdfa5ee13036f125089292957def3b914df0",
+    "neuronic_a07-In1_Cu.gbr": "ade0d0c1f8ce21c8860f001f5589afc99b959dccc4a24c3942b1553f056d7749",
+    "neuronic_a07-In2_Cu.gbr": "e730bc99c887793ad8ea228ba48d2b22714b88a06c6bc480a6aea743b0e35a14",
+    "neuronic_a07-NPTH.drl": "4c1f22b15ea2784588ad42d7bc7a40174810a4ba636ffa6fc183a295bef6ea6f",
+    "neuronic_a07-PTH.drl": "341058d50f260ec70a090ed3f9ab3df5c53097055e07135c94fe500ea937a15d",
+    "neuronic_a07-job.gbrjob": "6997c61ba08dc1deee570cd85be5dd929ae676ebe7078cdd32175351b604caec"
+  },
+  "assembly_files": {
+    "Assembly-top-kicad-fab.pdf": "b4e5b74c42829d2927b8e0926ee935780be5f6583aa21e93ee62d7084af86623",
+    "Assembly-top.pdf": "f3359696aa415fea486a2d08fba45e2cb63bddde95cbaed337fb0548d66ab799",
+    "BOM-purchasing.csv": "4c4c67e83e305acd8805c4b465ff85e1843af753eba8e1783db116d5956e9d71",
+    "BOM-slot1-base.csv": "c5e16f7585efd8a126103b7794b03d663cd49b59b75a380dbc5018b8e952e773",
+    "BOM-slot2.csv": "a1406b462f0098ffd124781241609c1e6639b54a8b9b7c8d4e0833d4aeafc817",
+    "BOM-slot3.csv": "d131056c1c76fc9179a0bc5c9a9de95f514444840bfa41bbc6dd9646fc127a8a",
+    "Placement-slot1.csv": "ebc88fa201f4ec4a99e11de7495495b9d1d0a57131041a3535ec6cf760f5e411",
+    "Placement-slot2.csv": "76eca0bbc916d366b4467896e086a9cc24d60dc7004678d9aa08642885e476b1",
+    "Placement-slot3.csv": "d13a5bc3eb75b3bc25f0d5a136d4f8721e4fa4ca8f45e0c709e70de8e3e0cee4",
+    "Polarity-notes.txt": "686b6ee34ea43adeaef051c698ee1da5ca8c1cb3ab160f38e2299f8b7e7a821a"
+  },
+  "assembly_drawing_summary": "assembly drawing PASS: 15 A4 pages (3 slots x 5), 162 parts, scale 1.99:1 whole / 3.86:1 detail, min text 5.15 pt; every whole-board page labels every reference, including 13 jacks and connectors; written Assembly-top.pdf",
+  "note": "Engineering review candidate. Not submitted to any fabricator. Fabrication verdict remains NO-GO while V-07 (plug grip) is open."
+}

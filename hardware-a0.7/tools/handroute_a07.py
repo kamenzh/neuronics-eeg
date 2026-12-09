@@ -286,6 +286,13 @@ ROUTES['c8_mosi_perp2'] = (
     remove('SPI_MOSI', 'B.Cu', (105.1, 104.9), (113.1, 104.9)) +
     seg('SPI_MOSI', 'B.Cu', 0.2, (105.1, 104.9), (110.8, 104.9), (111.6, 105.7), (111.8, 105.7),
         (112.6, 104.9), (113.1, 104.9)))
+# M5 Gerber via-mask check: remove redundant REF_BUF via at (83.24, 122.7) beside J19.3 PTH pad
+# (drill edge was 0.14 mm from J19.3 B_Mask opening) and connect B.Cu directly to J19.3 PTH.
+ROUTES['m5_j19_ref_via_drop'] = (
+    remove('REF_BUF', 'In2.Cu', (82.54, 122.0), (83.24, 122.7)) +
+    remove_via('REF_BUF', (83.24, 122.7)) +
+    remove('REF_BUF', 'B.Cu', (83.24, 122.7), (83.84, 123.3)) +
+    seg('REF_BUF', 'B.Cu', 0.2, (82.54, 122.0), (83.84, 123.3)))
 
 
 def json_routes():

@@ -2,25 +2,25 @@
  "tool": "hardware-a0.7/tools/check_routing_a07.py",
  "board": "neuronic_a07.kicad_pcb",
  "kicad": "10.0.7",
- "tracks": 1338,
- "vias": 240,
+ "tracks": 1337,
+ "vias": 239,
  "tracks_mm_by_layer": {
   "F.Cu": 1709.3,
-  "In2.Cu": 636.8,
-  "B.Cu": 714.2
+  "In2.Cu": 635.8,
+  "B.Cu": 715.2
  },
  "zones": [
   {
    "net": "GND",
    "layer": "In1.Cu",
    "filled": true,
-   "filled_area_mm2": 6956.8
+   "filled_area_mm2": 6957.3
   },
   {
    "net": "GND",
    "layer": "In2.Cu",
    "filled": true,
-   "filled_area_mm2": 6429.8
+   "filled_area_mm2": 6430.3
   }
  ],
  "jack_links": {
@@ -105,7 +105,7 @@
    "check": 0,
    "rule": "copper exists",
    "ok": true,
-   "detail": "1338 tracks, 240 vias"
+   "detail": "1337 tracks, 239 vias"
   },
   {
    "check": 1,
@@ -183,7 +183,7 @@
    "check": 3,
    "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
    "ok": true,
-   "detail": "240 vias x 424 SMD pad sides; none"
+   "detail": "239 vias x 424 SMD pad sides; none"
   },
   {
    "check": 4,
@@ -207,7 +207,7 @@
    "check": 14,
    "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
    "ok": true,
-   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6956.8)]; In2.Cu GND pour filled: True"
+   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6957.3)]; In2.Cu GND pour filled: True"
   },
   {
    "check": 15,

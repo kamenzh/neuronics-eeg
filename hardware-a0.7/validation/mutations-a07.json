@@ -1106,6 +1106,48 @@
       "mutated_first_problem": "kicad: 10.0.7",
       "result": "mutation detected",
       "utc": "2026-12-09T07:14Z"
+    },
+    "fab-manifest-stale": {
+      "check": "C9+C10+C12+C13-fab",
+      "command": "hardware-a0.7/tools/check_fab_a07.py",
+      "mutation": "parts-a07.json changed without re-exporting manifest.json (check 12)",
+      "head": "43244c758455fe18b52c7e0003ba90e51523125c",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "fab PASS: 8/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "mutated_exit": 1,
+      "mutated_summary": "FAIL check 12: manifest source SHA-256 matches LF-normalised sources and git show blobs | 10 sources (0 matched git show); hardware-a0.7/parts-a07.json: disk LF hash != manifest",
+      "mutated_first_problem": "fab FAIL: 7/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "result": "mutation detected",
+      "utc": "2026-12-09T07:23Z"
+    },
+    "fab-dropped-gerber": {
+      "check": "C9+C10+C12+C13-fab",
+      "command": "hardware-a0.7/tools/check_fab_a07.py",
+      "mutation": "In1_Cu Gerber dropped from the bare-board zip (check 13)",
+      "head": "43244c758455fe18b52c7e0003ba90e51523125c",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "fab PASS: 8/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "mutated_exit": 1,
+      "mutated_summary": "FAIL check 12: archive SHA-256 hashes match manifest | Neuronic-A0.7-bare-board-review.zip: archive hash mismatch",
+      "mutated_first_problem": "fab FAIL: archive missing or corrupt",
+      "result": "mutation detected",
+      "utc": "2026-12-09T07:23Z"
+    },
+    "fab-bom-mismatch": {
+      "check": "C9+C10+C12+C13-fab",
+      "command": "hardware-a0.7/tools/check_fab_a07.py",
+      "mutation": "slot 2 BOM edited after hand-assembly zip was exported (check 9)",
+      "head": "43244c758455fe18b52c7e0003ba90e51523125c",
+      "a07_tree_uncommitted": true,
+      "clean_exit": 0,
+      "clean_summary": "fab PASS: 8/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "mutated_exit": 1,
+      "mutated_summary": "FAIL check 9: hand-assembly zip has exact 10 files and matches slot BOMs and placement CSVs | 10/10 files; bom/pos mismatch ['BOM-slot2.csv']",
+      "mutated_first_problem": "fab FAIL: 7/8 checks (manifest LF hashes, 13 CAM files, Gerbonara re-read, via-mask, 10 assembly files)",
+      "result": "mutation detected",
+      "utc": "2026-12-09T07:23Z"
     }
   }
 }

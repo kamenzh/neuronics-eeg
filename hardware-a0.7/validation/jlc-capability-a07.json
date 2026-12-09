@@ -29,14 +29,14 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 1338,
+  "track_count": 1337,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
     0.2,
     0.25
   ],
-  "via_count": 240,
+  "via_count": 239,
   "via_drill_mm": [
     0.3
   ],
@@ -45,7 +45,7 @@
   ],
   "inner_tracks": {
     "In1.Cu": 0,
-    "In2.Cu": 165
+    "In2.Cu": 164
   },
   "pth_annular_min_mm": [
     0.3,
@@ -71,8 +71,8 @@
       "GND / GND"
     ],
     "via-pad": [
-      0.3299,
-      "J19.3 / REF_BUF"
+      0.7468,
+      "J18.15 / STACK_PG"
     ]
   },
   "track_via_to_edge_min_mm": 1.9,
@@ -163,7 +163,7 @@
     },
     {
       "item": "hole gap via-pad",
-      "value_mm": 0.3299,
+      "value_mm": 0.7468,
       "limit_mm": 0.2,
       "ok": true
     },

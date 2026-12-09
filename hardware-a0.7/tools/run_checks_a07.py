@@ -68,6 +68,9 @@ CHECKS = {
             ['check_drc_a07.py'], False),
     'jlc': ('JLCPCB published capabilities: widths, clearances, drills, rings, gaps, edge, plane, mask, silk',
             'M4', ['check_jlc_a07.py'], True),
+    'C9+C10+C12+C13-fab': ('fabrication package: LF manifest hashes (12), 13 CAM files & Gerbonara re-read (13), '
+                           'Gerber via-mask (3), 10 hand-assembly files & 15-page final drawing (9, 10)',
+                           'M5', ['check_fab_a07.py'], False),
 }
 
 

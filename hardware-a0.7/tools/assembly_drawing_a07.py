@@ -110,15 +110,19 @@ def dump():
     return json.loads(out.read_text(encoding='utf-8'))
 
 
-def plot(d, out, png_dir=None):
+def plot(d, out, png_dir=None, final=False):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.patches import Circle, Polygon
-    meta = {'Title': 'Neuronic A0.7 assembly drawing (M3 draft), top side, per slot',
+    label = 'M5 release candidate' if final else 'M3 draft'
+    meta = {'Title': f'Neuronic A0.7 assembly drawing ({label}), top side, per slot',
             'Creator': 'assembly_drawing_a07.py', 'Producer': None, 'CreationDate': None, 'ModDate': None}
     problems, n = [], 0
+    min_pt, min_whole_scale, min_detail_scale = 999.0, 999.0, 999.0
+    slot_table = 'Slot straps: S1(BASE)=R80,R83,R84(DNP:R81,R82) | S2=R81,R84(DNP:R80,R82,R83) | S3=R82,R83(DNP:R80,R81,R84)'
+    jig_note = 'SOLDER J18/J19 LAST WITH THE JIG (stack only with power off; BASE = top of stack).'
     with PdfPages(out, metadata=meta) as pdf:
         for slot, slot_name in SLOTS.items():
             empty = sorted(p['ref'] for p in d['parts'] if not fitted(p['variant'], slot))
@@ -127,9 +131,13 @@ def plot(d, out, png_dir=None):
                 labelled = set()
                 w, h = x1 - x0, y1 - y0
                 fig = plt.figure(figsize=(8.27, 11.69))  # A4 portrait
-                ax = fig.add_axes((0.04, 0.07, 0.92, 0.86))
+                ax = fig.add_axes((0.04, 0.085, 0.92, 0.84))
                 ax.set_xlim(x0, x1); ax.set_ylim(y1, y0); ax.set_aspect('equal'); ax.axis('off')
-                k = min(0.92 * 210 / w, 0.86 * 297 / h)    # paper mm per board mm
+                k = min(0.92 * 210 / w, 0.84 * 297 / h)    # paper mm per board mm
+                if page == 1:
+                    min_whole_scale = min(min_whole_scale, k)
+                else:
+                    min_detail_scale = min(min_detail_scale, k)
                 for a, c in d['edges']:
                     ax.plot([a[0], c[0]], [a[1], c[1]], color='black', lw=1.2)
                 ax.apply_aspect()
@@ -175,6 +183,7 @@ def plot(d, out, png_dir=None):
                                            bbox=dict(boxstyle='square,pad=0.05', fc='white', ec='none',
                                                      alpha=1.0 if off else 0.75))):
                         labelled.add(ref)
+                        min_pt = min(min_pt, pt)
                     if off:
                         for x, ha in ((bx1, 'left'), (bx0, 'right')):
                             if keep_inside(ax.text(x, by0, ' NOT FITTED ', color='#d00000', fontsize=max(pt * 0.6, 3.0),
@@ -182,11 +191,13 @@ def plot(d, out, png_dir=None):
                                 break
                 fig.text(0.04, 0.965, f'Neuronic A0.7  |  {slot_name}  |  {title}', fontsize=12, fontweight='bold')
                 fig.text(0.04, 0.945, f'Top side, viewed from above. Board mm x {x0:g}-{x1:g}, y {y0:g}-{y1:g}; '
-                                      f'scale about {k:.1f}:1 on A4. M3 DRAFT (unrouted board).', fontsize=8)
-                fig.text(0.04, 0.035, f'Black dot = pin 1. Red cross = not fitted on {slot_name}: {len(empty)} parts. '
+                                      f'scale about {k:.1f}:1 on A4. {"Routed board (M5)." if final else "M3 DRAFT."}', fontsize=8)
+                fig.text(0.04, 0.055, jig_note, fontsize=8, fontweight='bold')
+                fig.text(0.04, 0.040, slot_table, fontsize=7.5)
+                fig.text(0.04, 0.025, f'Black dot = pin 1. Red cross = not fitted on {slot_name}: {len(empty)} parts. '
                                       'Tick each ref on the FIT/DNP sheet (architecture 3.5).', fontsize=7.5)
-                fig.text(0.04, 0.02, 'Bench prototype. No body connection. Generated from the saved board by '
-                                     'hardware-a0.7/tools/assembly_drawing_a07.py.', fontsize=7.5)
+                fig.text(0.04, 0.012, 'Bench prototype. No body connection. Generated from the saved board by '
+                                      'hardware-a0.7/tools/assembly_drawing_a07.py.', fontsize=7)
                 pdf.savefig(fig)
                 if png_dir:
                     fig.savefig(str(Path(png_dir) / f'asm-{slot.lower()}-{page}.png'), dpi=110)
@@ -195,25 +206,38 @@ def plot(d, out, png_dir=None):
                     missing = sorted({p['ref'] for p in d['parts']} - labelled)
                     if missing:
                         problems.append(f'{slot} board page lacks {missing[:8]}')
-    return n, problems
+    # MR-02 readability bounds: printed text >= 3.0 pt (~1.06 mm), whole-board scale >= 1.8:1, details >= 3.5:1.
+    if min_pt < 3.0 - 1e-6:
+        problems.append(f'minimum reference text {min_pt:.2f} pt < 3.0 pt (MR-02)')
+    if min_whole_scale < 1.8:
+        problems.append(f'whole-board scale {min_whole_scale:.2f}:1 < 1.8:1 (MR-02)')
+    if min_detail_scale < 3.5:
+        problems.append(f'detail scale {min_detail_scale:.2f}:1 < 3.5:1 (MR-02)')
+    return n, problems, {'min_pt': round(min_pt, 2), 'whole_scale': round(min_whole_scale, 2),
+                         'detail_scale': round(min_detail_scale, 2)}
 
 
 def main():
     args = sys.argv[1:]
     png_dir = None
+    final = False
+    if '--final' in args:
+        final = True
+        args.remove('--final')
     if '--png' in args:
         i = args.index('--png')
         png_dir = args[i + 1]
         del args[i:i + 2]
     out = Path(args[0]) if args else OUT
     d = dump()
-    pages, problems = plot(d, out, png_dir)
+    pages, problems, stats = plot(d, out, png_dir, final=final)
     for p in problems:
         print('  FAIL', p)
     jc = sorted(p['ref'] for p in d['parts'] if p['ref'].startswith('J'))
     print(f'assembly drawing {"FAIL" if problems else "PASS"}: {pages} A4 pages ({len(SLOTS)} slots x {len(PAGES)}), '
-          f'{len(d["parts"])} parts; every whole-board page labels every reference, including {len(jc)} jacks and '
-          f'connectors; written {out.name}')
+          f'{len(d["parts"])} parts, scale {stats["whole_scale"]}:1 whole / {stats["detail_scale"]}:1 detail, '
+          f'min text {stats["min_pt"]} pt; every whole-board page labels every reference, including {len(jc)} jacks '
+          f'and connectors; written {out.name}')
     return 1 if problems else 0
 
 

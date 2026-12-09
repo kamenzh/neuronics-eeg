@@ -1,0 +1,118 @@
+{
+  "tool": "hardware-a0.7/tools/check_fab_a07.py",
+  "results": [
+    {
+      "check": 12,
+      "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
+      "ok": true,
+      "detail": "10 sources (9 matched git show); all match"
+    },
+    {
+      "check": 12,
+      "rule": "archive SHA-256 hashes match manifest",
+      "ok": true,
+      "detail": "both archives match"
+    },
+    {
+      "check": 13,
+      "rule": "bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt",
+      "ok": true,
+      "detail": "13/13 files; all inner hashes match"
+    },
+    {
+      "check": 13,
+      "rule": "gbrjob reports 4 copper layers and 94 x 100 mm outline",
+      "ok": true,
+      "detail": "LayerNumber=4, Size={'X': 94.05, 'Y': 100.05}"
+    },
+    {
+      "check": 9,
+      "rule": "hand-assembly zip has exact 10 files and matches slot BOMs and placement CSVs",
+      "ok": true,
+      "detail": "10/10 files; all BOMs/pos match"
+    },
+    {
+      "check": 13,
+      "rule": "Gerbonara re-read: 9 Gerbers, 94x100 mm edge, 239 vias, 319 PTH, 4 NPTH",
+      "ok": true,
+      "detail": "edge 94.05x100.05 mm, PTH {'objects': 319, 'vias_030': 239}, NPTH {'objects': 4, 'vias_030': 0}, In1 objs 328"
+    },
+    {
+      "check": 10,
+      "rule": "Assembly-top.pdf has 15 pages, slot table, jig note, and no draft tag",
+      "ok": true,
+      "detail": "{'pages': 15, 'has_jig_note': True, 'has_slot_table': True, 'has_draft': False}"
+    },
+    {
+      "check": 3,
+      "rule": "Gerber-level via-mask check clean (0 via drills in or encroaching on mask)",
+      "ok": true,
+      "detail": "cam-via-mask PASS: 239 via drills; y_flip=True; in_opening=0, within_0.13mm=0"
+    }
+  ],
+  "cam_summary": {
+    "gerbers": {
+      "neuronic_a07-B_Cu.gbr": {
+        "objects": 538,
+        "w_mm": 86.534,
+        "h_mm": 93.321
+      },
+      "neuronic_a07-B_Mask.gbr": {
+        "objects": 84,
+        "w_mm": 89.2,
+        "h_mm": 95.2
+      },
+      "neuronic_a07-B_Silkscreen.gbr": {
+        "objects": 84,
+        "w_mm": 89.2,
+        "h_mm": 95.2
+      },
+      "neuronic_a07-Edge_Cuts.gbr": {
+        "objects": 4,
+        "w_mm": 94.05,
+        "h_mm": 100.05
+      },
+      "neuronic_a07-F_Cu.gbr": {
+        "objects": 1697,
+        "w_mm": 88.384,
+        "h_mm": 93.731
+      },
+      "neuronic_a07-F_Mask.gbr": {
+        "objects": 508,
+        "w_mm": 90.35,
+        "h_mm": 95.35
+      },
+      "neuronic_a07-F_Silkscreen.gbr": {
+        "objects": 4173,
+        "w_mm": 90.625,
+        "h_mm": 97.85
+      },
+      "neuronic_a07-In1_Cu.gbr": {
+        "objects": 328,
+        "w_mm": 89.034,
+        "h_mm": 98.8
+      },
+      "neuronic_a07-In2_Cu.gbr": {
+        "objects": 501,
+        "w_mm": 89.034,
+        "h_mm": 98.8
+      }
+    },
+    "drills": {
+      "neuronic_a07-NPTH.drl": {
+        "objects": 4,
+        "vias_030": 0
+      },
+      "neuronic_a07-PTH.drl": {
+        "objects": 319,
+        "vias_030": 239
+      }
+    },
+    "pdf": {
+      "pages": 15,
+      "has_jig_note": true,
+      "has_slot_table": true,
+      "has_draft": false
+    }
+  }
+}

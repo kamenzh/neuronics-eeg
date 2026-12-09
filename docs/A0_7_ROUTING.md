@@ -21,8 +21,10 @@ Evidence tags: **[repo]** measured from the saved CAD by a committed tool,
 | Mutation tests (M0–M4) | 79/79 detected (including 20 M4 mutations: 15 copper, 3 DRC, 2 JLC) [repo] | `tools/mutations_a07.py` → `validation/mutations-a07.json` |
 | Routed copper preview | `validation/pcb-routed-a07.png` (F.Cu, In2.Cu, B.Cu) | `tools/preview_routed_a07.py` |
 
-Board inventory at M4 gate: 94.05 × 100.05 mm, 4 copper layers, 1338 tracks
-(F.Cu, In2.Cu, B.Cu; In1.Cu 0 tracks), 240 vias (0.30 mm drill / 0.60 mm pad),
+Board inventory at M4/M5 gate: 94.05 × 100.05 mm, 4 copper layers, 1337 tracks
+(F.Cu, In2.Cu, B.Cu; In1.Cu 0 tracks), 239 vias (0.30 mm drill / 0.60 mm pad;
+one redundant `REF_BUF` via beside `J19.3` PTH was removed in M5 by `m5_j19_ref_via_drop`
+after the Gerber-level via-mask check flagged it 0.14 mm from `J19.3`'s `B_Mask` opening),
 track widths 0.15 / 0.20 / 0.25 mm, all copper locked. Zones: `In1.Cu` solid
 `GND` plane (`6956.8 mm²`) and `In2.Cu` `GND` pour (`6429.8 mm²`), both starting
 at `x = 69 mm` outside the jack zone (`x = 50..69 mm`).
@@ -140,10 +142,10 @@ Limits from `check_jlc_a07.py` (JLCPCB capabilities as read 2026-12-06; 4-layer,
 | Item | A0.7 | Published limit | Result |
 | --- | --- | --- | --- |
 | Track width / clearance rule | 0.15 mm / 0.20 mm | 0.09 / 0.09 mm | PASS |
-| Vias | 240 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm | PASS |
+| Vias | 239 × 0.30 mm drill / 0.60 mm pad | 0.15 / 0.25 mm | PASS |
 | PTH annular ring | 0.30 mm (`J11.1`) | 0.15 mm (0.20 rec.) | PASS |
 | Plated slots | 16 × 2.1 × 4.2 mm (2.0:1) | width ≥ 0.5 mm | PASS |
-| Hole gaps | pad–pad 0.72 mm, via–via 0.259 mm, via–pad 0.330 mm | 0.45 / 0.20 / 0.20 mm | PASS |
+| Hole gaps | pad–pad 0.72 mm, via–via 0.259 mm, via–pad 0.747 mm | 0.45 / 0.20 / 0.20 mm | PASS |
 | Copper to edge | 1.90 mm measured, 0.50 mm rule | 0.20 mm | PASS |
 | `In1.Cu` plane to holes | 0.551 mm PTH, 0.501 mm NPTH, 0.401 mm via | 0.30 / 0.30 / 0.20 mm | PASS |
 | Solder-mask web | 0.200 mm (`U1.1 / U1.2`) | 0.10 mm green | PASS |

@@ -298,6 +298,16 @@ def _asm_page_cut(root):
                 "('Whole board, top side', 55.0, 49.0,")
 
 
+def _drop_zip_member(root, rel_zip, drop_name):
+    import zipfile
+    zp = root / rel_zip
+    with zipfile.ZipFile(zp, 'r') as zin:
+        items = {n: zin.read(n) for n in zin.namelist() if n != drop_name}
+    with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as zout:
+        for n, data in items.items():
+            zout.writestr(n, data)
+
+
 CU_HELPERS = '''def xy(v):
     return (k.ToMM(v.x), k.ToMM(v.y))
 def pts(t):
@@ -562,6 +572,17 @@ MUTATIONS = {
     'jlc-small-via': ('jlc', ['KIPY', 'hardware-a0.7/tools/check_jlc_a07.py'],
                       _cu("v = next(v for v in b.GetTracks() if v.GetClass() == 'PCB_VIA'); v.SetDrill(k.FromMM(0.12))"),
                       'one via drill 0.3 -> 0.12 mm (JLC minimum 0.15 mm)'),
+    # ---- M5 ----
+    'fab-manifest-stale': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                           lambda root: _replace_in(root, 'hardware-a0.7/parts-a07.json', '"value": "430pF C0G"', '"value": "431pF C0G"'),
+                           'parts-a07.json changed without re-exporting manifest.json (check 12)'),
+    'fab-dropped-gerber': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                           lambda root: _drop_zip_member(root, 'hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-bare-board-review.zip',
+                                                         'neuronic_a07-In1_Cu.gbr'),
+                           'In1_Cu Gerber dropped from the bare-board zip (check 13)'),
+    'fab-bom-mismatch': ('C9+C10+C12+C13-fab', ['hardware-a0.7/tools/check_fab_a07.py'],
+                         lambda root: _replace_in(root, 'hardware-a0.7/bom/bom-a07-slot2.csv', 'R81', 'R80'),
+                         'slot 2 BOM edited after hand-assembly zip was exported (check 9)'),
 }
 
 

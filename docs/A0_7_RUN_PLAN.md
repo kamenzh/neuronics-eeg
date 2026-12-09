@@ -20,7 +20,7 @@ or BLOCKED deletes the resume schedule below and exits.
 | Status | HELD |
 | Holder | Scheduled resume run: Gemini 4 Neon (High) through the Antigravity harness in T3 Code, conversation `f5bcd36c-9e52-407a-ba47-ef622e9cc5c4` |
 | Acquired | 2026-12-09T06:28Z (takeover, see below) |
-| Heartbeat | 2026-12-09T07:18Z |
+| Heartbeat | 2026-12-09T07:25Z |
 | Run state | RUNNING |
 
 Takeover record, 2026-12-07T15:00Z: the previous holder (interactive lead session, T3 thread
@@ -120,7 +120,7 @@ delegate is recorded here with provider, model and task ID.
 | 2 | Schematic from data, variant BOMs, ERC, netlist, variant, pad-map, injection checks; second-agent pin and pad-map check | done: data (162 parts, 6 sheets), generator, ESQ footprints, schematic, ERC 0/0, variant BOMs; checks erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection (base 0.213 V, expansion 0.182 V), padmap 132/132; second-agent check saved (`docs/reviews/a0.7-m2-pin-padmap-23f2750/`, 0 mismatches, PM-01..PM-03 rejected with evidence, V-09 added); gate below |
 | 3 | Placement, outline, mechanics (keying, heights, standoffs, jig), previews and preview review | done, gate below: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7; previews made and self-reviewed; record updated (C-09, C-10, LD-05..LD-09); Copilot review MR-01..MR-03 dispositioned; full mutation suite 59/59 detected. V-07 still needs Kamen's calipers |
 | 4 | Routing checks first with mutation tests, scripted routing, zone fill, parity DRC, JLC check, C9 + C15 recompute, copper inspection | done, gate below: 1338 tracks, 240 vias (all locked), In1.Cu 0 tracks (`6956.8 mm²` GND plane), In2.Cu GND pour `6429.8 mm²`; DRC 0/0/0/0/0 (as saved and refilled); routing 28/28 PASS; JLC 17/17 PASS; C9 + C15 = 447.5 pF → C15 = 17.5 pF (15 pF fitted + 18 pF trim stock); routed preview `validation/pcb-routed-a07.png` and copper inspection in `docs/A0_7_ROUTING.md`; mutations 79/79 detected |
-| 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | pending |
+| 5 | Fabrication outputs, manifest, Gerber re-read, via-mask check | done, gate below: `export_fab_a07.py` wrote `Neuronic-A0.7-bare-board-review.zip` (13 files: 9 X2 Gerbers, `.gbrjob`, PTH/NPTH drills, `Shop-notes.txt`), `Neuronic-A0.7-hand-assembly.zip` (10 files: 3 slot BOMs + purchasing BOM, 3 placement CSVs, 15-page final `Assembly-top.pdf` with slot table, jig note and MR-02 scale/text assertions, `Assembly-top-kicad-fab.pdf`, `Polarity-notes.txt`) and LF-normalised `manifest.json`. Gerber-level via-mask check (`check_cam_via_mask_a07.py`) caught one redundant `REF_BUF` via 0.14 mm from `J19.3` `B_Mask`, removed via `m5_j19_ref_via_drop` (239 vias, via-pad gap 0.747 mm). `check_fab_a07.py` 8/8 PASS; mutations 82/82 detected |
 | 6 | Final independent reviews (E with a second opinion, L) and re-reviews until no blocker or major | pending |
 | 7 | Bench plan, firmware handoff, `interface-a07.json` and its check, handoff with four verdicts, status rows | pending |
 
@@ -132,7 +132,8 @@ delegate is recorded here with provider, model and task ID.
 | M1 | this commit | Every finding has one disposition (architecture §17). The 41 review findings: 34 fixed, 4 accepted (A-08, A-09, S-04, S-14, all minor, each carried to a bench step or M7) and 3 rejected with evidence (A-02, A-05, the B-07 bus case); no major is left accepted. Lead findings: LD-01, LD-02 and LD-04 fixed, LD-03 (minor) carried to V-08. `run_checks_a07.py --milestone M1`: preservation, calculator and pin-table PASS (3/3). The calculator reruns clean and its saved output is fresh; its 7 mutations are all detected (`validation/mutations-a07.json`) |
 | M2 | checks at `837cec8` (clean tree), recorded in the gate commit | `run_checks_a07.py --milestone M2` at `837cec8`, working tree clean at start, KiCad 10.0.7: 10/10 PASS (preservation, calculator, pin-table, erc, fresh, bom-fresh, netlist 224/224, variants 96/96, injection worst 0.213 V base / 0.182 V expansion, padmap 132/132), each proven by a detected mutation. `mutations_a07.py` at `08abc0d`: 36/36 detected (5 preservation, 7 calculator, 1 pin-table, 23 M2; `validation/mutations-a07.json`, committed in `837cec8`). Second-agent report saved and every finding dispositioned |
 | M3 | checks at `89e3dc2` (clean tree), recorded in the gate commit | **Passed with V-07 open** (plug grip and adjacent-plug fit need Kamen's calipers; fabrication stays NO-GO until then). `run_checks_a07.py --milestone M3` at `89e3dc2`, working tree clean at start, KiCad 10.0.7: 14/14 PASS, each proven by a detected mutation. Results: placement 29/29, silk 69/69, mech 32/32, assembly draft 15 pages, variants 101/101, bom-fresh 7/7, plus the ten M0–M2 checks. Mutations 59/59 detected (`validation/mutations-a07.json`). Copilot review of `15b29f0`: MR-01..MR-03 dispositioned (MR-03 fixed in `89e3dc2`). Lead review SR-01..SR-03 accepted with reasons. The gate run rewrote only timestamps in the validation outputs |
-| M4 | checks at the M4 (1/2) commit (clean tree), recorded in the M4 gate (2/2) commit | `run_checks_a07.py --milestone M4`, working tree clean at start, KiCad 10.0.7: 17/17 PASS, each proven by a detected mutation (79/79 detected in `validation/mutations-a07.json`, including 20 M4 mutations). Results: routing 28/28 PASS (0 exceptions), DRC 2/2 PASS (0 errors, 0 warnings, 0 exclusions, 0 unconnected, 0 parity, as saved and refilled), JLC 17/17 PASS, preservation 418/418, plus all M1–M3 checks. Copper inspection and C9 + C15 recompute (447.5 pF → C15 = 17.5 pF) in `docs/A0_7_ROUTING.md` and `validation/pcb-routed-a07.png` |
+| M4 | checks at `9ed210e` (clean tree), recorded in `43244c7` | `run_checks_a07.py --milestone M4`, working tree clean at start, KiCad 10.0.7: 17/17 PASS, each proven by a detected mutation (79/79 detected in `validation/mutations-a07.json`, including 20 M4 mutations). Results: routing 28/28 PASS (0 exceptions), DRC 2/2 PASS (0 errors, 0 warnings, 0 exclusions, 0 unconnected, 0 parity, as saved and refilled), JLC 17/17 PASS, preservation 418/418, plus all M1–M3 checks. Copper inspection and C9 + C15 recompute (447.5 pF → C15 = 17.5 pF) in `docs/A0_7_ROUTING.md` and `validation/pcb-routed-a07.png` |
+| M5 | checks at M5 (1/2) commit (clean tree), recorded in M5 gate (2/2) commit | `run_checks_a07.py --milestone M5`, working tree clean at start, KiCad 10.0.7: 18/18 PASS, each proven by a detected mutation (82/82 detected). `check_fab_a07.py` 8/8 PASS: LF-normalised source hashes match disk and `git show`, 13 CAM files, Gerbonara 1.6.3 re-read clean (94.0 × 100.0 mm, 4 layers, 239 vias, 319 PTH, 4 NPTH), Gerber-level via-mask check 0 hits on `F_Mask`/`B_Mask`, 10 hand-assembly files with 15-page final drawing (MR-02 scale & text bounds met) |
 
 ## Primary sources in hand
 
@@ -317,11 +318,14 @@ H1 visibly offset; slot table and FIT marks per slot match the variant data.
 
 ## Exact next action
 
-M5, fabrication outputs:
+M6, final independent reviews of the M5 gate commit (read-only):
 
-1. Write `hardware-a0.7/fabrication/A0.7/Shop-notes.txt`, `hardware-a0.7/tools/export_fab_a07.py`,
-   `hardware-a0.7/tools/check_fab_a07.py` (manifest LF-hash check 12, file-count check 13, Gerber
-   re-read with Gerbonara, via-mask check, DNP/assembly checks 9 & 10 with minimum text/scale per
-   MR-02), and `hardware-a0.7/tools/check_cam_via_mask_a07.py`.
-2. Export the A0.7 fabrication package, prove M5 checks with mutations, pass M5 gate, and start M6
-   independent reviews (E on Copilot + Codex second opinion, L on Copilot).
+1. Call `orchestrator_capabilities` once, then launch three independent read-only reviews in
+   parallel per §8:
+   - (E) electrical on GitHub Copilot (`acpRegistry_github_copilot` / `auto`);
+   - (E2) electrical second opinion from another model family on Codex (`codex` / `gpt-6.1-terra`,
+     since `claudeAgent` is org-blocked);
+   - (L) layout, mechanics and fabrication on GitHub Copilot (`acpRegistry_github_copilot` / `auto`).
+2. Save all reports verbatim under `docs/reviews/a0.7-m6-<sha>/`, disposition every finding,
+   fix any blocker or major (plus worthwhile minors), and re-review any copper/connectivity change
+   until a re-review returns no blocker or major finding.
