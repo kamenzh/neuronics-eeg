@@ -37,6 +37,7 @@
 #include "lwip/sockets.h"
 #include "nvs_flash.h"
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdatomic.h>
 #include <stdio.h>
@@ -451,14 +452,18 @@ static void handle_command(const command_request_t *request)
             (void)snprintf(response, size, "ERR START BUSY");
             break;
         }
-        r = neuronic_stack_start(&s_stack, new_session_id(s_stack.session_id));
+        r = neuronic_stack_start_check(&s_stack);
         if (r == NEURONIC_OK) {
-            /* Reset the transport counters only for a session that really starts, so a
-             * refused START keeps the previous session's STATS. The ring was drained when
-             * the previous session ended; forget an overflow from it. */
+            /* A START that passes its preconditions begins a new session ID even if its
+             * MVDD check then fails, so reset the transport counters here, before the MVDD
+             * packet is queued. A refused START keeps the previous session's STATS. The ring
+             * was drained when the previous session ended; forget an overflow from it. */
             atomic_store(&s_frames_sent, 0u);
             atomic_store(&s_tx_errors, 0u);
             neuronic_ring_clear_recovery(&s_frames);
+            r = neuronic_stack_start(&s_stack, new_session_id(s_stack.session_id));
+        }
+        if (r == NEURONIC_OK) {
             atomic_store(&s_running, true);
             (void)snprintf(response, size, "OK START");
         } else {
@@ -777,6 +782,10 @@ static void tcp_server_task(void *argument)
         }
         const struct timeval timeout = {.tv_sec = 0, .tv_usec = 50000};
         (void)setsockopt(client, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+        /* recv() wakes every 250 ms, so a client frame_tx dropped is closed even if its
+         * cross-task shutdown() does not wake a blocked recv() [assumed for esp-lwip]. */
+        const struct timeval receive_poll = {.tv_sec = 0, .tv_usec = 250000};
+        (void)setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &receive_poll, sizeof(receive_poll));
         if (xSemaphoreTake(s_tcp_mutex, portMAX_DELAY) == pdTRUE) {
             s_tcp_client = client;
             xSemaphoreGive(s_tcp_mutex);
@@ -789,6 +798,17 @@ static void tcp_server_task(void *argument)
         uint8_t buffer[64];
         for (;;) {
             const int received = recv(client, buffer, sizeof(buffer), 0);
+            if (received < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {
+                bool dropped = false;
+                if (xSemaphoreTake(s_tcp_mutex, portMAX_DELAY) == pdTRUE) {
+                    dropped = s_tcp_client != client; /* frame_tx gave up on it */
+                    xSemaphoreGive(s_tcp_mutex);
+                }
+                if (dropped) {
+                    break;
+                }
+                continue;
+            }
             if (received <= 0) {
                 break;
             }

@@ -34,12 +34,7 @@ typedef struct {
 } ads_hal_t;
 
 static ads_hal_t s_ads;
-static _Atomic uint32_t s_isr_seq;
-
-uint32_t ads1299_drdy_isr_count(void)
-{
-    return atomic_load_explicit(&s_isr_seq, memory_order_relaxed);
-}
+static _Atomic uint32_t s_isr_seq; /* ISR edge sequence; STATS counts acquisition edges only */
 
 static void IRAM_ATTR drdy_isr(void *argument)
 {
@@ -236,8 +231,10 @@ static void hal_sleep_ms(void *ctx, uint32_t ms)
     if (ms == 0u) {
         return;
     }
-    /* +1 tick: vTaskDelay can return up to one tick early; a wait is never short. */
-    vTaskDelay(pdMS_TO_TICKS(ms) + 1);
+    /* Round up to whole ticks, +1 because vTaskDelay can return up to one tick early: a
+     * wait is never short at any configTICK_RATE_HZ (pdMS_TO_TICKS truncates). */
+    const uint64_t t = ((uint64_t)ms * (uint64_t)configTICK_RATE_HZ + 999u) / 1000u + 1u;
+    vTaskDelay(t >= (uint64_t)portMAX_DELAY ? (TickType_t)(portMAX_DELAY - 1u) : (TickType_t)t);
 }
 
 static uint64_t hal_now_us(void *ctx)
@@ -292,8 +289,8 @@ static int hal_wait_drdy(void *ctx, uint32_t timeout_us, neuronic_drdy_event_t *
      * run up to one tick long, never short. */
     TickType_t ticks = 0;
     if (timeout_us != 0u) {
-        const uint64_t ms = ((uint64_t)timeout_us + 999u) / 1000u;
-        const uint64_t t = ms * (uint64_t)configTICK_RATE_HZ / 1000u + 1u;
+        const uint64_t t =
+            ((uint64_t)timeout_us * (uint64_t)configTICK_RATE_HZ + 999999u) / 1000000u + 1u;
         ticks = t >= (uint64_t)portMAX_DELAY ? (TickType_t)(portMAX_DELAY - 1u) : (TickType_t)t;
     }
     isr_event_t raw;
