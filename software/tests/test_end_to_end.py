@@ -65,27 +65,10 @@ def test_golden_packets_parse_when_fixtures_are_available():
 
         pytest.skip("no firmware golden packet fixtures in this checkout")
 
-    from neuronic_recorder.protocol import (
-        TYPE_DATA,
-        TYPE_HELLO,
-        TYPE_REGDUMP,
-        TYPE_STATS,
-        TYPE_TEXT,
-        PacketParser,
-        parse_data,
-        parse_json_payload,
-        parse_regdump,
-        parse_stats,
-    )
+    from neuronic_recorder.protocol import PROTOCOL_V1, PROTOCOL_V3, PacketParser, decode_packet
 
-    decoders = {
-        TYPE_DATA: parse_data,
-        TYPE_STATS: parse_stats,
-        TYPE_REGDUMP: parse_regdump,
-        TYPE_TEXT: lambda payload: payload.decode("utf-8"),
-        TYPE_HELLO: parse_json_payload,
-    }
     assert any(fixture.name == "stats_sample.hex" for fixture in fixtures)
+    assert any(fixture.name == "data_v3_n3_full.hex" for fixture in fixtures)
 
     for fixture in fixtures:
         parser = PacketParser()
@@ -97,4 +80,5 @@ def test_golden_packets_parse_when_fixtures_are_available():
         assert parser.counters.crc_errors == 0
         assert packets, f"{fixture.name} contained no complete packets"
         for packet in packets:
-            decoders[packet.packet_type](packet.payload)  # raises if the layout differs
+            assert packet.version in (PROTOCOL_V1, PROTOCOL_V3)
+            decode_packet(packet)  # dispatches on type and version; raises if the layout differs

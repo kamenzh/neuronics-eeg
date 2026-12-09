@@ -329,6 +329,263 @@ static void test_stats_and_regdump_payloads(void)
     puts("PASS 52-byte STATS and REGDUMP payload encoders");
 }
 
+/* ---- Protocol v3: the fixtures come from software/neuronic_recorder/goldens.py ---- */
+
+#define G_SESSION 0x78563412u
+#define G_EPOCH 0x0102u
+static const uint8_t g_flag_cycle[10] = {0x00, 0x01, 0x02, 0x04, 0x08,
+                                         0x10, 0x20, 0x40, 0x80, 0xFF};
+
+static int32_t g_code(unsigned k, unsigned slot, unsigned channel)
+{
+    const int32_t value = (int32_t)((((k + 1u) * 0x010203u * slot) + channel * 0x111u) & 0x7FFFFFu);
+    return (channel % 2u) ? -value : value;
+}
+
+static uint8_t *g_put_code(uint8_t *cursor, int32_t code)
+{
+    const uint32_t raw = (uint32_t)code & 0xFFFFFFu;
+    cursor[0] = (uint8_t)(raw >> 16);
+    cursor[1] = (uint8_t)(raw >> 8);
+    cursor[2] = (uint8_t)raw;
+    return cursor + 3;
+}
+
+/* Rebuilds the goldens.py sample frames independently of the Python generator. */
+static void g_frames(uint8_t variant, uint8_t slot_bitmap, unsigned count, neuronic_frame_t *frames)
+{
+    for (unsigned k = 0; k < count; ++k) {
+        neuronic_frame_t *f = &frames[k];
+        memset(f, 0, sizeof(*f));
+        f->session_id = G_SESSION;
+        f->epoch = G_EPOCH;
+        f->variant = variant;
+        f->slot_bitmap = slot_bitmap;
+        f->drdy_index = 1000u + k;
+        f->t_us = 0x0102030405060708ull + 4000ull * k;
+        f->flags = g_flag_cycle[k % 10u];
+        uint8_t *cursor = f->raw;
+        if (variant == NEURONIC_VARIANT_A05) {
+            f->device_bytes = NEURONIC_ADS1299_8_FRAME_BYTES;
+            *cursor++ = 0xC0u;
+            *cursor++ = 0x00u;
+            *cursor++ = 0x00u;
+            for (unsigned c = 0; c < 8u; ++c) {
+                cursor = g_put_code(cursor, g_code(k, 1u, c));
+            }
+        } else {
+            f->device_bytes = NEURONIC_ADS1299_6_FRAME_BYTES;
+            for (unsigned slot = 1; slot <= NEURONIC_MAX_SLOTS; ++slot) {
+                if (!(slot_bitmap & (1u << (slot - 1u)))) {
+                    continue;
+                }
+                *cursor++ = 0xC0u;
+                *cursor++ = 0x00u;
+                *cursor++ = (uint8_t)((slot << 2) | 0x02u | (k & 1u));
+                for (unsigned c = 0; c < 6u; ++c) {
+                    cursor = g_put_code(cursor, g_code(k, slot, c));
+                }
+            }
+        }
+        f->raw_len = (uint8_t)(cursor - f->raw);
+    }
+}
+
+static size_t g_wrap(uint8_t type, const uint8_t *payload, size_t length, uint8_t *packet)
+{
+    const size_t packet_len = neuronic_packet_encode(type, payload, (uint16_t)length, packet,
+                                                     NEURONIC_PACKET_MAX_SIZE);
+    assert(packet_len == length + 8u);
+    assert(packet[2] == NEURONIC_PROTOCOL_V3);
+    return packet_len;
+}
+
+static const uint8_t *g_payload;
+static uint16_t g_payload_len;
+static unsigned g_payload_count;
+static uint8_t g_payload_buf[NEURONIC_PACKET_MAX_PAYLOAD];
+static uint8_t g_payload_type;
+
+static void g_capture(uint8_t type, const uint8_t *payload, uint16_t payload_len, void *context)
+{
+    (void)context;
+    ++g_payload_count;
+    g_payload_type = type;
+    memcpy(g_payload_buf, payload, payload_len);
+    g_payload = g_payload_buf;
+    g_payload_len = payload_len;
+}
+
+static void check_v3_data_golden(const char *path, uint8_t variant, uint8_t slot_bitmap, unsigned count)
+{
+    neuronic_frame_t frames[32];
+    g_frames(variant, slot_bitmap, count, frames);
+    uint8_t payload[NEURONIC_PACKET_MAX_PAYLOAD];
+    const size_t payload_len = neuronic_v3_data_encode(frames, (uint8_t)count, payload, sizeof(payload));
+    assert(payload_len != 0u);
+    uint8_t packet[NEURONIC_PACKET_MAX_SIZE];
+    const size_t packet_len = g_wrap(NEURONIC_TYPE_DATA, payload, payload_len, packet);
+    check_golden(path, packet, packet_len);
+
+    /* Decode the golden bytes with a fresh decoder: no HELLO and no prior state. */
+    uint8_t golden[NEURONIC_PACKET_MAX_SIZE];
+    const size_t golden_len = read_hex_fixture(path, golden, sizeof(golden));
+    neuronic_decoder_t decoder;
+    neuronic_decoder_init(&decoder);
+    g_payload_count = 0;
+    neuronic_decoder_feed(&decoder, golden, golden_len, g_capture, NULL);
+    assert(g_payload_count == 1u && g_payload_type == NEURONIC_TYPE_DATA);
+    assert(decoder.last_version == NEURONIC_PROTOCOL_V3);
+    neuronic_frame_t decoded[32];
+    assert(neuronic_v3_data_decode(g_payload, g_payload_len, decoded, 32u) == (int)count);
+    for (unsigned k = 0; k < count; ++k) {
+        assert(decoded[k].session_id == G_SESSION && decoded[k].epoch == G_EPOCH);
+        assert(decoded[k].variant == variant && decoded[k].slot_bitmap == slot_bitmap);
+        assert(decoded[k].device_bytes == frames[k].device_bytes);
+        assert(decoded[k].drdy_index == frames[k].drdy_index && decoded[k].t_us == frames[k].t_us);
+        assert(decoded[k].flags == frames[k].flags && decoded[k].raw_len == frames[k].raw_len);
+        assert(memcmp(decoded[k].raw, frames[k].raw, frames[k].raw_len) == 0);
+    }
+    /* Round trip: re-encoding the decoded frames reproduces the payload byte for byte. */
+    uint8_t again[NEURONIC_PACKET_MAX_PAYLOAD];
+    assert(neuronic_v3_data_encode(decoded, (uint8_t)count, again, sizeof(again)) == g_payload_len);
+    assert(memcmp(again, g_payload, g_payload_len) == 0);
+}
+
+static void test_v3_golden_packets(void)
+{
+    check_v3_data_golden("golden/data_v3_n1.hex", NEURONIC_VARIANT_A07, 0x01u, 2u);
+    check_v3_data_golden("golden/data_v3_n2_gap.hex", NEURONIC_VARIANT_A07, 0x05u, 2u);
+    check_v3_data_golden("golden/data_v3_n3_full.hex", NEURONIC_VARIANT_A07, 0x07u, 13u);
+    check_v3_data_golden("golden/data_v3_a05.hex", NEURONIC_VARIANT_A05, 0x01u, 1u);
+
+    const neuronic_stats_v3_t stats = {
+        .base = {.session_id = G_SESSION,
+                 .uptime_us = 0x0102030405060708ull,
+                 .drdy_isr_count = 100000u,
+                 .frames_read = 99990u,
+                 .frames_sent = 99980u,
+                 .queue_drops = 1u,
+                 .late_reads = 2u,
+                 .status_errors = 3u,
+                 .spi_errors = 4u,
+                 .tx_errors = 5u,
+                 .queue_depth = 9u,
+                 .queue_capacity = 1024u,
+                 .battery_mv = -1},
+        .epoch = G_EPOCH,
+        .reinits = 0x0201u,
+        .drdy_timeouts = 6u,
+        .period_anomalies = 7u,
+        .frames_discarded = 8u,
+        .recovery_attempts_failed = 9u,
+        .variant = NEURONIC_VARIANT_A07,
+        .slot_bitmap = 0x07u,
+        .session_flags = NEURONIC_SESSION_AVDD_LOW | NEURONIC_SESSION_BENCH_INTERNAL_CLOCK,
+        .slot_status_bad = {10u, 11u, 12u},
+        .slot_mismatch = {13u, 14u, 15u},
+        .slot_gpio2_low = {16u, 17u, 18u},
+        .slot_stalled = {19u, 20u, 21u},
+        .mark_disagree = 22u,
+        .ref_faults = 0x01020304u
+    };
+    uint8_t payload[NEURONIC_PACKET_MAX_PAYLOAD];
+    uint8_t packet[NEURONIC_PACKET_MAX_SIZE];
+    neuronic_v3_stats_encode(&stats, payload);
+    check_golden("golden/stats_v3_sample.hex", packet,
+                 g_wrap(NEURONIC_TYPE_STATS, payload, NEURONIC_V3_STATS_PAYLOAD_SIZE, packet));
+
+    uint8_t registers[NEURONIC_REGISTER_COUNT];
+    for (uint8_t i = 0; i < NEURONIC_REGISTER_COUNT; ++i) {
+        registers[i] = i;
+    }
+    neuronic_v3_regdump_encode(G_SESSION, G_EPOCH, 2u, registers, payload);
+    check_golden("golden/regdump_v3_slot2.hex", packet,
+                 g_wrap(NEURONIC_TYPE_REGDUMP, payload, NEURONIC_V3_REGDUMP_PAYLOAD_SIZE, packet));
+
+    const neuronic_mvdd_report_t mvdd = {
+        .session_id = G_SESSION,
+        .epoch = G_EPOCH,
+        .phase = NEURONIC_MVDD_PHASE_START,
+        .frames_averaged = 16u,
+        .count = 3u,
+        .entries = {{1u, 0u, 4660337, 1537911, 5000u, 3300u},
+                    {2u, NEURONIC_MVDD_AVDD_LOW, 4380717, 1537911, 4700u, 3300u},
+                    {3u, NEURONIC_MVDD_READ_FAILED, -2, -3, 0u, 0u}}
+    };
+    const size_t mvdd_len = neuronic_v3_mvdd_encode(&mvdd, payload);
+    assert(mvdd_len == 9u + 3u * 14u);
+    check_golden("golden/mvdd_v3_sample.hex", packet, g_wrap(NEURONIC_TYPE_MVDD, payload, mvdd_len, packet));
+    puts("PASS v3 golden DATA (N=1, N=2 gap, N=3 full, A0.5), STATS, REGDUMP, MVDD; DATA decodes without HELLO");
+}
+
+static void test_v3_payload_limits(void)
+{
+    assert(neuronic_v3_frame_wire_size(0x01u, 21u) == 34u);
+    assert(neuronic_v3_frame_wire_size(0x05u, 21u) == 55u);
+    assert(neuronic_v3_frame_wire_size(0x07u, 21u) == 76u);
+    assert(neuronic_v3_frame_wire_size(0x01u, 27u) == 40u);
+    assert(neuronic_v3_data_max_frames(0x01u, 21u) == 29u);
+    assert(neuronic_v3_data_max_frames(0x03u, 21u) == 18u);
+    assert(neuronic_v3_data_max_frames(0x07u, 21u) == 13u);
+    assert(neuronic_v3_data_max_frames(0x01u, 27u) == 25u);
+
+    static const struct {
+        uint8_t variant, bitmap, max;
+    } cases[] = {{NEURONIC_VARIANT_A07, 0x01u, 29u},
+                 {NEURONIC_VARIANT_A07, 0x03u, 18u},
+                 {NEURONIC_VARIANT_A07, 0x05u, 18u},
+                 {NEURONIC_VARIANT_A07, 0x07u, 13u},
+                 {NEURONIC_VARIANT_A05, 0x01u, 25u}};
+    static neuronic_frame_t frames[32];
+    static uint8_t payload[NEURONIC_PACKET_MAX_PAYLOAD + 128u];
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        g_frames(cases[i].variant, cases[i].bitmap, cases[i].max + 1u, frames);
+        const size_t full = neuronic_v3_data_encode(frames, cases[i].max, payload, sizeof(payload));
+        assert(full != 0u && full <= NEURONIC_PACKET_MAX_PAYLOAD);
+        assert(neuronic_v3_data_encode(frames, (uint8_t)(cases[i].max + 1u), payload, sizeof(payload)) == 0u);
+        /* A header that claims one frame more than fits is refused even if the bytes are there. */
+        neuronic_v3_data_encode(frames, cases[i].max, payload, sizeof(payload));
+        payload[8] = (uint8_t)(cases[i].max + 1u);
+        const size_t frame_size = neuronic_v3_frame_wire_size(cases[i].bitmap, frames[0].device_bytes);
+        assert(neuronic_v3_data_decode(payload, full + frame_size, frames, 32u) == -1);
+    }
+
+    g_frames(NEURONIC_VARIANT_A07, 0x07u, 2u, frames);
+    uint8_t small[NEURONIC_PACKET_MAX_PAYLOAD];
+    const size_t len = neuronic_v3_data_encode(frames, 2u, small, sizeof(small));
+    assert(len == 10u + 2u * 76u);
+    assert(neuronic_v3_data_encode(frames, 2u, small, len - 1u) == 0u); /* capacity */
+    neuronic_frame_t out[2];
+    assert(neuronic_v3_data_decode(small, len - 1u, out, 2u) == -1);  /* truncated */
+    assert(neuronic_v3_data_decode(small, len, out, 1u) == -1);       /* caller space */
+    small[8] = 0u;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* zero frames */
+    small[8] = 2u;
+    small[6] = 0x06u;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* no base */
+    small[6] = 0x0Fu;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* slot 4 */
+    small[6] = 0x07u;
+    small[7] = 27u;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* A0.7 with 27 bytes */
+    small[7] = 21u;
+    small[9] = 0u;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* unknown variant */
+    small[9] = NEURONIC_VARIANT_A05;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == -1);       /* A0.5 with N=3 */
+    small[9] = NEURONIC_VARIANT_A07;
+    assert(neuronic_v3_data_decode(small, len, out, 2u) == 2);
+
+    /* Mixed metadata never shares a packet. */
+    frames[1].epoch = (uint16_t)(frames[0].epoch + 1u);
+    assert(neuronic_v3_data_encode(frames, 2u, small, sizeof(small)) == 0u);
+    g_frames(NEURONIC_VARIANT_A07, 0x07u, 2u, frames);
+    frames[1].raw_len = 63u - 21u;
+    assert(neuronic_v3_data_encode(frames, 2u, small, sizeof(small)) == 0u);
+    puts("PASS v3 payload limits (29/18/13/25 frames) and malformed DATA headers");
+}
+
 int main(void)
 {
     test_crc_vector();
@@ -339,6 +596,8 @@ int main(void)
     test_command_parser();
     test_golden_packets();
     test_stats_and_regdump_payloads();
+    test_v3_golden_packets();
+    test_v3_payload_limits();
     puts("All host tests passed.");
     return 0;
 }
