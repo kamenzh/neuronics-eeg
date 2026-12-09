@@ -1,13 +1,13 @@
 {
   "tool": "hardware-a0.7/tools/run_checks_a07.py",
   "milestone": "M4",
-  "commit": "8f2ebe77a3eff31ed60d5d2a3553e67be8eb5c6e",
-  "working_tree_clean_at_start": false,
+  "commit": "9ed210e26e569288a797b006d998256bdd637ca6",
+  "working_tree_clean_at_start": true,
   "kicad": "10.0.7",
-  "utc": "2026-12-09T07:17Z",
+  "utc": "2026-12-09T07:18Z",
   "counts": {
-    "PASS": 16,
-    "FAIL": 1,
+    "PASS": 17,
+    "FAIL": 0,
     "UNPROVEN": 0,
     "MISSING": 0
   },
@@ -91,9 +91,9 @@
       "description": "three slot BOMs and the purchasing view equal a fresh build from the data",
       "from": "M2",
       "tool": "bom_variants_a07.py --check",
-      "exit": 1,
-      "result": "FAIL",
-      "summary": "bom-variants FAIL: 3 of 7 BOM and placement files stale or missing: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
+      "exit": 0,
+      "result": "PASS",
+      "summary": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
       "mutations": [
         "bom-stale",
         "bom-hand-edit",

@@ -1,7 +1,7 @@
 {
   "tool": "hardware-a0.7/tools/check_preserved_a07.py",
   "baseline_commit": "a18c3e5fc85277ff841967ada66afdca334dbc26",
-  "head": "8f2ebe77a3eff31ed60d5d2a3553e67be8eb5c6e",
+  "head": "9ed210e26e569288a797b006d998256bdd637ca6",
   "mode": "standard",
   "allowed_prefixes": [
     "hardware-a0.7/",
