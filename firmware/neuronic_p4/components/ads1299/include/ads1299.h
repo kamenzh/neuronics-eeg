@@ -1,21 +1,27 @@
 #ifndef ADS1299_H
 #define ADS1299_H
 
-#include "neuronic_core.h"
+/* ESP32-P4 implementation of the portable stack HAL (neuronic_stack.h).
+ *
+ * GPIO numbers come from Kconfig (main/Kconfig.projbuild) and default to the A0.7 J11 map
+ * in hardware-a0.7/interface-a07.json. The SPI bus is attached to SCLK/MOSI/MISO lazily on
+ * the first transfer and released whenever the core returns those pins to GPIO, so no SPI
+ * peripheral drives the J11 lines in the boot state. CS lines are plain GPIOs driven by
+ * the core; the SPI device uses no hardware CS. */
 
-#include "driver/gpio.h"
+#include "neuronic_stack.h"
+
 #include "esp_err.h"
 
-esp_err_t ads1299_init(uint32_t sclk_hz);
-esp_err_t ads1299_set_sclk(uint32_t sclk_hz);
-esp_err_t ads1299_set_boot_state(void);
-esp_err_t ads1299_wake(uint32_t vcap1_wait_ms, uint8_t *id);
-esp_err_t ads1299_sleep(void);
-esp_err_t ads1299_write_registers(uint8_t start, const uint8_t *values, uint8_t count);
-esp_err_t ads1299_read_registers(uint8_t start, uint8_t *values, uint8_t count);
-esp_err_t ads1299_send_command(uint8_t command);
-esp_err_t ads1299_read_frame(uint8_t raw[NEURONIC_FRAME_RAW_SIZE]);
-esp_err_t ads1299_enable_drdy_isr(gpio_isr_t handler, void *argument);
-esp_err_t ads1299_disable_drdy_isr(void);
+#include <stdint.h>
+
+typedef void (*ads1299_log_fn_t)(const char *text);
+
+/* Fills hal and creates the DRDY event queue. Changes no pin: call
+ * neuronic_stack_boot_pins() next, as early in app_main as possible. */
+esp_err_t ads1299_hal_init(neuronic_hal_t *hal, uint32_t sclk_hz, ads1299_log_fn_t log);
+
+/* Free-running count of DRDY falling edges seen by the ISR (STATS drdy_isr_count). */
+uint32_t ads1299_drdy_isr_count(void);
 
 #endif

@@ -62,6 +62,10 @@ static void safe_off(neuronic_stack_t *s, neuronic_stack_state_t next)
     (void)h->pin_write(h->ctx, NEURONIC_PIN_CS1, 1);
     (void)h->pin_write(h->ctx, NEURONIC_PIN_CS2, 1);
     (void)h->pin_mode(h->ctx, NEURONIC_PIN_CS3, NEURONIC_PIN_INPUT_PULLUP);
+    /* Release the SPI pins to plain GPIO (the ESP HAL frees the SPI bus here). */
+    (void)h->pin_mode(h->ctx, NEURONIC_PIN_SCLK, NEURONIC_PIN_OUTPUT_LOW);
+    (void)h->pin_mode(h->ctx, NEURONIC_PIN_MOSI, NEURONIC_PIN_OUTPUT_LOW);
+    (void)h->pin_mode(h->ctx, NEURONIC_PIN_MISO, NEURONIC_PIN_INPUT_PULLDOWN);
     s->cs3_output = false;
     s->mode_applied = false;
     s->have_pending = false;

@@ -1,56 +1,116 @@
-menu "Neuronic A0.5 bench acquisition"
+menu "Neuronic bench acquisition (A0.7 stack, A0.5)"
+
+comment "J11 GPIO map: native ESP32-P4 numbers from hardware-a0.7/interface-a07.json"
 
 config NEURONIC_GPIO_SCLK
-    int "J11 SCLK GPIO"
+    int "J11 pin 3 SCLK GPIO"
     range 0 54
     default 20
 
 config NEURONIC_GPIO_MOSI
-    int "J11 MOSI GPIO"
+    int "J11 pin 4 MOSI GPIO"
     range 0 54
     default 21
 
 config NEURONIC_GPIO_MISO
-    int "J11 MISO GPIO"
+    int "J11 pin 5 MISO GPIO (shared by all modules)"
     range 0 54
     default 22
 
-config NEURONIC_GPIO_CS_N
-    int "J11 CS_N GPIO"
+config NEURONIC_GPIO_CS1_N
+    int "J11 pin 6 CS1_N GPIO (slot 1, base)"
     range 0 54
     default 23
 
 config NEURONIC_GPIO_DRDY_N
-    int "J11 DRDY_N GPIO"
+    int "J11 pin 7 DRDY_N GPIO (base DRDY only)"
     range 0 54
     default 28
 
 config NEURONIC_GPIO_RESET_N
-    int "J11 RESET_N GPIO"
+    int "J11 pin 8 RESET_N GPIO (all modules)"
     range 0 54
     default 29
 
 config NEURONIC_GPIO_START
-    int "J11 START GPIO"
+    int "J11 pin 9 START GPIO (all modules)"
     range 0 54
     default 30
 
 config NEURONIC_GPIO_PWDN_N
-    int "J11 PWDN_N GPIO"
+    int "J11 pin 10 PWDN_N GPIO (all modules)"
     range 0 54
     default 31
 
 config NEURONIC_GPIO_IF_EN
-    int "J11 IF_EN GPIO"
+    int "J11 pin 12 IF_EN GPIO"
     range 0 54
     default 32
 
+config NEURONIC_GPIO_CS2_N
+    int "J11 pin 13 CS2_N GPIO (slot 2)"
+    range 0 54
+    default 33
+
+config NEURONIC_GPIO_CS3_N
+    int "J11 pin 14 CS3_N GPIO (slot 3; input with pull-up until the A0.7 base is confirmed)"
+    range 0 54
+    default 49
+
+comment "Start-up rule (c'), firmware/A0_7_FIRMWARE.md"
+
 config NEURONIC_VCAP1_WAIT_MS
-    int "Minimum PWDN-to-reset wait (milliseconds)"
+    int "VCAP1 + tPOR budget, applied twice at WAKE (milliseconds)"
     range 3000 10000
     default 3000
     help
-        VCAP1 must exceed 1.1 V before reset. Firmware uses at least this delay.
+        Provisional bench margin for VCAP1 > 1.1 V with 100 uF (SBAS499C Fig. 25) until
+        bench step 3.6 measures the real rise. WAKE waits this long before the first
+        RESET_N pulse and again, from that pulse, before the initialization reset.
+
+config NEURONIC_REF_SETTLE_MS
+    int "Internal reference settling after CONFIG3 = 0xE8 (milliseconds)"
+    range 150 5000
+    default 1000
+
+config NEURONIC_RECOVERY_PROBE_WAIT_MS
+    int "First recovery probe wait (milliseconds, doubled per attempt)"
+    range 10 2000
+    default 100
+
+config NEURONIC_RECOVERY_WAIT_MS
+    int "Hold after the clock is back before re-initializing (milliseconds)"
+    range 1000 10000
+    default 1000
+
+config NEURONIC_RECOVERY_ATTEMPTS
+    int "Recovery probe attempts before the stack is declared lost"
+    range 1 10
+    default 6
+
+config NEURONIC_PERIOD_TOLERANCE_PPM
+    int "DRDY period anomaly threshold (ppm)"
+    range 1000 50000
+    default 10000
+
+config NEURONIC_SCLK_HZ
+    int "Initial SPI clock (Hz)"
+    range 100000 4000000
+    default 1000000
+
+config NEURONIC_SCLK_MAX_HZ
+    int "SPI clock ceiling (Hz); raise only after bench P-04"
+    range 100000 4000000
+    default 1000000
+
+config NEURONIC_BENCH_INTERNAL_CLOCK
+    bool "Bench fallback: base module on its internal oscillator (R72 fitted)"
+    default n
+    help
+        Single-board bring-up only. Expansions are refused, the period tolerance widens by
+        25000 ppm, and STATS carries the BENCH_INTERNAL_CLOCK session flag.
+
+comment "Transport"
 
 config NEURONIC_WIFI_TCP
     bool "Enable Wi-Fi TCP transport (ESP-Hosted, port 5299)"
@@ -70,7 +130,7 @@ config NEURONIC_WIFI_PASSWORD
 
 config NEURONIC_FW_VERSION
     string "Firmware version"
-    default "0.1.0"
+    default "0.3.0"
 
 config NEURONIC_GIT_SHA
     string "Git revision embedded in HELLO"

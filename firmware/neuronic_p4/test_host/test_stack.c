@@ -377,6 +377,10 @@ static void expect_wake_failure(neuronic_result_t expected, const char *message_
     CHECK(strstr(rig->stack.message, message_part) != NULL);
     CHECK(rig->sim.eff[NEURONIC_PIN_IF_EN] == 0);
     CHECK(rig->sim.mode[NEURONIC_PIN_CS3] == NEURONIC_PIN_INPUT_PULLUP);
+    /* Every failure returns the SPI pins to GPIO too (the ESP HAL frees the bus). */
+    CHECK(rig->sim.mode[NEURONIC_PIN_SCLK] == NEURONIC_PIN_OUTPUT_LOW && rig->sim.level[NEURONIC_PIN_SCLK] == 0);
+    CHECK(rig->sim.mode[NEURONIC_PIN_MOSI] == NEURONIC_PIN_OUTPUT_LOW && rig->sim.level[NEURONIC_PIN_MOSI] == 0);
+    CHECK(rig->sim.mode[NEURONIC_PIN_MISO] == NEURONIC_PIN_INPUT_PULLDOWN);
     CHECK(rig->stack.state == NEURONIC_STACK_OFF);
     CHECK(rig->stack.variant == NEURONIC_VARIANT_NONE || expected == NEURONIC_ERR_BOARD);
     const uint32_t calls = rig->sim.spi_calls;
