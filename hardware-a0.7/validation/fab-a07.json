@@ -11,7 +11,7 @@
       "check": 12,
       "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
       "ok": true,
-      "detail": "10 sources (10 matched git show); all match"
+      "detail": "10 sources (9 matched git show); all match"
     },
     {
       "check": 12,
@@ -95,9 +95,9 @@
         "h_mm": 95.35
       },
       "neuronic_a07-F_Silkscreen.gbr": {
-        "objects": 4114,
+        "objects": 24141,
         "w_mm": 90.625,
-        "h_mm": 97.85
+        "h_mm": 98.266
       },
       "neuronic_a07-In1_Cu.gbr": {
         "objects": 332,
