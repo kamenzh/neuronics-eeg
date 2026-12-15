@@ -1,3 +1,0 @@
-# Store every A0.8 file byte-for-byte. The release records SHA-256 fingerprints of exact bytes
-# (the RC1 PCB uses CRLF), so no end-of-line conversion may happen on commit or checkout.
-* -text

@@ -63,4 +63,4 @@ Earlier in this run a Claude Team analog review (frozen source) and a second Cla
 
 No commits, pushes, orders, cart actions, logins or seller contact. Live supplier pages could not be read. No hardware was built or measured.
 
-On 2026-12-15, at Kamen's request, the A0.7 pre-fab and A0.8 RC1 work was committed to branch `a0.8/stackable-ads1299-6` and pushed to GitHub for the final review. It was not merged into main. `hardware-a0.8/` is stored byte-for-byte, so the fingerprints above match the GitHub copy. The design is not validated for use on people.
+On 2026-12-15, at Kamen's request, the A0.7 pre-fab and A0.8 RC1 work was committed to branch `a0.8/stackable-ads1299-6` and pushed to GitHub for the final review. It was not merged into main. Git stores text with LF line endings, which is the manifest convention. The GitHub copy of the PCB therefore hashes to `4827a20b9f2e1438…`, the LF-folded form of `1c4f9fe6…`. A Windows checkout with `core.autocrlf=true` restores the exact `1c4f9fe6…` bytes. The ZIPs and the purchasing BOM are byte-identical. The design is not validated for use on people.

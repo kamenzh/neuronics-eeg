@@ -4,7 +4,7 @@ You are the independent reviewer for Kamen's A0.8 RC1 order. Kamen orders DigiKe
 
 ## Situation
 
-- **Where:** GitHub `kamenzh/neuronics-eeg`, branch `a0.8/stackable-ads1299-6`. `hardware-a0.8/` is stored byte-for-byte (see `hardware-a0.8/.gitattributes`), so the exact-bytes hashes apply to the GitHub copy. Main does not contain A0.8.
+- **Where:** GitHub `kamenzh/neuronics-eeg`, branch `a0.8/stackable-ads1299-6`. Git stores text with LF line endings, the manifest convention. On GitHub the PCB hashes to `4827a20b9f2e1438…`, the LF-folded form of the exact CRLF bytes `1c4f9fe6…`. A Windows checkout with `core.autocrlf=true` gives `1c4f9fe6…`. The ZIPs, BOM and manifest are byte-identical. Main does not contain A0.8.
 
 - **RC1 bound to:** PCB SHA-256 `1c4f9fe6a966bc9462174d05eb4b55768663a7850830e95adb25e9cd0df8f0a7`, plus the archive and BOM hashes in `hardware-a0.8/VERIFICATION.md` and `hardware-a0.8/fabrication/A0.8/manifest.json`. Stop and report if any hash differs.
 - **Build:** one base plus one expansion board, 12 channels, stacked on Samtec ESQ sockets and 12 mm standoffs. Five bare boards from JLCPCB, hand-soldered with an iron (no hot air).
