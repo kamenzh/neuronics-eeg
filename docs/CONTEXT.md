@@ -1,6 +1,6 @@
 # Project context
 
-Neuronic is an eight-channel, battery-powered wireless EEG project for TUES/VMKS. Kamen plans to buy a bare board, hand solder it, record on a PC, then use repeatable experiments for BCI. Cost and delivered availability in Bulgaria matter. The current design is A0.5. [Status and next work](STATUS.md) · [Decision history](DECISIONS.md)
+Neuronic is an eight-channel, battery-powered wireless EEG project for TUES/VMKS. Kamen plans to buy a bare board, hand solder it, record on a PC, then use repeatable experiments for BCI. Cost and delivered availability in Bulgaria matter. A0.5 records the original eight-channel instrument. The next build is an A0.7 six-channel base and a six-channel expansion. [Status and next work](STATUS.md) · [Decision history](DECISIONS.md)
 
 ## Signal and power paths
 
@@ -21,8 +21,9 @@ Eight recording contacts and one shared REF feed protected inputs on a single TI
 | Which side of the connector is settled? | The [A0.5 interface JSON](../hardware/interface.json) records EEG-side nets and the old Nano host. Use the [P4 record](CONTROLLER_AND_ELECTRODES.md) for the selected controller. |
 | What has been checked and at what revision? | [Recorded validation](../hardware/validation/STATUS.md), [electrical assumptions](A0_5_PROTECTION.md), [fabrication manifest](../hardware/fabrication/A0.5/manifest.json) and [hardware commands](../hardware/README.md). |
 | What is the twelve-channel A0.6 candidate? | `hardware-a0.6/` (KiCad 10, its own netlist, BOM, checks and fabrication package) with [handoff](A0_6_HANDOFF.md), [architecture](A0_6_ARCHITECTURE.md), [routing](A0_6_ROUTING.md), [bench plan](A0_6_BENCH_PLAN.md) and [board review](A0_6_BOARD_REVIEW.md). `hardware-a0.6/tools/handroute_a06.py` is the only supported way to edit its copper. |
-| What is the stackable A0.7 proposal? | [Architecture proposal](A0_7_STACK_ARCHITECTURE.md), [implementation prompt](A0_7_STACK_PROMPT.md) and the calculator `hardware-a0.7/tools/stack_calcs_a07.py`. No A0.7 CAD exists yet. |
+| What is the current stackable A0.7 candidate? | [Pre-fab handoff](A0_7_PREFAB_HANDOFF.md), [architecture](A0_7_STACK_ARCHITECTURE.md) and [saved KiCad board](../hardware-a0.7/kicad/neuronic_a07.kicad_pcb). Every module has local analog and digital rails, one ADS1299-6 and protected stack buses. The build uses the owned Waveshare S3-Zero on its own protected 5 V buck branch. The layout and local review gates pass. Actual fit and production files still need approval. [Review pack manifest](../hardware-a0.7/fabrication/A0.7/manifest.json) |
 | What counts as a working system? | [Acceptance plan](SYSTEM_ACCEPTANCE_PLAN.md), [bench test plan](BENCH_TEST_PLAN.md), [recorder](../software/README.md) and [measurement archive requirements](../hardware/validation/measurements/README.md). |
+| What changes in A0.8? | [A0.8](../hardware-a0.8/README.md) forks the saved A0.7 into a base plus one expansion. It uses one PCB artwork, fewer base supervisor and slot-selection parts, and both ADCs' DRDY signals. The current files are **RC1** (PCB `1c4f9fe6…`): corrected U18, a dual TLV9022 for fast AVDD/DVDD detection, LVC1G97/AUP1G125 gates and a U22 clock buffer. [Architecture and RC1 changes](A0_8_ARCHITECTURE.md) · [Verification](../hardware-a0.8/VERIFICATION.md) · [Sign-off](reviews/a0.8-release/SIGNOFF.md) · [Cart changes](procurement/a0.8-release/README.md) |
 
 ## Experiments and provenance
 

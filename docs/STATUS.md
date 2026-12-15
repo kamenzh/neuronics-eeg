@@ -1,5 +1,23 @@
 # Current status and handoff
 
+## A0.8 RC1 engineering release candidate
+
+Updated 2026-12-15. A0.8 RC1 (PCB `1c4f9fe6…`) replaces the first A0.8 board, which must not be built (U18 pin map). RC1 passes ERC, netlist 309/309, pad map 175/175, saved/refilled DRC with parity, routing 41/41, placement, mechanics, release-model screens and CAM readback 10/10. The two-board build uses 315 fitted parts and 62 order codes. **Verdicts:** engineering files released for review; first-prototype order on hold for V-07 jack/plug fit and fabricator CAM; assembled-system acceptance pending the dummy-fixture bench plan. The [cart-change workbook](procurement/a0.8-release/A0.8_RC1_cart_changes.xlsx) lists DigiKey/Mouser edits against the saved exports (net +€21.01 before VAT; stock unverified at checkout). The preserved A0.7 has the same U18 pin error and must not be built without that fix. [Sign-off and punch list](reviews/a0.8-release/SIGNOFF.md) · [Verification and archives](../hardware-a0.8/VERIFICATION.md)
+
+2026-12-15: the supplier-confirmed Sinelink 850002 drawing fits the RC1 jack footprint within every printed tolerance, so the PCB is unchanged. eBay H88222-1.5 leads (2 × 10) replace Sino-k. Parts orders from DigiKey, Mouser, Alibaba and eBay are cleared, subject to checkout checks; the estimate is about €430 with VAT, or about €495 all-in with the PCB and consumables. The PCB order stays on hold for V-07 fit with the real jacks and leads, the ESQ/standoff check and the CAM review. [Fit review](reviews/a0.8-release/sinelink-850002-fit.md) · [Order plan](procurement/a0.8-release/README.md#order-plan-2026-12-15)
+
+## A0.7 pre-fabrication candidate
+
+The current build plan is two identical A0.7 PCBs with the owned Waveshare ESP32-S3-Zero.
+The six-AA pack splits into protected EEG and separate 5 V buck branches. The 2520 SiTime
+clock fits the base only. ERC is clean. Both KiCad DRC runs are clean and the routing and
+mechanical gates passed. The review archives match the saved PCB and the variant BOMs.
+The order remains on hold for V-07 actual jack and plug fit and production-file approval.
+Buck and harness qualification, physical stack measurements, and the bench rail, clock
+and acquisition tests remain pending. Use dummy signals for qualification. [Candidate handoff and evidence](A0_7_PREFAB_HANDOFF.md)
+
+## A0.5 and earlier design records
+
 Updated 2026-12-06. Neuronic has a routed A0.5 EEG PCB, candidate parts and fabrication files. Assembly, working acquisition and person-connected qualification are pending. The selected host is the **Waveshare ESP32-P4-WIFI6-DB**. The first engineering task for the new host is to resolve its protected power input and nine J11 signals. The immediate purchasing questions are one traceable ADS1299 and ten affordable, mechanically compatible jacks.
 
 ## Evidence at this handoff
