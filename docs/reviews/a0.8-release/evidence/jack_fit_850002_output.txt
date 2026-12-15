@@ -1,0 +1,73 @@
+PCB SHA-256 1c4f9fe6a966bc9462174d05eb4b55768663a7850830e95adb25e9cd0df8f0a7
+board outline x 50.000-144.000 y 50.000-150.000
+
+8 jack footprints
+J10 pin (67.026,61.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 58.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 64.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 61.5, 2.1, 2.1, 3.1, 3.1)
+J6 pin (67.026,72.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 69.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 75.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 72.5, 2.1, 2.1, 3.1, 3.1)
+J5 pin (67.026,83.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 80.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 86.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 83.5, 2.1, 2.1, 3.1, 3.1)
+J4 pin (67.026,94.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 91.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 97.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 94.5, 2.1, 2.1, 3.1, 3.1)
+J3 pin (67.026,105.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 102.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 108.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 105.5, 2.1, 2.1, 3.1, 3.1)
+J2 pin (67.026,116.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 113.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 119.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 116.5, 2.1, 2.1, 3.1, 3.1)
+J1 pin (67.026,127.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 124.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 130.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 127.5, 2.1, 2.1, 3.1, 3.1)
+J9 pin (67.026,138.500) rot 0.0 F.Cu val 81000000040
+   pad ('', 56.865999, 135.96, 4.2, 2.1, 5.0, 2.9)
+   pad ('', 56.865999, 141.04, 4.2, 2.1, 5.0, 2.9)
+   pad ('1', 67.025999, 138.5, 2.1, 2.1, 3.1, 3.1)
+
+Y pitches: [11.0, 11.0, 11.0, 11.0, 11.0, 11.0, 11.0]
+
+== Hole fit (worst case) ==
+signal pin max 1.61 in Ø2.10 drill (finished min 2.02): radial play min 0.205
+tab max 1.30 x 0.55 in slot min 4.05 x 1.95
+  tab Y play each side 0.700
+  tab spacing 5.00±0.20 vs slots 5.08: per-tab Y offset ≤ 0.140; X play each side ≈ 1.282
+  signal-to-tab 10.15±0.30 vs 10.16: X offset ≤ 0.310 + pin play 0.205 = 0.515 vs X play 1.282 -> FITS
+  Y: tab offset 0.140 vs Y play 0.700 -> FITS
+  max twist (worst) ≈ 4.3° -> face lateral swing ±1.32 mm, at 30 mm from pin ±2.26 mm
+  max twist (nominal) ≈ 6.2° -> face lateral swing ±1.90 mm, at 30 mm from pin ±3.25 mm
+
+== Face vs board edge ==
+J10: pin-to-left-edge 17.026; face nominal at 17.55 -> overhang +0.52 (range -0.13 .. +1.17)
+
+== Objects inside the worst-case housing envelope ==
+J10: no foreign pads under housing; vias under body: 0
+J6: no foreign pads under housing; vias under body: 0
+J5: no foreign pads under housing; vias under body: 0
+J4: no foreign pads under housing; vias under body: 0
+J3: no foreign pads under housing; vias under body: 0
+J2: no foreign pads under housing; vias under body: 0
+J1: no foreign pads under housing; vias under body: 0
+J9: no foreign pads under housing; vias under body: 0
+
+== Mounting holes / standoff hex vs jacks ==
+H4 (63.00,146.00) vs J9: housing-to-hole-centre 4.000 -> hex clearance +0.525
+H1 (61.00,54.00) vs J10: housing-to-hole-centre 4.000 -> hex clearance +0.525
+
+== Adjacent housings ==
+min pitch 11.000: body gap worst 4.00 (incl ±0.15 placement each), nose gap worst 4.20
+plug grip limit with aligned jacks: < 10.60 mm (0.40 mm total clearance, as A0.7 envelope)
+
+== Stack clearance (same XY on both boards) ==
+standoff nominal 12.0: lower jack top 6.70 + upper tail 2.86 -> clearance 2.44
+standoff min 11.8: lower jack top 6.70 + upper tail 2.86 -> clearance 2.24
