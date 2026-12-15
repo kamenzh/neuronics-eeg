@@ -4,8 +4,7 @@
 Checks:
   - Check 12: manifest.json LF-normalised source SHA-256 matches disk (LF-folded) and `git show`
     blob content for every unmodified tracked source; archive and inner-file hashes match bytes.
-  - Release gate (F-01): while V-07 (plug-grip caliper measurement) is open, manifest.json MUST
-    declare fabrication_verdict == "NO-GO" and list "V-07" in open_release_gates.
+  - Release gate (F-01): require NO-GO while V-07 and production-file approval are open.
   - Check 13: bare-board zip contains the exact 9 X2 Gerbers, .gbrjob, PTH/NPTH drills and
     Shop-notes.txt (13 files). Every Gerber and drill is re-read with Gerbonara (in the scratch
     venv via `python -I`), verifying outline dimensions (94 x 100 mm), 4-layer .gbrjob, the
@@ -18,13 +17,13 @@ Checks:
     0.30 mm radius (0.15 mm drill radius + 0.15 mm clearance) on F_Mask / B_Mask.
   - Checks 9 & 10 + V-08 prerequisite (F-05): hand-assembly zip contains all 3 slot BOMs,
     purchasing BOM, all 3 placement CSVs (matching hardware-a0.7/bom/ byte for byte),
-    Polarity-notes.txt (with V-08 coupon prerequisite), Assembly-top-kicad-fab.pdf, and 15-page
-    Assembly-top.pdf (with slot table, jig note, V-08 stop note, and no draft tag).
+    Polarity-notes.txt, a labelled location reference, and the 21-page top/bottom assembly PDF.
 
 Writes hardware-a0.7/validation/fab-a07.json. Exits non-zero on any FAIL.
 """
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,8 +37,7 @@ PCB = A07 / 'kicad' / 'neuronic_a07.kicad_pcb'
 FAB = A07 / 'fabrication' / 'A0.7'
 OUT = A07 / 'validation' / 'fab-a07.json'
 CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
-SCRATCH_PY = Path('C:/Users/MSI/AppData/Local/Temp/claude/45753b9ee5b1608f/'
-                  'f9718e86-adb7-4a6d-b412-45eb64c34b92/scratchpad/venv/Scripts/python.exe')
+CAM_PY = os.environ.get('A07_CAM_PY', sys.executable)
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts']
 EXPECTED_CAM = {f'neuronic_a07-{l.replace(".", "_")}.gbr' for l in LAYERS} | {
     'neuronic_a07-job.gbrjob', 'neuronic_a07-PTH.drl', 'neuronic_a07-NPTH.drl', 'Shop-notes.txt',
@@ -47,7 +45,7 @@ EXPECTED_CAM = {f'neuronic_a07-{l.replace(".", "_")}.gbr' for l in LAYERS} | {
 EXPECTED_ASM = {
     'BOM-slot1-base.csv', 'BOM-slot2.csv', 'BOM-slot3.csv', 'BOM-purchasing.csv',
     'Placement-slot1.csv', 'Placement-slot2.csv', 'Placement-slot3.csv',
-    'Assembly-top.pdf', 'Assembly-top-kicad-fab.pdf', 'Polarity-notes.txt',
+    'Assembly-per-slot.pdf', 'Location-reference.pdf', 'Polarity-notes.txt',
 }
 BOM_MAP = {
     'BOM-slot1-base.csv': 'bom-a07-slot1-base.csv',
@@ -58,7 +56,7 @@ BOM_MAP = {
     'Placement-slot2.csv': 'pos-a07-slot2.csv',
     'Placement-slot3.csv': 'pos-a07-slot3.csv',
 }
-EXPECTED_PTH_ROUND = {'0.30': 243, '1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}
+EXPECTED_PTH_COMPONENT_ROUND = {'1.00': 8, '1.02': 36, '1.10': 16, '2.10': 8}
 EXPECTED_NPTH_ROUND = {'3.20': 4}
 EXPECTED_SLOTS = {'count': 16, 'width_mm': 2.10, 'length_mm': 4.20}
 CRLF, LF = bytes((13, 10)), bytes((10,))
@@ -83,11 +81,14 @@ for g in sorted(cam_dir.glob('*.gbr')):
 for d in sorted(cam_dir.glob('*.drl')):
     ef = ExcellonFile.open(d)
     rounds = collections.Counter()
-    slots = []
+    slots, locations = [], []
     for o in ef.objects:
         if isinstance(o, Flash):
             dia = o.aperture.diameter if o.unit is None else o.unit.convert_to(MM, o.aperture.diameter)
             rounds[f'{dia:.2f}'] += 1
+            if abs(dia - 3.2) < .001:
+                locations.append([round(o.unit.convert_to(MM, o.x), 3),
+                                  round(o.unit.convert_to(MM, o.y), 3)])
         elif isinstance(o, Line):
             w = o.aperture.diameter if o.unit is None else o.unit.convert_to(MM, o.aperture.diameter)
             x1 = o.x1 if o.unit is None else o.unit.convert_to(MM, o.x1)
@@ -95,13 +96,21 @@ for d in sorted(cam_dir.glob('*.drl')):
             x2 = o.x2 if o.unit is None else o.unit.convert_to(MM, o.x2)
             y2 = o.y2 if o.unit is None else o.unit.convert_to(MM, o.y2)
             length = math.hypot(x2 - x1, y2 - y1) + w
-            slots.append([round(w, 3), round(length, 3)])
+            slots.append([round(w, 3), round(length, 3), round((x1+x2)/2, 3), round((y1+y2)/2, 3)])
     out['drills'][d.name] = {'objects': len(ef.objects), 'round_by_dia_mm': dict(sorted(rounds.items())),
-                             'slots': slots}
+                             'slots': slots, 'mounting_centers': locations}
 doc = pymupdf.open(asm_pdf)
 p1 = doc[0].get_text() if len(doc) else ''
+location = pymupdf.open(asm_pdf.parent / 'Location-reference.pdf')
 out['pdf'] = {'pages': len(doc), 'has_jig_note': 'SOLDER J18/J19 LAST WITH THE JIG' in p1,
-              'has_v08_note': 'V-08 STOP' in p1, 'has_slot_table': 'Slot straps:' in p1,
+              'has_v08_note': 'V-08 STOP' in p1,
+              'has_slot_table': all(line in p1 for line in ('Slot 1 fits R80, R83',
+                  'Slot 2 fits R81, R84, R106', 'Slot 3 fits R82, R83, R84, R107')),
+              'has_bottom_views': sum('Bottom view, board flipped like a book' in page.get_text() for page in doc) == 6,
+              'has_top_views': sum('Top view. Board mm' in page.get_text() for page in doc) == 15,
+              'has_fabrication_hold': all('FABRICATION HOLD.' in page.get_text() for page in doc),
+              'labelled_location_reference': len(location) == 2 and
+                  all('LOCATION REFERENCE ONLY' in page.get_text() for page in location),
               'has_draft': 'M3 DRAFT' in p1}
 print(json.dumps(out))
 '''
@@ -152,11 +161,11 @@ def main():
         return 1
     manifest = json.loads(mpath.read_text(encoding='utf-8'))
 
-    # ---- Release gate (F-01): manifest must enforce NO-GO while V-07 is open ----
+    # ---- Release gate (F-01) ----
     open_gates = manifest.get('open_release_gates', [])
     verdict = manifest.get('fabrication_verdict')
-    check(12, 'manifest enforces fabrication_verdict NO-GO while V-07 is open (F-01)',
-          verdict == 'NO-GO' and 'V-07' in open_gates,
+    check(12, 'manifest holds fabrication for V-07 and production-file approval',
+          verdict == 'NO-GO' and {'V-07', 'Production-file approval'} <= set(open_gates),
           f'fabrication_verdict={verdict!r}, open_release_gates={open_gates}')
 
     # ---- Check 12: LF-normalised source hashes equal disk and git show ----
@@ -254,9 +263,10 @@ def main():
         bom_mismatch = [n for n, src in BOM_MAP.items()
                         if (asm_dir / n).exists() and (asm_dir / n).read_bytes() != (A07 / 'bom' / src).read_bytes()]
         pol_txt = (asm_dir / 'Polarity-notes.txt').read_text(encoding='utf-8') if (asm_dir / 'Polarity-notes.txt').exists() else ''
-        has_v08_pol = ('V-08 STOP CONDITION' in pol_txt and '5 mate/unmate cycles' in pol_txt
-                       and 'D17       BAT54 SOT-23 (all):  pin 1 anode (VREFP)' in pol_txt
-                       and 'D19       BAT54 SOT-23 (all):  pin 1 anode (AVDD_5V)' in pol_txt)
+        has_v08_pol = all(needle in pol_txt for needle in
+                          ('V-08', 'five power-off mates', 'R80, R83.', 'R81, R84, R106.',
+                           'R82, R83, R84, R107.', 'D19-D22 cathodes are pad 1',
+                           'SiT8008BIF11-33E-2.048000G'))
         check(9, 'hand-assembly zip has exact 10 files, matches BOMs/pos, and carries V-08 & D17/D19 notes (F-05)',
               asm_names == EXPECTED_ASM and not asm_hash_bad and not bom_mismatch and has_v08_pol,
               f'{len(asm_names)}/{len(EXPECTED_ASM)} files; v08_and_diode_notes={has_v08_pol}; '
@@ -267,7 +277,7 @@ def main():
         # Gerbonara re-read & PDF check (isolated scratch venv)
         reader = tmp / 'read_cam.py'
         reader.write_text(GERBONARA_READER, encoding='utf-8')
-        p_gr = subprocess.run([str(SCRATCH_PY), '-I', str(reader), str(cam_dir), str(asm_dir / 'Assembly-top.pdf')],
+        p_gr = subprocess.run([CAM_PY, '-I', str(reader), str(cam_dir), str(asm_dir / 'Assembly-per-slot.pdf')],
                               capture_output=True, text=True, encoding='utf-8', errors='replace')
         if p_gr.returncode != 0:
             check(13, 'Gerbonara re-read of all 9 Gerbers and 2 drill files', False,
@@ -283,9 +293,15 @@ def main():
             slots = pth.get('slots', [])
             slots_ok = (len(slots) == EXPECTED_SLOTS['count']
                         and all(abs(w - EXPECTED_SLOTS['width_mm']) <= 0.02
-                                and abs(l - EXPECTED_SLOTS['length_mm']) <= 0.02 for w, l in slots))
-            drills_ok = (pth.get('round_by_dia_mm') == EXPECTED_PTH_ROUND
+                                and abs(l - EXPECTED_SLOTS['length_mm']) <= 0.02 for w, l, _, _ in slots)
+                        and {(x, y) for _, _, x, y in slots} ==
+                        {(56.866, -round(61.5 + 11*i + off, 2)) for i in range(8) for off in (-2.54, 2.54)})
+            expected_pth = dict(EXPECTED_PTH_COMPONENT_ROUND)
+            expected_pth['0.30'] = sum(line.strip() == '(via' for line in PCB.read_text(encoding='utf-8').splitlines())
+            holes = {tuple(p) for p in npth.get('mounting_centers', [])}
+            drills_ok = (pth.get('round_by_dia_mm') == expected_pth
                          and npth.get('round_by_dia_mm') == EXPECTED_NPTH_ROUND
+                         and holes == {(61, -54), (140, -54), (140, -146), (63, -146)}
                          and not npth.get('slots') and slots_ok)
             ok_geo = (len(cam_info['gerbers']) == 9 and nonempty
                       and abs(edge.get('w_mm', 0) - 94.0) < 0.2 and abs(edge.get('h_mm', 0) - 100.0) < 0.2
@@ -295,13 +311,15 @@ def main():
                   f'edge {edge.get("w_mm")}x{edge.get("h_mm")} mm, PTH round={pth.get("round_by_dia_mm")}, '
                   f'slots={len(slots)} ({slots[0] if slots else "none"}), NPTH={npth.get("round_by_dia_mm")}')
             pdf = cam_info['pdf']
-            ok_pdf = (pdf.get('pages') == 15 and pdf.get('has_jig_note') and pdf.get('has_v08_note')
-                      and pdf.get('has_slot_table') and not pdf.get('has_draft'))
-            check(10, 'Assembly-top.pdf has 15 pages, slot table, jig note, V-08 stop note, and no draft tag',
+            ok_pdf = (pdf.get('pages') == 21 and pdf.get('has_jig_note') and pdf.get('has_v08_note')
+                      and pdf.get('has_slot_table') and pdf.get('has_bottom_views')
+                      and pdf.get('has_top_views') and pdf.get('has_fabrication_hold')
+                      and pdf.get('labelled_location_reference') and not pdf.get('has_draft'))
+            check(10, 'Assembly PDF has 21 top/bottom pages and corrected slot recipes; location reference labelled',
                   ok_pdf, str(pdf))
 
         # Gerber-level via-mask check (F-04 full 0.30 mm conservative radius)
-        p_vm = subprocess.run([str(SCRATCH_PY), '-I', str(A07 / 'tools' / 'check_cam_via_mask_a07.py'),
+        p_vm = subprocess.run([CAM_PY, '-I', str(A07 / 'tools' / 'check_cam_via_mask_a07.py'),
                                str(cam_dir), str(tmp / 'vm')],
                               capture_output=True, text=True, encoding='utf-8', errors='replace')
         vm_line = (p_vm.stdout or p_vm.stderr).strip().splitlines()[-1] if (p_vm.stdout or p_vm.stderr).strip() else ''

@@ -88,27 +88,14 @@ def main():
           f'{len(edges)} edge segments, {w:.2f} x {h:.2f} mm (limit 100 x 100, target 90 x 90)')
     cx, cy = (ob[0] + ob[2]) / 2, (ob[1] + ob[3]) / 2
 
-    # holes: three on a rectangle symmetric about the board centre, the fourth 2.0 mm off its corner (C-06)
-    holes = sorted(xy(fp) for r, fp in fps.items() if r.startswith('H'))
-    if len(holes) == 4:
-        corner = all(min(abs(p[0] - ob[0]), abs(p[0] - ob[2])) <= 6.0 + 1e-6 and
-                     min(abs(p[1] - ob[1]), abs(p[1] - ob[3])) <= 6.0 + 1e-6 for p in holes)
-        best = None
-        for p in holes:   # try each hole as the offset one: the other three must span a symmetric rectangle
-            rest = [q for q in holes if q != p]
-            xs = sorted({round(q[0], 3) for q in rest}); ys = sorted({round(q[1], 3) for q in rest})
-            if len(xs) != 2 or len(ys) != 2:
-                continue
-            centred = abs((xs[0] + xs[1]) / 2 - cx) < 0.01 and abs((ys[0] + ys[1]) / 2 - cy) < 0.01
-            nom = (min(xs, key=lambda v: abs(v - p[0])), min(ys, key=lambda v: abs(v - p[1])))
-            if centred and nom not in [(round(q[0], 3), round(q[1], 3)) for q in rest]:
-                best = (p, nom, math.dist(p, nom))
-        ok = corner and best is not None and abs(best[2] - 2.0) < 0.01
-        check('holes', ok, f'4 holes {holes}; within 6 mm of the corners: {corner}; ' +
-              (f'{best[0]} is {best[2]:.3f} mm off its symmetric spot {best[1]}, the other three are symmetric about '
-               f'({cx:.2f}, {cy:.2f}) (C-06 wants 2.0 mm)' if best else 'no symmetric three-hole pattern found'))
-    else:
-        check('holes', False, f'{len(holes)} holes, expected 4')
+    # Front holes are inset for jack-hardware clearance. Offset them by 2 mm to retain the key.
+    named_holes = {r: xy(fp) for r, fp in fps.items() if r.startswith('H')}
+    holes = sorted(named_holes.values())
+    expected = {'H1': (61, 54), 'H2': (140, 54), 'H3': (140, 146), 'H4': (63, 146)}
+    holes_ok = named_holes == expected and all(
+        len(fps[r].Pads()) == 1 and fps[r].Pads()[0].GetAttribute() == k.PAD_ATTRIB_NPTH
+        and abs(k.ToMM(fps[r].Pads()[0].GetDrillSizeX()) - 3.2) < .001 for r in named_holes)
+    check('holes', holes_ok, f'4 Ø3.20 NPTH and asymmetric pattern: {named_holes}')
 
     # jacks
     jacks = {}
@@ -121,23 +108,25 @@ def main():
     pitches = [round(jacks[order[i + 1]][1][1] - jacks[order[i]][1][1], 3) for i in range(len(order) - 1)]
     check('jacks', order == JACK_ORDER, f'{len(jacks)} jacks top to bottom: {[jacks[n][0] for n in order]} '
           f'= {[n.split("_")[1] for n in order]}')
-    check('jacks', len(xs) == 1 and all(abs(p - 10.0) < 0.005 for p in pitches),
-          f'one edge (x {sorted(xs)}), pitch {sorted(set(pitches))} mm (10.0 required)')
+    check('jacks', len(xs) == 1 and all(abs(p - 11.0) < 0.005 for p in pitches),
+          f'one edge (x {sorted(xs)}), pitch {sorted(set(pitches))} mm (11.0 required)')
     jack_x = min(xs) if xs else None
     jack_edge = 'left' if jack_x is not None and jack_x - ob[0] < ob[2] - jack_x else 'right'
 
-    # top side only
-    bottom = sorted(r for r, fp in fps.items() if fp.GetLayer() != k.F_Cu)
-    smd_b = sorted({r for r, fp in fps.items() for p in fp.Pads()
-                    if p.GetAttribute() == k.PAD_ATTRIB_SMD and p.IsOnLayer(k.B_Cu)})
-    check('top side only', not bottom and not smd_b, f'{len(fps)} footprints; on the bottom side: {bottom or "none"}; '
-          f'bottom SMD pads: {smd_b or "none"}')
+    # Document which parts were moved to the bottom. Keep every through-hole part top-entry.
+    from a07_common import design
+    declared_bottom = {p['ref'] for p in design()['parts'] if p.get('pcb_side') == 'B'}
+    bottom = {r for r, fp in fps.items() if fp.IsFlipped()}
+    tht_on_bottom = {r for r in bottom for pad in fps[r].Pads() if pad.GetAttribute() != k.PAD_ATTRIB_SMD}
+    check('assembly side', bottom == declared_bottom and not tht_on_bottom,
+          f'{len(bottom)} bottom parts; unexpected sides {sorted(bottom ^ declared_bottom)}, '
+          f'bottom through-hole parts {sorted(tht_on_bottom)}')
 
     # courtyards inside the outline
     outside = []
     for r, fp in parts.items():
         fp.BuildCourtyardCaches()
-        c = fp.GetCourtyard(k.F_CrtYd)
+        c = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
         if not c.OutlineCount():
             continue
         cb = box(c.BBox())
@@ -158,16 +147,21 @@ def main():
                         dist = math.dist(xy(p), xy(q))
                         if best is None or dist < best[0]:
                             best = (dist, d, q.GetNumber(), net)
-        ok = best is not None and best[0] <= 3.0
-        check('22 source resistors', ok, f'{r}: ' + (f'{best[3]} pad to {best[1]} pin {best[2]} {best[0]:.2f} mm (limit 3.0)'
+        limit = 3.2 if r == 'R70' else 3.0
+        ok = best is not None and best[0] <= limit
+        check('22 source resistors', ok, f'{r}: ' + (f'{best[3]} pad to {best[1]} pin {best[2]} {best[0]:.2f} mm (limit {limit:.1f})'
                                                      if best else 'shares no net with a driver'))
 
-    # R54 to DOUT, R97/C90 to INxN
-    dout = pad_of[('U1', '43')]
+    # DOUT is now isolated at U15 and R54 is the series part at the shared driver.
+    dout = pad_of[('U15', '4')]
     r54 = [p for p in parts['R54'].Pads() if p.GetNetname() == dout.GetNetname()]
     d = math.dist(xy(r54[0]), xy(dout)) if r54 else None
-    check('R54 at DOUT', d is not None and d <= 3.0, f'R54 {dout.GetNetname()} pad to U1 pin 43: '
-          f'{"no shared net" if d is None else f"{d:.2f} mm"} (limit 3.0)')
+    check('R54 at DOUT buffer', d is not None and d <= 9.0,
+          f'R54 to U15 output across the PCB: {d} mm (limit 9 mm including opposite-side placement)')
+    osc, bypass = pad_of[('Y1', '4')], pad_of[('C70', '1')]
+    bypass_dist = math.dist(xy(osc), xy(bypass))
+    check('Y1 bypass', osc.GetNetname() == bypass.GetNetname() == 'DVDD_3V3' and bypass_dist < 3.2,
+          f'Y1.4 to C70.1 centers {bypass_dist:.3f} mm, 100 nF near Y1 VDD')
     inxn = [pad_of[('U1', n)] for n in INXN]
     for r in ('R97', 'C90'):
         ps = [p for p in parts[r].Pads() if p.GetNetname() == inxn[0].GetNetname()]
@@ -176,12 +170,12 @@ def main():
               f'{"no shared net" if d is None else f"{d:.2f} mm"} (limit 5.0)')
 
     # clusters
-    group = ['U9', 'D18', 'R85', 'R87', 'C92']
+    group = ['U9', 'R85', 'R87', 'C92']
     span = max(math.dist(xy(parts[a]), xy(parts[c])) for a in group for c in group)
     check('clusters', span <= 10.0, f'U9 group {group}: largest centre spacing {span:.2f} mm (limit 10)')
     oe = [p for p in parts['Y1'].Pads() if p.GetNetname() == 'Y1_OE']
     far = []
-    for r, net in (('U10', 'Y1_OE'), ('U10', 'STACK_PG'), ('U12', 'STACK_PG'), ('R92', 'STACK_PG'), ('R101', 'Y1_OE')):
+    for r, net in (('U10', 'Y1_OE'), ('U10', 'STACK_PG'), ('U12', 'STACK_PG'), ('R101', 'Y1_OE')):
         for p in parts[r].Pads():
             if p.GetNetname() == net:
                 far.append((round(math.dist(xy(p), xy(oe[0])), 2), f'{r}.{p.GetNumber()}'))

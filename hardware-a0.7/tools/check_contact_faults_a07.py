@@ -15,7 +15,8 @@ in the output, never silently): both resistors of one path shorted (the path has
 left, A0.6 "fault ahead of series resistors") and both bleeds open (A0.6 "loss of two or more
 bleeds"). Pass: worst case < 0.25 V (prompt; the TPS7A24 limit is 0.3 V).
 
-Live combined case (review S-12, architecture 8.4): base on, one expansion's AVDD dead, REF_BUF
+Live combined case (review S-12, architecture 8.4): conservatively force U17 conducting.
+Base on, one expansion's AVDD dead, REF_BUF
 at 2.5 V into its six INxN pins through R97 (10 k, -0.1 %) and the body at 2.5 V through its six
 contact paths, with one bleed open. VIN is live, so the limit is the ADC input rating (10 mA per
 pin, SBAS499C p.7); the AVDD rise is also held to the 0.25 V bound. Its double-fault companion
@@ -91,8 +92,8 @@ def main():
         problems.append('channel paths must be fitted on every module')
     if ref_path[3] != {'BASE'} or bias_path[3] != {'BASE'}:
         problems.append(f'REF and BIAS chains must be base only: {ref_path[3]}, {bias_path[3]}')
-    r97 = resistor('R97', '10k', ['REF_BUF', 'REF_MOD'])
-    r96 = resistor('R96', '100R', ['REF_BUF_DRV', 'REF_BUF'])
+    r97 = resistor('R97', '10k', ['REF_BRANCH', 'REF_MOD'])
+    r96 = resistor('R96', '100R', ['REF_BUF_DRV', 'REF_DRIVE_SW'])
     if len(members.get('REF_MOD', ())) != 8:
         problems.append('REF_MOD must reach exactly R97, C90 and six INxN pins')
     r74 = resistor('R74', '47k', ['MARK_PU', 'MARK_IN'])

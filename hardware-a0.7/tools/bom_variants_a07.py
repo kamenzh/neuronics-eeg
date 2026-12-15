@@ -10,7 +10,7 @@ Writes hardware-a0.7/bom/:
   bom-a07-purchasing.csv                                          one row per MPN, quantities per
                                                                    slot and per stack size
 From milestone M3, once the board exists, also
-  pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv      placement per slot: KiCad's front
+  pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv      placement per slot: KiCad's two-sided
                                                                    position export (mm), filtered
                                                                    to that slot's fitted references
 
@@ -105,10 +105,10 @@ def build():
 
 
 def placement(board, parts):
-    """Per-slot placement files: KiCad's front-side position export, rows of fitted parts only."""
+    """Per-slot placement files: KiCad's two-sided position export, rows of fitted parts only."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / 'pos.csv'
-        subprocess.run([KICAD_CLI, 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'front',
+        subprocess.run([KICAD_CLI, 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both',
                         '-o', str(out), str(board)], check=True, capture_output=True)
         table = list(csv.reader(out.read_text(encoding='utf-8').splitlines()))
     head, body = table[0], table[1:]

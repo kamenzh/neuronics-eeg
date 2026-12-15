@@ -35,7 +35,7 @@ KICAD_CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-c
 NS = uuid.UUID('3b8f6d2e-7a41-4c09-b5e3-a07c51d0e7a9')      # new namespace for A0.7
 REVISION = 'A0.7'
 PROJECT = 'neuronic_a07'
-DATE = '2026-12-07'
+DATE = '2026-12-12'
 sys.path.insert(0, str(A07 / 'tools'))
 from make_footprints_a07 import widen_silk  # noqa: E402
 
@@ -130,15 +130,62 @@ OPA376_PINS = [('1', 'OUT', 'output', 10.16, 0, 180), ('2', 'V-', 'power_in', 0,
                ('5', 'V+', 'power_in', 0, 10.16, 270)]
 
 
+def guard_symbols():
+    def layout(side, pins):
+        x, angle = (-12.7, 0) if side == 'left' else (12.7, 180)
+        middle = (len(pins) - 1) / 2
+        return [(str(number), name, kind, x, (middle - i) * 5.08, angle)
+                for i, (number, name, kind) in enumerate(pins)]
+
+    # Pin numbers are the physical DBV/DBZ pins, not the schematic order.
+    small = {
+        'TLV9021_DBV': ([(3, 'IN+', 'input'), (4, 'IN-', 'input'), (2, 'V-', 'power_in')],
+                        [(5, 'V+', 'power_in'), (1, 'OUT', 'open_collector')]),
+        'LVC1G125_DBV': ([(1, '~{OE}', 'input'), (2, 'A', 'input'), (3, 'GND', 'power_in')],
+                          [(5, 'VCC', 'power_in'), (4, 'Y', 'tri_state')]),
+        'LVC1G04_DBV': ([(1, 'NC', 'no_connect'), (2, 'A', 'input'), (3, 'GND', 'power_in')],
+                         [(5, 'VCC', 'power_in'), (4, 'Y', 'output')]),
+        'LVC1G11_DBV': ([(1, 'A', 'input'), (3, 'B', 'input'), (6, 'C', 'input'), (2, 'GND', 'power_in')],
+                         [(5, 'VCC', 'power_in'), (4, 'Y', 'output')]),
+        'LVC1G08_DBV': ([(1, 'A', 'input'), (2, 'B', 'input'), (3, 'GND', 'power_in')],
+                         [(5, 'VCC', 'power_in'), (4, 'Y', 'output')]),
+        'TLV803E_DBZ': ([(3, 'VDD', 'power_in'), (2, 'GND', 'power_in')],
+                          [(1, '~{RESET}', 'open_collector')]),
+        'REF3312_DBZ': ([(1, 'IN', 'power_in'), (3, 'GND', 'power_in')],
+                          [(2, 'OUT', 'power_out')]),
+        'AO3400A': ([(1, 'G', 'input')], [(3, 'D', 'passive'), (2, 'S', 'passive')]),
+    }
+    for name, (left, right) in small.items():
+        LIB[f'Neuronic:{name}'] = custom_symbol(
+            name, layout('left', left) + layout('right', right), 10.16, 10.16,
+            ref='Q' if name == 'AO3400A' else 'U')
+
+    left = [(1, '~{OE1}', 'input')] + [(i + 1, f'A{i}', 'input') for i in range(1, 9)]
+    right = [(20, 'VCC', 'power_in')] + [(19 - i, f'Y{i}', 'tri_state') for i in range(1, 9)]
+    pins = layout('left', left) + layout('right', right)
+    pins += [('10', 'GND', 'power_in', 0, -27.94, 90), ('19', '~{OE2}', 'input', 0, 27.94, 270)]
+    LIB['Neuronic:LVC541_PW'] = custom_symbol('LVC541_PW', pins, 10.16, 25.4)
+
+    pin_names = ('IN1', 'D1', 'S1', 'VSS', 'GND', 'S4', 'D4', 'IN4',
+                 'IN3', 'D3', 'S3', 'NC', 'VDD', 'S2', 'D2', 'IN2')
+    kinds = {'I': 'input', 'D': 'passive', 'S': 'passive', 'V': 'power_in',
+             'G': 'power_in', 'N': 'no_connect'}
+    pins = [(number, name, kinds[name[0]]) for number, name in enumerate(pin_names, 1)]
+    LIB['Neuronic:ADG4612_RU'] = custom_symbol(
+        'ADG4612_RU', layout('left', pins[:8]) + layout('right', pins[8:][::-1]), 10.16, 20.32)
+
+
 def initialize():
     OUT.mkdir(parents=True, exist_ok=True)
     for lib, name in [('Device', 'R'), ('Device', 'C'), ('Device', 'C_Polarized'), ('Device', 'D_Schottky'),
                       ('Connector_Generic', 'Conn_01x01'), ('Connector_Generic', 'Conn_01x02'),
                       ('Connector_Generic', 'Conn_02x07_Odd_Even'), ('Connector_Generic', 'Conn_02x12_Odd_Even'),
                       ('Connector_Generic', 'Conn_02x06_Odd_Even'),
+                      ('Connector_Generic', 'Conn_02x02_Odd_Even'),
                       ('Connector', 'TestPoint'), ('Device', 'Polyfuse'), ('Switch', 'SW_SPST'),
                       ('power', 'PWR_FLAG')]:
         LIB[f'{lib}:{name}'] = lib_symbol(lib, name)
+    guard_symbols()
     for key, footprint in FP_FILTERS.items():
         LIB[key] = LIB[key].replace('(property "ki_fp_filters" "', f'(property "ki_fp_filters" "Neuronic:{footprint} ')
     pins = []
@@ -381,7 +428,7 @@ def save_project():
     power = dict(default); power.update(name='Power', track_width=0.25, priority=0)
     ns['classes'] = classes + [power]
     ns['netclass_patterns'] = [{'netclass': 'Power', 'pattern': p} for p in
-                               ['VBAT*', 'AVDD_5V', 'DVDD_3V3', 'HOST_3V3', 'GND']]
+                               ['VBAT*', 'U2_VIN', 'U3_VIN', 'AVDD_5V', 'DVDD_3V3', 'HOST_3V3', 'GND']]
     target.write_text(json.dumps(pro, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 
@@ -400,6 +447,7 @@ def board(k):
         pin_nets = {(node.attrib['ref'], node.attrib['pin']): net.attrib['name']
                     for net in ET.parse(netfile).findall('nets/net') for node in net.findall('node')}
     placed = {p['ref']: p.get('pcb') for p in DESIGN['parts']}
+    back = {p['ref'] for p in DESIGN['parts'] if p.get('pcb_side') == 'B'}
     missing = sorted(r for r, xy in placed.items() if not xy)
     if missing:
         raise ValueError(f'no "pcb" placement for {missing}')
@@ -427,6 +475,9 @@ def board(k):
         fp.SetFPID(k.LIB_ID('Neuronic', name))
         fp.SetPath(k.KIID_PATH(instance_path(p['sheet']) + '/' + p['uuid']))
         fp.SetPosition(k.VECTOR2I(k.FromMM(x), k.FromMM(y)))
+        b.Add(fp)
+        if p['ref'] in back:
+            fp.Flip(fp.GetPosition(), False)
         fp.SetOrientationDegrees(rot)
         for pad in fp.Pads():
             net = pin_nets.get((p['ref'], pad.GetNumber()))
@@ -440,7 +491,6 @@ def board(k):
             fp.SetField(field, value)
             f = fp.GetField(field)
             if f: f.SetVisible(False)
-        b.Add(fp)
         # Silkscreen text meets JLCPCB's 1.0 mm height / 0.15 mm stroke; F.Fab text stays 0.8 mm.
         fp.Reference().SetTextSize(k.VECTOR2I(k.FromMM(1.0), k.FromMM(1.0)))
         fp.Reference().SetTextThickness(k.FromMM(0.15))
@@ -480,7 +530,10 @@ def board(k):
         txt.SetTextAngleDegrees(t.get('rot', 0))
         if t.get('justify') == 'left':
             txt.SetHorizJustify(k.GR_TEXT_H_ALIGN_LEFT)
-        txt.SetLayer(k.F_SilkS); b.Add(txt)
+        side = k.B_SilkS if t.get('side') == 'B' else k.F_SilkS
+        txt.SetLayer(side)
+        txt.SetMirrored(side == k.B_SilkS)
+        b.Add(txt)
     for num, xy in enumerate(spec['holes']):
         fp = k.FootprintLoad(lib, 'MountingHole_3.2mm_M3'); fp.SetReference(f'H{num + 1}'); fp.SetValue('M3')
         fp.SetFPID(k.LIB_ID('Neuronic', 'MountingHole_3.2mm_M3'))

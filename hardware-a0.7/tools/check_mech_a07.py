@@ -121,6 +121,8 @@ def main():
 
     def protrusion(r):
         e = table[r]
+        if fps[r].IsFlipped():
+            return e['h']
         if e['below'] <= 0:
             return 0.0
         p = e['below'] - t_min
@@ -130,22 +132,28 @@ def main():
     for r in table:
         fp = fps[r]
         fp.BuildCourtyardCaches()
-        cy = fp.GetCourtyard(k.F_CrtYd)
+        cy = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
         yard[r] = box(cy.BBox()) if cy.OutlineCount() else box(fp.GetBoundingBox(False))
         tht[r] = [box(p.GetBoundingBox()) for p in fp.Pads() if p.GetAttribute() == k.PAD_ATTRIB_PTH]
+
+    # Also check the tallest bare underside protrusion over any empty lower area.
+    for slot in ('SLOT1', 'SLOT2'):
+        h, ref = max((protrusion(r), r) for r in table if c.fitted(variant[r], slot))
+        check('maximum underside protrusion', h + margin <= gap_min,
+              f'{slot}: {ref} extends {h:.2f} mm into the {gap_min:.2f} mm stack gap')
 
     # heights, lower board under upper board
     rows = []
     for lower, upper in (('SLOT2', 'SLOT1'), ('SLOT3', 'SLOT2')):
         worst, viol, n = None, [], 0
         for r, e in table.items():
-            if not c.fitted(variant[r], lower):
+            if fps[r].IsFlipped() or not c.fitted(variant[r], lower):
                 continue
             n += 1
             above = [(u, protrusion(u)) for u in table
-                     if c.fitted(variant[u], upper) and table[u]['below'] > 0
+                     if c.fitted(variant[u], upper) and protrusion(u) > 0
                      and not (e.get('esq') and u == r)
-                     and any(overlap(yard[r], bx) for bx in tht[u])]
+                     and any(overlap(yard[r], bx) for bx in ([yard[u]] if fps[u].IsFlipped() else tht[u]))]
             who, p = max(above, key=lambda t: t[1]) if above else ('flat underside', 0.0)
             slack = gap_min - (e['h'] + p + margin)
             rows.append({'pair': f'{lower} under {upper}', 'ref': r, 'mpn': mpn[r], 'h': e['h'], 'above': who,
@@ -238,10 +246,24 @@ def main():
             if f is fp:
                 continue
             f.BuildCourtyardCaches()
-            cyd = f.GetCourtyard(k.F_CrtYd)
-            bx = [box(cyd.BBox())] if cyd.OutlineCount() else []
-            bx += [box(p.GetBoundingBox()) for p in f.Pads()]
-            near.append((min(point_box(h, q) for q in bx), r))
+            cyd = f.GetCourtyard(k.B_CrtYd if f.IsFlipped() else k.F_CrtYd)
+            if r in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9', 'J10'):
+                x, y = xy(f)
+                # Nominal landed jack body plus width and fixture allowance.
+                bx = [(x - 18.1, y - 3.5, x - 2.54, y + 3.5)]
+                distances = [point_box(h, q) for q in bx]
+                for pad in f.Pads():
+                    if pad.GetNumber() == '1':
+                        distances.append(math.dist(h, xy(pad)) - 1.55)
+                    else:
+                        px, py = xy(pad)
+                        distances.append(math.hypot(max(abs(h[0] - px) - 1.05, 0), h[1] - py) - 1.45)
+                near.append((min(distances), r))
+            else:
+                bx = [box(cyd.BBox())] if cyd.OutlineCount() else []
+                bx += [box(p.GetBoundingBox()) for p in f.Pads()]
+                if bx:
+                    near.append((min(point_box(h, q) for q in bx), r))
         d, r = min(near)
         check('standoff keepout', d >= r_keep,
               f'{fp.GetReference()} at ({h[0]:.1f}, {h[1]:.1f}): nearest courtyard or pad {r} at {d:.2f} mm '

@@ -9,7 +9,7 @@ Expectations come from the record, not from this file, wherever the record has a
   - J11 pad -> net: the table of architecture section 4.6.
 Lists the prompt states explicitly are asserted as exact member sets:
   - REF_FILTERED, REF_BUF, REF_MOD, BIASINV_OPT (check 21);
-  - STACK_PG and D18's orientation (check 23).
+  - Active slot returns, local and base supervisors, and diode orientations (check 23).
 Further assertions: every stack bus net reaches the ADC pin it should (directly or through the
 named part), each driven bus net has exactly its source resistor (section 6 check 22, netlist
 half), supervisor and REF buffer wiring by pin name, diode orientations, every named net reaches
@@ -41,38 +41,48 @@ EXACT = {
     # "REF_FILTERED connects only to the second REF resistor, C9, C15, its BAV199, U11 +IN and R98."
     'REF_FILTERED': {('R18', '2'), ('C9', '1'), ('C15', '1'), ('D9', '3'), ('U11', '3'), ('R98', '1')},
     # "REF_BUF connects only to U11 through R96, J19.3, R97, R98 and its test point."
-    'REF_BUF': {('R96', '2'), ('J19', '3'), ('R97', '1'), ('R98', '2'), ('TP7', '1')},
+    'REF_BUF': {('U17', '3'), ('U17', '15'), ('J19', '3'), ('R98', '2'), ('TP7', '1')},
+    'REF_BRANCH': {('U17', '2'), ('R97', '1')},
+    'REF_DRIVE_SW': {('R96', '2'), ('U17', '14')},
     # "REF_MOD connects only to R97, C90 and the six INxN pins."
     'REF_MOD': {('R97', '2'), ('C90', '1')} | REF_CHANNEL_INXN,
     # "BIASINV_OPT connects only to J19.11 and R58."
     'BIASINV_OPT': {('J19', '11'), ('R58', '2')},
-    # C-11 (M6 review E2-01): STACK_PG feeds U10 MR_N so any local U9 AVDD fault stretches the clock
-    # stop to U10's 12-28 ms delay; U10 RESET_N drives Y1 OE directly on base-only net Y1_OE with R101.
-    'STACK_PG': {('J18', '8'), ('D18', '1'), ('R92', '1'), ('U10', '3'), ('U12', '1'), ('TP9', '1')},
-    'Y1_OE': {('U10', '1'), ('Y1', '1'), ('R101', '1')},
-    # architecture section 5: U9 UV and OV wired-OR with D18's cathode, R87 pull-up, R85 to GPIO2, TP8
-    'PG_LOCAL': {('U9', '1'), ('U9', '6'), ('D18', '3'), ('R87', '1'), ('R85', '1'), ('TP8', '1')},
-    # architecture section 5: U12 SENSE from the R99/R100 divider only
+    'STACK_PG': {('R105', '2'), ('U10', '3'), ('U12', '1'), ('TP9', '1')},
+    'Y1_OE': {('U10', '1'), ('Y1', '1'), ('R101', '1'), ('U7', '10')},
+    'PG_LOCAL': {('U9', '1'), ('U9', '6'), ('U13', '1'), ('U18', '1'), ('R87', '1'),
+                 ('R85', '1'), ('TP8', '1'), ('R104', '1'), ('U21', '1'), ('Q2', '1')},
+    'BASE_PRESENT': {('J18', '8'), ('R92', '1'), ('R110', '1'), ('U21', '2')},
+    'SLOT2_OK': {('J18', '5'), ('U20', '3'), ('J20', '2'), ('R106', '2'), ('R111', '1')},
+    'SLOT3_OK': {('J18', '6'), ('U20', '6'), ('J20', '4'), ('R107', '2'), ('R112', '1')},
+    'HOST_RUN_OK': {('U7', '5'), ('TP10', '1'), ('R124', '1')},
+    'U2_VIN': {('U2', '1'), ('C20', '1'), ('D19', '1'), ('D21', '1')},
+    'U3_VIN': {('U3', '1'), ('U3', '3'), ('C22', '1'), ('D20', '1'), ('D22', '1')},
     'VBAT_SENSE': {('R99', '2'), ('R100', '1'), ('U12', '5')},
     'REF_BUF_DRV': {('U11', '1'), ('U11', '4'), ('R96', '1')},
 }
 
 # ---- stack bus: J18/J19 net -> ADC pin, directly or through one named part (architecture 3-4) --
-BUS_TO_ADC = {
-    'ADS_START': ('38', None), 'ADS_RESET_N': ('36', None), 'ADS_PWDN_N': ('35', None),
-    'SPI_MOSI': ('34', None), 'SPI_SCLK': ('40', None), 'ADS_CLK': ('37', None),
-    'SPI_MISO': ('43', 'R54'),                     # 1 k DOUT contention limiter
-    'ADS_CS1_N': ('39', 'R80'), 'ADS_CS2_N': ('39', 'R81'), 'ADS_CS3_N': ('39', 'R82'),
-    'MARK': ('42', 'R76'),
-    'BIASINV_OPT': ('61', 'R58'),
-}
+# Bus net, physical U14 channel, U1 pin and any series link on either side.
+BUFFERED_INPUTS = (
+    ('SPI_MOSI', 1, '34', None, None),
+    ('ADS_PWDN_N', 2, '35', None, None),
+    ('ADS_RESET_N', 3, '36', None, None),
+    ('ADS_CLK', 4, '37', None, None),
+    ('ADS_START', 5, '38', None, None),
+    ('ADS_CS1_N', 6, '39', 'R80', None),
+    ('ADS_CS2_N', 6, '39', 'R81', None),
+    ('ADS_CS3_N', 6, '39', 'R82', None),
+    ('SPI_SCLK', 7, '40', None, None),
+    ('MARK', 8, '42', None, 'R76'),
+)
 # driven bus nets and their source resistor (section 6 check 22); the far side is the driver pin
 SOURCE = {'SPI_SCLK': 'R41', 'SPI_MOSI': 'R42', 'ADS_CS1_N': 'R43', 'ADS_RESET_N': 'R44',
           'ADS_START': 'R45', 'ADS_PWDN_N': 'R46', 'ADS_CS2_N': 'R141', 'ADS_CS3_N': 'R142',
           'MARK': 'R95', 'ADS_CLK': 'R70'}
 DRIVERS = {'U4', 'U5', 'U7', 'U8', 'Y1'}
-# CS bus pull-downs (2.7 k, architecture 4.2) and the CS3 A-side pull-up (4.6)
-PULLS = {'ADS_CS1_N': ('R30', 'GND'), 'ADS_CS2_N': ('R130', 'GND'), 'ADS_CS3_N': ('R89', 'GND'),
+# Board-side CS pull-ups and the CS3 A-side pull-up.
+PULLS = {'ADS_CS1_N': ('R30', 'DVDD_3V3'), 'ADS_CS2_N': ('R130', 'DVDD_3V3'), 'ADS_CS3_N': ('R89', 'DVDD_3V3'),
          'HOST_ADS_CS3_N': ('R90', 'HOST_3V3')}
 
 # ---- wiring by pin name (datasheet names on the symbols; check_padmap_a07.py ties names to pads)
@@ -83,16 +93,22 @@ BY_NAME = {
     'U11': {'+IN': 'REF_FILTERED', '-IN': 'REF_BUF_DRV', 'OUT': 'REF_BUF_DRV', 'V+': 'AVDD_5V', 'V-': 'GND'},
     'Y1': {'OE': 'Y1_OE', 'OUT': 'Y1_OUT', 'VDD': 'DVDD_3V3', 'GND': 'GND'},
     # diodes: anode -> cathode (architecture 5, 8.5, 2.3)
-    'D18': {'A': 'STACK_PG', 'K': 'PG_LOCAL'},
     'D17': {'A': 'VREFP', 'K': 'AVDD_5V'},
-    'D19': {'A': 'AVDD_5V', 'K': 'VBAT'},
+    'D19': {'A': 'AVDD_5V', 'K': 'U2_VIN'},
+    'D20': {'A': 'DVDD_3V3', 'K': 'U3_VIN'},
+    'D21': {'A': 'VBAT', 'K': 'U2_VIN'},
+    'D22': {'A': 'VBAT', 'K': 'U3_VIN'},
+    'D23': {'A': 'AVDD_5V', 'K': 'DUMP_HOLD'},
     'D15': {'A': 'DVDD_3V3', 'K': 'MARK_PU'},
 }
-TWO_PIN = {'R99': ('VBAT', 'VBAT_SENSE'), 'R100': ('VBAT_SENSE', 'GND'), 'R92': ('STACK_PG', 'DVDD_3V3'),
+TWO_PIN = {'R99': ('VBAT', 'VBAT_SENSE'), 'R100': ('VBAT_SENSE', 'GND'), 'R92': ('BASE_PRESENT', 'DVDD_3V3'),
            'R101': ('Y1_OE', 'DVDD_3V3'),
-           'R87': ('PG_LOCAL', 'DVDD_3V3'), 'R85': ('PG_LOCAL', 'GPIO2_PG'), 'R86': ('ADS_CS_LOCAL_N', 'DVDD_3V3'),
-           'R97': ('REF_BUF', 'REF_MOD'), 'C90': ('REF_MOD', 'GND'), 'R96': ('REF_BUF_DRV', 'REF_BUF'),
-           'R58': ('BIASINV', 'BIASINV_OPT'), 'R98': ('REF_FILTERED', 'REF_BUF')}
+           'R87': ('PG_LOCAL', 'DVDD_3V3'), 'R85': ('PG_LOCAL', 'GPIO2_PG'), 'R86': ('ADC_CS_N', 'DVDD_3V3'),
+           'R97': ('REF_BRANCH', 'REF_MOD'), 'C90': ('REF_MOD', 'GND'), 'R96': ('REF_BUF_DRV', 'REF_DRIVE_SW'),
+           'R58': ('BIASINV', 'BIASINV_OPT'), 'R98': ('REF_FILTERED', 'REF_BUF'),
+           'R54': ('ADC_DOUT_BUF', 'SPI_MISO'), 'R105': ('STACK_OK_RAW', 'STACK_PG'),
+           'R106': ('MODULE_OK', 'SLOT2_OK'), 'R107': ('MODULE_OK', 'SLOT3_OK'),
+           'R116': ('VREFP', 'VREF_DUMP')}
 
 
 def pin_names(path):
@@ -148,21 +164,40 @@ def main():
         check('exact lists (21, 23)', not extra and not missing,
               f'{net}: {len(got)} members' + (f'; extra {extra}' if extra else '') + (f'; missing {missing}' if missing else ''))
 
-    # 5. bus nets reach J18/J19 and the right ADC pin
-    for net, (adc, via) in BUS_TO_ADC.items():
-        on_stack = any(r in ('J18', 'J19') for r, _ in members.get(net, ()))
-        check('bus reach', on_stack, f'{net} on J18/J19: {on_stack}')
-        if via is None:
-            ok = ('U1', adc) in members.get(net, ())
-            check('bus reach', ok, f'{net} -> U1.{adc} directly: {ok}')
+    # 5. Independently verify the local buffer channels and protected return.
+    for net, channel, adc, input_link, output_link in BUFFERED_INPUTS:
+        input_net = net_of('U14', str(1 + channel))
+        output_net = net_of('U14', str(19 - channel))
+        adc_net = net_of('U1', adc)
+        on_stack = any(r == 'J18' for r, _ in members.get(net, ()))
+        if input_link:
+            in_ok = {net_of(input_link, '1'), net_of(input_link, '2')} == {net, input_net}
         else:
-            a, b = net_of(via, '1'), net_of(via, '2')
-            far = b if a == net else a if b == net else None
-            ok = far is not None and net_of('U1', adc) == far
-            check('bus reach', ok, f'{net} -> {via} -> {far} -> U1.{adc} ({net_of("U1", adc)})')
-    # STACK_PG reaches GPIO2 through D18 and R85 (architecture 5)
-    ok = net_of('D18', '3') == 'PG_LOCAL' and {net_of('R85', '1'), net_of('R85', '2')} == {'PG_LOCAL', net_of('U1', '44')}
-    check('bus reach', ok, f'STACK_PG -> D18 -> PG_LOCAL -> R85 -> U1.44 ({net_of("U1", "44")})')
+            in_ok = input_net == net
+        if output_link:
+            out_ok = {net_of(output_link, '1'), net_of(output_link, '2')} == {output_net, adc_net}
+        else:
+            out_ok = output_net == adc_net
+        check('bus reach', on_stack and in_ok and out_ok and input_net != output_net,
+              f'{net} through U14 channel {channel} to U1.{adc}')
+    critical_pins = {
+        'U14': {'1': 'BUF_DISABLE', '10': 'GND', '19': 'BUF_DISABLE', '20': 'DVDD_3V3'},
+        'U15': {'1': 'ADC_CS_N', '2': 'ADS_DOUT', '3': 'GND', '4': 'ADC_DOUT_BUF', '5': 'DVDD_3V3'},
+        'U16': {'2': 'MODULE_OK', '4': 'BUF_DISABLE', '5': 'DVDD_3V3'},
+        'U17': {'1': 'MODULE_OK', '2': 'REF_BRANCH', '3': 'REF_BUF', '4': 'GND', '5': 'GND',
+                '13': 'AVDD_5V', '14': 'REF_DRIVE_SW', '15': 'REF_BUF', '16': 'MODULE_OK'},
+        'U20': {'1': 'MODULE_OK', '2': 'GND', '3': 'SLOT2_OK', '4': 'STACK_OK_RAW', '5': 'DVDD_3V3', '6': 'SLOT3_OK'},
+        'U21': {'1': 'PG_LOCAL', '2': 'BASE_PRESENT', '3': 'GND', '4': 'MODULE_OK', '5': 'DVDD_3V3'},
+        'J20': {'1': 'SKIP_2', '2': 'SLOT2_OK', '3': 'SKIP_3', '4': 'SLOT3_OK'},
+        'Q1': {'1': 'DUMP_GATE', '2': 'GND', '3': 'VREF_DUMP'},
+        'Q2': {'1': 'PG_LOCAL', '2': 'GND', '3': 'DUMP_GATE'},
+        'Y1': {'1': 'Y1_OE', '2': 'GND', '3': 'Y1_OUT', '4': 'DVDD_3V3'},
+    }
+    for ref, pins in critical_pins.items():
+        for num, net in pins.items():
+            check('guard wiring', net_of(ref, num) == net, f'{ref}.{num} expects {net}')
+    check('bus reach', net_of('U1', '61') == 'BIASINV' and net_of('J19', '11') == 'BIASINV_OPT',
+          'Optional passive BIAS feedback branch')
 
     # 6. source resistors: exactly one series resistor per driven bus net, its far side a driver pin
     for net, r in SOURCE.items():

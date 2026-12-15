@@ -4,10 +4,13 @@ One PCB design with one TI ADS1299-6 (six channels). Identical boards stack thro
 sockets J18/J19 to make a 6-, 12- or 18-channel instrument with one REF and one BIAS electrode.
 Assembly variants: base (slot 1, top of the stack) and expansion (slots 2 and 3).
 
-**Status:** design run in progress. See [the run plan](../docs/A0_7_RUN_PLAN.md) for the gate
-results and [the architecture record](../docs/A0_7_STACK_ARCHITECTURE.md) for the design. Nothing
-is built, ordered, uploaded or flashed. A0.5 (`hardware/`) and A0.6 (`hardware-a0.6/`) are
-preserved unchanged, which `tools/check_preserved_a07.py` checks against `baseline-a07.txt`.
+**Status:** the saved board passes KiCad DRC, routing and mechanical checks. Keep
+fabrication on hold for V-07 jack and plug fit and production-file approval. The
+[pre-fab handoff](../docs/A0_7_PREFAB_HANDOFF.md) records the current files and
+remaining measurements. The [architecture record](../docs/A0_7_STACK_ARCHITECTURE.md)
+describes the design. The review archives and manifest cover the saved revision
+based on `9248e4f`.
+The [historical run plan](../docs/A0_7_RUN_PLAN.md) documents those gates.
 
 | Path | Contents |
 | --- | --- |
@@ -15,8 +18,8 @@ preserved unchanged, which `tools/check_preserved_a07.py` checks against `baseli
 | `kicad/` | Generated KiCad 10 project. Never hand-edit generated sheets; change the data and regenerate |
 | `footprints/` | Board-specific footprints written by `tools/make_footprints_a07.py` |
 | `bom/` | Variant BOMs and placement files from `tools/bom_variants_a07.py` |
-| `fabrication/` | Gerbers, drill, job file and manifest (M5) |
-| `validation/` | Check outputs, calculator output and mutation-test record |
+| `fabrication/` | Current review Gerbers, drills, job file, assembly archive, shop notes and manifest |
+| `validation/` | Current pre-fab review outputs and historical validation records |
 | `tools/` | A0.7 tools. Copies of A0.6 tools carry an `_a07` suffix and A0.7 paths only |
 
 ## Change and check the design (Windows, from the repository root)

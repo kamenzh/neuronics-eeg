@@ -35,7 +35,7 @@ OPA_DBV = {'1': 'OUT', '2': 'V-', '3': '+IN', '4': '-IN', '5': 'V+'}
 TPS7A24 = {'1': 'IN', '2': 'GND', '3': 'EN', '4': 'NC', '5': 'OUT'}
 TPS7A24_CITE = 'TI SBVS386E, DBV pin functions (fixed output), p.3'
 PINOUTS = {
-    'TPS3808G33DBVR': (SOT6, TPS3808, TPS3808_CITE),
+    'TPS3808G33MDBVREP': (SOT6, TPS3808, 'TI SBVS103D, DBV pinout'),
     'TPS3808G01DBVR': (SOT6, TPS3808, TPS3808_CITE),
     'TPS3702CX50DDCR': (SOT6, {'1': 'UV', '2': 'GND', '3': 'SENSE', '4': 'SET', '5': 'VDD', '6': 'OV'},
                         'TI SBVS251A, Table 4-1 (DDC SOT-6), p.3'),
@@ -47,8 +47,26 @@ PINOUTS = {
     'TXU0304PWR': ('TSSOP-14', {'1': 'VCCA', '2': 'A1', '3': 'A2', '4': 'A3', '5': 'A4', '6': 'NC', '7': 'GND',
                                 '8': 'OE', '9': 'NC', '10': 'B4', '11': 'B3', '12': 'B2', '13': 'B1', '14': 'VCCB'},
                    'TI SCES935A, PW pin functions, p.4 (A1-A3 in / B1-B3 out; B4 in / A4 out)'),
-    'SIT8008BI-33-33E-2.048000': ('SiT8008', {'1': 'OE', '2': 'GND', '3': 'OUT', '4': 'VDD'},
-                                  'SiTime SiT8008 Rev 1.11, pin configuration p.2 and land pattern p.8'),
+    'SiT8008BIF11-33E-2.048000G': ('SiT8008', {'1': 'OE', '2': 'GND', '3': 'OUT', '4': 'VDD'},
+                                    'SiTime SiT8008B rev. 1.08 pp.2 and 10'),
+    'TLV9021DBVR': (SOT5, {'1': 'OUT', '2': 'V-', '3': 'IN+', '4': 'IN-', '5': 'V+'}, 'TI SNOSDA3H Table 4-1'),
+    'SN74LVC541APWR': ('TSSOP-20', {'1': 'OE1', '10': 'GND', '19': 'OE2', '20': 'VCC',
+                                     **{str(i+1): f'A{i}' for i in range(1,9)},
+                                     **{str(19-i): f'Y{i}' for i in range(1,9)}}, 'TI SCAS503O, PW pin map'),
+    'SN74LVC1G125DBVR': (SOT5, {'1': 'OE', '2': 'A', '3': 'GND', '4': 'Y', '5': 'VCC'}, 'TI SCES223, DBV pin map'),
+    'SN74LVC1G04DBVR': (SOT5, {'1': 'NC', '2': 'A', '3': 'GND', '4': 'Y', '5': 'VCC'}, 'TI SCES214, DBV pin map'),
+    'ADG4612BRUZ': ('TSSOP-16', dict(zip(map(str, range(1, 17)),
+                       ('IN1', 'D1', 'S1', 'VSS', 'GND', 'S4', 'D4', 'IN4',
+                        'IN3', 'D3', 'S3', 'NC', 'VDD', 'S2', 'D2', 'IN2'))),
+                     'ADI ADG4612 rev. 0 Figure 2 and Table 8, TSSOP'),
+    'TLV803EA30DBZR': (SOT3, {'1': 'RESET', '2': 'GND', '3': 'VDD'}, 'TI SLVSES2J DBZR pinout'),
+    'REF3312AIDBZR': (SOT3, {'1': 'IN', '2': 'OUT', '3': 'GND'}, 'TI SBOS392I Table 5-1'),
+    'SN74LVC1G11DBVR': (SOT6, {'1': 'A', '2': 'GND', '3': 'B', '4': 'Y', '5': 'VCC', '6': 'C'}, 'TI SCES487J Table 4-1'),
+    'SN74LVC1G08DBVR': (SOT5, {'1': 'A', '2': 'B', '3': 'GND', '4': 'Y', '5': 'VCC'}, 'TI SCES217AA DBV pinout'),
+    'AO3400A': (SOT3, {'1': 'G', '2': 'S', '3': 'D'}, 'AOS AO3400A p.1'),
+    'PMEG2010ER,115': ('SOD123W', {'1': 'K', '2': 'A'}, 'Nexperia PMEG2010ER 2023 Table 4, cathode bar on pin 1'),
+    '61300421121': ('HDR-2x2', {str(k): str(k) for k in range(1, 5)}, 'Wurth WR-PHD 2x2 2.54 mm'),
+
     'BAT54,215': (SOT3, {'1': 'A', '2': 'NC', '3': 'K'}, 'Nexperia BAT54 series Rev 5, Table 2 (BAT54), p.1'),
     'BAV199,215': (SOT3, {'1': 'A1', '2': 'K2', '3': 'K1A2'},
                    'Nexperia/NXP BAV199 (2001 Oct 12) pinning p.2; onsemi BAV199L SOT-23 style 11'),
@@ -56,21 +74,23 @@ PINOUTS = {
     'ADS1299-6PAG': ('TQFP-64', {str(k): v[0] for k, v in TI_PINS.items()}, 'TI SBAS499C, pin configuration p.5, pin functions pp.6-7'),
     'ESQ-112-13-G-D': ('ESQ-12', {str(k): str(k) for k in range(1, 25)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
     'ESQ-106-13-G-D': ('ESQ-6', {str(k): str(k) for k in range(1, 13)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
-    '61301421121': ('HDR-2x7', {str(k): str(k) for k in range(1, 15)},
-                    'Wurth 61301421121 2x7 shrouded header, odd/even rows (hole 1.10 mm unverified)'),
+    '612014235121': ('HDR-2x7', {str(k): str(k) for k in range(1, 15)},
+                    'Wurth 612014235121 2x7 shrouded header, odd/even rows (hole 1.10 mm unverified)'),
     '61300211121': ('HDR-1x2', {'1': 'A', '2': 'B'}, 'Wurth 61300211121 1x2 header used as SW1 (SW_SPST A = pad 1, B = pad 2)'),
     'B2B-XH-A(LF)(SN)': ('XH-2', {'1': '1', '2': '2'}, 'JST eXH catalog: pitch 2.5, hole 1.0 +0.1/0 for 2 circuits (V-05)'),
-    '8R003661901F': ('JACK', {'1': '1'},
-                     'P1 Technologies DWG 36619-50 rev H: signal pin 1.5 mm, dummies 10.2 mm behind at 2 x 0.10 in'),
+    '81000000040': ('JACK', {'1': '1'},
+                     'Sinelink black 3P gallery drawing, signal pin 1.5 mm, tab offset 10.15 mm'),
 }
 ALTERNATES = {'OPA388IDBVR': ('OPA376AIDBVR', OPA_DBV, 'TI SBOS777D, Pin Functions: OPA388, DBV column, p.4')}
 PASSIVE_LIBS = ('Device:R', 'Device:C', 'Device:C_Polarized', 'Device:Polyfuse', 'Connector:TestPoint')
 FOOTPRINT_OF = {SOT3: 'SOT-23', SOT5: 'SOT-23-5', SOT6: 'SOT-23-6', 'TSSOP-14': 'TSSOP-14_4.4x5mm_P0.65mm',
-                'TQFP-64': 'TQFP-64_10x10mm_P0.5mm', 'SiT8008': 'Oscillator_SiT8008_5032_HandSolder',
+                'TQFP-64': 'TQFP-64_10x10mm_P0.5mm', 'SiT8008': 'Oscillator_SiT8008_2520',
                 'SMA': 'D_SMA', 'ESQ-12': 'Samtec_ESQ-112-13-G-D_2x12_P2.54mm',
                 'ESQ-6': 'Samtec_ESQ-106-13-G-D_2x06_P2.54mm', 'HDR-2x7': 'PinHeader_2x07_P2.54mm_Vertical_KeyShroud',
                 'HDR-1x2': 'PinHeader_1x02_P2.54mm_Vertical', 'XH-2': 'JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical',
-                'JACK': 'P1_36619_Touchproof_RA'}
+                'JACK': 'P1_36619_Touchproof_RA', 'SOD123W': 'Nexperia_CFP3_SOD-123W',
+                'HDR-2x2': 'PinHeader_2x02_P2.54mm_Vertical',
+                'TSSOP-16': 'TSSOP-16_4.4x5mm_P0.65mm', 'TSSOP-20': 'TSSOP-20_4.4x6.5mm_P0.65mm'}
 
 
 def norm(name):
@@ -88,7 +108,7 @@ def pads(fp):
                          r'(?:\s*\(drill (oval )?([-\d.]+)(?: ([-\d.]+))?\))?', text):
         num, kind, shape, x, y, sx, sy, oval, d1, d2 = m.groups()
         if num:
-            out[num] = dict(kind=kind, shape=shape, x=float(x), y=float(y), drill=float(d1) if d1 else None)
+            out[num] = dict(kind=kind, shape=shape, x=float(x), y=float(y), sx=float(sx), sy=float(sy), drill=float(d1) if d1 else None)
     return out
 
 
@@ -124,8 +144,8 @@ def geometry(pkg, p):
             probs.append('SOT-23-5: expected 1-3 down the left at 0.95, 4 bottom-right, 5 top-right')
     elif pkg == SOT6:
         dual(6, 0.95)
-    elif pkg == 'TSSOP-14':
-        dual(14, 0.65)
+    elif pkg.startswith('TSSOP-'):
+        dual(int(pkg.split('-')[1]), 0.65)
     elif pkg == 'TQFP-64':
         sides = [range(1, 17), range(17, 33), range(33, 49), range(49, 65)]
         l, b, r, t = ([p[str(i)] for i in s] for s in sides)
@@ -142,7 +162,13 @@ def geometry(pkg, p):
         if not (q['1']['x'] < 0 < q['2']['x'] and q['1']['y'] > 0 and q['2']['y'] > 0 and q['3']['x'] > 0 > q['3']['y']
                 and q['4']['x'] < 0 and q['4']['y'] < 0):
             probs.append('SiT8008: expected 1 bottom-left, 2 bottom-right, 3 top-right, 4 top-left (top view)')
-    elif pkg == 'SMA':
+        for num, (x, y) in {'1': (-0.95, 0.75), '2': (0.95, 0.75),
+                            '3': (0.95, -0.75), '4': (-0.95, -0.75)}.items():
+            pad = q[num]
+            if not all(close(pad[k], expected, .001) for k, expected in
+                       [('x', x), ('y', y), ('sx', 1.1), ('sy', 1.0)]):
+                probs.append(f'SiT8008 2520: pad {num} differs from the SiTime land pattern')
+    elif pkg in ('SMA', 'SOD123W'):
         if not p['1']['x'] < 0 < p['2']['x']:
             probs.append('SMA: pad 1 (cathode) expected on the left, the silkscreen band side')
     elif pkg.startswith('ESQ-'):
@@ -156,14 +182,14 @@ def geometry(pkg, p):
                 probs.append(f'ESQ pad {k}: drill {q["drill"]}, expected 1.02 (ESQ-SDT)')
         if p['1']['shape'] != 'rect':
             probs.append('ESQ pad 1 not marked (rect)')
-    elif pkg == 'HDR-2x7':
-        for k in range(1, 15):
+    elif pkg in ('HDR-2x7', 'HDR-2x2'):
+        for k in range(1, len(p) + 1):
             q = p[str(k)]
             want = (0.0 if k % 2 else 2.54, (k - 1) // 2 * 2.54)
             if not (close(q['x'], want[0]) and close(q['y'], want[1])):
                 probs.append(f'2x7 pad {k} at ({q["x"]}, {q["y"]}), expected {want} (odd/even rows)')
-        if p['1']['shape'] != 'rect':
-            probs.append('2x7 pad 1 not marked (rect)')
+        if p['1']['shape'] not in {'rect', 'roundrect'}:
+            probs.append('2-row header pad 1 lacks the asymmetric mark')
     elif pkg == 'HDR-1x2':
         if not (close(p['2']['y'] - p['1']['y'], 2.54) and p['1']['shape'] == 'rect'):
             probs.append('1x2: expected 2.54 pitch and a square pad 1')

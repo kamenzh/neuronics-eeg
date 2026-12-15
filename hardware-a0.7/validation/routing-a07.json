@@ -2,25 +2,25 @@
  "tool": "hardware-a0.7/tools/check_routing_a07.py",
  "board": "neuronic_a07.kicad_pcb",
  "kicad": "10.0.7",
- "tracks": 1351,
- "vias": 243,
+ "tracks": 2886,
+ "vias": 485,
  "tracks_mm_by_layer": {
-  "F.Cu": 1712.0,
-  "In2.Cu": 638.0,
-  "B.Cu": 724.2
+  "F.Cu": 2179.3,
+  "B.Cu": 1404.9,
+  "In2.Cu": 1278.6
  },
  "zones": [
   {
    "net": "GND",
    "layer": "In1.Cu",
    "filled": true,
-   "filled_area_mm2": 6953.6
+   "filled_area_mm2": 6746.8
   },
   {
    "net": "GND",
    "layer": "In2.Cu",
    "filled": true,
-   "filled_area_mm2": 6425.8
+   "filled_area_mm2": 5866.7
   }
  ],
  "jack_links": {
@@ -29,56 +29,56 @@
    "to": "R22.2",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 4.65
   },
   "J6": {
    "net": "CONTACT_6",
    "to": "R11.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.953
   },
   "J5": {
    "net": "CONTACT_5",
    "to": "R9.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.409
   },
   "J4": {
    "net": "CONTACT_4",
    "to": "R7.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.102
   },
   "J3": {
    "net": "CONTACT_3",
    "to": "R5.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.102
   },
   "J2": {
    "net": "CONTACT_2",
    "to": "R3.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.409
   },
   "J1": {
    "net": "CONTACT_1",
    "to": "R1.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 3.953
   },
   "J9": {
    "net": "CONTACT_REF",
    "to": "R17.1",
    "segments": 1,
    "vias": 0,
-   "length_mm": 3.062
+   "length_mm": 4.65
   }
  },
  "ref_match_estimate": {
@@ -105,61 +105,61 @@
    "check": 0,
    "rule": "copper exists",
    "ok": true,
-   "detail": "1351 tracks, 243 vias"
+   "detail": "2886 tracks, 485 vias"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J10.1 CONTACT_BIAS -> R22.2: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J10.1 CONTACT_BIAS -> R22.2: 1 segment(s) F.Cu, 0 via(s), 4.650 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J6.1 CONTACT_6 -> R11.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J6.1 CONTACT_6 -> R11.1: 1 segment(s) F.Cu, 0 via(s), 3.953 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J5.1 CONTACT_5 -> R9.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J5.1 CONTACT_5 -> R9.1: 1 segment(s) F.Cu, 0 via(s), 3.409 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J4.1 CONTACT_4 -> R7.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J4.1 CONTACT_4 -> R7.1: 1 segment(s) F.Cu, 0 via(s), 3.102 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J3.1 CONTACT_3 -> R5.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J3.1 CONTACT_3 -> R5.1: 1 segment(s) F.Cu, 0 via(s), 3.102 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J2.1 CONTACT_2 -> R3.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J2.1 CONTACT_2 -> R3.1: 1 segment(s) F.Cu, 0 via(s), 3.409 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J1.1 CONTACT_1 -> R1.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J1.1 CONTACT_1 -> R1.1: 1 segment(s) F.Cu, 0 via(s), 3.953 mm"
   },
   {
    "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
-   "detail": "J9.1 CONTACT_REF -> R17.1: 1 segment(s) F.Cu, 0 via(s), 3.062 mm"
+   "detail": "J9.1 CONTACT_REF -> R17.1: 1 segment(s) F.Cu, 0 via(s), 4.650 mm"
   },
   {
    "check": 1,
-   "rule": "REF chain same geometry as a channel chain",
+   "rule": "REF series pair matches the channel 1 series pair",
    "ok": true,
-   "detail": "J9/R17/R18 ((3.974, 0.0, 0.0), (7.974, 0.0, 0.0), (1, ('F.Cu',), 3.06, 0), (1, ('F.Cu',), 2.17, 0)) vs J1/R1/R2 ((3.974, 0.0, 0.0), (7.974, 0.0, 0.0), (1, ('F.Cu',), 3.06, 0), (1, ('F.Cu',), 2.17, 0)) (offsets from pin 1 and angle; links: segments, layers, length, vias)"
+   "detail": "R17\u2013R18 ((4.0, 0.0, 0.0), (1, ('F.Cu',), 2.17, 0)) and R1\u2013R2 ((4.0, 0.0, 0.0), (1, ('F.Cu',), 2.17, 0)) (offset, angle, segments, layers, length and vias)"
   },
   {
    "check": 1,
@@ -171,11 +171,11 @@
    "check": 2,
    "rule": "no track crosses the courtyard of a two-pin part it connects to",
    "ok": true,
-   "detail": "120 two-pin parts scanned; none"
+   "detail": "156 two-pin parts scanned; none"
   },
   {
    "check": 2,
-   "rule": "every footprint has an F.CrtYd courtyard",
+   "rule": "every footprint has a courtyard on its mounting side",
    "ok": true,
    "detail": "0 without: none"
   },
@@ -183,7 +183,7 @@
    "check": 3,
    "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
    "ok": true,
-   "detail": "243 vias x 426 SMD pad sides; none"
+   "detail": "485 vias x 571 SMD pad sides; none"
   },
   {
    "check": 4,
@@ -195,25 +195,25 @@
    "check": 7,
    "rule": "no single AVDD via cuts any AVDD pad off either bleed; each bleed has its own vias",
    "ok": true,
-   "detail": "bleeds ['R50', 'R52']; 35 AVDD pads (test points included) reach both bleeds; 10 AVDD vias; single-via cuts: none; R50.1 AVDD_5V: 1 own via(s) within 2.0 mm; R50.2 GND: 1 own via(s) within 2.0 mm; R52.1 AVDD_5V: 1 own via(s) within 2.0 mm; R52.2 GND: 1 own via(s) within 2.0 mm"
+   "detail": "bleeds ['R50', 'R52']; 40 AVDD pads (test points included) reach both bleeds; 20 AVDD vias; single-via cuts: none; R50.1 AVDD_5V: 1 own via(s) within 2.0 mm; R50.2 GND: 1 own via(s) within 2.0 mm; R52.1 AVDD_5V: 1 own via(s) within 2.0 mm; R52.2 GND: 1 own via(s) within 2.0 mm"
   },
   {
    "check": 8,
    "rule": "no fast net stacked over or under another signal (B.Cu/In2.Cu) for more than 2 mm",
    "ok": true,
-   "detail": "longest stacked runs (mm): MARK over ADS_CS3_N 6.89, STACK_PG over ADS_CS3_N 2.92, ADS_START over ADS_PWDN_N 2.50, STACK_PG over ADS_CS2_N 2.32"
+   "detail": "longest stacked runs (mm): MARK over ADS_CS3_N 6.89, SLOT2_OK over ADS_RESET_N 6.66, STACK_OK_RAW over ADS_PWDN_N 6.46, ADS_START over MON_1V25 5.40"
   },
   {
    "check": 14,
    "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
    "ok": true,
-   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6953.6)]; In2.Cu GND pour filled: True"
+   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6746.8)]; In2.Cu GND pour filled: True"
   },
   {
    "check": 14,
    "rule": "In1.Cu continuity: one main GND sheet (>=99% area), 0 floating islands, continuous under bus",
    "ok": true,
-   "detail": "9 outlines; main sheet 6934.3/6953.6 mm2 (99.72%); 0 floating minor islands; anchors missing: none"
+   "detail": "8 outlines; main sheet 6730.0/6746.8 mm2 (99.75%); 0 floating minor islands; anchors missing: none"
   },
   {
    "check": 15,
@@ -241,6 +241,18 @@
   },
   {
    "check": 21,
+   "rule": "REF_BRANCH pad list on the board and one piece of copper",
+   "ok": true,
+   "detail": "2 pads"
+  },
+  {
+   "check": 21,
+   "rule": "REF_DRIVE_SW pad list on the board and one piece of copper",
+   "ok": true,
+   "detail": "2 pads"
+  },
+  {
+   "check": 21,
    "rule": "REF_MOD pad list on the board and one piece of copper",
    "ok": true,
    "detail": "8 pads"
@@ -255,19 +267,19 @@
    "check": 23,
    "rule": "STACK_PG pad list on the board and one piece of copper",
    "ok": true,
-   "detail": "6 pads"
+   "detail": "4 pads"
   },
   {
    "check": 23,
    "rule": "Y1_OE pad list on the board and one piece of copper",
    "ok": true,
-   "detail": "3 pads"
+   "detail": "4 pads"
   },
   {
    "check": 23,
    "rule": "PG_LOCAL pad list on the board",
    "ok": true,
-   "detail": "6 pads"
+   "detail": "10 pads"
   },
   {
    "check": 23,
@@ -277,9 +289,27 @@
   },
   {
    "check": 23,
-   "rule": "D18 anode (1) on STACK_PG, cathode (3) on PG_LOCAL",
+   "rule": "U20 output drives STACK_PG through R105 and local PG remains separate",
    "ok": true,
-   "detail": "D18 pads {'1': 'STACK_PG', '2': 'unconnected-(D18-NC-Pad2)', '3': 'PG_LOCAL'}"
+   "detail": "R105 pads {'1': 'STACK_OK_RAW', '2': 'STACK_PG'}, U20.4 STACK_OK_RAW"
+  },
+  {
+   "check": 24,
+   "rule": "Y1 2520 top-view land pattern, nets and pin 1",
+   "ok": true,
+   "detail": "offsets and nets {'1': (-0.95, 0.75, 'Y1_OE'), '2': (0.95, 0.75, 'GND'), '3': (0.95, -0.75, 'Y1_OUT'), '4': (-0.95, -0.75, 'DVDD_3V3')}; nominal pad sizes True"
+  },
+  {
+   "check": 24,
+   "rule": "Y1.4 and C70.1 have short local top copper",
+   "ok": true,
+   "detail": "3.13 mm pad center spacing, limit 3.50 mm"
+  },
+  {
+   "check": 24,
+   "rule": "Y1.3 and R70.1 have short local top copper",
+   "ok": true,
+   "detail": "3.09 mm pad center spacing, limit 3.20 mm"
   }
  ],
  "scope": "Layout-rule checks on the saved copper; not a noise, return-current or impedance validation."

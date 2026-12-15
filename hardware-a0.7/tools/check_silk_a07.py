@@ -41,7 +41,8 @@ ASSOC = 0.6
 REQUIRED = ['GND', 'CLK', 'DRDY', 'AVDD', 'DVDD', 'PG', 'BASE = TOP OF STACK', 'STACK ONLY WITH POWER OFF',
             'J17 MARKER BENCH ONLY', 'SLOT', 'CS', 'STRAPS', 'SLOT [ ]1 [ ]2 [ ]3']
 TP_LEGEND = {'GND': 'GND', 'ADS_CLK': 'CLK', 'ADS_DRDY_N': 'DRDY', 'AVDD_5V': 'AVDD', 'DVDD_3V3': 'DVDD',
-             'PG_LOCAL': 'PG', 'STACK_PG': 'SPG', 'REF_BUF': 'REF BUF'}
+             'PG_LOCAL': 'PG', 'STACK_PG': 'SPG', 'REF_BUF': 'REF BUF', 'HOST_RUN_OK': 'RUN OK',
+             'ADC_CLK': 'ADC CLK'}
 JUMPERS = ['R80', 'R81', 'R82', 'R83', 'R84']
 DESIGNATOR = re.compile(r'^(R|C|D|U|J|TP|Y|F|SW)\d+(?=\s+\S)')
 
@@ -58,8 +59,8 @@ def box_dist(c, r):
     return math.hypot(max(r[0] - c[0], 0.0, c[0] - r[2]), max(r[1] - c[1], 0.0, c[1] - r[3]))
 
 
-def pad_box(fp):
-    bbs = [box(p.GetBoundingBox()) for p in fp.Pads()]
+def pad_box(fp, layer):
+    bbs = [box(p.GetBoundingBox()) for p in fp.Pads() if p.IsOnLayer(layer)]
     if not bbs:
         return None
     return (min(b[0] for b in bbs), min(b[1] for b in bbs), max(b[2] for b in bbs), max(b[3] for b in bbs))
@@ -69,7 +70,9 @@ def main():
     b = k.LoadBoard(str(PCB))
     fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
     parts = {r: fp for r, fp in fps.items() if not r.startswith('H')}
-    boxes = {r: pad_box(fp) for r, fp in fps.items() if pad_box(fp)}
+    boxes_by_side = {}
+    for silk, copper in ((k.F_SilkS, k.F_Cu), (k.B_SilkS, k.B_Cu)):
+        boxes_by_side[silk] = {r: bounds for r, fp in fps.items() if (bounds := pad_box(fp, copper))}
     results = []
 
     def check(group, ok, detail):
@@ -78,19 +81,20 @@ def main():
     # all silkscreen texts: board texts and visible footprint references on the silkscreen
     texts = []   # (text, centre, owner ref or None, kind)
     for d in b.GetDrawings():
-        if d.GetLayer() == k.F_SilkS and isinstance(d, k.PCB_TEXT):
+        if d.GetLayer() in (k.F_SilkS, k.B_SilkS) and isinstance(d, k.PCB_TEXT):
             p = d.GetPosition()
             texts.append((d.GetText(), (mm(p.x), mm(p.y)), None, 'legend', d))
     drawing_only = []
     for r, fp in parts.items():
         t = fp.Reference()
-        if t.GetLayer() == k.F_SilkS and t.IsVisible():
+        silk = k.B_SilkS if fp.GetLayer() == k.B_Cu else k.F_SilkS
+        if t.GetLayer() == silk and t.IsVisible():
             p = t.GetPosition()
             texts.append((r, (mm(p.x), mm(p.y)), r, 'reference', t))
         else:
             drawing_only.append(r)
         for g in fp.GraphicalItems():
-            if isinstance(g, k.PCB_TEXT) and g.GetLayer() == k.F_SilkS and g.GetText() == '${REFERENCE}':
+            if isinstance(g, k.PCB_TEXT) and g.GetLayer() == silk and g.GetText() == '${REFERENCE}':
                 p = g.GetPosition()
                 texts.append((r, (mm(p.x), mm(p.y)), r, 'reference', g))
                 if r in drawing_only:
@@ -142,11 +146,14 @@ def main():
         net = fp.Pads()[0].GetNetname()
         want = TP_LEGEND.get(net)
         c = (mm(fp.GetPosition().x), mm(fp.GetPosition().y))
-        row = [t for t in legends if t[0] == want and abs(t[1][1] - c[1]) <= 0.3]
+        silk = k.B_SilkS if fp.GetLayer() == k.B_Cu else k.F_SilkS
+        row = [t for t in legends if t[0] == want and t[4].GetLayer() == silk and abs(t[1][1] - c[1]) <= 0.3]
         ok = False
         if row:
             t = min(row, key=lambda t: math.dist(t[1], c))
-            nearest_tp = min(tps, key=lambda q: math.dist(t[1], (mm(tps[q].GetPosition().x), mm(tps[q].GetPosition().y))))
+            same_side = [q for q, other in tps.items() if other.GetLayer() == fp.GetLayer()]
+            nearest_tp = min(same_side,
+                             key=lambda q: math.dist(t[1], (mm(tps[q].GetPosition().x), mm(tps[q].GetPosition().y))))
             ok = nearest_tp == r
         check('5 test points', ok, f'{r} ({net}): legend "{want}" {"on its row and nearest" if ok else "missing or not nearest"}')
     dnp_refs = {r for r, fp in parts.items() if fp.GetAttributes() & k.FP_DNP}
@@ -172,12 +179,16 @@ def main():
     # ---- check 6: association of references and designator legends
     assoc = []
     for t in texts:
+        boxes = boxes_by_side[t[4].GetLayer()]
         owner = t[2]
         if owner is None:
             m = DESIGNATOR.match(t[0])
             if not m or m.group(0) not in boxes:
                 continue
             owner = m.group(0)
+        if owner not in boxes:
+            check('6 association', False, f'"{t[0]}" names a part with no pads on this side')
+            continue
         own = box_dist(t[1], boxes[owner])
         other, oref = min((box_dist(t[1], bx), r) for r, bx in boxes.items() if r != owner and not r.startswith('H'))
         ratio = own / max(other, 1e-3)

@@ -37,6 +37,11 @@
    "name": "stack",
    "title": "06 - Stack connectors, chip select, slot straps, power-good interlock",
    "page": 6
+  },
+  {
+   "name": "guards",
+   "title": "07 - Local bus guards, rail supervision and discharge",
+   "page": 7
   }
  ],
  "texts": [
@@ -96,7 +101,7 @@
   },
   {
    "sheet": "neuronic_a07",
-   "text": "Y1 OE = Y1_OE (U10 RESET_N, R101 10k, C-11): STACK_PG feeds U10 MR_N so AVDD/DVDD/VBAT faults hold CLK low 12-28 ms (arch 5).",
+   "text": "Y1 OE = U10 reset output. U10 monitors the base DVDD and combined stack and battery health.",
    "xy": [
     300,
     155
@@ -105,7 +110,7 @@
   },
   {
    "sheet": "neuronic_a07",
-   "text": "Fallback: omit Y1/R70, fit R72 on the base -> U1 internal clock; architecture 6.6.",
+   "text": "R72 remains DNP. Internal-clock debug requires an isolated module and bypasses the stack interlock.",
    "xy": [
     300,
     160
@@ -114,7 +119,7 @@
   },
   {
    "sheet": "neuronic_a07",
-   "text": "Base defaults (SBAS499C 11.1): CS1-CS3 low through 2.7k (R30, R130, R89; architecture 4.2), RESET, PWDN, START, SCLK, MOSI low through 10k.",
+   "text": "Base defaults: CS1-CS3 pulled high, SPI and control outputs low. Local bus guards on sheet 07.",
    "xy": [
     20,
     276
@@ -123,7 +128,7 @@
   },
   {
    "sheet": "neuronic_a07",
-   "text": "R54 1k limits DOUT contention if two CS are low. Firmware never asserts two CS together. R70 is the ADS_CLK source resistor (100R start value).",
+   "text": "R54 1k limits DOUT contention. U15 enables DOUT only when local CS is low.",
    "xy": [
     20,
     281
@@ -132,7 +137,7 @@
   },
   {
    "sheet": "inputs",
-   "text": "INPUT NETWORKS: P1 36619 touchproof jacks at 10.0 mm pitch (plug fit V-07 pending)",
+   "text": "INPUT NETWORKS: Sinelink 81000000040, 11.00 mm pitch. Actual plugs and jack seating pending V-07.",
    "xy": [
     18,
     16
@@ -262,33 +267,6 @@
    "xy": [
     18,
     25
-   ],
-   "size": 1.27
-  },
-  {
-   "sheet": "power",
-   "text": "U1 decoupling C24-C42 per SBAS499C Figure 77. C20/C21 regulator caps on every module; C22 (U3 input) base only; C23 4.7uF DVDD on every module.",
-   "xy": [
-    18,
-    108
-   ],
-   "size": 1.27
-  },
-  {
-   "sheet": "power",
-   "text": "D17 (VREFP -> AVDD, C-07) and D19 (AVDD -> VBAT, C-12, TPS7A24 Fig 8-1) BAT54 fitted on every module; P-03 verifies both.",
-   "xy": [
-    18,
-    195
-   ],
-   "size": 1.27
-  },
-  {
-   "sheet": "power",
-   "text": "Bias (base only): BIASOUT -> R20 1M || C10 1.5nF -> BIASINV; BIASOUT -> R21 -> R22 (499k each) -> J10. R58 0R DNP joins BIASINV to J19.11 (all or none).",
-   "xy": [
-    18,
-    236
    ],
    "size": 1.27
   },
@@ -428,40 +406,31 @@
    "size": 1.27
   },
   {
-   "sheet": "stack",
-   "text": "U9 TPS3702CX50 window (every module, C-03): SENSE = AVDD, SET = DVDD (+/-4 %): UV 4.757-4.843 V, OV 5.153-5.247 V; UV and OV open drain to PG_LOCAL.",
+   "sheet": "guards",
+   "text": "Local ADC inputs and return. A fault disables U14, and the local pull resistors set ADC pin levels.",
    "xy": [
-    140,
-    120
+    16,
+    16
    ],
-   "size": 1.27
+   "size": 1.8
   },
   {
-   "sheet": "stack",
-   "text": "D18 BAT54: anode STACK_PG, cathode PG_LOCAL. Any module stops the clock; one module cannot pull another module PG_LOCAL low.",
+   "sheet": "guards",
+   "text": "U2 and U3 inputs each have a feed diode and a reverse bypass. Q1 discharges VREFP on local PG loss.",
    "xy": [
-    140,
-    175
+    16,
+    276
    ],
-   "size": 1.27
+   "size": 1.3
   },
   {
-   "sheet": "stack",
-   "text": "Base only: U10 TPS3808G33 (DVDD, MR=STACK_PG, RESET=Y1_OE, CT open 12-28 ms, C-11) and U12 TPS3808G01 (VBAT 127k/10k 0.1%: 5.43-5.67 V, C-10).",
+   "sheet": "guards",
+   "text": "J20: shunt 1-2 only if slot 2 is empty. Shunt 3-4 only if slot 3 is empty. Populate R106 or R107 on the respective expansion.",
    "xy": [
-    18,
-    262
+    16,
+    282
    ],
-   "size": 1.27
-  },
-  {
-   "sheet": "stack",
-   "text": "R92 10k pulls STACK_PG (J18.8) up to DVDD -> U10 MR_N; R101 10k pulls Y1_OE up to DVDD (U10 RESET_N direct <= 0.40 V, C-11, calc 9).",
-   "xy": [
-    18,
-    268
-   ],
-   "size": 1.27
+   "size": 1.3
   }
  ],
  "flags": [
@@ -487,6 +456,22 @@
    "xy": [
     30,
     70
+   ]
+  },
+  {
+   "sheet": "guards",
+   "net": "U2_VIN",
+   "xy": [
+    326,
+    246
+   ]
+  },
+  {
+   "sheet": "guards",
+   "net": "U3_VIN",
+   "xy": [
+    376,
+    214
    ]
   }
  ],
@@ -528,13 +513,13 @@
     "31": "GND",
     "32": "GND",
     "33": "GND",
-    "34": "SPI_MOSI",
-    "35": "ADS_PWDN_N",
-    "36": "ADS_RESET_N",
-    "37": "ADS_CLK",
-    "38": "ADS_START",
-    "39": "ADS_CS_LOCAL_N",
-    "40": "SPI_SCLK",
+    "34": "ADC_MOSI",
+    "35": "ADC_PWDN_N",
+    "36": "ADC_RESET_N",
+    "37": "ADC_CLK",
+    "38": "ADC_START",
+    "39": "ADC_CS_N",
+    "40": "ADC_SCLK",
     "41": "GND",
     "42": "GPIO1_MARK",
     "43": "ADS_DOUT",
@@ -632,7 +617,7 @@
    "lib": "Device:R",
    "nets": {
     "1": "ADS_CS1_N",
-    "2": "GND"
+    "2": "DVDD_3V3"
    },
    "sheet": "neuronic_a07",
    "sch": [
@@ -652,7 +637,7 @@
    "lib": "Device:R",
    "nets": {
     "1": "ADS_CS2_N",
-    "2": "GND"
+    "2": "DVDD_3V3"
    },
    "sheet": "neuronic_a07",
    "sch": [
@@ -672,7 +657,7 @@
    "lib": "Device:R",
    "nets": {
     "1": "ADS_CS3_N",
-    "2": "GND"
+    "2": "DVDD_3V3"
    },
    "sheet": "neuronic_a07",
    "sch": [
@@ -842,7 +827,7 @@
    ],
    "variant": "BASE",
    "pcb": [
-    123.0,
+    123,
     135.4,
     90
    ]
@@ -951,7 +936,7 @@
    "ref": "R54",
    "lib": "Device:R",
    "nets": {
-    "1": "ADS_DOUT",
+    "1": "ADC_DOUT_BUF",
     "2": "SPI_MISO"
    },
    "sheet": "neuronic_a07",
@@ -962,10 +947,11 @@
    ],
    "variant": "ALL",
    "pcb": [
-    109.0,
-    99.0,
-    0
-   ]
+    112.68,
+    95.61,
+    0.0
+   ],
+   "pcb_side": "B"
   },
   {
    "ref": "J1",
@@ -982,7 +968,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    125.0,
+    127.5,
     0.0
    ]
   },
@@ -1082,7 +1068,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    115.0,
+    116.5,
     0.0
    ]
   },
@@ -1182,7 +1168,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    105.0,
+    105.5,
     0.0
    ]
   },
@@ -1282,7 +1268,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    95.0,
+    94.5,
     0.0
    ]
   },
@@ -1382,7 +1368,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    85.0,
+    83.5,
     0.0
    ]
   },
@@ -1482,7 +1468,7 @@
    "variant": "ALL",
    "pcb": [
     67.026,
-    75.0,
+    72.5,
     0.0
    ]
   },
@@ -1582,7 +1568,7 @@
    "variant": "BASE",
    "pcb": [
     67.026,
-    135.0,
+    138.5,
     0.0
    ]
   },
@@ -1735,7 +1721,7 @@
    "lib": "Device:R",
    "nets": {
     "1": "REF_BUF_DRV",
-    "2": "REF_BUF"
+    "2": "REF_DRIVE_SW"
    },
    "sheet": "inputs",
    "sch": [
@@ -1774,7 +1760,7 @@
    "ref": "R97",
    "lib": "Device:R",
    "nets": {
-    "1": "REF_BUF",
+    "1": "REF_BRANCH",
     "2": "REF_MOD"
    },
    "sheet": "inputs",
@@ -1894,9 +1880,9 @@
    "ref": "U2",
    "lib": "Neuronic:TPS7A24_FIXED",
    "nets": {
-    "1": "VBAT",
+    "1": "U2_VIN",
     "2": "GND",
-    "3": "VBAT",
+    "3": "DVDD_3V3",
     "4": "GND",
     "5": "AVDD_5V"
    },
@@ -1917,9 +1903,9 @@
    "ref": "U3",
    "lib": "Neuronic:TPS7A24_FIXED",
    "nets": {
-    "1": "VBAT",
+    "1": "U3_VIN",
     "2": "GND",
-    "3": "VBAT",
+    "3": "U3_VIN",
     "4": "GND",
     "5": "DVDD_3V3"
    },
@@ -1929,7 +1915,7 @@
     86,
     0
    ],
-   "variant": "BASE",
+   "variant": "ALL",
    "pcb": [
     128.0,
     79.0,
@@ -2000,7 +1986,7 @@
    "ref": "C20",
    "lib": "Device:C",
    "nets": {
-    "1": "VBAT",
+    "1": "U2_VIN",
     "2": "GND"
    },
    "sheet": "power",
@@ -2040,7 +2026,7 @@
    "ref": "C22",
    "lib": "Device:C",
    "nets": {
-    "1": "VBAT",
+    "1": "U3_VIN",
     "2": "GND"
    },
    "sheet": "power",
@@ -2049,7 +2035,7 @@
     118,
     0
    ],
-   "variant": "BASE",
+   "variant": "ALL",
    "pcb": [
     124.0,
     78.0,
@@ -2479,11 +2465,10 @@
   },
   {
    "ref": "D19",
-   "lib": "Neuronic:BAT54_SOT23",
+   "lib": "Device:D_Schottky",
    "nets": {
-    "1": "AVDD_5V",
-    "2": null,
-    "3": "VBAT"
+    "1": "U2_VIN",
+    "2": "AVDD_5V"
    },
    "sheet": "power",
    "sch": [
@@ -2493,8 +2478,8 @@
    ],
    "variant": "ALL",
    "pcb": [
-    120.5,
-    86.5,
+    112.6,
+    74.9,
     0
    ]
   },
@@ -2613,7 +2598,7 @@
    "variant": "BASE",
    "pcb": [
     67.026,
-    65.0,
+    61.5,
     0.0
    ]
   },
@@ -2849,12 +2834,12 @@
     "2": "HOST_ADS_CS2_N",
     "3": "HOST_ADS_CS3_N",
     "4": "GND",
-    "5": null,
+    "5": "HOST_RUN_OK",
     "6": null,
     "7": "GND",
     "8": "IF_EN",
     "9": null,
-    "10": "GND",
+    "10": "Y1_OE",
     "11": null,
     "12": "BUF_ADS_CS3_N",
     "13": "BUF_ADS_CS2_N",
@@ -3282,7 +3267,7 @@
    "ref": "R76",
    "lib": "Device:R",
    "nets": {
-    "1": "MARK",
+    "1": "ADC_MARK",
     "2": "GPIO1_MARK"
    },
    "sheet": "marker",
@@ -3458,10 +3443,10 @@
     "2": "VBAT",
     "3": "GND",
     "4": "GND",
-    "5": "DVDD_3V3",
-    "6": "DVDD_3V3",
+    "5": "SLOT2_OK",
+    "6": "SLOT3_OK",
     "7": "GND",
-    "8": "STACK_PG",
+    "8": "BASE_PRESENT",
     "9": "ADS_START",
     "10": "ADS_RESET_N",
     "11": "ADS_PWDN_N",
@@ -3562,8 +3547,8 @@
    ],
    "pcb": [
     110.2,
-    104.6,
-    0
+    104.5,
+    0.0
    ]
   },
   {
@@ -3592,7 +3577,7 @@
    "ref": "R86",
    "lib": "Device:R",
    "nets": {
-    "1": "ADS_CS_LOCAL_N",
+    "1": "ADC_CS_N",
     "2": "DVDD_3V3"
    },
    "sheet": "stack",
@@ -3603,10 +3588,11 @@
    ],
    "variant": "ALL",
    "pcb": [
-    110.2,
-    109.8,
-    0
-   ]
+    110.56,
+    88.3,
+    90.0
+   ],
+   "pcb_side": "B"
   },
   {
    "ref": "R83",
@@ -3759,27 +3745,6 @@
    ]
   },
   {
-   "ref": "D18",
-   "lib": "Neuronic:BAT54_SOT23",
-   "nets": {
-    "1": "STACK_PG",
-    "2": null,
-    "3": "PG_LOCAL"
-   },
-   "sheet": "stack",
-   "sch": [
-    360,
-    150,
-    0
-   ],
-   "variant": "ALL",
-   "pcb": [
-    106.0,
-    135.8,
-    0
-   ]
-  },
-  {
    "ref": "U10",
    "lib": "Neuronic:TPS3808_DBV",
    "nets": {
@@ -3831,7 +3796,7 @@
    "ref": "R92",
    "lib": "Device:R",
    "nets": {
-    "1": "STACK_PG",
+    "1": "BASE_PRESENT",
     "2": "DVDD_3V3"
    },
    "sheet": "stack",
@@ -3842,10 +3807,11 @@
    ],
    "variant": "BASE",
    "pcb": [
-    121.8,
-    138.8,
-    0
-   ]
+    107.1,
+    148.8,
+    180.0
+   ],
+   "pcb_side": "B"
   },
   {
    "ref": "R101",
@@ -3926,6 +3892,1095 @@
     132.6,
     90
    ]
+  },
+  {
+   "ref": "D20",
+   "sheet": "guards",
+   "lib": "Device:D_Schottky",
+   "nets": {
+    "1": "U3_VIN",
+    "2": "DVDD_3V3"
+   },
+   "sch": [
+    317,
+    223,
+    90
+   ],
+   "variant": "ALL",
+   "pcb": [
+    130.9,
+    83.0,
+    0
+   ]
+  },
+  {
+   "ref": "D21",
+   "sheet": "guards",
+   "lib": "Device:D_Schottky",
+   "nets": {
+    "1": "U2_VIN",
+    "2": "VBAT"
+   },
+   "sch": [
+    244,
+    223,
+    90
+   ],
+   "variant": "ALL",
+   "pcb": [
+    105.4,
+    81.0,
+    0
+   ]
+  },
+  {
+   "ref": "D22",
+   "sheet": "guards",
+   "lib": "Device:D_Schottky",
+   "nets": {
+    "1": "U3_VIN",
+    "2": "VBAT"
+   },
+   "sch": [
+    317,
+    242,
+    90
+   ],
+   "variant": "ALL",
+   "pcb": [
+    121.6,
+    77.0,
+    90
+   ]
+  },
+  {
+   "ref": "U13",
+   "sheet": "guards",
+   "lib": "Neuronic:TLV9021_DBV",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "GND",
+    "3": "AVDD_SENSE_FAST",
+    "4": "MON_1V25",
+    "5": "DVDD_3V3"
+   },
+   "sch": [
+    175,
+    58,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    97.05,
+    121.8,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U14",
+   "sheet": "guards",
+   "lib": "Neuronic:LVC541_PW",
+   "nets": {
+    "1": "BUF_DISABLE",
+    "10": "GND",
+    "19": "BUF_DISABLE",
+    "20": "DVDD_3V3",
+    "2": "SPI_MOSI",
+    "18": "ADC_MOSI",
+    "3": "ADS_PWDN_N",
+    "17": "ADC_PWDN_N",
+    "4": "ADS_RESET_N",
+    "16": "ADC_RESET_N",
+    "5": "ADS_CLK",
+    "15": "ADC_CLK",
+    "6": "ADS_START",
+    "14": "ADC_START",
+    "7": "ADS_CS_LOCAL_N",
+    "13": "ADC_CS_N",
+    "8": "SPI_SCLK",
+    "12": "ADC_SCLK",
+    "9": "MARK",
+    "11": "ADC_MARK"
+   },
+   "sch": [
+    69,
+    65,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    120.8,
+    104.7,
+    180
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U15",
+   "sheet": "guards",
+   "lib": "Neuronic:LVC1G125_DBV",
+   "nets": {
+    "1": "ADC_CS_N",
+    "2": "ADS_DOUT",
+    "3": "GND",
+    "4": "ADC_DOUT_BUF",
+    "5": "DVDD_3V3"
+   },
+   "sch": [
+    70,
+    114,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    109.4,
+    92.0,
+    180
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U16",
+   "sheet": "guards",
+   "lib": "Neuronic:LVC1G04_DBV",
+   "nets": {
+    "1": null,
+    "2": "MODULE_OK",
+    "3": "GND",
+    "4": "BUF_DISABLE",
+    "5": "DVDD_3V3"
+   },
+   "sch": [
+    70,
+    152,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    111.36,
+    107.82,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U17",
+   "sheet": "guards",
+   "lib": "Neuronic:ADG4612_RU",
+   "nets": {
+    "1": "MODULE_OK",
+    "2": "REF_BRANCH",
+    "3": "REF_BUF",
+    "4": "GND",
+    "5": "GND",
+    "6": null,
+    "7": null,
+    "8": "GND",
+    "9": "GND",
+    "10": null,
+    "11": null,
+    "12": null,
+    "13": "AVDD_5V",
+    "14": "REF_DRIVE_SW",
+    "15": "REF_BUF",
+    "16": "MODULE_OK"
+   },
+   "sch": [
+    299,
+    65,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    93.5,
+    129.35,
+    180.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U18",
+   "sheet": "guards",
+   "lib": "Neuronic:TLV803E_DBZ",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "GND",
+    "3": "DVDD_3V3"
+   },
+   "sch": [
+    176,
+    117,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    108.2,
+    116.2,
+    0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U19",
+   "sheet": "guards",
+   "lib": "Neuronic:REF3312_DBZ",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "MON_1V25",
+    "3": "GND"
+   },
+   "sch": [
+    176,
+    154,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    106.4,
+    129.6,
+    0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U20",
+   "sheet": "guards",
+   "lib": "Neuronic:LVC1G11_DBV",
+   "nets": {
+    "1": "MODULE_OK",
+    "2": "GND",
+    "3": "SLOT2_OK",
+    "4": "STACK_OK_RAW",
+    "5": "DVDD_3V3",
+    "6": "SLOT3_OK"
+   },
+   "sch": [
+    72,
+    230,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    112.6,
+    131.2,
+    180
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "U21",
+   "sheet": "guards",
+   "lib": "Neuronic:LVC1G08_DBV",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "BASE_PRESENT",
+    "3": "GND",
+    "4": "MODULE_OK",
+    "5": "DVDD_3V3"
+   },
+   "sch": [
+    70,
+    187,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    112.6,
+    114.6,
+    180
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R102",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "AVDD_SENSE_FAST"
+   },
+   "sch": [
+    232,
+    43,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    97.7,
+    118.1,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R103",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "AVDD_SENSE_FAST",
+    "2": "GND"
+   },
+   "sch": [
+    232,
+    62,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    94.7,
+    118.8,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R104",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "AVDD_SENSE_FAST"
+   },
+   "sch": [
+    232,
+    81,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    91.7,
+    118.35,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R105",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "STACK_OK_RAW",
+    "2": "STACK_PG"
+   },
+   "sch": [
+    133,
+    230,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    121.5,
+    137.7,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R106",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MODULE_OK",
+    "2": "SLOT2_OK"
+   },
+   "sch": [
+    162,
+    185,
+    0
+   ],
+   "variant": [
+    "SLOT2"
+   ],
+   "pcb": [
+    105.9,
+    136.1,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R107",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MODULE_OK",
+    "2": "SLOT3_OK"
+   },
+   "sch": [
+    162,
+    205,
+    0
+   ],
+   "variant": [
+    "SLOT3"
+   ],
+   "pcb": [
+    101.9,
+    137.6,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R108",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADS_CS_LOCAL_N",
+    "2": "DVDD_3V3"
+   },
+   "sch": [
+    132,
+    113,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    117.8,
+    111.9,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R109",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    233,
+    135,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    134.5,
+    83.7,
+    90.0
+   ]
+  },
+  {
+   "ref": "R110",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "BASE_PRESENT",
+    "2": "GND"
+   },
+   "sch": [
+    233,
+    154,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    112.9,
+    148.8,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R111",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "SLOT2_OK",
+    "2": "GND"
+   },
+   "sch": [
+    137,
+    250,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    97.4,
+    141.3,
+    90.0
+   ]
+  },
+  {
+   "ref": "R112",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "SLOT3_OK",
+    "2": "GND"
+   },
+   "sch": [
+    183,
+    250,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    96.6,
+    144.4,
+    180.0
+   ]
+  },
+  {
+   "ref": "R113",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "SKIP_2"
+   },
+   "sch": [
+    376,
+    135,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    123.1,
+    83.2,
+    90.0
+   ]
+  },
+  {
+   "ref": "R114",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "SKIP_3"
+   },
+   "sch": [
+    376,
+    158,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    130.2,
+    86.2,
+    90.0
+   ]
+  },
+  {
+   "ref": "R115",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "DUMP_HOLD",
+    "2": "DUMP_GATE"
+   },
+   "sch": [
+    340,
+    185,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    106.7,
+    123.0,
+    90.0
+   ]
+  },
+  {
+   "ref": "R116",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "VREFP",
+    "2": "VREF_DUMP"
+   },
+   "sch": [
+    340,
+    162,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    95.2,
+    116.6,
+    90.0
+   ]
+  },
+  {
+   "ref": "R117",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "MODULE_OK",
+    "2": "GND"
+   },
+   "sch": [
+    232,
+    115,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    112.3,
+    117.7,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R118",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_MOSI",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    29,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    106.4,
+    106.9,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R119",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_PWDN_N",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    45,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    101.0,
+    108.5,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R120",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_RESET_N",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    61,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    106.8,
+    95.6,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R121",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_CLK",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    77,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    99.0,
+    97.6,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R122",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_START",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    93,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    100.4,
+    93.7,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R123",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "ADC_SCLK",
+    "2": "GND"
+   },
+   "sch": [
+    132,
+    134,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    103.6,
+    90.7,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "R124",
+   "sheet": "guards",
+   "lib": "Device:R",
+   "nets": {
+    "1": "HOST_RUN_OK",
+    "2": "GND"
+   },
+   "sch": [
+    367,
+    115,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    135.4,
+    126.5,
+    90.0
+   ]
+  },
+  {
+   "ref": "Q1",
+   "sheet": "guards",
+   "lib": "Neuronic:AO3400A",
+   "nets": {
+    "1": "DUMP_GATE",
+    "2": "GND",
+    "3": "VREF_DUMP"
+   },
+   "sch": [
+    308,
+    163,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    98.4,
+    121.0,
+    180
+   ]
+  },
+  {
+   "ref": "Q2",
+   "sheet": "guards",
+   "lib": "Neuronic:AO3400A",
+   "nets": {
+    "1": "PG_LOCAL",
+    "2": "GND",
+    "3": "DUMP_GATE"
+   },
+   "sch": [
+    308,
+    186,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    101.0,
+    125.0,
+    0
+   ]
+  },
+  {
+   "ref": "D23",
+   "sheet": "guards",
+   "lib": "Neuronic:BAT54_SOT23",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": null,
+    "3": "DUMP_HOLD"
+   },
+   "sch": [
+    308,
+    143,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    96.9,
+    125.0,
+    90
+   ]
+  },
+  {
+   "ref": "C104",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sch": [
+    377,
+    240,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    115.0,
+    85.9,
+    0
+   ]
+  },
+  {
+   "ref": "C105",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DUMP_HOLD",
+    "2": "GND"
+   },
+   "sch": [
+    373,
+    184,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    98.4,
+    128.2,
+    180.0
+   ]
+  },
+  {
+   "ref": "C106",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "MON_1V25",
+    "2": "GND"
+   },
+   "sch": [
+    229,
+    98,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    100.9,
+    126.7,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C107",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    176,
+    94,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    100.8,
+    122.1,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C108",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    24,
+    111,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    118.3,
+    97.7,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C109",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    24,
+    152,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    114.7,
+    92.6,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C110",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "AVDD_5V",
+    "2": "GND"
+   },
+   "sch": [
+    363,
+    50,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    100.2,
+    130.4,
+    90.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C111",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    25,
+    231,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    119.1,
+    131.3,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "C112",
+   "sheet": "guards",
+   "lib": "Device:C",
+   "nets": {
+    "1": "DVDD_3V3",
+    "2": "GND"
+   },
+   "sch": [
+    25,
+    183,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    118.2,
+    109.5,
+    0.0
+   ],
+   "pcb_side": "B"
+  },
+  {
+   "ref": "J20",
+   "sheet": "guards",
+   "lib": "Connector_Generic:Conn_02x02_Odd_Even",
+   "nets": {
+    "1": "SKIP_2",
+    "2": "SLOT2_OK",
+    "3": "SKIP_3",
+    "4": "SLOT3_OK"
+   },
+   "sch": [
+    303,
+    114,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    124.6,
+    88.0,
+    0.0
+   ]
+  },
+  {
+   "ref": "TP10",
+   "sheet": "guards",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "HOST_RUN_OK"
+   },
+   "sch": [
+    365,
+    102,
+    0
+   ],
+   "variant": "BASE",
+   "pcb": [
+    142.0,
+    86.2,
+    0
+   ]
+  },
+  {
+   "ref": "TP11",
+   "sheet": "guards",
+   "lib": "Connector:TestPoint",
+   "nets": {
+    "1": "ADC_CLK"
+   },
+   "sch": [
+    132,
+    155,
+    0
+   ],
+   "variant": "ALL",
+   "pcb": [
+    103.9,
+    110.35,
+    0.0
+   ],
+   "pcb_side": "B"
   }
  ],
  "board": {
@@ -3937,7 +4992,7 @@
   ],
   "holes": [
    [
-    56.0,
+    61.0,
     54.0
    ],
    [
@@ -3949,7 +5004,7 @@
     146.0
    ],
    [
-    54.0,
+    63.0,
     146.0
    ]
   ],
@@ -4200,7 +5255,7 @@
     "size": 1.0
    },
    {
-    "text": "J11 KEY 2",
+    "text": "KEY 2",
     "xy": [
      139.0,
      90.4
@@ -4234,16 +5289,16 @@
    {
     "text": "R72 DNP",
     "xy": [
-     105.4,
-     83.6
+     105.5,
+     84.0
     ],
     "size": 1.0
    },
    {
     "text": "R98 DNP",
     "xy": [
-     95.5,
-     140.3
+     93.0,
+     140.1
     ],
     "size": 1.0
    },
@@ -4292,7 +5347,7 @@
     "text": "CH3",
     "xy": [
      73.0,
-     102.6
+     107.4
     ],
     "size": 1.0
    },
@@ -4300,7 +5355,7 @@
     "text": "CH2",
     "xy": [
      73.0,
-     112.6
+     117.4
     ],
     "size": 1.0
    },
@@ -4308,7 +5363,7 @@
     "text": "CH1",
     "xy": [
      73.0,
-     122.6
+     127.4
     ],
     "size": 1.0
    },
@@ -4316,9 +5371,58 @@
     "text": "REF",
     "xy": [
      73.0,
-     132.6
+     137.4
     ],
     "size": 1.0
+   },
+   {
+    "text": "RUN OK",
+    "xy": [
+     137.8,
+     86.2
+    ],
+    "size": 1.0
+   },
+   {
+    "text": "SKIP 2",
+    "xy": [
+     131.5,
+     88.0
+    ],
+    "size": 1.0
+   },
+   {
+    "text": "SKIP 3",
+    "xy": [
+     131.5,
+     90.54
+    ],
+    "size": 1.0
+   },
+   {
+    "text": "J20",
+    "xy": [
+     125.87,
+     85.3
+    ],
+    "size": 1.0
+   },
+   {
+    "text": "J11",
+    "xy": [
+     133.57,
+     101.92
+    ],
+    "size": 1.0
+   },
+   {
+    "text": "ADC CLK",
+    "xy": [
+     96.4,
+     110.35
+    ],
+    "size": 1.0,
+    "side": "B"
    }
   ],
   "ref_text": {
@@ -4330,7 +5434,7 @@
    ],
    "R81": [
     112.4,
-    104.6,
+    104.5,
     "silk",
     90
    ],
@@ -4358,10 +5462,8 @@
     133.5,
     144.8
    ],
-   "U4": [
-    124.0,
-    92.2
-   ],
+   "U2": "fab",
+   "U4": "fab",
    "U5": [
     124.0,
     107.2
@@ -4372,7 +5474,7 @@
    ],
    "Y1": [
     127.0,
-    139.65
+    138.7
    ],
    "U1": [
     100.0,
@@ -4393,8 +5495,8 @@
     58.6
    ],
    "U3": [
-    127.4,
-    82.2
+    127.1,
+    81.4
    ]
   }
  }

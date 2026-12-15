@@ -1,12 +1,21 @@
 # A0.7 architecture proposal: stackable ADS1299-6 modules (6, 12 or 18 channels)
 
+> **Pre-fabrication revision, 2026-12-12.** The saved board and
+> [pre-fab handoff](A0_7_PREFAB_HANDOFF.md) govern the 11 mm jack placement,
+> local AVDD/DVDD, active-high slot-ready interlock, S3-Zero wiring, 2520 Y1 and
+> shutdown checks. The layout clears the stack sockets and passes DRC. The older
+> calculations, layout notes and review dispositions below document the 9248e4f
+> baseline. Use the revised P-03, P-04, P-05 and P-09 checks and the interface JSON
+> for this build. V-07 physical fit and production-file approval still control
+> fabrication.
+
+
 **Design run (2026-12-07):** the A0.7 design run ([run plan](A0_7_RUN_PLAN.md)) uses this
 record as its architecture. M1 added §15 (closed open facts), §16 (changes during the design
 run) and Appendix A (the 64-pin ADS1299-6 table that the M2 netlist check uses). Review
 dispositions follow in §17 once the M1 reviews return.
 
-**Status:** proposal, documentation only. No schematic, PCB, BOM or firmware exists for
-A0.7. Nothing was ordered, carted, uploaded or flashed. Written 2026-12-07 on branch
+**Original proposal status (2026-12-07).** The design started as documentation on branch
 `a0.7/stackable-ads1299-6`, based on `main` at `62468e6` (A0.6 merged). A0.5
 (`hardware/`) and A0.6 (`hardware-a0.6/`) are unchanged.
 
@@ -202,8 +211,8 @@ Odd pins are one row, even pins the other.
 | ---: | --- | --- |
 | 1 | 1 VBAT | 2 VBAT |
 | 2 | 3 GND | 4 GND |
-| 3 | 5 DVDD_3V3 | 6 DVDD_3V3 |
-| 4 | 7 GND | 8 STACK_PG |
+| 3 | 5 SLOT2_OK | 6 SLOT3_OK |
+| 4 | 7 GND | 8 BASE_PRESENT |
 | 5 | 9 ADS_START | 10 ADS_RESET_N |
 | 6 | 11 ADS_PWDN_N | 12 MARK |
 | 7 | 13 ADS_CS1_N | 14 ADS_CS2_N |
@@ -217,7 +226,7 @@ Rules behind the map:
 - VBAT has only GND neighbours, so one column of offset cannot put battery voltage on
   DVDD.
 - SCLK and CLK have GND on every side.
-- Slow control lines, including the static `STACK_PG` interlock (§5), sit together.
+- Slow control lines, including the slot-ready returns and base pilot, sit together.
 - Eight GND pins carry the return currents.
 
 **J19, analog, 2×6** (placed on the analog side between U11's position and the ADC's
@@ -1075,30 +1084,37 @@ with it.
 | R83, R84 | 1 kΩ slot strap pull-ups on GPIO3, GPIO4 | per slot table |
 | R39, R40 | 10 kΩ GPIO3, GPIO4 pull-downs | all |
 | R85 | 1 kΩ PG_LOCAL → GPIO2 | all |
-| R86 | 47 kΩ CS pin pull-up (§4.2) | all |
+| R86 | 39 kΩ local ADC CS pull-up after U14 | all |
 | R87 | 10 kΩ PG_LOCAL pull-up | all |
 | R88 | 100 kΩ DRDY pull-up | all |
 | U9 | TPS3702CX50DDCR AVDD window monitor (SOT-6), SET to DVDD, UV and OV to `PG_LOCAL` | all |
 | U11 | OPA376AIDBVR REF buffer (alternate OPA388IDBVR) | base |
-| R96 | 100 Ω 1206 ≥ 0.25 W, U11 output → REF_BUF (§6.5) | base |
-| R97 | 10 kΩ 0.1 % REF_BUF → REF_MOD | all |
+| R96 | 100 Ω 1206, U11 output to REF bus through U17 | base |
+| R97 | 10 kΩ 0.1 % local REF leg after U17 | all |
 | C90 | 470 pF C0G 1 % REF_MOD → GND (channel capacitor part) | all |
 | R98 | 0 Ω REF_FILTERED → REF_BUF buffer bypass | DNP (fallback, §6.6) |
 | TP7 | REF_BUF test point | all |
-| TP8, TP9 | `PG_LOCAL` and `STACK_PG` test points (legend PG) | all |
+| TP8, TP9, TP11 | Local PG, base stack PG and local ADC clock measurement pads | all |
 | R58 | 0 Ω BIASINV → BIASINV_OPT | DNP (option) |
-| R92 | 10 kΩ `STACK_PG` pull-up | base |
+| R92 | 1 kΩ base pilot source | base |
 | R101 | 10 kΩ `Y1_OE` pull-up (§16 C-11) | base |
-| D18 | BAT54, `STACK_PG` (anode) → `PG_LOCAL` (cathode) | all |
+| D18 | Removed when active-high slot returns replaced the diode wired-OR | — |
 | U12 | TPS3808G01DBVR VBAT supervisor, VDD = DVDD | base |
-| R99, R100 | 127 kΩ / 10 kΩ 0.1 % VBAT divider for U12 SENSE | base |
-| U10 | TPS3808G33DBVR DVDD supervisor & `STACK_PG` (`MR_N`) → `Y1_OE` (`RESET_N`) 12–28 ms stretcher (§16 C-11) | base |
+| R99, R100 | 140 kΩ / 10 kΩ 0.1 % VBAT divider for U12 SENSE | base |
+| U10 | TPS3808G33MDBVREP local DVDD and STACK_PG monitor, 12–29 ms CT-open release | base |
 | R41–R46, R141 | A0.6's B-side series resistors (SCLK, MOSI, CS1, RESET, START, PWDN, CS2), raised from 33 Ω to 100 Ω as source resistors (§4.4) | base |
 | R142, R95 | 100 Ω source resistors for CS3 (U7 B2) and MARK (U8 output) | base |
 | R38 | A0.6's GPIO2 pull-down: removed, GPIO2 is now driven by PG_LOCAL | — |
 | D17 | BAT54 VREFP (anode) → AVDD (cathode) | all (§8.5) |
-| D19 | BAT54 AVDD (anode) → VBAT (cathode), TPS7A24 reverse-current clamp (§16 C-12) | all (§8.5, P-03) |
-| R30, R130, R89 | CS1–CS3 bus pull-downs 2.7 kΩ to GND (R30 and R130 at A0.6 positions) | base |
+| D19, D20 | PMEG2010ER,115 OUT-to-IN bypass on U2 and U3 | all |
+| D21, D22 | PMEG2010ER,115 input isolation for U2 and U3 | all |
+| Q1, Q2, D23 | Reference discharge and gate reservoir isolation | all |
+| U2, U3 | Local TPS7A24 analog and digital regulators | all |
+| U13–U19, U21 | Per-module AVDD/DVDD checks, local digital buffers and REF isolation | all |
+| U20, J20, TP10 | Base AND, empty-position bypasses and host ready pad | base |
+| R106, R107 | Positive SLOT2_OK or SLOT3_OK ready links | per slot table |
+| Y1, C70 | 2520 SiT8008BIF11-33E-2.048000G and 100 nF bypass | base |
+| R30, R130, R89 | CS1–CS3 2.7 kΩ bus pull-ups to base DVDD | base |
 | R90 | CS3 A-side pull-up 10 kΩ to HOST_3V3 | base |
 | C91, C93 | 100 nF decoupling: U11 V+; U10 and U12 VDD | base |
 | C92 | 100 nF decoupling: U9 VDD | all |
@@ -1221,19 +1237,19 @@ The answers, their evidence tags and source pages are in §15.
 | V-04 | C0G 1 % 430 pF 0805 (C9) stock; OPA376AIDBVR stock, its V− pin number and the capacitive-load figure that sets R96 | DigiKey/Mouser, TI SBOS406G |
 | V-05 | JST XH 2-circuit hole diameter | JST eXH drawing |
 | V-06 | MF-MSMF020-2 suffix, footprint, availability | Bourns/DigiKey |
-| V-07 | Widest plug grip ≤ 9.6 mm (A0.6 "Before I order" 1). **Required before M3 can pass**; until measured, fabrication is NO-GO | Calipers on a real lead: grip and length; two adjacent plugs at 10 mm pitch with margin (review C-06) |
+| V-07 | **Pre-fabrication hold.** Confirm the exact jack and plug samples seat, retain and clear the board edge and next plug row | 11.00 mm jig, max 10.60 mm width and 12.84 mm height under the provisional envelope |
 | V-08 | ESQ hand-solder process (§3.1) | Coupon on a spare bare board with the intended alloy and iron: temperature, dwell, deformation, tail alignment, retention and continuity after five mate cycles (review C-04) |
 | V-09 | J11 harness keying (M2 review PM-01): post 2 plus a blocked cavity stops a 180° turn and a one-pitch shift toward pin 14. It does not stop a shift toward pin 1, or a one-row offset that puts host pin 11 (HOST_3V3) on board pin 12 (IF_EN). Inherited from A0.6, base only | Kamen: fit a shrouded 2×7 box header in the reserved courtyard (Würth WR-BHD family; verify MPN, holes and courtyard), or key the harness socket against both shifts. Decide before buying J11's mate |
 | V-10 | Male-female M3 hex standoffs (§16 C-09): 12 mm body and 10 mm feet, 5.5 mm across flats, 6 mm stud, length tolerance ≤ ±0.1 mm. MPN, stock and the stud's chamfer. Also the mechanical heights not taken from a manufacturer drawing: Yageo RC chips [assume], Würth J11 and SW1 [conv] (base-only, not limiting) | Distributor lookup at checkout; incoming inspection measures one standoff and one stud (M3 added V-10) |
 | P-01 | -6 frame length 21 bytes | Bench (A0.6 §A3 test) |
 | P-02 | CM rejection with 1, 2, 3 modules (expected not to change with N), and with the buffer bypassed; C15 null with a ±5 pF trim range | Bench passive loop fixture |
-| P-03 | **Gate** (reviews B-04, S-01, S-02, M6 E-02): VREFP, every AVDD, DVDD and VBAT at SW1 open, supply collapse and a fast restart, with **both D17 and D19 fitted** (§16 C-07, C-12); confirm ADC pin current < 10 mA and `AVDD − VBAT ≤ 0.45 V` (TPS7A24 reverse-current clamp) | Bench capture |
+| P-03 | **Gate.** Measure every VREFP−AVDD and both regulators OUT−IN at shutdown and restart, including base U3. Peak with uncertainty ≤ +0.25 V | [Pre-fab shutdown plan](A0_7_PREFAB_HANDOFF.md#shutdown-and-p-03) |
 | P-04 | Bus edges at the farthest ADC of a three-board stack; tune the 100 Ω source resistors (review A-08) | Bench |
-| P-05 | **Gate:** on a 0.1 V/s ramp (including strap check, E2-03), on an abrupt cut, and with brief local AVDD glitches (20 µs, 50 µs, 200 µs, 2 ms across conversion phases, E2-01), confirm CLK stops before that AVDD reaches 4.75 V, never toggles unless every AVDD > 4.75 V, and U10 stretches every U9 trip to 12–28 ms (`Y1_OE` low). Record VBAT, AVDD, `STACK_PG`, `Y1_OE`, CLK, U9's trip/OV/delay, `VBAT` during host Wi-Fi bursts, and F1's temperature in the enclosure (reviews A-01, S-09, S-10, S-11, E2-01, E2-03) | Bench |
+| P-05 | **Gate.** Check slow ramps, strict 4.75 V last-edge criterion over bounded slopes, the 20/50/200 µs and 2 ms cases, TP10 epoch termination, 2520 Y1 cold and warm restart | [Pre-fab clock plan](A0_7_PREFAB_HANDOFF.md#fast-dips-y1-and-p-04p-05) |
 | P-06 | DRDY skew: timestamp every module's DRDY edge (test points) and verify saturated vs stalled-repeat detection (reviews A-07, M6 E-03) | Bench |
 | P-07 | REF buffer: added noise against an unbuffered reading, oscillation on `REF_BUF`, a common-mode sweep of 0.3–4.7 V with bias off and on (offset, recovery, system CMRR — required before any matching/CMRR claim, M6 E-04), bus short to GND at the highest common mode, wideband `REF_BUF` noise and aliasing with channels loaded by 200 kΩ (review S-14), and `REF_BUF` on each module's test point at bring-up (review S-06) | Bench |
 | P-08 | Power-up MISO contention: voltage across each R54 with IF_EN low and three modules | Bench |
-| P-09 | One module with its J18 VBAT contacts open (or AVDD delayed) and DVDD connected (reviews B-05, M6 E2-03): `STACK_PG` and `Y1_OE` stay low, CLK stays stopped, that module's DVDD current is recorded (checking fitted `R83`/`R84` strap behavior), and clean startup after AVDD rises is confirmed | Bench |
+| P-09 | **Gate.** Isolate drive first, then test missing VBAT, local U3 supply, the base pilot, required slot returns, return contacts and delayed rails | [Pre-fab missing-rail tests](A0_7_PREFAB_HANDOFF.md#path-audit-and-p-09) |
 
 ## 14. Precedents and sources read for this record
 
@@ -1449,16 +1465,16 @@ Channel numbers in the table are module-local; firmware numbers them by slot (§
 | 31 | RESV1 | 6 | `GND` | RESV1 to DGND (p.6) |
 | 32 | AVSS | 6 | `GND` | same on every module |
 | 33 | DGND | 6 | `GND` | same on every module |
-| 34 | DIN | 6 | `SPI_MOSI` | shared bus (J18.17) |
-| 35 | /PWDN | 7 | `ADS_PWDN_N` | shared bus (J18.11) |
-| 36 | /RESET | 6 | `ADS_RESET_N` | shared bus (J18.10) |
-| 37 | CLK | 6 | `ADS_CLK` | shared bus (J18.23) |
-| 38 | START | 7 | `ADS_START` | shared bus (J18.9) |
-| 39 | /CS | 6 | `ADS_CS_LOCAL_N` | R86 47 k to DVDD (§16 C-05); one of R80/R81/R82 to CS1/CS2/CS3 per slot |
-| 40 | SCLK | 6 | `SPI_SCLK` | shared bus (J18.20) |
-| 41 | DAISY_IN | 6 | `GND` | DAISY_IN to DGND (§10.1.4.2) |
-| 42 | GPIO1 | 6 | `GPIO1_MARK` | R76 1 k from MARK, R37 100 k to GND |
-| 43 | DOUT | 6 | `ADS_DOUT` | R54 1 k to SPI_MISO (J18.16) |
+| 34 | DIN | 6 | `ADC_MOSI` | U14 channel 1 from J18.17 |
+| 35 | /PWDN | 7 | `ADC_PWDN_N` | U14 channel 2 from J18.11 |
+| 36 | /RESET | 6 | `ADC_RESET_N` | U14 channel 3 from J18.10 |
+| 37 | CLK | 6 | `ADC_CLK` | U14 channel 4 from J18.23 |
+| 38 | START | 7 | `ADC_START` | U14 channel 5 from J18.9 |
+| 39 | /CS | 6 | `ADC_CS_N` | U14 channel 6 from the slot CS link, R86 local pull-up |
+| 40 | SCLK | 6 | `ADC_SCLK` | U14 channel 7 from J18.20 |
+| 41 | DAISY_IN | 6 | `GND` | DAISY_IN to DGND |
+| 42 | GPIO1 | 6 | `GPIO1_MARK` | R76 from U14 channel 8, R37 to GND |
+| 43 | DOUT | 6 | `ADS_DOUT` | U15 drives R54 1 k to J18.16 when local CS is low |
 | 44 | GPIO2 | 6 | `GPIO2_PG` | R85 1 k from PG_LOCAL |
 | 45 | GPIO3 | 6 | `GPIO3_SLOT` | R39 10 k to GND; R83 1 k to DVDD fitted for a 1 |
 | 46 | GPIO4 | 6 | `GPIO4_SLOT` | R40 10 k to GND; R84 1 k to DVDD fitted for a 1 |

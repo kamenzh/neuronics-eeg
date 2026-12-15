@@ -1,5 +1,9 @@
 # A0.7 routing record (Milestones 4–6)
 
+The milestones and counts below describe the routed review baseline. The active pre-fab
+working board changes the socket row, clock and power-guard copper. See the
+[current routing and DRC evidence](A0_7_PREFAB_HANDOFF.md).
+
 How the A0.7 copper was made, checked and inspected. The saved board
 `hardware-a0.7/kicad/neuronic_a07.kicad_pcb` is authoritative and holds routed,
 locked copper: never regenerate it (`generate_a07.py` refuses when tracks, vias

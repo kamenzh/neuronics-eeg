@@ -1,0 +1,4 @@
+# Samtec direct — 6-channel build. Samtec publishes no BOM-upload format: type each part number into samtec.com and set the quantity.
+Part Number,Quantity,Note
+ESQ-112-13-G-D,2,A07-L18 FIRST
+ESQ-106-13-G-D,2,A07-L19 FIRST

@@ -1,0 +1,65 @@
+Design MPN,Board references,Fitted qty 12 ch,Practice qty,Dated cart qty credited,Owned qty credited,Additional qty,Order action,Source,Supplier SKU for addition,Credited equivalent MPN,Evidence rows,Notes
+C0805C471F5GACTU,C1 C2 C3 C4 C5 C6 C90,14,0,14,0,0,covered,Authorized distributor,,CC0805FRNPO9BN471,DigiKey 1,Previously checked 1% 470 pF C0G equivalent.
+C0805C431F5GACTU,C9,1,0,1,0,0,covered,Authorized distributor,,GMC21CG431F100NT,DigiKey 3,Previously checked 1% 430 pF C0G equivalent.
+C0805C152J5GACTU,C10,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 2,
+C0805C150J5GACTU,C15,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 4,
+C0805C475K3RACTU,C20 C21 C22 C23 C105,10,0,10,0,0,covered,Authorized distributor,,,DigiKey 5,
+T491B107M006AT,C24,2,0,2,0,0,covered,Authorized distributor,,293D107X96R3B2TE3,DigiKey 6,Previously checked equivalent. Verify polarity and VCAP1 startup.
+C0805C105K3RACTU,C25 C26 C28 C31 C32 C33 C34 C35 C36 C39 C40 C106,24,0,22,0,2,add,Authorized distributor,,,DigiKey 7,
+C0805C104K5RACTU,C27 C30 C38 C41 C43 C44 C45 C46 C47 C48 C70 C71 C91 C92 C93 C107 C108 C109 C110 C111 C112,31,0,20,0,11,add,Authorized distributor,,,DigiKey 8,
+C1210C226K3RACTU,C29 C42 C104,6,0,4,0,2,add,Authorized distributor,,C1210C226K3PACTU,DigiKey 9,Four X5R parts for C29 and C42 under P-03. Buy two exact X7R parts for C104.
+C0805C106K3PACTU,C37,2,0,2,0,0,covered,Authorized distributor,,C0805C106M3PAC7210,DigiKey 10,Previously accepted 20% part. Check P-02 and P-05 on the fitted lot.
+"BAV199,215",D1 D2 D3 D4 D5 D6 D9 D16,14,0,14,0,0,covered,Authorized distributor,,,DigiKey 11,
+SS14-E3/61T,D10,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 12,
+"BAT54,215",D15 D17 D23,5,0,10,0,0,covered,Authorized distributor,,"BAT54,235",DigiKey 39,Same diode in another reel format.
+"PMEG2010ER,115",D19 D20 D21 D22,8,0,0,0,8,add,Authorized distributor,,,,
+MF-MSMF020/33X-2,F1,1,1,2,0,0,covered,Authorized distributor,,,DigiKey 13 + DigiKey 46,
+81000000040,J1 J2 J3 J4 J5 J6 J9 J10,14,0,0,0,14,sample fit hold,Sinelink samples first,,,,Black three-terminal jacks. Full quantity waits on V-07.
+612014235121,J11,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 14,
+B2B-XH-A(LF)(SN),J12 J17,2,0,2,0,0,covered,Authorized distributor,,B2B-XH-A,DigiKey 15,JST distributor alias. Retain the J12/J17 headers.
+ESQ-112-13-G-D,J18,2,0,2,0,0,covered,Authorized distributor,,,Mouser 10,Fit two. Inspect the long strips on the assembled boards.
+ESQ-106-13-G-D,J19,2,1,2,0,1,add,Mouser,200-ESQ10613GD,,Mouser 11,Fit two. Use the third for the single V-08 practice coupon.
+61300421121,J20,1,0,0,0,1,add,Authorized distributor,,,,
+AO3400A,Q1 Q2,4,0,0,0,4,add,Authorized distributor,,,,
+RT0805BRD07100KL,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R17 R18,26,0,26,0,0,covered,Authorized distributor,,RG2012P-104-B-T5,DigiKey 16,Previously checked 0.1% electrode input resistor.
+RC0805FR-071ML,R20,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 17,
+RC0805FR-07499KL,R21 R22,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 18,
+RC0805FR-072K7L,R30 R89 R130,3,0,3,0,0,covered,Authorized distributor,,,DigiKey 19,
+RC0805FR-0710KL,R31 R32 R33 R34 R35 R36 R39 R40 R49 R72 R87 R90 R101 R111 R112,18,0,25,0,0,covered,Authorized distributor,,,DigiKey 27,
+RC0805FR-07100KL,R37 R56 R57 R71 R88 R108 R117 R124,12,0,10,0,2,add,Authorized distributor,,RC0805FR-13100KL,DigiKey 26,Previously checked 1% 100k equivalent.
+RC0805FR-07100RL,R41 R42 R43 R44 R45 R46 R70 R95 R106 R107 R141 R142,11,0,10,0,1,add,Authorized distributor,,RC0805FR-13100RL,DigiKey 20,Previously checked 1% 100-ohm equivalent. Verify clock and SPI timing at P-04.
+RC0805FR-0733RL,R47 R48,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 21,
+RC0805FR-07499RL,R50 R52,4,0,4,0,0,covered,Authorized distributor,,CRCW0805499RFKEA,DigiKey 22,Previously checked 1% 499-ohm bleed.
+RC0805FR-071KL,R51 R54 R76 R83 R84 R85 R92 R109 R113 R114,14,0,10,0,4,add,Authorized distributor,,,DigiKey 23,
+RC0805JR-070RL,R58 R80 R81 R82 R98,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 24,
+RC0805FR-0747KL,R74 R75 R110,4,0,4,0,0,covered,Authorized distributor,,,DigiKey 25,
+RC0805FR-0739KL,R86 R118 R119 R120 R121 R122 R123,14,0,0,0,14,add,Authorized distributor,,,,
+RC1206FR-07100RL,R96,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 28,
+RT0805BRD0710KL,R97 R100,3,0,3,0,0,covered,Authorized distributor,,,DigiKey 29,
+RT0805BRD07140KL,R99,1,0,0,0,1,add,Authorized distributor,,,,
+RT0805BRD0733K2L,R102,2,0,0,0,2,add,Authorized distributor,,,,
+RT0805BRD0711K5L,R103,2,0,0,0,2,add,Authorized distributor,,,,
+RC0805FR-074M7L,R104,2,0,0,0,2,add,Authorized distributor,,,,
+RC0805FR-074K7L,R105,1,0,0,0,1,add,Authorized distributor,,,,
+RC0805FR-072K2L,R115,2,0,0,0,2,add,Authorized distributor,,,,
+ERJ-P08J100V,R116,2,0,0,0,2,add,Authorized distributor,,,,
+61300211121,SW1,1,0,0,1,0,covered,Authorized distributor,,,,Owned SW1 header. Match the 2.54 mm pitch and use the insulated shunt.
+ADS1299-6PAG,U1,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 38 + Mouser 12,
+TPS7A2450DBVR,U2,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 31,
+TPS7A2433DBVR,U3,2,0,1,0,1,add,Authorized distributor,,,DigiKey 32,
+TXU0304PWR,U4 U5 U7,3,0,3,0,0,covered,Authorized distributor,,,DigiKey 33,
+SN74LVC1G17DBVR,U8,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 34,
+TPS3702CX50DDCR,U9,2,0,2,0,0,covered,Authorized distributor,,,DigiKey 35,
+TPS3808G33MDBVREP,U10,1,0,1,0,0,covered,Authorized distributor,,,DigiKey 36,
+OPA376AIDBVR,U11,1,0,1,0,0,covered,Authorized distributor,,OPA388IDBVT,DigiKey 37,Approved OPA388 alternate in small-reel packaging. Verify REF performance.
+TPS3808G01DBVR,U12,1,0,1,0,0,covered,Authorized distributor,,,Mouser 13,
+TLV9021DBVR,U13,2,0,0,0,2,add,Authorized distributor,,,,
+SN74LVC541APWR,U14,2,0,0,0,2,add,Authorized distributor,,,,
+SN74LVC1G125DBVR,U15,2,0,0,0,2,add,Authorized distributor,,,,
+SN74LVC1G04DBVR,U16,2,0,0,0,2,add,Authorized distributor,,,,
+ADG4612BRUZ,U17,2,0,0,0,2,add,Authorized distributor,,,,
+TLV803EA30DBZR,U18,2,0,0,0,2,add,Authorized distributor,,,,
+REF3312AIDBZR,U19,2,0,0,0,2,add,Authorized distributor,,,,
+SN74LVC1G11DBVR,U20,1,0,0,0,1,add,Authorized distributor,,,,
+SN74LVC1G08DBVR,U21,2,0,0,0,2,add,Authorized distributor,,,,
+SiT8008BIF11-33E-2.048000G,Y1,1,0,0,0,1,add,Mouser,788-88BIF1133E248G,,,

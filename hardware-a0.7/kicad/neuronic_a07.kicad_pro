@@ -323,6 +323,14 @@
       },
       {
         "netclass": "Power",
+        "pattern": "U2_VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "U3_VIN"
+      },
+      {
+        "netclass": "Power",
         "pattern": "AVDD_5V"
       },
       {
@@ -389,6 +397,10 @@
     [
       "d9874ec7-2254-540d-93fc-f91b5cb600b3",
       "06 - Stack connectors, chip select, slot straps, power-good interlock"
+    ],
+    [
+      "58fac182-8180-5a1f-aaf8-0ae66b58b6ad",
+      "07 - Local bus guards, rail supervision and discharge"
     ]
   ],
   "text_variables": {

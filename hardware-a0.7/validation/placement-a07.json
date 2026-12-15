@@ -14,7 +14,7 @@
   {
    "rule": "holes",
    "ok": true,
-   "detail": "4 holes [(54.0, 146.0), (56.0, 54.0), (140.0, 54.0), (140.0, 146.0)]; within 6 mm of the corners: True; (56.0, 54.0) is 2.000 mm off its symmetric spot (54.0, 54.0), the other three are symmetric about (97.00, 100.00) (C-06 wants 2.0 mm)"
+   "detail": "4 \u00d83.20 NPTH and asymmetric pattern: {'H4': (63.0, 146.0), 'H2': (140.0, 54.0), 'H3': (140.0, 146.0), 'H1': (61.0, 54.0)}"
   },
   {
    "rule": "jacks",
@@ -24,12 +24,12 @@
   {
    "rule": "jacks",
    "ok": true,
-   "detail": "one edge (x [67.026]), pitch [10.0] mm (10.0 required)"
+   "detail": "one edge (x [67.026]), pitch [11.0] mm (11.0 required)"
   },
   {
-   "rule": "top side only",
+   "rule": "assembly side",
    "ok": true,
-   "detail": "167 footprints; on the bottom side: none; bottom SMD pads: none"
+   "detail": "35 bottom parts; unexpected sides [], bottom through-hole parts []"
   },
   {
    "rule": "courtyards inside",
@@ -84,12 +84,17 @@
   {
    "rule": "22 source resistors",
    "ok": true,
-   "detail": "R70: Y1_OUT pad to Y1 pin 3 2.72 mm (limit 3.0)"
+   "detail": "R70: Y1_OUT pad to Y1 pin 3 3.09 mm (limit 3.2)"
   },
   {
-   "rule": "R54 at DOUT",
+   "rule": "R54 at DOUT buffer",
    "ok": true,
-   "detail": "R54 ADS_DOUT pad to U1 pin 43: 2.44 mm (limit 3.0)"
+   "detail": "R54 to U15 output across the PCB: 4.400071022154068 mm (limit 9 mm including opposite-side placement)"
+  },
+  {
+   "rule": "Y1 bypass",
+   "ok": true,
+   "detail": "Y1.4 to C70.1 centers 3.129 mm, 100 nF near Y1 VDD"
   },
   {
    "rule": "REF node at INxN",
@@ -104,12 +109,12 @@
   {
    "rule": "clusters",
    "ok": true,
-   "detail": "U9 group ['U9', 'D18', 'R85', 'R87', 'C92']: largest centre spacing 8.26 mm (limit 10)"
+   "detail": "U9 group ['U9', 'R85', 'R87', 'C92']: largest centre spacing 6.80 mm (limit 10)"
   },
   {
    "rule": "clusters",
    "ok": true,
-   "detail": "PG/Y1_OE pads of U10, U12, R92 and R101 to Y1 OE: worst U12.1 14.84 mm (limit 18)"
+   "detail": "PG/Y1_OE pads of U10, U12, R92 and R101 to Y1 OE: worst U12.1 15.06 mm (limit 18)"
   },
   {
    "rule": "J19 analog side",
@@ -144,7 +149,7 @@
   {
    "rule": "bench test points",
    "ok": true,
-   "detail": "REF_BUF TP7: open edge 3.0 mm (<= 10), jack courtyards 30.3 mm (>= 5), holes 41.5 mm (>= 6)"
+   "detail": "REF_BUF TP7: open edge 3.0 mm (<= 10), jack courtyards 29.6 mm (>= 5), holes 35.5 mm (>= 6)"
   },
   {
    "rule": "DRC placement",

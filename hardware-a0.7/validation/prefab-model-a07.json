@@ -1,0 +1,156 @@
+{
+  "evidence": "Calculated using assumed worst timing and capacitance envelopes. Validate on a dummy fixture.",
+  "avdd_falling_v": [
+    4.8030511248787775,
+    4.887303952228842
+  ],
+  "avdd_rising_v": [
+    4.824587511452115,
+    4.908484616407387
+  ],
+  "release_margin_v": 0.01401538359261334,
+  "strict_slew_v_per_us": 0.005,
+  "last_edge_budget_us_after_falling_trip": 5.0,
+  "worst_modeled_avdd_at_clock_stop_v": 4.778051124878777,
+  "Y1_oe_max_us": 1.56484375,
+  "profiles": [
+    {
+      "plateau_us": 20,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 20,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.55305,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 20,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 20,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.7,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 50,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 50,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.55305,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 50,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 50,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.7,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 200,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 200,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.55305,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 200,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 200,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.7,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 2000,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 2000,
+      "plateau_avdd_v": 4.55,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.55305,
+      "strict_floor_in_model": false
+    },
+    {
+      "plateau_us": 2000,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.005,
+      "floor_before_last_edge_v": 4.77805,
+      "strict_floor_in_model": true
+    },
+    {
+      "plateau_us": 2000,
+      "plateau_avdd_v": 4.7,
+      "fall_slew_v_per_us": 0.05,
+      "floor_before_last_edge_v": 4.7,
+      "strict_floor_in_model": false
+    }
+  ],
+  "vbat_falling_v": [
+    5.938901402097904,
+    6.211581878378378
+  ],
+  "vbat_release_upper_v": 6.39792933472973,
+  "estimated_dump_energy_joules": 0.000546546,
+  "dump_tau_us": 559.6800000000001,
+  "max_vrefp_minus_avdd_v": -0.008644641369085956,
+  "base_pilot_v_by_population": {
+    "1": 3.1921,
+    "2": 3.1269,
+    "3": 3.0644
+  },
+  "physical_gates_pending": [
+    "P-03",
+    "P-04",
+    "P-05",
+    "P-09"
+  ],
+  "checks": {
+    "strict_floor_on_bounded_slew": true,
+    "healthy_rail_above_release_corner": true,
+    "reference_dump_faster_than_modeled_avdd": true,
+    "modeled_reference_differential_under_target": true,
+    "base_pilot_high_at_three_loads": true
+  }
+}

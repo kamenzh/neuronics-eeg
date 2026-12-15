@@ -39,6 +39,14 @@ def fitted(variant, slot):
     raise ValueError(f'unknown variant {variant!r}')
 
 
+def assembly_links():
+    """Fitted slot identity and ready-return links, in reading order."""
+    refs = ('R80', 'R81', 'R82', 'R83', 'R84', 'R106', 'R107')
+    by_ref = {part['ref']: part for part in design()['parts']}
+    return {slot: tuple(ref for ref in refs if fitted(by_ref[ref]['variant'], slot))
+            for slot in SLOTS}
+
+
 def export_netlist(dest=None):
     """Export the schematic netlist (KiCad XML) with kicad-cli; returns the path."""
     if dest is None:

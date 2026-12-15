@@ -29,23 +29,24 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 1351,
+  "track_count": 2886,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
     0.2,
     0.25
   ],
-  "via_count": 243,
+  "via_count": 485,
   "via_drill_mm": [
     0.3
   ],
   "via_pad_mm": [
+    0.5,
     0.6
   ],
   "inner_tracks": {
     "In1.Cu": 0,
-    "In2.Cu": 166
+    "In2.Cu": 562
   },
   "pth_annular_min_mm": [
     0.3,
@@ -63,19 +64,19 @@
   },
   "hole_gap_min_mm": {
     "pad-pad": [
-      0.72,
-      "J5. / J6."
+      0.88,
+      "J5. / J5."
     ],
     "via-via": [
       0.259,
       "GND / GND"
     ],
     "via-pad": [
-      0.7468,
-      "J18.15 / STACK_PG"
+      0.7177,
+      "J18.15 / SLOT3_OK"
     ]
   },
-  "track_via_to_edge_min_mm": 1.9,
+  "track_via_to_edge_min_mm": 0.545,
   "in1_plane_to_hole_min_mm": {
     "pth": [
       0.5508,
@@ -86,8 +87,8 @@
       "H2."
     ],
     "via": [
-      0.4006,
-      "DVDD_3V3"
+      0.3508,
+      "BUF_DISABLE"
     ]
   },
   "mask_web_min_mm": [
@@ -133,7 +134,7 @@
     },
     {
       "item": "via pad",
-      "value_mm": 0.6,
+      "value_mm": 0.5,
       "limit_mm": 0.25,
       "ok": true
     },
@@ -151,7 +152,7 @@
     },
     {
       "item": "hole gap pad-pad",
-      "value_mm": 0.72,
+      "value_mm": 0.88,
       "limit_mm": 0.45,
       "ok": true
     },
@@ -163,13 +164,13 @@
     },
     {
       "item": "hole gap via-pad",
-      "value_mm": 0.7468,
+      "value_mm": 0.7177,
       "limit_mm": 0.2,
       "ok": true
     },
     {
       "item": "copper to edge",
-      "value_mm": 1.9,
+      "value_mm": 0.545,
       "limit_mm": 0.2,
       "ok": true
     },
@@ -187,7 +188,7 @@
     },
     {
       "item": "In1 plane to via",
-      "value_mm": 0.4006,
+      "value_mm": 0.3508,
       "limit_mm": 0.2,
       "ok": true
     },

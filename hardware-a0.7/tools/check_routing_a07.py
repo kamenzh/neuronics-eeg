@@ -9,8 +9,8 @@ express. Adapted from hardware-a0.6/tools/check_routing_a06.py (net graph, cut t
 and stray-capacitance methods); the rules are those of A0_7_STACK_PROMPT.md section 6.
 
   1  Each jack-to-first-resistor link, J9 included, is one straight F.Cu segment with no via.
-     The base REF chain (J9, R17, R18) has the same placement and link geometry as channel 1
-     (J1, R1, R2). REF_FILTERED has no via and only F.Cu copper; its C9 -> U11 +IN path is
+     The base REF series pair (R17, R18) retains the inter-resistor geometry of channel 1
+     (R1, R2) when the jack row changes pitch. REF_FILTERED has no via and only F.Cu copper; its C9 -> U11 +IN path is
      <= 10 mm and every track on it is >= 0.5 mm from any other net's F.Cu copper.
   2  No track crosses the courtyard of a two-pin part it connects to, except to end on that
      part's own pad: inside the courtyard it must stay on its own pad's half and be joined to
@@ -26,10 +26,9 @@ and stray-capacitance methods); the rules are those of A0_7_STACK_PROMPT.md sect
   14 In1.Cu has no tracks or graphics; its only zone is GND, filled. (In2 GND pour reported.)
   15 No zone, on any layer, inside the jack-zone polygon (design-a07.json board.jack_zone).
   16 J18/J19 pad -> net on the board equals architecture section 3.2.
-  21 REF_FILTERED, REF_BUF, REF_MOD and BIASINV_OPT pad lists on the board equal the M2 lists,
-     and each net is one piece of copper.
-  23 STACK_PG, PG_LOCAL, VBAT_SENSE pad lists on the board equal the M2 lists, D18 anode on
-     STACK_PG and cathode on PG_LOCAL, and STACK_PG is one piece of copper.
+  21 Verify the reference path pad lists and copper continuity, including the two new switch legs.
+  23 Verify the revised STACK_PG gate, R105 link and power-good pad lists.
+  24 Verify the Y1 top-view pin map, land dimensions and local top-side routing.
 Also: the C9 + C15 value recomputed from the routed copper (calculator section 1a with the
 copper strays of the EEG nets, the base REF_FILTERED node and the module REF_MOD node). That is
 an estimate (+/-30 %); the bench common-mode null decides C15.
@@ -59,7 +58,7 @@ PCB = A07 / 'kicad' / 'neuronic_a07.kicad_pcb'
 OUT = A07 / 'validation' / 'routing-a07.json'
 ER, PREPREG, CORE, T_OUT, T_IN = 4.4, 0.2104, 1.065, 0.035, 0.0152
 E0 = 8.854e-3                          # pF/mm
-FAST = re.compile(r'SCLK|MOSI|MISO|ADS_CLK|Y1_OUT|ADS_DOUT')
+FAST = re.compile(r'SCLK|MOSI|MISO|(?:ADS|ADC)_CLK|Y1_OUT|(?:ADS|ADC)_DOUT')
 REF_PATH_MAX, REF_CLEAR = 10.0, 0.5    # check 1
 VIA_MASK_GAP = 0.15                    # check 3
 MIN_SEG = 0.01                         # check 4
@@ -236,13 +235,10 @@ def main():
         ts = tracks_by_net[net]
         return (len(ts), tuple(sorted(lname(t.GetLayer()) for t in ts)),
                 round(sum(mm(t.GetLength()) for t in ts), 2), sum(1 for v in vias if v.GetNetname() == net))
-    j9 = fps['J9'].Pads()[[p.GetNumber() for p in fps['J9'].Pads()].index('1')].GetPosition()
-    j1 = fps['J1'].Pads()[[p.GetNumber() for p in fps['J1'].Pads()].index('1')].GetPosition()
-    ref_chain = (rel('R17', j9), rel('R18', j9), link_geom('CONTACT_REF'), link_geom('INPUT_RMID_REF'))
-    ch_chain = (rel('R1', j1), rel('R2', j1), link_geom('CONTACT_1'), link_geom('INPUT_RMID_1'))
-    check(1, 'REF chain same geometry as a channel chain', ref_chain == ch_chain,
-          f'J9/R17/R18 {ref_chain} vs J1/R1/R2 {ch_chain} (offsets from pin 1 and angle; links: segments, layers, '
-          f'length, vias)')
+    ref_chain = (rel('R18', fps['R17'].GetPosition()), link_geom('INPUT_RMID_REF'))
+    ch_chain = (rel('R2', fps['R1'].GetPosition()), link_geom('INPUT_RMID_1'))
+    check(1, 'REF series pair matches the channel 1 series pair', ref_chain == ch_chain,
+          f'R17–R18 {ref_chain} and R1–R2 {ch_chain} (offset, angle, segments, layers, length and vias)')
 
     rf = 'REF_FILTERED'
     rf_vias = [v for v in vias if v.GetNetname() == rf]
@@ -309,7 +305,8 @@ def main():
         pads = [p for p in f.Pads() if p.GetNetname()]
         if len(f.Pads()) != 2 or len(pads) != 2 or pads[0].GetNetname() == pads[1].GetNetname():
             continue
-        cy = f.GetCourtyard(k.F_CrtYd)
+        side = f.GetLayer()
+        cy = f.GetCourtyard(k.B_CrtYd if side == k.B_Cu else k.F_CrtYd)
         if cy.OutlineCount() == 0:
             continue
         scanned += 1
@@ -320,7 +317,8 @@ def main():
             ax = (oc[0] - mid[0], oc[1] - mid[1])
             an = math.hypot(*ax) or 1.0
             ax = (ax[0] / an, ax[1] / an)
-            segs = [t for t in tracks_by_net[own.GetNetname()] if bb.Intersects(t.GetBoundingBox())]
+            segs = [t for t in tracks_by_net[own.GetNetname()]
+                    if t.GetLayer() == side and bb.Intersects(t.GetBoundingBox())]
             inside, accepted = {}, set()
             for i, t in enumerate(segs):
                 s, e = xy(t.GetStart()), xy(t.GetEnd())
@@ -357,9 +355,10 @@ def main():
     no_cy = []
     for f in b.GetFootprints():
         f.BuildCourtyardCaches()
-        if not f.GetCourtyard(k.F_CrtYd).OutlineCount():
+        if not f.GetCourtyard(k.B_CrtYd if f.GetLayer() == k.B_Cu else k.F_CrtYd).OutlineCount():
             no_cy.append(f.GetReference())
-    check(2, 'every footprint has an F.CrtYd courtyard', not no_cy, f'{len(no_cy)} without: {no_cy[:8] or "none"}')
+    check(2, 'every footprint has a courtyard on its mounting side', not no_cy,
+          f'{len(no_cy)} without: {no_cy[:8] or "none"}')
 
     # ---- check 3: vias and SMD mask openings ----------------------------------------------
     smd = [(pad_name(p), p, lay) for f in b.GetFootprints() for p in f.Pads()
@@ -588,7 +587,7 @@ def main():
         pi = [i for i, o in enumerate(its) if isinstance(o, k.PAD)]
         return bool(pi) and all(i in reach(ad, pi[0]) for i in pi)
 
-    for cid, nets in ((21, ('REF_FILTERED', 'REF_BUF', 'REF_MOD', 'BIASINV_OPT')),
+    for cid, nets in ((21, ('REF_FILTERED', 'REF_BUF', 'REF_BRANCH', 'REF_DRIVE_SW', 'REF_MOD', 'BIASINV_OPT')),
                       (23, ('STACK_PG', 'Y1_OE', 'PG_LOCAL', 'VBAT_SENSE'))):
         for net in nets:
             got, want = members(net), EXACT[net]
@@ -597,9 +596,38 @@ def main():
                   got == want and whole,
                   f'{len(got)} pads' + (f'; missing {sorted(want - got)}' if want - got else '') +
                   (f'; extra {sorted(got - want)}' if got - want else '') + ('' if whole else '; copper in pieces'))
-    d18 = {p.GetNumber(): p.GetNetname() for p in fps['D18'].Pads()} if 'D18' in fps else {}
-    check(23, 'D18 anode (1) on STACK_PG, cathode (3) on PG_LOCAL', d18.get('1') == 'STACK_PG' and d18.get('3') == 'PG_LOCAL',
-          f'D18 pads {d18}')
+    r105 = {p.GetNumber(): p.GetNetname() for p in fps['R105'].Pads()}
+    u20 = {p.GetNumber(): p.GetNetname() for p in fps['U20'].Pads()}
+    check(23, 'U20 output drives STACK_PG through R105 and local PG remains separate',
+          r105 == {'1': 'STACK_OK_RAW', '2': 'STACK_PG'} and u20.get('4') == 'STACK_OK_RAW' and
+          one_piece('STACK_OK_RAW') and one_piece('PG_LOCAL'), f'R105 pads {r105}, U20.4 {u20.get("4")}')
+
+    y1 = fps['Y1']
+    cx, cy = xy(y1.GetPosition())
+    land = {'1': (-0.95, 0.75, 'Y1_OE'), '2': (0.95, 0.75, 'GND'),
+            '3': (0.95, -0.75, 'Y1_OUT'), '4': (-0.95, -0.75, 'DVDD_3V3')}
+    actual_land = {}
+    for p in y1.Pads():
+        x, y = xy(p.GetPosition())
+        actual_land[p.GetNumber()] = (round(x - cx, 3), round(y - cy, 3), p.GetNetname())
+    nominal_lands = all(p.GetShape() == k.PAD_SHAPE_RECT and tuple(round(v, 3) for v in xy(p.GetSize())) ==
+                        (1.10, 1.00) for p in y1.Pads())
+    check(24, 'Y1 2520 top-view land pattern, nets and pin 1', y1.GetLayer() == k.F_Cu and
+          actual_land == land and nominal_lands and y1.GetValue() == 'SiT8008BIF11-33E-2.048000G',
+          f'offsets and nets {actual_land}; nominal pad sizes {nominal_lands}')
+    for other, ypad, opad, limit in (('C70', '4', '1', 3.5), ('R70', '3', '1', 3.2)):
+        a = y1.FindPadByNumber(ypad)
+        z = fps[other].FindPadByNumber(opad)
+        distance = math.dist(xy(a.GetPosition()), xy(z.GetPosition()))
+        nearby = [t for t in tracks_by_net[a.GetNetname()] if t.GetLayer() == k.F_Cu and
+                  all(math.dist(xy(a.GetPosition()), q) <= limit + 0.6
+                      for q in (xy(t.GetStart()), xy(t.GetEnd())))]
+        items = [a, z, *nearby]
+        adjacent = {i: {j for j, candidate in enumerate(items) if j != i and touch(item, candidate)}
+                    for i, item in enumerate(items)}
+        check(24, f'Y1.{ypad} and {other}.{opad} have short local top copper',
+              1 in reach(adjacent, 0) and a.GetNetname() == z.GetNetname() and distance <= limit and
+              (other != 'R70' or one_piece('Y1_OUT')), f'{distance:.2f} mm pad center spacing, limit {limit:.2f} mm')
 
     # ---- C9 + C15 from the routed copper (calculator 1a) ---------------------------------------
     cms = {k.F_Cu: lambda w: microstrip_pf_per_mm(w, PREPREG, T_OUT, ER),

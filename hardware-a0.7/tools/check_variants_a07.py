@@ -34,7 +34,8 @@ from a07_common import (A07, SLOTS, catalog, design, designator_table, export_ne
 from bom_variants_a07 import PLACEMENT, PURCHASING, SLOT_FILES  # noqa: E402
 
 RECORD_DNP = ('R58', 'R72', 'R98')             # architecture sections 6.6, 7, 10 (D19 fitted per C-12)
-RECORD_FIT = {'D17': SLOTS, 'D19': SLOTS, 'C15': ('SLOT1',)}  # architecture 8.5 (C-07, C-12) and 6.2
+RECORD_FIT = {'D17': SLOTS, 'D19': SLOTS, 'D20': SLOTS, 'D21': SLOTS, 'D22': SLOTS, 'U3': SLOTS,
+              'R106': ('SLOT2',), 'R107': ('SLOT3',), 'J20': ('SLOT1',), 'Y1': ('SLOT1',), 'C15': ('SLOT1',)}  # architecture 8.5 (C-07, C-12) and 6.2
 PROMPT_DNP = ('R58', 'R72', 'R98', 'D17', 'C15')
 
 
@@ -125,7 +126,8 @@ def main():
     def nets(ref):
         return {pin.get((ref, '1')), pin.get((ref, '2'))}
 
-    links = [r for r in parts if 'ADS_CS_LOCAL_N' in nets(r) and r != 'R86' and r != 'U1']
+    links = [r for r in parts if 'ADS_CS_LOCAL_N' in nets(r)
+             and nets(r) & {'ADS_CS1_N', 'ADS_CS2_N', 'ADS_CS3_N'}]
     straps = {g: [r for r in parts if f'{g}_SLOT' in nets(r) and 'DVDD_3V3' in nets(r)] for g in ('GPIO3', 'GPIO4')}
     pulldowns = {g: [r for r in parts if f'{g}_SLOT' in nets(r) and 'GND' in nets(r)] for g in ('GPIO3', 'GPIO4')}
     check('slots', len(links) == 3, f'CS links on ADS_CS_LOCAL_N: {sorted(links)}')

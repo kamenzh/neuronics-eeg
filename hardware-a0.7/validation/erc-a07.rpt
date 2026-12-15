@@ -1,4 +1,4 @@
-ERC report (2026-12-09T10:07:12, Encoding UTF8)
+ERC report (2026-12-12T19:56:03, Encoding UTF8)
 Report includes: Errors, Warnings, Exclusions
 
 ***** Sheet /
@@ -12,6 +12,8 @@ Report includes: Errors, Warnings, Exclusions
 ***** Sheet /05 - Flicker marker (base only) and test points/
 
 ***** Sheet /06 - Stack connectors, chip select, slot straps, power-good interlock/
+
+***** Sheet /07 - Local bus guards, rail supervision and discharge/
 
  ** ERC messages: 0  Errors 0  Warnings 0
 

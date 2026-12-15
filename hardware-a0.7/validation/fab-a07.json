@@ -3,15 +3,15 @@
   "results": [
     {
       "check": 12,
-      "rule": "manifest enforces fabrication_verdict NO-GO while V-07 is open (F-01)",
+      "rule": "manifest holds fabrication for V-07 and production-file approval",
       "ok": true,
-      "detail": "fabrication_verdict='NO-GO', open_release_gates=['V-07']"
+      "detail": "fabrication_verdict='NO-GO', open_release_gates=['V-07', 'Production-file approval']"
     },
     {
       "check": 12,
       "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
       "ok": true,
-      "detail": "10 sources (10 matched git show); all match"
+      "detail": "11 sources (0 matched git show); all match"
     },
     {
       "check": 12,
@@ -47,37 +47,37 @@
       "check": 13,
       "rule": "Gerbonara re-read: 9 Gerbers, 94x100 mm edge, full PTH/NPTH tool table & 16 slots 4.2x2.1 mm (F-03)",
       "ok": true,
-      "detail": "edge 94.05x100.05 mm, PTH round={'0.30': 243, '1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}, slots=16 ([2.1, 4.2]), NPTH={'3.20': 4}"
+      "detail": "edge 94.05x100.05 mm, PTH round={'0.30': 485, '1.00': 8, '1.02': 36, '1.10': 16, '2.10': 8}, slots=16 ([2.1, 4.2, 56.866, -58.96]), NPTH={'3.20': 4}"
     },
     {
       "check": 10,
-      "rule": "Assembly-top.pdf has 15 pages, slot table, jig note, V-08 stop note, and no draft tag",
+      "rule": "Assembly PDF has 21 top/bottom pages and corrected slot recipes; location reference labelled",
       "ok": true,
-      "detail": "{'pages': 15, 'has_jig_note': True, 'has_v08_note': True, 'has_slot_table': True, 'has_draft': False}"
+      "detail": "{'pages': 21, 'has_jig_note': True, 'has_v08_note': True, 'has_slot_table': True, 'has_bottom_views': True, 'has_top_views': True, 'has_fabrication_hold': True, 'labelled_location_reference': True, 'has_draft': False}"
     },
     {
       "check": 3,
       "rule": "Gerber-level via-mask check clean (0 via drills within conservative 0.15 mm of mask, F-04)",
       "ok": true,
-      "detail": "cam-via-mask PASS: 243 via drills; y_flip=True; in_opening=0, within_0.15mm=0"
+      "detail": "cam-via-mask PASS: 485 via drills; y_flip=True; in_opening=0, within_0.15mm=0"
     }
   ],
   "cam_summary": {
     "gerbers": {
       "neuronic_a07-B_Cu.gbr": {
-        "objects": 546,
+        "objects": 1631,
         "w_mm": 86.534,
-        "h_mm": 93.321
+        "h_mm": 95.481
       },
       "neuronic_a07-B_Mask.gbr": {
-        "objects": 84,
-        "w_mm": 89.2,
-        "h_mm": 95.2
+        "objects": 207,
+        "w_mm": 87.234,
+        "h_mm": 97.1
       },
       "neuronic_a07-B_Silkscreen.gbr": {
-        "objects": 84,
-        "w_mm": 89.2,
-        "h_mm": 95.2
+        "objects": 379,
+        "w_mm": 87.234,
+        "h_mm": 97.21
       },
       "neuronic_a07-Edge_Cuts.gbr": {
         "objects": 4,
@@ -85,29 +85,29 @@
         "h_mm": 100.05
       },
       "neuronic_a07-F_Cu.gbr": {
-        "objects": 1711,
+        "objects": 2402,
         "w_mm": 88.384,
-        "h_mm": 93.731
+        "h_mm": 95.461
       },
       "neuronic_a07-F_Mask.gbr": {
-        "objects": 510,
-        "w_mm": 90.35,
+        "objects": 540,
+        "w_mm": 88.384,
         "h_mm": 95.35
       },
       "neuronic_a07-F_Silkscreen.gbr": {
-        "objects": 4114,
-        "w_mm": 90.625,
+        "objects": 4322,
+        "w_mm": 88.659,
         "h_mm": 97.85
       },
       "neuronic_a07-In1_Cu.gbr": {
-        "objects": 332,
+        "objects": 577,
         "w_mm": 89.034,
-        "h_mm": 98.8
+        "h_mm": 98.88
       },
       "neuronic_a07-In2_Cu.gbr": {
-        "objects": 508,
+        "objects": 1177,
         "w_mm": 89.034,
-        "h_mm": 98.8
+        "h_mm": 98.88
       }
     },
     "drills": {
@@ -116,13 +116,31 @@
         "round_by_dia_mm": {
           "3.20": 4
         },
-        "slots": []
+        "slots": [],
+        "mounting_centers": [
+          [
+            61.0,
+            -54.0
+          ],
+          [
+            63.0,
+            -146.0
+          ],
+          [
+            140.0,
+            -54.0
+          ],
+          [
+            140.0,
+            -146.0
+          ]
+        ]
       },
       "neuronic_a07-PTH.drl": {
-        "objects": 323,
+        "objects": 569,
         "round_by_dia_mm": {
-          "0.30": 243,
-          "1.00": 4,
+          "0.30": 485,
+          "1.00": 8,
           "1.02": 36,
           "1.10": 16,
           "2.10": 8
@@ -130,76 +148,113 @@
         "slots": [
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -58.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -64.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -69.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -75.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -80.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -86.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -91.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -97.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -102.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -108.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -113.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -119.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -124.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -130.04
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -135.96
           ],
           [
             2.1,
-            4.2
+            4.2,
+            56.866,
+            -141.04
           ]
-        ]
+        ],
+        "mounting_centers": []
       }
     },
     "pdf": {
-      "pages": 15,
+      "pages": 21,
       "has_jig_note": true,
       "has_v08_note": true,
       "has_slot_table": true,
+      "has_bottom_views": true,
+      "has_top_views": true,
+      "has_fabrication_hold": true,
+      "labelled_location_reference": true,
       "has_draft": false
     }
   }

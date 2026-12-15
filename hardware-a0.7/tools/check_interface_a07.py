@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Verify hardware-a0.7/interface-a07.json pin-for-pin against the saved schematic netlist (prompt M7, review E-01).
 
-Compares every J11, J18, J19 pin entry, slot CS link and GPIO3/GPIO4 strap mapping, GPIO49 safety
-rule, and C-11 power-good interlock nets (STACK_PG, Y1_OE) against validation/neuronic_a07.net.xml
+Compares every J11, J18, J19 pin entry, slot CS link and GPIO3/GPIO4 strap mapping, S3-Zero host wiring, and power-good interlock nets (STACK_PG, Y1_OE) against validation/neuronic_a07.net.xml
 and design-a07.json. Exits non-zero on any mismatch. Writes nothing.
 """
 import json
@@ -51,15 +50,24 @@ def main():
             check(got == want, f'{ref}.{pnum}: interface says {want!r}, netlist has {got!r}')
         check(seen == {str(i) for i in range(1, expected_n + 1)}, f'{ref}: pin numbers incomplete {sorted(seen)}')
 
-    # 2. J11 pin 14 reversal & GPIO49 safety contract
-    p14 = next((r for r in iface.get('j11', []) if r.get('pin') == 14), {})
-    check(p14.get('net') == 'HOST_ADS_CS3_N' and p14.get('gpio') == 49 and p14.get('direction') == 'host to board',
-          f'J11.14 contract wrong: {p14}')
-    rules_txt = ' '.join(iface.get('controller', {}).get('host_rules', []))
-    check('GPIO49' in rules_txt and 'slot code 01' in rules_txt, 'GPIO49 input-until-slot-01 rule missing')
-    check('START is low' in rules_txt, 'E2-02 startup DRDY/START rule missing')
-    check('U10 MR_N' in rules_txt and '12-28 ms' in rules_txt, 'E2-01/C-11 U10 MR_N stretcher rule missing')
-    check('R72' in rules_txt and 'BENCH-ONLY' in rules_txt, 'E2-05 R72 bench-only restriction missing')
+    # 2. Preserve J11.14 as an A0.7 input and leave it unwired on the first harness.
+    rows = {r['pin']: r for r in iface['j11']}
+    gpio = {3: 4, 4: 5, 5: 6, 6: 7, 7: 8, 8: 9, 9: 10, 10: 11, 12: 12, 13: 13}
+    for number, row in rows.items():
+        check(row.get('gpio') == gpio.get(number), f'J11.{number}: S3-Zero GPIO assignment')
+    p14 = rows.get(14, {})
+    check(p14.get('net') == 'HOST_ADS_CS3_N' and p14.get('direction') == 'host to board'
+          and 'Unwired' in p14.get('host_pin', ''), f'J11.14 contract wrong: {p14}')
+    check(rows[1]['net'] == 'GND' and rows[2]['net'] is None and rows[11]['net'] == 'HOST_3V3'
+          and rows[12]['net'] == 'IF_EN', 'J11 ground, key, buffer supply and enable')
+    controller = iface['controller']
+    check(controller.get('model') == 'Waveshare ESP32-S3-Zero', 'Owned controller selection')
+    rules_txt = ' '.join(controller['host_rules'])
+    check('slot code 01' in rules_txt and 'A0.6 drives' in rules_txt, 'CS3 legacy direction guard')
+    check('2^18' in rules_txt and 'VCAP1' in rules_txt and 'START low' in rules_txt, 'Startup timing')
+    check('R72' in rules_txt and 'isolated debug' in rules_txt, 'R72 debug restriction')
+    check(controller['fault_input']['gpio'] == 14 and pin.get(('TP10', '1')) == 'HOST_RUN_OK',
+          'Separate host fault wire')
 
     # 3. Slot CS links and GPIO3/GPIO4 strap agreement with design-a07.json & netlist
     for slot, cfg in sorted(iface.get('slots', {}).items()):
@@ -79,7 +87,7 @@ def main():
     check(pg.get('bus_net') == 'STACK_PG' and ('U10', '3') in members.get('STACK_PG', set()),
           'STACK_PG -> U10.3 (MR_N) missing in netlist or interface')
     check(pg.get('clock_enable_net') == 'Y1_OE'
-          and {('U10', '1'), ('Y1', '1'), ('R101', '1')} == members.get('Y1_OE', set()),
+          and {('U10', '1'), ('Y1', '1'), ('R101', '1'), ('U7', '10')} == members.get('Y1_OE', set()),
           f'Y1_OE netlist members {members.get("Y1_OE")} mismatch')
 
     # 5. Release verdict consistency
@@ -89,7 +97,7 @@ def main():
     for f in fails:
         print('  FAIL', f)
     print(f'interface {"FAIL" if fails else "PASS"}: {checks - len(fails)}/{checks} assertions '
-          f'(J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, GPIO49 & C-11 interlock rules match netlist)')
+          f'(J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, S3-Zero and interlock rules match netlist)')
     return 1 if fails else 0
 
 

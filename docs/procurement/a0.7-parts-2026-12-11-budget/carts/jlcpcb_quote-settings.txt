@@ -1,0 +1,9 @@
+JLCPCB quote settings for the A0.7 board (ESTIMATE ONLY — gate V-07 is open; do not order until it is released)
+Source: track B-L, public quote form, 2026-12-11 07:12-07:16 UTC, no account, no upload.
+
+Base material FR-4 | Layers 4 | Dimensions 94 x 100 mm (correct the .gbrjob's 94.05 x 100.05) | PCB qty 5 | Thickness 1.6 mm
+Specify stackup: yes, JLC04161H-7628 | Outer copper 1 oz, inner 0.5 oz | Surface finish ENIG (1U") | Mark: Remove Mark ($0)
+Via covering: 'Tented' is disabled for 4-layer; choose 'Untented' or 'Plugged' with CAM per REV-04 (41 vias < 0.35 mm from mask openings)
+Confirm Production file: YES (+$1.05) — required by the pre-order sign-off §7.B to check the 16 plated oval slots and the 1.02 mm ESQ holes
+Board price: $26.75 (8.00 + 17.70 ENIG + 1.05 confirm). Shipping: Global Standard Direct Line $7.97 (promo $1.50 may show), 12-16 business days.
+On arrival: EUR 3 duty + BG Posts handling fee (VAT and the EUR 2 UHF are collected by JLC at checkout).

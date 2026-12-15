@@ -1,0 +1,435 @@
+{
+  "branch": "t3/a0-7-parts-sourcing",
+  "baseline": "9248e4ffb870bda6a9f56426a7d55086bb69d47c",
+  "board": "hardware-a0.7/kicad/neuronic_a07.kicad_pcb",
+  "board_sha256": "c1a52891d954868db3de07a4ae4deaf2bd387a4e2c2626c8358b5c2d2a10303c",
+  "board_lf_sha256": "142f68527e5dce352509a1a26b9de93bae9dec7d8d81c67c611873845590867e",
+  "kicad": "10.0.7",
+  "pcb": {
+    "as saved": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    },
+    "zones refilled": {
+      "errors": 0,
+      "warnings": 0,
+      "exclusions": 0,
+      "unconnected": 0,
+      "parity": 0
+    }
+  },
+  "unconnected_items": [],
+  "routing_warnings": {},
+  "layout_input": {
+    "board_sha256": "92df78fdf2f6a6822a353cf9b21ec31afd571b16d6abb3ec2cef76b1430a529e",
+    "unconnected_items": 17,
+    "routing_warnings": 20,
+    "routing_rules_failed": [
+      2,
+      4,
+      8
+    ]
+  },
+  "copper_inventory": {
+    "input_objects": 2726,
+    "same_uuid_and_record": 1944,
+    "input_records_changed_or_removed_by_net": {
+      "ADC_CLK": 42,
+      "ADC_CS_N": 41,
+      "ADC_DOUT_BUF": 22,
+      "ADC_MARK": 28,
+      "ADC_MOSI": 7,
+      "ADC_PWDN_N": 14,
+      "ADC_RESET_N": 6,
+      "ADC_SCLK": 34,
+      "ADC_START": 3,
+      "ADS_CLK": 15,
+      "ADS_CS2_N": 1,
+      "ADS_CS_LOCAL_N": 33,
+      "ADS_DOUT": 3,
+      "ADS_PWDN_N": 13,
+      "ADS_START": 14,
+      "AVDD_5V": 11,
+      "AVDD_SENSE_FAST": 11,
+      "BUF_DISABLE": 13,
+      "DUMP_HOLD": 1,
+      "DVDD_3V3": 31,
+      "GND": 47,
+      "HOST_RUN_OK": 1,
+      "MARK": 23,
+      "MODULE_OK": 88,
+      "MON_1V25": 18,
+      "PG_LOCAL": 20,
+      "REF_BRANCH": 9,
+      "REF_BUF": 10,
+      "REF_DRIVE_SW": 13,
+      "SKIP_2": 1,
+      "SKIP_3": 1,
+      "SLOT2_OK": 61,
+      "SLOT3_OK": 80,
+      "SPI_MISO": 5,
+      "SPI_MOSI": 20,
+      "SPI_SCLK": 19,
+      "STACK_OK_RAW": 19,
+      "U3_VIN": 3,
+      "VBAT": 1
+    },
+    "current_objects": 3371,
+    "protected_contact_channel_and_REF_FILTERED_records_preserved": true
+  },
+  "checks": {
+    "bom_fresh": "bom-variants PASS: 7/7 BOM and placement files equal a fresh build from the data and board; placement files: pos-a07-slot1.csv, pos-a07-slot2.csv, pos-a07-slot3.csv",
+    "check_a07_netlist": "netlist PASS: 277/277 assertions (U1 pins (Appendix A) 64/64; J18/J19 pin map (3.2) 38/38; J11 (4.6) 14/14; exact lists (21, 23) 17/17; bus reach 11/11; guard wiring 46/46; source resistors (22) 20/20; CS pulls (4.2, 4.6) 4/4; pin-name wiring 41/41; two-pin parts 17/17; hygiene 2/2; data equivalence 3/3)",
+    "check_contact_faults_a07": "contact-faults PASS: expansion worst 0.182 V (99 cases), base worst 0.213 V (CH1_R1_short+bleed_1_open; 163 cases); excluded 16 (same-path double short, both bleeds open); S-12 0.17 V, R97-short companion 0.68 mA/pin; J17 DVDD 0.221 V; limit 0.25 V",
+    "check_erc_a07": "erc PASS: 0 errors, 0 warnings; ignored rules 4/4 justified; report hardware-a0.7/validation/erc-a07.rpt",
+    "check_fresh_a07": "fresh PASS: 40/40 saved schematic, library and footprint files equal a fresh build from the data",
+    "check_interface_a07": "interface PASS: 92/92 assertions (J11 14 pins, J18 24 pins, J19 12 pins, 3 slots, S3-Zero and interlock rules match netlist)",
+    "check_jlc_a07": "jlc PASS: 17/17 limits met (JLCPCB published capabilities as read 2026-12-06)",
+    "check_padmap_a07": "padmap PASS: 181/181 assertions over 31 MPNs and 17 footprints (footprint 54/54; symbol vs datasheet 54/54; footprint pads 54/54; geometry 17/17; coverage 1/1; alternates 1/1)",
+    "check_placement_a07": "placement PASS: 30/30 assertions (outline 1/1; holes 1/1; jacks 2/2; assembly side 1/1; courtyards inside 1/1; 22 source resistors 10/10; R54 at DOUT buffer 1/1; Y1 bypass 1/1; REF node at INxN 2/2; clusters 2/2; J19 analog side 2/2; bench test points 5/5; DRC placement 1/1); outline 94 x 100 mm",
+    "check_silk_a07": "silk PASS: 68/68 assertions (11 strokes 1/1; 11 text height 1/1; 5 required 1/1; 5 slot table 3/3; 5 test points 10/10; 5 DNP 4/4; 5 jumpers and connectors 11/11; 5 jack labels 8/8; 6 association 29/29); 187 references drawing-only",
+    "check_variants_a07": "variants PASS: 134/134 assertions (schematic 1/1; BOM 9/9; base-only 3/3; record 10 74/74; slots 27/27; DNP list 3/3; FIT list 11/11; purchasing 1/1; placement 3/3; board 2/2); placement checked; prompt DNP list R58,R72,R98,D17,C15: D17 and C15 fitted per record (flagged for Kamen)",
+    "prefab_model_a07": "Pre-fab model 5/5 checks. Trip 4.803–4.887 V, release 4.825–4.908 V, modeled last edge 4.778 V. Physical gates pending.",
+    "check_drc_a07": "2/2 runs with 0 errors, warnings, exclusions, unconnected items and schematic parity issues",
+    "check_routing_a07": "35/35 assertions",
+    "check_mech_a07": "34/34 assertions",
+    "check_fab_a07": "10/10 assertions"
+  },
+  "clock_and_ground_checks": [
+    {
+      "check": 3,
+      "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
+      "ok": true,
+      "detail": "485 vias x 571 SMD pad sides; none"
+    },
+    {
+      "check": 7,
+      "rule": "no single AVDD via cuts any AVDD pad off either bleed; each bleed has its own vias",
+      "ok": true,
+      "detail": "bleeds ['R50', 'R52']; 40 AVDD pads (test points included) reach both bleeds; 20 AVDD vias; single-via cuts: none; R50.1 AVDD_5V: 1 own via(s) within 2.0 mm; R50.2 GND: 1 own via(s) within 2.0 mm; R52.1 AVDD_5V: 1 own via(s) within 2.0 mm; R52.2 GND: 1 own via(s) within 2.0 mm"
+    },
+    {
+      "check": 14,
+      "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
+      "ok": true,
+      "detail": "0 tracks, 0 graphics, zones [('GND', True, 6746.8)]; In2.Cu GND pour filled: True"
+    },
+    {
+      "check": 14,
+      "rule": "In1.Cu continuity: one main GND sheet (>=99% area), 0 floating islands, continuous under bus",
+      "ok": true,
+      "detail": "8 outlines; main sheet 6730.0/6746.8 mm2 (99.75%); 0 floating minor islands; anchors missing: none"
+    },
+    {
+      "check": 24,
+      "rule": "Y1 2520 top-view land pattern, nets and pin 1",
+      "ok": true,
+      "detail": "offsets and nets {'1': (-0.95, 0.75, 'Y1_OE'), '2': (0.95, 0.75, 'GND'), '3': (0.95, -0.75, 'Y1_OUT'), '4': (-0.95, -0.75, 'DVDD_3V3')}; nominal pad sizes True"
+    },
+    {
+      "check": 24,
+      "rule": "Y1.4 and C70.1 have short local top copper",
+      "ok": true,
+      "detail": "3.13 mm pad center spacing, limit 3.50 mm"
+    },
+    {
+      "check": 24,
+      "rule": "Y1.3 and R70.1 have short local top copper",
+      "ok": true,
+      "detail": "3.09 mm pad center spacing, limit 3.20 mm"
+    }
+  ],
+  "stacked_clock_projection": {
+    "scope": "Independent B.Cu-to-In2.Cu centerline projection. Any adjacent point within 0.30 mm counts. Sample step <= 0.01 mm.",
+    "pairs": [
+      {
+        "B.Cu": "SPI_SCLK",
+        "In2.Cu": "MON_1V25",
+        "projected_mm": 0.0
+      },
+      {
+        "B.Cu": "MON_1V25",
+        "In2.Cu": "SPI_SCLK",
+        "projected_mm": 0.0
+      },
+      {
+        "B.Cu": "ADC_CLK",
+        "In2.Cu": "ADC_CS_N",
+        "projected_mm": 1.681
+      },
+      {
+        "B.Cu": "ADC_CS_N",
+        "In2.Cu": "ADC_CLK",
+        "projected_mm": 0.0
+      },
+      {
+        "B.Cu": "SPI_SCLK",
+        "In2.Cu": "ADC_CS_N",
+        "projected_mm": 1.807
+      },
+      {
+        "B.Cu": "ADC_CS_N",
+        "In2.Cu": "SPI_SCLK",
+        "projected_mm": 0.0
+      }
+    ]
+  },
+  "routing_open": [],
+  "stack_clearance_open": [],
+  "stack_clearance": [
+    {
+      "rule": "heights SLOT2 under SLOT1",
+      "ok": true,
+      "detail": "87 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+    },
+    {
+      "rule": "heights SLOT3 under SLOT2",
+      "ok": true,
+      "detail": "88 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+    }
+  ],
+  "ref_match_estimate": {
+    "eeg_stray_pf": {
+      "EEG1": 3.64,
+      "EEG2": 4.35,
+      "EEG3": 3.6,
+      "EEG4": 4.51,
+      "EEG5": 3.56,
+      "EEG6": 3.78
+    },
+    "eeg_mean_pf": 3.91,
+    "eeg_spread_pf": 0.94,
+    "ref_filtered_stray_pf": 3.72,
+    "ref_mod_stray_pf": 2.8,
+    "c9_plus_c15_pf": 447.5,
+    "c15_exact_pf": 17.5,
+    "c15_nearest_e12_pf": 18,
+    "equation": "C9 + C15 = C_FILT + C_PIN + C_EEG(mean) - R_MOD (C_MOD + 6 C_PIN + C_REF_MOD) / RS - C_BUF_IN - C_REF_FILTERED (calculator section 1a)",
+    "scope": "Estimate from saved copper, +/-30 %. The bench common-mode null decides C15."
+  },
+  "cam_readback": {
+    "scope": "Local CAM archive compared with a fresh export from this PCB. Fabricator production files pending.",
+    "drills": {
+      "neuronic_a07-NPTH.drl": {
+        "objects": 4,
+        "round_by_dia_mm": {
+          "3.20": 4
+        },
+        "slots": [],
+        "mounting_centers": [
+          [
+            61.0,
+            -54.0
+          ],
+          [
+            63.0,
+            -146.0
+          ],
+          [
+            140.0,
+            -54.0
+          ],
+          [
+            140.0,
+            -146.0
+          ]
+        ]
+      },
+      "neuronic_a07-PTH.drl": {
+        "objects": 569,
+        "round_by_dia_mm": {
+          "0.30": 485,
+          "1.00": 8,
+          "1.02": 36,
+          "1.10": 16,
+          "2.10": 8
+        },
+        "slots": [
+          [
+            2.1,
+            4.2,
+            56.866,
+            -58.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -64.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -69.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -75.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -80.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -86.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -91.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -97.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -102.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -108.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -113.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -119.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -124.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -130.04
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -135.96
+          ],
+          [
+            2.1,
+            4.2,
+            56.866,
+            -141.04
+          ]
+        ],
+        "mounting_centers": []
+      }
+    },
+    "layers": {
+      "neuronic_a07-B_Cu.gbr": {
+        "objects": 1631,
+        "w_mm": 86.534,
+        "h_mm": 95.481
+      },
+      "neuronic_a07-B_Mask.gbr": {
+        "objects": 207,
+        "w_mm": 87.234,
+        "h_mm": 97.1
+      },
+      "neuronic_a07-B_Silkscreen.gbr": {
+        "objects": 379,
+        "w_mm": 87.234,
+        "h_mm": 97.21
+      },
+      "neuronic_a07-Edge_Cuts.gbr": {
+        "objects": 4,
+        "w_mm": 94.05,
+        "h_mm": 100.05
+      },
+      "neuronic_a07-F_Cu.gbr": {
+        "objects": 2402,
+        "w_mm": 88.384,
+        "h_mm": 95.461
+      },
+      "neuronic_a07-F_Mask.gbr": {
+        "objects": 540,
+        "w_mm": 88.384,
+        "h_mm": 95.35
+      },
+      "neuronic_a07-F_Silkscreen.gbr": {
+        "objects": 4322,
+        "w_mm": 88.659,
+        "h_mm": 97.85
+      },
+      "neuronic_a07-In1_Cu.gbr": {
+        "objects": 577,
+        "w_mm": 89.034,
+        "h_mm": 98.88
+      },
+      "neuronic_a07-In2_Cu.gbr": {
+        "objects": 1177,
+        "w_mm": 89.034,
+        "h_mm": 98.88
+      }
+    },
+    "via_mask": "cam-via-mask PASS: 485 via drills; y_flip=True; in_opening=0, within_0.15mm=0",
+    "minimum_mask_web_mm": [
+      0.2002,
+      "U1.1 / U1.2"
+    ],
+    "assembly_pdf": {
+      "pages": 21,
+      "has_jig_note": true,
+      "has_v08_note": true,
+      "has_slot_table": true,
+      "has_bottom_views": true,
+      "has_top_views": true,
+      "has_fabrication_hold": true,
+      "labelled_location_reference": true,
+      "has_draft": false
+    }
+  },
+  "review_file_sha256": {
+    "hardware-a0.7/bom/bom-a07-slot1-base.csv": "d57bc87e59f73c635d10e054322e0d72bd99fa101369bc604e68e0287670a5cc",
+    "hardware-a0.7/validation/previews/prefab-fit-a07.png": "53ddbb07bf21844314ce4c9dc98176bd61879103ba2a9a6ccd8eae5689cc5ca3",
+    "hardware-a0.7/validation/previews/prefab-assembly-a07.pdf": "4d7a2df8641e146532786dcf8c70f27fe94b114c9db4cf3bef0cf98503e5604c",
+    "hardware-a0.7/validation/previews/prefab-location-reference-a07.pdf": "502351d4e86ea25a5c59a1ecfc47ae3c0f93576bc07a2b73b96772ae32e76b6a",
+    "hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-bare-board-review.zip": "f5e54406d3a315f0def0e92592d7cfdd861fa6682f7b22c156740429ebb39743",
+    "hardware-a0.7/fabrication/A0.7/Neuronic-A0.7-hand-assembly.zip": "711bd7afb9f707ba8817c8b8226e3f68b6e1da9281761852e2eb88b422add887"
+  },
+  "fabrication_status": "HOLD",
+  "release_gates": [
+    "V-07",
+    "Production-file approval"
+  ],
+  "pending": [
+    "V-07: matched production jack and plug fit and retention at 11 mm pitch and measured stack spacing",
+    "Production-file approval: actual vendor stackup, plated slots, hole locations and solder mask",
+    "V-08 to V-10: short ESQ and F1 soldering coupons, keyed harness and USB exclusion, both fitted ESQ lengths and physical stack clearance",
+    "P-03 to P-05 and P-09: buck load steps, rail and VREFP discharge, startup, fault shutdown, restart, SPI ringing, MON_1V25 and unpowered or missing contacts",
+    "P-01, P-02, P-06 to P-08: bring-up, raw acquisition, REF/BIAS behavior, noise and radio load with dummy signals"
+  ]
+}
