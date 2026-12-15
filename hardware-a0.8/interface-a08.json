@@ -1,0 +1,384 @@
+{
+  "revision": "A0.8",
+  "status": "Bench candidate. Use the same PCB revision in every slot. V-07 and production CAM remain open. No body connection.",
+  "open_release_gates": [
+    "V-07",
+    "Production CAM",
+    "P-03",
+    "P-05",
+    "P-09",
+    "V-08 to V-10"
+  ],
+  "fabrication_verdict": "NO-GO",
+  "controller": {
+    "model": "Waveshare ESP32-S3-Zero",
+    "source": "https://docs.waveshare.com/ESP32-S3-Zero",
+    "schematic": "https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-Sch.pdf",
+    "gpio_basis": "Waveshare schematic and Espressif ESP32-S3 IO MUX and strap tables. Verify against the owned module.",
+    "pin_numbering": "S3-Zero PCB GPIO labels",
+    "supply": "Common six-AA pack, separately protected 5 V buck branch to 5 V/VBUS. Deliver S3-Zero 3V3 to J11.11. Service USB requires a complete disconnect of buck and EEG contacts.",
+    "host_rules": [
+      "IF_EN GPIO12 low. CS1 GPIO7 and CS2 GPIO13 preloaded high, SCLK/MOSI/RESET/START/PWDN low. GPIO6, GPIO8, GPIO14 and GPIO15 input with pulldowns.",
+      "Arm RUN_OK and both DRDY capture paths before asserting IF_EN. Wait up to 1 s for stable RUN_OK, then follow the common wake/reset/config sequence in the bench contract. Keep START low until both ADCs are verified.",
+      "Read masked ID and all configuration independently for each fitted ADC. GPIO4:3 must report 01 on base and 10 on expansion. Bias and lead-off stay off at startup.",
+      "Require paired independent timestamps, counters, valid status and raw words. Timestamp and latch RUN_OK falling while IF_EN is high. Stop on any dropout, missing or extra edge, timestamp skew or bad frame. End the epoch and never resume it.",
+      "Keep R72 DNP. GPIO15 is an input. Use only A0.8 wiring and stack modules."
+    ],
+    "fault_input": {
+      "board": "TP10 HOST_RUN_OK, U7 B4 to A4, R124 pulldown",
+      "gpio": 14,
+      "direction": "board to host",
+      "active": "low or open indicates fault while enabled",
+      "reset": "input with an internal pulldown enabled at host",
+      "wiring": "TP10 in the same detachable harness, referenced to J11.1. J11.14 is expansion DRDY on GPIO15."
+    }
+  },
+  "j11": [
+    {
+      "pin": 1,
+      "net": "GND",
+      "gpio": null,
+      "direction": "-",
+      "board_default": "-"
+    },
+    {
+      "pin": 2,
+      "net": null,
+      "gpio": null,
+      "direction": "-",
+      "board_default": "KEY: pad isolated, post removed, socket cavity blocked (see V-09)"
+    },
+    {
+      "pin": 3,
+      "net": "HOST_SPI_SCLK",
+      "gpio": 4,
+      "direction": "host to board",
+      "buffer": "U4 A1->B1, R41 (100R)",
+      "board_default": "R34 10k low (B side)"
+    },
+    {
+      "pin": 4,
+      "net": "HOST_SPI_MOSI",
+      "gpio": 5,
+      "direction": "host to board",
+      "buffer": "U4 A2->B2, R42 (100R)",
+      "board_default": "R35 10k low (B side)"
+    },
+    {
+      "pin": 5,
+      "net": "HOST_SPI_MISO",
+      "gpio": 6,
+      "direction": "board to host",
+      "buffer": "U4 B4->A4, R47 (33R)",
+      "board_default": "Host pulldown. Each module's CS-gated U15 drives MISO through R54."
+    },
+    {
+      "pin": 6,
+      "net": "HOST_ADS_CS1_N",
+      "gpio": 7,
+      "direction": "host to board",
+      "buffer": "U4 A3->B3, R43 (100R)",
+      "board_default": "R30 2.7k to base DVDD upstream of local CS gate; A-side pull-up also fitted."
+    },
+    {
+      "pin": 7,
+      "net": "HOST_ADS_DRDY_N",
+      "gpio": 8,
+      "direction": "board to host",
+      "buffer": "U5 B4->A4, R48 (33R)",
+      "board_default": "host pull-down; base U1 DRDY only"
+    },
+    {
+      "pin": 8,
+      "net": "HOST_ADS_RESET_N",
+      "gpio": 9,
+      "direction": "host to board",
+      "buffer": "U5 A1->B1, R44 (100R)",
+      "board_default": "R31 10k low (B side)"
+    },
+    {
+      "pin": 9,
+      "net": "HOST_ADS_START",
+      "gpio": 10,
+      "direction": "host to board",
+      "buffer": "U5 A2->B2, R45 (100R)",
+      "board_default": "R33 10k low (B side)"
+    },
+    {
+      "pin": 10,
+      "net": "HOST_ADS_PWDN_N",
+      "gpio": 11,
+      "direction": "host to board",
+      "buffer": "U5 A3->B3, R46 (100R)",
+      "board_default": "R32 10k low (B side); Y1 is no longer on PWDN"
+    },
+    {
+      "pin": 11,
+      "net": "HOST_3V3",
+      "gpio": null,
+      "direction": "host to board",
+      "buffer": "VCCA of U4, U5, U7 only",
+      "board_default": "-",
+      "host_pin": "S3-Zero 3V3"
+    },
+    {
+      "pin": 12,
+      "net": "IF_EN",
+      "gpio": 12,
+      "direction": "host to board",
+      "buffer": "OE of U4, U5, U7",
+      "board_default": "R49 10k low"
+    },
+    {
+      "pin": 13,
+      "net": "HOST_ADS_CS2_N",
+      "gpio": 13,
+      "direction": "host to board",
+      "buffer": "U7 A1->B1, R141 (100R)",
+      "board_default": "R130 2.7k to base DVDD upstream of local CS gate; A-side pull-up also fitted."
+    },
+    {
+      "pin": 14,
+      "net": "HOST_ADS_DRDY2_N",
+      "gpio": 15,
+      "direction": "board to host",
+      "buffer": "U7 B3->A3, R142 100R",
+      "board_default": "Receiver R112 10k low, host pulldown during IF_EN low. Input only."
+    }
+  ],
+  "j18": [
+    {
+      "pin": 1,
+      "net": "VBAT"
+    },
+    {
+      "pin": 2,
+      "net": "VBAT"
+    },
+    {
+      "pin": 3,
+      "net": "GND"
+    },
+    {
+      "pin": 4,
+      "net": "GND"
+    },
+    {
+      "pin": 5,
+      "net": "SLOT2_OK"
+    },
+    {
+      "pin": 6,
+      "net": null
+    },
+    {
+      "pin": 7,
+      "net": "GND"
+    },
+    {
+      "pin": 8,
+      "net": "BASE_PRESENT"
+    },
+    {
+      "pin": 9,
+      "net": "ADS_START"
+    },
+    {
+      "pin": 10,
+      "net": "ADS_RESET_N"
+    },
+    {
+      "pin": 11,
+      "net": "ADS_PWDN_N"
+    },
+    {
+      "pin": 12,
+      "net": "MARK"
+    },
+    {
+      "pin": 13,
+      "net": "ADS_CS1_N"
+    },
+    {
+      "pin": 14,
+      "net": "ADS_CS2_N"
+    },
+    {
+      "pin": 15,
+      "net": "DRDY2_STACK_N"
+    },
+    {
+      "pin": 16,
+      "net": "SPI_MISO"
+    },
+    {
+      "pin": 17,
+      "net": "SPI_MOSI"
+    },
+    {
+      "pin": 18,
+      "net": "GND"
+    },
+    {
+      "pin": 19,
+      "net": "GND"
+    },
+    {
+      "pin": 20,
+      "net": "SPI_SCLK"
+    },
+    {
+      "pin": 21,
+      "net": "GND"
+    },
+    {
+      "pin": 22,
+      "net": "GND"
+    },
+    {
+      "pin": 23,
+      "net": "ADS_CLK"
+    },
+    {
+      "pin": 24,
+      "net": "GND"
+    }
+  ],
+  "j19": [
+    {
+      "pin": 1,
+      "net": "GND"
+    },
+    {
+      "pin": 2,
+      "net": "GND"
+    },
+    {
+      "pin": 3,
+      "net": "REF_BUF"
+    },
+    {
+      "pin": 4,
+      "net": "GND"
+    },
+    {
+      "pin": 5,
+      "net": "GND"
+    },
+    {
+      "pin": 6,
+      "net": "GND"
+    },
+    {
+      "pin": 7,
+      "net": "GND"
+    },
+    {
+      "pin": 8,
+      "net": "GND"
+    },
+    {
+      "pin": 9,
+      "net": "GND"
+    },
+    {
+      "pin": 10,
+      "net": "GND"
+    },
+    {
+      "pin": 11,
+      "net": "BIASINV_OPT"
+    },
+    {
+      "pin": 12,
+      "net": "GND"
+    }
+  ],
+  "slots": {
+    "SLOT1": {
+      "role": "base (top of stack)",
+      "cs_net": "ADS_CS1_N",
+      "cs_link": "R80",
+      "gpio4_3_code": "01",
+      "fitted_straps": [
+        "R83"
+      ],
+      "channels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "role_link": "R114"
+    },
+    "SLOT2": {
+      "role": "expansion",
+      "cs_net": "ADS_CS2_N",
+      "cs_link": "R81",
+      "gpio4_3_code": "10",
+      "fitted_straps": [
+        "R84"
+      ],
+      "channels": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "ready_link": "R106",
+      "role_link": "R107",
+      "drdy_link": "R82"
+    },
+    "SOLO": {
+      "role": "standalone base",
+      "cs_net": "ADS_CS1_N",
+      "cs_link": "R80",
+      "gpio4_3_code": "01",
+      "fitted_straps": [
+        "R83"
+      ],
+      "channels": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "role_link": "R114",
+      "bypass": "R113"
+    }
+  },
+  "power_good_interlock": {
+    "local_supply": "All boards fit U2 and U3. Both J18 VBAT contacts and ground feed each module.",
+    "local_monitors": "U9 AVDD window, U13 fast AVDD UV and U18 3.08 V local DVDD share PG_LOCAL.",
+    "local_enables": "U21 requires PG_LOCAL and ROLE_IN, via R114 from SLOT2_OK on base or R107 from BASE_PRESENT on expansion. R126 holds an open selector low. U16/U14 and U17 gate local drive.",
+    "bus_net": "MODULE_OK",
+    "clock_enable_net": "Y1_OE",
+    "stretcher": "On base, U10 MR directly receives MODULE_OK. SENSE is VBAT_SENSE. CT open gives 12-28 ms released reset hold.",
+    "vbat_monitor": "U10 with R99 140k / R100 10k, 6.075 V nominal at protected VBAT.",
+    "visibility": "TP8 PG_LOCAL, TP9 MODULE_OK, TP2 bus clock, TP11 local clock, TP10 HOST_RUN_OK with IF_EN enabled.",
+    "bus_scope": "TP9 is local. J18.8 is BASE_PRESENT and J18.5 is the expansion ready return."
+  },
+  "protocol_v3": {
+    "ads1299_6_id": "0x1D",
+    "device_frame_bytes": 21,
+    "host_frame_format": "A0.8 contract requires both DRDY counters and timestamps, epoch ID, loss/fault flags and raw 21-byte ADS frames. Future wire compatibility requires an explicit protocol version.",
+    "registers": {
+      "CONFIG1": "0x96 (DAISY_EN=0, 250 SPS, CLK_EN=0)",
+      "CONFIG3_base_bias_off": "0xE8",
+      "CONFIG3_base_bias_on": "0xEC",
+      "CONFIG3_expansion": "0xE8",
+      "unused_channels": "Never enable CH7SET or CH8SET (IN7/IN8 tied to AVDD on -6)"
+    }
+  },
+  "slot_selection": {
+    "1 board": "Use standalone BOM with R113 fitted. Verify 01 and one ADC.",
+    "2 boards": "R113 DNP. Base fits R80/R83/R114. Expansion fits R81/R84/R107/R106/R82.",
+    "compatibility": "Use only A0.8 boards together. A0.7 J18.15 carries CS3 and must never mate to A0.8 (DRDY2)."
+  }
+}

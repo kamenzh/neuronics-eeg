@@ -1,0 +1,60 @@
+MPN,A07 two-board fitted,A08 RC1 two-board fitted,A08 minus A07,Reason
+293D107X96R3B2TE3,0,2,2,"Equivalent code already in your DigiKey cart (replaces T491B107M006AT; 100 uF 6.3 V case B tantalum, C24)."
+61300421121,1,0,-1,Header removed with the third-slot circuitry (A0.8 simplification).
+74LVC541APW-Q100J,0,2,2,"Nexperia equivalent of SN74LVC541APWR (same TSSOP-20 pin map), U14."
+B2B-XH-A,0,2,2,Cart code for J12/J17 (same JST XH 2-pin top entry).
+B2B-XH-A(LF)(SN),2,0,-2,Replaced by the cart code B2B-XH-A.
+"BAT54,215",5,0,-5,"Replaced by the cart code BAT54,235 (same diode, packing suffix)."
+"BAT54,235",0,5,5,"Cart code (packing variant of BAT54,215)."
+C0805C104K5RACTU,31,29,-2,100 nF count after the guard rework.
+C0805C105K3RACTU,24,26,2,1 uF count after the guard rework.
+C0805C106K3PACTU,2,4,2,10 uF 10 % X5R: C23 and C37 on each board.
+C0805C150J5GACTU,1,0,-1,C15 trim changed to 22 pF for the OPA388.
+C0805C220J5GACTU,0,1,1,C15 22 pF for the OPA388 and 680 ohm R96.
+C0805C431F5GACTU,1,0,-1,Replaced by the cart code GMC21CG431F100NT (430 pF 1 % C0G).
+C0805C471F5GACTU,14,0,-14,Replaced by the cart code CC0805FRNPO9BN471 (470 pF 1 % C0G).
+C0805C475K3RACTU,10,8,-2,4.7 uF count after the guard rework.
+C1210C226K3PACTU,0,6,6,22 uF X5R: VREFP pair and AVDD hold-up C104 (C104 was the out-of-stock X7R).
+C1210C226K3RACTU,6,0,-6,Replaced by C1210C226K3PACTU.
+CC0805FRNPO9BN471,0,14,14,Cart code for the channel shunts and C90 (470 pF 1 % C0G).
+CRCW0805499RFKEA,0,4,4,Cart code for the 499 ohm bleeds.
+GMC21CG431F100NT,0,1,1,Cart code for C9 (430 pF 1 % C0G).
+OPA376AIDBVR,1,0,-1,Replaced by OPA388IDBVT (OPA376 out of stock); C15 and R96 retuned.
+OPA388IDBVT,0,1,1,"U11 REF buffer, already in your DigiKey cart."
+RC0805FR-07100KL,12,0,-12,Replaced by the cart code RC0805FR-13100KL (same 100k 1 % RC0805).
+RC0805FR-07100RL,11,0,-11,Replaced by the cart code RC0805FR-13100RL (same 100 ohm 1 %).
+RC0805FR-0710KL,18,19,1,10k count after the guard rework.
+RC0805FR-071KL,14,15,1,1k count after the guard rework.
+RC0805FR-072K7L,3,4,1,R86 local CS pull-up added.
+RC0805FR-0736KL,0,14,14,36k ADC control pull-downs keep the disabled-bus leakage level at 0.55 V or less (was 39k).
+RC0805FR-0739KL,14,0,-14,Replaced by 36k.
+RC0805FR-07499RL,4,0,-4,Replaced by the cart code CRCW0805499RFKEA.
+RC0805FR-074K7L,1,0,-1,Removed with the simplified role logic.
+RC0805FR-074M7L,2,0,-2,"Replaced by RMCF0805FT4M70 (4.7M 1 % 0805, Stackpole)."
+RC0805FR-13100KL,0,11,11,Cart code for 100k 1 %.
+RC0805FR-13100RL,0,11,11,Cart code for 100 ohm 1 %.
+RC1206FR-07100RL,1,0,-1,R96 raised to 680 ohm.
+RC1206FR-07680RL,0,1,1,R96 680 ohm limits single-input fault current through the shared REF.
+REF3312AIDBZR,2,0,-2,"Replaced by REF3312AIDBZT (same IC, cut-tape small-reel suffix)."
+REF3312AIDBZT,0,2,2,U19 1.25 V comparator reference.
+RG2012P-104-B-T5,0,26,26,Cart code for the 100k 0.1 % input resistors (already in your cart).
+RMCF0805FT4M70,0,4,4,R104/R129 comparator hysteresis.
+RT0805BRD07100KL,26,0,-26,Replaced by the cart code RG2012P-104-B-T5 (100k 0.1 % 25 ppm).
+RT0805BRD0711K5L,2,0,-2,"Old AVDD divider (with 33.2k), replaced by 14.3k / 4.99k plus 4.7M hysteresis."
+RT0805BRD0714K3L,0,2,2,R102 AVDD comparator divider.
+RT0805BRD0733K2L,2,0,-2,"Old AVDD divider (with 11.5k), replaced by 14.3k / 4.99k plus 4.7M hysteresis."
+RT0805BRD074K99L,0,4,4,R103/R128 comparator dividers.
+RT0805BRD077K5L,0,2,2,R127 DVDD comparator divider (new DVDD fast detector).
+SN74AUP1G125DBVR,0,2,2,U15 DOUT gate (AUP disables input while CS is high).
+SN74LVC1G08DBVR,2,0,-2,Replaced by SN74LVC1G97 (Schmitt input accepts the slow PG_LOCAL rise).
+SN74LVC1G11DBVR,1,0,-1,Removed with the simplified role logic (A0.8).
+SN74LVC1G125DBVR,2,0,-2,Replaced by SN74AUP1G125DBVR.
+SN74LVC1G17DBVR,1,2,1,U22 base clock buffer added.
+SN74LVC1G97DBVR,0,2,2,U21 ROLE_IN AND PG_LOCAL.
+SN74LVC541APWR,2,0,-2,Replaced by 74LVC541APW-Q100J.
+T491B107M006AT,2,0,-2,Replaced by the cart code 293D107X96R3B2TE3.
+TLV9021DBVR,2,0,-2,Replaced by the dual TLV9022DDFR (adds fast DVDD detection).
+TLV9022DDFR,0,2,2,U13 fast AVDD and DVDD undervoltage.
+TPS3808G33MDBVREP,1,0,-1,EP supervisor removed (A0.8 simplification).
+TXU0204PWR,0,1,1,U7 on the base.
+TXU0304PWR,3,2,-1,One TXU0304 replaced by TXU0204 at U7.

@@ -1,0 +1,33 @@
+NEURONIC A0.8 BENCH REVIEW CANDIDATE   2026-12-13
+Bare PCB for instrumented bench evaluation. Electrodes stay off people.
+ORDER HOLD: actual jack and plug fit (V-07), power-path qualification
+and fabricator production CAM approval remain open.
+
+Outline 94.00 x 100.00 mm at profile centreline. Thickness 1.60 mm nominal.
+4 copper layers, JLC04161H-7628: 0.2104 mm prepreg on L1-L2 and L3-L4,
+about 1.065 mm core, 1 oz outer copper and 0.5 oz inner copper. Require
+confirmed stackup in the production preview. Top to bottom: F_Cu / In1_Cu
+(ground plane) / In2_Cu (routing and ground) / B_Cu. Use green mask, ENIG
+1 microinch and white legend. Single design, no stencil or assembly.
+Select Confirm Production File. Remove fab order marking where offered.
+
+X2 Gerbers and separate metric PTH/NPTH Excellon drills share one origin.
+Use centerline outline dimensions. Drill sizes are finished bores.
+
+Sinelink 81000000040 jacks J1-J6, J9, J10: 11.00 mm center pitch.
+Preserve 8 plated round Ø2.10 signal holes (2.00 mm finished min)
+and 16 plated 4.20 x 2.10 mm slots (4.10 x 2.00 mm finished min).
+The mechanical tabs use floating copper. Keep slot plating and shape.
+Check signal-to-slot position within +/-0.15 mm per axis.
+Samtec ESQ J18/J19: 36 plated round Ø1.02 mm at 2.54 mm pitch.
+J11/SW1: 16 plated round Ø1.10 mm. J12/J17: 4 plated round Ø1.00 mm.
+Four Ø3.20 mm NPTH at KiCad positions (61,54), (140,54), (140,146),
+(63,146) mm. The unequal front inset provides stack orientation keying.
+
+Preserve via tenting where the fab process allows. The design uses
+Ø0.30 mm drill and Ø0.50–0.60 mm via pads. If the order must use untented vias,
+verify all openings, narrow webs and wicking risk in the production files.
+Check 0-expansion mask and local webs at U1, the 2520 Y1, and both TSSOP
+guards. Minimum design track 0.15 mm and nominal clearance 0.20 mm.
+
+Report CAM/DFM changes for engineering review. Nothing has been submitted.

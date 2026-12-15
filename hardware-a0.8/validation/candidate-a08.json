@@ -1,0 +1,54 @@
+{
+  "base_commit": "9248e4ffb870bda6a9f56426a7d55086bb69d47c",
+  "board_sha256": "1c4f9fe6a966bc9462174d05eb4b55768663a7850830e95adb25e9cd0df8f0a7",
+  "checked_a07_file_count": 147,
+  "changed_a07_files": [
+    "hardware-a0.7/kicad/neuronic_a07.kicad_prl"
+  ],
+  "changed_gui_preferences": [
+    "hardware-a0.7/kicad/neuronic_a07.kicad_prl"
+  ],
+  "changed_design_or_evidence": [],
+  "same_exact_track_or_via": 2928,
+  "baseline_copper_objects": 3371,
+  "candidate_copper_objects": 3348,
+  "protected_objects": 447,
+  "populations": {
+    "slot1-base": {
+      "fitted": [
+        "R114",
+        "R80",
+        "R83"
+      ],
+      "identity": "01",
+      "pass": true
+    },
+    "slot2": {
+      "fitted": [
+        "R106",
+        "R107",
+        "R81",
+        "R82",
+        "R84"
+      ],
+      "identity": "10",
+      "pass": true
+    },
+    "standalone": {
+      "fitted": [
+        "R113",
+        "R114",
+        "R80",
+        "R83"
+      ],
+      "identity": "01",
+      "pass": true
+    }
+  },
+  "checks": {
+    "saved_a07_design_and_evidence_byte_equal": true,
+    "exact_protected_copper": true,
+    "retained_mechanical_and_analog_placement": true,
+    "populations_match_harness_contract": true
+  }
+}
