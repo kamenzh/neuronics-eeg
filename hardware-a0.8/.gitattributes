@@ -1,0 +1,5 @@
+# BOM and placement CSVs are copied byte-for-byte into the hand-assembly ZIP and compared
+# against it (tools/check_fab_a08.py check 9), so they must check out exactly as committed (LF).
+# Everything else follows the repository default; manifest.json records LF-folded source hashes.
+bom/bom-a08-*.csv -text
+bom/pos-a08-*.csv -text
