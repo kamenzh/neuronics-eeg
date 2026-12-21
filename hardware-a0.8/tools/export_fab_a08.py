@@ -34,7 +34,7 @@ LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen'
 EXPECTED_CAM = {f'neuronic_a08-{l.replace(".", "_")}.gbr' for l in LAYERS} | {
     'neuronic_a08-job.gbrjob', 'neuronic_a08-PTH.drl', 'neuronic_a08-NPTH.drl', 'Shop-notes.txt',
 }
-STAMP = (2026, 12, 13, 0, 0, 0)
+STAMP = (2026, 12, 20, 0, 0, 0)
 CRLF, LF = bytes((13, 10)), bytes((10,))
 
 
@@ -89,6 +89,12 @@ Put the base at the top. Use exclusively boards from this candidate.
    R58, R72 and R98 stay empty. R113 fits on the standalone base only.
    Verify the base 01 and expansion 10 IDs and the selected population
    against readback. The all-positions PDF is a location reference only.
+   RC2 damping resistors: R144/R145 are 0805 82R (B.Cu, RC0805FR-0782RL);
+   R146-R149 are 0603 82R (F.Cu, RC0603FR-0782RL); R150 is 0603 73R2 (F.Cu,
+   RC0603FR-0773R2L); R151 is 0603 47R (F.Cu, RC0603FR-0747RL). Keep the 0805
+   and 0603 82R bags strictly separate. Solder F.Cu 0603 R146-R151 before B.Cu
+   U14/R145 and before tall THT J11; use a fine-tip iron and avoid hot air on
+   R146-R150 once B.Cu is populated.
 
 2. POLARITY AND PROCESS
    Follow the pin-1 dots on the top and flipped bottom views.
@@ -170,7 +176,7 @@ def main():
         sources = sorted(p for p in KICAD.glob('*') if p.suffix in {'.kicad_pcb', '.kicad_sch', '.kicad_pro'})
         sources += [A08 / 'design-a08.json', A08 / 'parts-a08.json']
         manifest = {
-            'revision': 'A0.8 pre-fab',
+            'revision': 'A0.8 RC2 pre-fab',
             'baseline': '9248e4ffb870bda6a9f56426a7d55086bb69d47c',
             'saved_a07_pcb_sha256': 'c1a52891d954868db3de07a4ae4deaf2bd387a4e2c2626c8358b5c2d2a10303c',
             'pcb_exact_sha256': sha(PCB),

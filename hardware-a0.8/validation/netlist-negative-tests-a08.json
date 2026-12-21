@@ -1,0 +1,220 @@
+{
+  "positive_control": {
+    "ok": true,
+    "assertions": 342,
+    "failed": 0
+  },
+  "mutants": [
+    {
+      "name": "01_direct_bypass_R146",
+      "ok": true,
+      "semantic_failures": 5,
+      "total_failures": 5,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "02_parallel_jumper_R150",
+      "ok": true,
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('R999', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "03_missing_R147",
+      "ok": true,
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "ADS_PWDN_N through U14 channel 2 (direct / R147) to U1.35"
+      }
+    },
+    {
+      "name": "04_double_series_R146_R998",
+      "ok": true,
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "05_wrong_side_R86_on_driver",
+      "ok": true,
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('R86', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "06_wrong_side_R118_on_driver",
+      "ok": true,
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146 driver net ADC_MOSI_DRV: got [('R118', '1'), ('R146', '1'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+      }
+    },
+    {
+      "name": "07_wrong_side_TP2_on_U14_branch",
+      "ok": true,
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('TP2', '1'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+      }
+    },
+    {
+      "name": "08_wrong_side_R70_on_U14_branch",
+      "ok": true,
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('R70', '2'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+      }
+    },
+    {
+      "name": "09_wrong_receiver_U15_on_driver",
+      "ok": true,
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('U14', '13'), ('U15', '1')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "10_swapped_receivers_R146_R149",
+      "ok": true,
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "11_wrong_value_R150_0R",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150: Device:R 2-pin 73R2 Neuronic:R_0603_1608Metric RC0603FR-0773R2L variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '0R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0773R2L', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "12_wrong_footprint_R146_0805",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "13_dnp_property_R151",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151: Device:R 2-pin 47R Neuronic:R_0603_1608Metric RC0603FR-0747RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '47R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0747RL', 'variant': 'ALL', 'dnp': True, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "14_slot_only_variant_R148",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'SLOT1', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "15_unallowlisted_R200_as_wire",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "16_swapped_pins_R150",
+      "ok": true,
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150: pin1=ADC_CS_N (want ADC_CS_N_DRV), pin2=ADC_CS_N_DRV (want ADC_CS_N)"
+      }
+    },
+    {
+      "name": "17_non_R_3pin_R144",
+      "ok": true,
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_SCLK through U14 channel 7 (direct / R144) to U1.40"
+      }
+    },
+    {
+      "name": "18_R145_0603_MPN_and_R113_ALL",
+      "ok": true,
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R145: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "19_cross_short_MOSI_START_DRV",
+      "ok": true,
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146 driver net ADC_MOSI_DRV: got [('R146', '1'), ('R149', '1'), ('U14', '14'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+      }
+    }
+  ],
+  "passed": 20,
+  "failed": 0
+}

@@ -1022,6 +1022,62 @@
       "source": "https://yageogroup.com/component-documentation/download/specsheet/RT0805BRD077K5L",
       "origin": "A0.8 RC1",
       "review": "7.5k 0.1% 25 ppm/K 0805 divider. Verify loaded trip levels."
+    },
+    {
+      "references": [
+        "R144",
+        "R145"
+      ],
+      "mpn": "RC0805FR-0782RL",
+      "manufacturer": "Yageo",
+      "value": "82R",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "82 ohm 1% 0805 series resistors at the U14 clock outputs: R144 U14.12 to ADC_SCLK, R145 U14.15 to ADC_CLK. Provisional value, tuning range 68-100 ohm.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0782RL",
+      "origin": "A0.8 RC2 scratch (Phase 2A)",
+      "review": "E-SI-01/E-SI-02. Fitted on base, expansion and standalone. Value from simulation with a TI 74LVC541A IBIS proxy; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R151"
+      ],
+      "mpn": "RC0603FR-0747RL",
+      "manufacturer": "Yageo",
+      "value": "47R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "47 ohm 1% 0603 series damping resistors: R151 ADS_CLK trunk to U14.5 (clock input). Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0747RL",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R150"
+      ],
+      "mpn": "RC0603FR-0773R2L",
+      "manufacturer": "Yageo",
+      "value": "73R2",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "73.2 ohm 1% 0603 series damping resistors: R150 U14.13 to ADC_CS_N (U1 CS and U15 OE). Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0773R2L",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R146",
+        "R147",
+        "R148",
+        "R149"
+      ],
+      "mpn": "RC0603FR-0782RL",
+      "manufacturer": "Yageo",
+      "value": "82R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "82 ohm 1% 0603 series damping resistors: R146 U14.18 to ADC_MOSI (DIN); R147 U14.17 to ADC_PWDN_N; R148 U14.16 to ADC_RESET_N; R149 U14.14 to ADC_START. Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0782RL",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
     }
   ]
 }

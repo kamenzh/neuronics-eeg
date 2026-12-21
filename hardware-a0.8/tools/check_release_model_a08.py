@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A0.8 RC1 source-bound engineering screens. No hardware data are generated here."""
+"""A0.8 RC2 source-bound engineering screens. No hardware data are generated here."""
 from itertools import product
 from math import exp, log, sqrt
 import hashlib
@@ -141,7 +141,7 @@ def model():
     check(io_low<.2*2.97 and active_ua<=100,'ADC controls')
     noise=lambda ohm:sqrt(4*1.380649e-23*298.15*ohm*39.5)*1e6
     # Illustrative DC hold-up currents. No implied minimum capacitance from nominal parts.
-    return dict(candidate='A0.8 RC1',pcb_sha256=hashlib.sha256((A08/'kicad/neuronic_a08.kicad_pcb').read_bytes()).hexdigest(),
+    return dict(candidate='A0.8 RC2',pcb_sha256=hashlib.sha256((A08/'kicad/neuronic_a08.kicad_pcb').read_bytes()).hexdigest(),
       status='Computed screens only. Credited dynamic protection requires fixture evidence.',
       screened_trip_v=sel,unscreened_sensitivity_v=raw,pack_thresholds_v=pack(),
       ldo_rail_v=dict(avdd=a,dvdd=d),u9_v=dict(uv=uv,ov=ov,max_uv_release=u9_high,min_ov_clear=ov_clear),

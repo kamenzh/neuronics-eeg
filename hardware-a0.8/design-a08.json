@@ -1,6 +1,6 @@
 {
   "revision": "A0.8",
-  "note": "A0.8 RC1 source for three population manifests. The saved routed PCB defines copper. Never mix with earlier A0.8 or A0.7.",
+  "note": "A0.8 RC2 source for three population manifests (adds R144-R151 damping resistors). The saved routed PCB defines copper. Never mix with earlier A0.8 or A0.7.",
   "variants": {
     "ALL": "both boards and the standalone base",
     "BASE": "base and standalone base",
@@ -362,7 +362,7 @@
     },
     {
       "sheet": "neuronic_a08",
-      "text": "NEURONIC A0.8 RC1 / BASE + ONE EXPANSION / DUMMY ONLY",
+      "text": "NEURONIC A0.8 RC2 / BASE + ONE EXPANSION / DUMMY ONLY",
       "xy": [
         20,
         18
@@ -4000,19 +4000,19 @@
         "19": "BUF_DISABLE",
         "20": "DVDD_3V3",
         "2": "SPI_MOSI",
-        "18": "ADC_MOSI",
+        "18": "ADC_MOSI_DRV",
         "3": "ADS_PWDN_N",
-        "17": "ADC_PWDN_N",
+        "17": "ADC_PWDN_N_DRV",
         "4": "ADS_RESET_N",
-        "16": "ADC_RESET_N",
-        "5": "ADS_CLK",
-        "15": "ADC_CLK",
+        "16": "ADC_RESET_N_DRV",
+        "5": "ADS_CLK_U14",
+        "15": "ADC_CLK_DRV",
         "6": "ADS_START",
-        "14": "ADC_START",
+        "14": "ADC_START_DRV",
         "7": "ADS_CS_LOCAL_N",
-        "13": "ADC_CS_N",
+        "13": "ADC_CS_N_DRV",
         "8": "SPI_SCLK",
-        "12": "ADC_SCLK",
+        "12": "ADC_SCLK_DRV",
         "9": "MARK",
         "11": "ADC_MARK"
       },
@@ -5059,6 +5059,174 @@
         132.81,
         90
       ]
+    },
+    {
+      "ref": "R144",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_SCLK_DRV",
+        "2": "ADC_SCLK"
+      },
+      "sch": [
+        270,
+        165,
+        0
+      ],
+      "variant": "ALL",
+      "pcb": [
+        117.99,
+        109.69,
+        0
+      ],
+      "pcb_side": "B"
+    },
+    {
+      "ref": "R145",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_CLK_DRV",
+        "2": "ADC_CLK"
+      },
+      "sch": [
+        270,
+        195,
+        0
+      ],
+      "variant": "ALL",
+      "pcb": [
+        115.61,
+        105.58,
+        90
+      ],
+      "pcb_side": "B"
+    },
+    {
+      "ref": "R146",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_MOSI_DRV",
+        "2": "ADC_MOSI"
+      },
+      "sch": [
+        186.69,
+        259.08,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        115.2,
+        103.1,
+        270
+      ],
+      "pcb_side": "F"
+    },
+    {
+      "ref": "R147",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_PWDN_N_DRV",
+        "2": "ADC_PWDN_N"
+      },
+      "sch": [
+        186.69,
+        269.24,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        121.7,
+        101.96,
+        0
+      ],
+      "pcb_side": "F"
+    },
+    {
+      "ref": "R148",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_RESET_N_DRV",
+        "2": "ADC_RESET_N"
+      },
+      "sch": [
+        186.69,
+        279.4,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        123.95,
+        105.1,
+        90
+      ],
+      "pcb_side": "F"
+    },
+    {
+      "ref": "R149",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_START_DRV",
+        "2": "ADC_START"
+      },
+      "sch": [
+        237.49,
+        259.08,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        120.8,
+        104.5,
+        0
+      ],
+      "pcb_side": "F"
+    },
+    {
+      "ref": "R150",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADC_CS_N_DRV",
+        "2": "ADC_CS_N"
+      },
+      "sch": [
+        237.49,
+        269.24,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        120.4,
+        106.5,
+        0
+      ],
+      "pcb_side": "F"
+    },
+    {
+      "ref": "R151",
+      "sheet": "guards",
+      "lib": "Device:R",
+      "nets": {
+        "1": "ADS_CLK",
+        "2": "ADS_CLK_U14"
+      },
+      "sch": [
+        237.49,
+        279.4,
+        90
+      ],
+      "variant": "ALL",
+      "pcb": [
+        128.0,
+        106.5,
+        90
+      ],
+      "pcb_side": "F"
     }
   ],
   "board": {

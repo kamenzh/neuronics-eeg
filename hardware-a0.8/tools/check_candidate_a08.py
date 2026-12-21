@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+import subprocess
 import sys
 
 import pcbnew as k
@@ -10,6 +11,52 @@ import pcbnew as k
 from a08_common import A08, ROOT, interface
 
 BASELINE = A08 / 'validation/a07-baseline.json'
+# GB-002 (2A): content is bound to the git blob of the pinned A0.8 base commit with CRLF folded to LF (the manifest
+# convention). The recorded raw digest must then also be reproduced by one explicit convention: exact bytes, LF-folded
+# or CRLF-folded. These eleven files were recorded from a working copy whose line endings no single convention
+# reproduces (they were committed after the A0.7 baseline commit 9248e4f); their content is bound by the git blob only,
+# and they are listed by name so that nothing is skipped silently.
+PIN = '3284d3394001b2736c7c1d513f856f2fbefc9b91'
+LEGACY_RAW_DIGEST = {
+    'docs/reviews/a0.7-final-9248e4f/SHOPPING_LIST_AUDIT.md', 'docs/reviews/a0.7-final-9248e4f/T1-analog.md',
+    'docs/reviews/a0.7-final-9248e4f/T2-power.md', 'docs/reviews/a0.7-final-9248e4f/T3-digital.md',
+    'docs/reviews/a0.7-final-9248e4f/T4-routing.md', 'docs/reviews/a0.7-final-9248e4f/T5-footprints.md',
+    'docs/reviews/a0.7-final-9248e4f/T6-fabrication.md', 'docs/reviews/a0.7-final-9248e4f/T7-shopping.md',
+    'docs/reviews/a0.7-final-9248e4f/T8-system.md', 'hardware-a0.7/footprints/Oscillator_SiT8008_2520.kicad_mod',
+    'hardware-a0.7/tools/prefab_model_a07.py',
+}
+
+
+def lf(data):
+    return data.replace(b'\r\n', b'\n')
+
+
+def pinned_blob(name):
+    p = subprocess.run(['git', '-C', str(ROOT), 'show', f'{PIN}:{name}'], capture_output=True)
+    return p.stdout if p.returncode == 0 else None
+
+
+def a07_compare(baseline):
+    """(changed, conventions, legacy) under the explicit GB-002 convention; fails closed without git."""
+    changed, conventions, legacy = [], {'exact': 0, 'lf': 0, 'crlf': 0}, []
+    for name, digest in baseline['sha256'].items():
+        path = ROOT / name
+        blob = pinned_blob(name)
+        if not path.is_file() or blob is None or lf(path.read_bytes()) != lf(blob):
+            changed.append(name)
+            continue
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() == digest:
+            conventions['exact'] += 1
+        elif hashlib.sha256(lf(data)).hexdigest() == digest:
+            conventions['lf'] += 1
+        elif hashlib.sha256(lf(data).replace(b'\n', b'\r\n')).hexdigest() == digest:
+            conventions['crlf'] += 1
+        elif name in LEGACY_RAW_DIGEST:
+            legacy.append(name)
+        else:
+            changed.append(name)
+    return changed, conventions, legacy
 OLD = ROOT / 'hardware-a0.7/kicad/neuronic_a07.kicad_pcb'
 SAVED = A08 / 'kicad/neuronic_a08.kicad_pcb'
 
@@ -46,8 +93,7 @@ def read_bom(path):
 
 def main():
     baseline = json.loads(BASELINE.read_text(encoding='utf-8'))
-    changed = [name for name, digest in baseline['sha256'].items()
-               if not (ROOT / name).is_file() or sha(ROOT / name) != digest]
+    changed, conventions, legacy = a07_compare(baseline)
     # Session preferences are written by the GUI. Report their state independently
     # while keeping the legacy inventory intact and gating every design input.
     preferences = [name for name in changed if name == 'hardware-a0.7/kicad/neuronic_a07.kicad_prl']
@@ -83,6 +129,9 @@ def main():
     }
     evidence = {'base_commit': baseline['head'], 'board_sha256': sha(SAVED),
                 'checked_a07_file_count': len(baseline['sha256']), 'changed_a07_files': changed,
+                'a07_hash_convention': {'content': f'LF-folded working file == LF-folded git blob at {PIN}',
+                                        'recorded_digest_matches': conventions,
+                                        'legacy_raw_digest_by_name': sorted(legacy)},
                 'changed_gui_preferences': preferences, 'changed_design_or_evidence': design_changes,
                 'same_exact_track_or_via': new_same, 'baseline_copper_objects': len(before),
                 'candidate_copper_objects': len(after), 'protected_objects': len(protected),

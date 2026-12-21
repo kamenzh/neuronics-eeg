@@ -32,9 +32,9 @@ OUT = A08 / 'kicad'
 DATA = Path(os.environ.get('KICAD_DATA', 'C:/Program Files/KiCad/10.0/share/kicad'))
 KICAD_CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe')
 NS = uuid.UUID('3b8f6d2e-7a41-4c09-b5e3-a08c51d0e7a9')      # A0.7 namespace retained for surviving symbol UUIDs
-REVISION = 'A0.8 RC1'
+REVISION = 'A0.8 RC2'
 PROJECT = 'neuronic_a08'
-DATE = '2026-12-13'
+DATE = '2026-12-20'
 sys.path.insert(0, str(A08 / 'tools'))
 from make_footprints_a08 import widen_silk  # noqa: E402
 

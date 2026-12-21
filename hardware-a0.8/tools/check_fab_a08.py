@@ -56,6 +56,13 @@ BOM_MAP = {
     'Placement-slot2.csv': 'pos-a08-slot2.csv',
     'Placement-standalone.csv': 'pos-a08-solo.csv',
 }
+# GB-004 (2A): the RC1 package must bind exactly these sources (a new package declares its own set)
+EXPECTED_SOURCES = {
+    'hardware-a0.8/kicad/guards.kicad_sch', 'hardware-a0.8/kicad/inputs.kicad_sch', 'hardware-a0.8/kicad/interface.kicad_sch',
+    'hardware-a0.8/kicad/marker.kicad_sch', 'hardware-a0.8/kicad/neuronic_a08.kicad_pcb', 'hardware-a0.8/kicad/neuronic_a08.kicad_pro',
+    'hardware-a0.8/kicad/neuronic_a08.kicad_sch', 'hardware-a0.8/kicad/power.kicad_sch', 'hardware-a0.8/kicad/stack.kicad_sch',
+    'hardware-a0.8/design-a08.json', 'hardware-a0.8/parts-a08.json',
+}
 EXPECTED_PTH_COMPONENT_ROUND = {'1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}
 EXPECTED_NPTH_ROUND = {'3.20': 4}
 EXPECTED_SLOTS = {'count': 16, 'width_mm': 2.10, 'length_mm': 4.20}
@@ -155,6 +162,8 @@ def main():
     def check(cid, rule, ok, detail=''):
         results.append({'check': cid, 'rule': rule, 'ok': bool(ok), 'detail': detail})
 
+    if OUT.exists():
+        OUT.unlink()   # GB-004: never leave a stale PASS record behind an early exit
     mpath = FAB / 'manifest.json'
     if not mpath.exists():
         print('fab FAIL: manifest.json missing')
@@ -183,6 +192,11 @@ def main():
             git_checked += 1
             if gsha != want:
                 src_bad.append(f'{rel}: git show blob hash != manifest')
+    srcset = set(manifest.get('source_sha256', {}))
+    check(12, 'manifest binds exactly the expected source set (GB-004)', srcset == EXPECTED_SOURCES,
+          f'missing {sorted(EXPECTED_SOURCES - srcset)}; unexpected {sorted(srcset - EXPECTED_SOURCES)}')
+    check(12, 'every manifest source was compared with its git show blob (GB-004: no skipped git check)',
+          git_checked == len(srcset) and git_checked > 0, f'{git_checked}/{len(srcset)} compared with git show')
     check(12, 'manifest source SHA-256 matches LF-normalised sources and git show blobs',
           bool(manifest.get('source_sha256')) and not src_bad,
           f'{len(manifest.get("source_sha256", {}))} sources ({git_checked} matched git show); '
@@ -319,8 +333,9 @@ def main():
                   ok_pdf, str(pdf))
 
         # Gerber-level via-mask check (F-04 full 0.30 mm conservative radius)
+        cad_vias = sum(line.strip() == '(via' for line in PCB.read_text(encoding='utf-8').splitlines())
         p_vm = subprocess.run([CAM_PY, '-I', str(A08 / 'tools' / 'check_cam_via_mask_a08.py'),
-                               str(cam_dir), str(tmp / 'vm')],
+                               str(cam_dir), str(tmp / 'vm'), str(cad_vias)],
                               capture_output=True, text=True, encoding='utf-8', errors='replace')
         vm_line = (p_vm.stdout or p_vm.stderr).strip().splitlines()[-1] if (p_vm.stdout or p_vm.stderr).strip() else ''
         check(3, 'Gerber-level via-mask check clean (0 via drills within conservative 0.15 mm of mask, F-04)',

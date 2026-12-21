@@ -29,7 +29,7 @@
   {
    "rule": "assembly side",
    "ok": true,
-   "detail": "36 bottom parts; unexpected sides [], bottom through-hole parts []"
+   "detail": "38 bottom parts; unexpected sides [], bottom through-hole parts []"
   },
   {
    "rule": "courtyards inside",

@@ -9,6 +9,18 @@
     },
     {
       "check": 12,
+      "rule": "manifest binds exactly the expected source set (GB-004)",
+      "ok": true,
+      "detail": "missing []; unexpected []"
+    },
+    {
+      "check": 12,
+      "rule": "every manifest source was compared with its git show blob (GB-004: no skipped git check)",
+      "ok": false,
+      "detail": "0/11 compared with git show"
+    },
+    {
+      "check": 12,
       "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
       "ok": true,
       "detail": "11 sources (0 matched git show); all match"
@@ -47,7 +59,7 @@
       "check": 13,
       "rule": "Gerbonara re-read: 9 Gerbers, 94x100 mm edge, full PTH/NPTH tool table & 16 slots 4.2x2.1 mm (F-03)",
       "ok": true,
-      "detail": "edge 94.05x100.05 mm, PTH round={'0.30': 490, '1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}, slots=16 ([2.1, 4.2, 56.866, -58.96]), NPTH={'3.20': 4}"
+      "detail": "edge 94.05x100.05 mm, PTH round={'0.30': 489, '1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}, slots=16 ([2.1, 4.2, 56.866, -58.96]), NPTH={'3.20': 4}"
     },
     {
       "check": 10,
@@ -59,23 +71,23 @@
       "check": 3,
       "rule": "Gerber-level via-mask check clean (0 via drills within conservative 0.15 mm of mask, F-04)",
       "ok": true,
-      "detail": "cam-via-mask PASS: 490 via drills; y_flip=True; in_opening=0, within_0.15mm=0"
+      "detail": "cam-via-mask PASS: 489 via drills; y_flip=True; in_opening=0, within_0.15mm=0"
     }
   ],
   "cam_summary": {
     "gerbers": {
       "neuronic_a08-B_Cu.gbr": {
-        "objects": 1629,
+        "objects": 1692,
         "w_mm": 86.534,
         "h_mm": 95.481
       },
       "neuronic_a08-B_Mask.gbr": {
-        "objects": 205,
+        "objects": 209,
         "w_mm": 87.234,
         "h_mm": 97.1
       },
       "neuronic_a08-B_Silkscreen.gbr": {
-        "objects": 366,
+        "objects": 374,
         "w_mm": 87.234,
         "h_mm": 97.21
       },
@@ -85,27 +97,27 @@
         "h_mm": 100.05
       },
       "neuronic_a08-F_Cu.gbr": {
-        "objects": 2396,
+        "objects": 2457,
         "w_mm": 88.384,
         "h_mm": 95.461
       },
       "neuronic_a08-F_Mask.gbr": {
-        "objects": 535,
+        "objects": 547,
         "w_mm": 88.384,
         "h_mm": 95.35
       },
       "neuronic_a08-F_Silkscreen.gbr": {
-        "objects": 4009,
+        "objects": 4038,
         "w_mm": 88.659,
         "h_mm": 97.85
       },
       "neuronic_a08-In1_Cu.gbr": {
-        "objects": 579,
+        "objects": 578,
         "w_mm": 89.034,
         "h_mm": 98.88
       },
       "neuronic_a08-In2_Cu.gbr": {
-        "objects": 1159,
+        "objects": 1143,
         "w_mm": 89.034,
         "h_mm": 98.88
       }
@@ -137,9 +149,9 @@
         ]
       },
       "neuronic_a08-PTH.drl": {
-        "objects": 570,
+        "objects": 569,
         "round_by_dia_mm": {
-          "0.30": 490,
+          "0.30": 489,
           "1.00": 4,
           "1.02": 36,
           "1.10": 16,

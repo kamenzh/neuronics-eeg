@@ -1,7 +1,7 @@
 {
  "tool": "hardware-a0.8/tools/check_a08_netlist.py",
  "netlist": "hardware-a0.8/validation/neuronic_a08.net.xml",
- "assertions": 309,
+ "assertions": 342,
  "failed": 0,
  "results": [
   {
@@ -712,47 +712,212 @@
   {
    "section": "bus reach",
    "ok": true,
-   "what": "SPI_MOSI through U14 channel 1 to U1.34"
+   "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_PWDN_N through U14 channel 2 to U1.35"
+   "what": "ADS_PWDN_N through U14 channel 2 (direct / R147) to U1.35"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_RESET_N through U14 channel 3 to U1.36"
+   "what": "ADS_RESET_N through U14 channel 3 (direct / R148) to U1.36"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_CLK through U14 channel 4 to U1.37"
+   "what": "ADS_CLK through U14 channel 4 (R151 / R145) to U1.37"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_START through U14 channel 5 to U1.38"
+   "what": "ADS_START through U14 channel 5 (direct / R149) to U1.38"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_CS1_N through U14 channel 6 to U1.39"
+   "what": "ADS_CS1_N through U14 channel 6 (R80 / R150) to U1.39"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "ADS_CS2_N through U14 channel 6 to U1.39"
+   "what": "ADS_CS2_N through U14 channel 6 (R81 / R150) to U1.39"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "SPI_SCLK through U14 channel 7 to U1.40"
+   "what": "SPI_SCLK through U14 channel 7 (direct / R144) to U1.40"
   },
   {
    "section": "bus reach",
    "ok": true,
-   "what": "MARK through U14 channel 8 to U1.42"
+   "what": "MARK through U14 channel 8 (direct / R76) to U1.42"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0805FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144: pin1=ADC_SCLK_DRV (want ADC_SCLK_DRV), pin2=ADC_SCLK (want ADC_SCLK)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144 driver net ADC_SCLK_DRV: got [('R144', '1'), ('U14', '12')], want [('R144', '1'), ('U14', '12')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144 load net ADC_SCLK: got [('R123', '1'), ('R144', '2'), ('U1', '40')], want [('R123', '1'), ('R144', '2'), ('U1', '40')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0805FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145: pin1=ADC_CLK_DRV (want ADC_CLK_DRV), pin2=ADC_CLK (want ADC_CLK)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145 driver net ADC_CLK_DRV: got [('R145', '1'), ('U14', '15')], want [('R145', '1'), ('U14', '15')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145 load net ADC_CLK: got [('R121', '1'), ('R145', '2'), ('TP11', '1'), ('U1', '37')], want [('R121', '1'), ('R145', '2'), ('TP11', '1'), ('U1', '37')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146: pin1=ADC_MOSI_DRV (want ADC_MOSI_DRV), pin2=ADC_MOSI (want ADC_MOSI)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146 driver net ADC_MOSI_DRV: got [('R146', '1'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146 load net ADC_MOSI: got [('R118', '1'), ('R146', '2'), ('U1', '34')], want [('R118', '1'), ('R146', '2'), ('U1', '34')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147: pin1=ADC_PWDN_N_DRV (want ADC_PWDN_N_DRV), pin2=ADC_PWDN_N (want ADC_PWDN_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147 driver net ADC_PWDN_N_DRV: got [('R147', '1'), ('U14', '17')], want [('R147', '1'), ('U14', '17')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147 load net ADC_PWDN_N: got [('R119', '1'), ('R147', '2'), ('U1', '35')], want [('R119', '1'), ('R147', '2'), ('U1', '35')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148: pin1=ADC_RESET_N_DRV (want ADC_RESET_N_DRV), pin2=ADC_RESET_N (want ADC_RESET_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148 driver net ADC_RESET_N_DRV: got [('R148', '1'), ('U14', '16')], want [('R148', '1'), ('U14', '16')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148 load net ADC_RESET_N: got [('R120', '1'), ('R148', '2'), ('U1', '36')], want [('R120', '1'), ('R148', '2'), ('U1', '36')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149: pin1=ADC_START_DRV (want ADC_START_DRV), pin2=ADC_START (want ADC_START)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149 driver net ADC_START_DRV: got [('R149', '1'), ('U14', '14')], want [('R149', '1'), ('U14', '14')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149 load net ADC_START: got [('R122', '1'), ('R149', '2'), ('U1', '38')], want [('R122', '1'), ('R149', '2'), ('U1', '38')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150: Device:R 2-pin 73R2 Neuronic:R_0603_1608Metric RC0603FR-0773R2L variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '73R2', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0773R2L', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150: pin1=ADC_CS_N_DRV (want ADC_CS_N_DRV), pin2=ADC_CS_N (want ADC_CS_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150 load net ADC_CS_N: got [('R150', '2'), ('R86', '1'), ('U1', '39'), ('U15', '1')], want [('R150', '2'), ('R86', '1'), ('U1', '39'), ('U15', '1')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151: Device:R 2-pin 47R Neuronic:R_0603_1608Metric RC0603FR-0747RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '47R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0747RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151: pin1=ADS_CLK (want ADS_CLK), pin2=ADS_CLK_U14 (want ADS_CLK_U14)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151 trunk net ADS_CLK: got [('J18', '23'), ('R151', '1'), ('R70', '2'), ('R71', '1'), ('TP2', '1')], want [('J18', '23'), ('R151', '1'), ('R70', '2'), ('R71', '1'), ('TP2', '1')]"
+  },
+  {
+   "section": "slot population (RC2)",
+   "ok": true,
+   "what": "R113 must be SOLO-only (netlist='SOLO', design=['SOLO'])"
   },
   {
    "section": "guard wiring",
@@ -1537,7 +1702,7 @@
   {
    "section": "data equivalence",
    "ok": true,
-   "what": "components: data 212, netlist 212; only data [], only netlist []"
+   "what": "components: data 220, netlist 220; only data [], only netlist []"
   },
   {
    "section": "data equivalence",

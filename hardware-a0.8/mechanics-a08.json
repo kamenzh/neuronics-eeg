@@ -1,5 +1,5 @@
 {
-  "revision": "A0.8 RC1",
+  "revision": "A0.8 RC2",
   "purpose": "A0.8 physical envelopes and tolerance inputs. Vendor package limits and explicit assumptions. See release review for jig and two-board fit criteria.",
   "stack": {
     "standoff": {
@@ -312,6 +312,11 @@
       "below": 0,
       "source": "[DS] RC0805FR-13100RL package maximum / conservative allowance, https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-13100RL"
     },
+    "RC0805FR-0782RL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] as RC0805FR-071ML (R144/R145, A0.8 RC2 scratch, Phase 2A)"
+    },
     "CRCW0805499RFKEA": {
       "h": 0.6,
       "below": 0,
@@ -362,6 +367,21 @@
       "h": 1.0,
       "below": 0,
       "source": "[DS] C0805C220J5GACTU package maximum / conservative allowance, https://search.kemet.com/component-documentation/download/specsheet/C0805C220J5GACTU"
+    },
+    "RC0603FR-0747RL": {
+      "h": 0.45,
+      "below": 0,
+      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
+    },
+    "RC0603FR-0773R2L": {
+      "h": 0.45,
+      "below": 0,
+      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
+    },
+    "RC0603FR-0782RL": {
+      "h": 0.45,
+      "below": 0,
+      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
     }
   }
 }

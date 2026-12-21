@@ -1,17 +1,38 @@
 {
   "base_commit": "9248e4ffb870bda6a9f56426a7d55086bb69d47c",
-  "board_sha256": "1c4f9fe6a966bc9462174d05eb4b55768663a7850830e95adb25e9cd0df8f0a7",
+  "board_sha256": "9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c",
   "checked_a07_file_count": 147,
   "changed_a07_files": [
     "hardware-a0.7/kicad/neuronic_a07.kicad_prl"
   ],
+  "a07_hash_convention": {
+    "content": "LF-folded working file == LF-folded git blob at 3284d3394001b2736c7c1d513f856f2fbefc9b91",
+    "recorded_digest_matches": {
+      "exact": 73,
+      "lf": 0,
+      "crlf": 62
+    },
+    "legacy_raw_digest_by_name": [
+      "docs/reviews/a0.7-final-9248e4f/SHOPPING_LIST_AUDIT.md",
+      "docs/reviews/a0.7-final-9248e4f/T1-analog.md",
+      "docs/reviews/a0.7-final-9248e4f/T2-power.md",
+      "docs/reviews/a0.7-final-9248e4f/T3-digital.md",
+      "docs/reviews/a0.7-final-9248e4f/T4-routing.md",
+      "docs/reviews/a0.7-final-9248e4f/T5-footprints.md",
+      "docs/reviews/a0.7-final-9248e4f/T6-fabrication.md",
+      "docs/reviews/a0.7-final-9248e4f/T7-shopping.md",
+      "docs/reviews/a0.7-final-9248e4f/T8-system.md",
+      "hardware-a0.7/footprints/Oscillator_SiT8008_2520.kicad_mod",
+      "hardware-a0.7/tools/prefab_model_a07.py"
+    ]
+  },
   "changed_gui_preferences": [
     "hardware-a0.7/kicad/neuronic_a07.kicad_prl"
   ],
   "changed_design_or_evidence": [],
-  "same_exact_track_or_via": 2928,
+  "same_exact_track_or_via": 2785,
   "baseline_copper_objects": 3371,
-  "candidate_copper_objects": 3348,
+  "candidate_copper_objects": 3442,
   "protected_objects": 447,
   "populations": {
     "slot1-base": {

@@ -1,0 +1,21 @@
+{
+  "note": "2B0 combined finalist proposal (disposable): 2A build 2 (beb746cf) + E-X-GNDVIA-01 one GND via at (114.45, 100.75) + E-X-L2SHORT-01 SPI_SCLK In2 hairpin replaced by the 1D shortcut (the seven identified In2 segments removed, two 0.20 mm In2 segments added). Declared changes only; In1 untouched.",
+  "add_parts": [],
+  "pad_nets": {},
+  "placements": [],
+  "remove": [
+    "1f3d12b3-18c8-4a11-bf2b-8007a6956889",
+    "febf1a18-9108-4c93-a1c9-41a57eb19ad4",
+    "0346fb31-1e1f-4fdd-8b8c-aa3e6054ede0",
+    "24f538b7-7f1d-4537-9385-d4c2ed532229",
+    "bd80c89f-0269-45b4-bef9-cb1ff5c00e0f",
+    "ef8d3d46-33fa-48dd-aff1-78a028a45b70",
+    "e4af5da7-d44f-4738-86b6-2e73549440cb"
+  ],
+  "rename": {},
+  "manual": [
+    ["GND", [["V", [114.45, 100.75], 0.6]]],
+    ["SPI_SCLK", [["T", "In2.Cu", 0.2, [111.29, 97.0], [110.8775, 97.4125]], ["T", "In2.Cu", 0.2, [110.8775, 97.4125], [110.2, 97.4125]]]]
+  ],
+  "route": []
+}

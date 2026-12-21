@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Stage explicit A0.8 routes and import only a parity- and DRC-clean candidate."""
+"""Stage explicit A0.8 routes and import only a parity- and DRC-clean candidate.
+
+A record may also carry a schematic delta (A0.8 RC2): "add_parts" adds footprints that the regenerated schematic
+has and the board lacks, and "pad_nets" reassigns the listed pads to their netlist nets. Both are guarded: before
+the edit every other pad must already carry its netlist net. Pass a delta record with --record.
+"""
 import argparse
 import hashlib
 import json
 import math
+import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pcbnew as k
@@ -96,6 +103,86 @@ def propose(board, route, by_pad):
     return items
 
 
+def netlist(schematic):
+    """Export the staged schematic's XML netlist into the scratch folder; return comps and pin nets."""
+    out = SCRATCH / 'netlist-staged.xml'
+    subprocess.run([maze.CLI, 'sch', 'export', 'netlist', '--format', 'kicadxml', '-o', str(out), str(schematic)],
+                   check=True, capture_output=True)
+    tree = ET.parse(out)
+    comps = {c.attrib['ref']: c for c in tree.findall('components/comp')}
+    pin_nets = {(n.attrib['ref'], n.attrib['pin']): net.attrib['name']
+                for net in tree.findall('nets/net') for n in net.findall('node')}
+    return comps, pin_nets
+
+
+def schematic_delta(board, edit):
+    """Add the listed footprints and reassign the listed pads, from the regenerated schematic (guarded)."""
+    add_refs = edit.get('add_parts', [])
+    pad_edits = {ref: set(pins) for ref, pins in edit.get('pad_nets', {}).items()}
+    if not add_refs and not pad_edits:
+        return
+    comps, pin_nets = netlist(WORK.with_suffix('.kicad_sch'))
+    parts = {p['ref']: p for p in design()['parts']}
+    footprints = {fp.GetReference(): fp for fp in board.GetFootprints()}
+    declared = {(ref, pin) for ref, pins in pad_edits.items() for pin in pins}
+    mismatched = []
+    for ref, fp in footprints.items():
+        if fp.GetAttributes() & k.FP_BOARD_ONLY:
+            continue
+        for pad in fp.Pads():
+            want = pin_nets.get((ref, pad.GetNumber()), '')
+            if pad.GetNetname() != want and (ref, pad.GetNumber()) not in declared:
+                mismatched.append(f'{ref}.{pad.GetNumber()}: board {pad.GetNetname()!r}, schematic {want!r}')
+    if mismatched:
+        raise SystemExit('Pads outside the declared delta disagree with the schematic: ' + '; '.join(mismatched[:12]))
+    nets = {}
+
+    def net_of(name):
+        if name not in nets:
+            found = board.FindNet(name)
+            if found is None:
+                found = k.NETINFO_ITEM(board, name)
+                board.Add(found)
+            nets[name] = found
+        return nets[name]
+
+    for ref, pin in sorted(declared):
+        pad = footprints[ref].FindPadByNumber(pin)
+        want = pin_nets[(ref, pin)]
+        if pad is None or pad.GetNetname() == want:
+            raise SystemExit(f'Declared pad {ref}.{pin} does not change.')
+        pad.SetNet(net_of(want))
+    project_id = re.search(r'\(uuid "?([0-9a-f-]{36})"?\)', WORK.with_suffix('.kicad_sch').read_text(encoding='utf-8'))[1]
+    for ref in add_refs:
+        if ref in footprints or ref not in parts or ref not in comps:
+            raise SystemExit(f'{ref} must be in the design and the schematic and absent from the board.')
+        desc, comp = parts[ref], comps[ref]
+        lib, name = comp.findtext('footprint').split(':')
+        if lib != 'Neuronic':
+            raise SystemExit(f'{ref}: footprint {lib}:{name} is not in the project library.')
+        footprint = k.FootprintLoad(str(WORK.parent / 'Neuronic.pretty'), name)
+        footprint.SetFPID(k.LIB_ID(lib, name))
+        board.Add(footprint)
+        x, y, angle = desc['pcb']
+        footprint.SetPosition(vector((x, y)))
+        if footprint.IsFlipped() != (desc.get('pcb_side') == 'B'):
+            footprint.Flip(footprint.GetPosition(), False)
+        footprint.SetOrientationDegrees(angle)
+        footprint.SetReference(ref)
+        footprint.SetValue(comp.findtext('value'))
+        footprint.SetPath(k.KIID_PATH('/' + project_id + comp.find('sheetpath').attrib['tstamps']
+                                      + comp.findtext('tstamps')))
+        for field in comp.findall('fields/field'):
+            if field.attrib['name'] in ('Candidate_MPN', 'Variant'):
+                footprint.SetField(field.attrib['name'], field.text or '')
+                footprint.GetField(field.attrib['name']).SetVisible(False)
+        for pad in footprint.Pads():
+            pad.SetNet(net_of(pin_nets.get((ref, pad.GetNumber()), '')))
+        footprint.Reference().SetLayer(k.B_Fab if footprint.IsFlipped() else k.F_Fab)
+        footprint.Value().SetVisible(False)
+        print(f'added {ref} {lib}:{name} at {desc["pcb"]} side {desc.get("pcb_side", "F")}', flush=True)
+
+
 def drc(board_path, *, refill, strict=True):
     suffix = 'refill' if refill else 'saved'
     report = SCRATCH / f'drc-{suffix}.json'
@@ -137,6 +224,7 @@ def stage():
                     ignore=shutil.ignore_patterns('~*', '*.kicad_prl'))
     edit = json.loads(RECORD.read_text(encoding='utf-8'))
     board = k.LoadBoard(str(WORK))
+    schematic_delta(board, edit)
     parts = {p['ref']: p for p in design()['parts']}
     for footprint in board.GetFootprints():
         ref = footprint.GetReference()
@@ -175,7 +263,13 @@ def stage():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('stage', 'clean', 'import'))
+    parser.add_argument('--record', help='route record inside hardware-a0.8/tools (default routes-a08.json)')
     args = parser.parse_args()
+    if args.record:
+        global RECORD
+        RECORD = (maze.A08 / args.record).resolve()
+        if RECORD.parent != (maze.A08 / 'tools').resolve() or not RECORD.is_file():
+            raise SystemExit('The record must be a file in hardware-a0.8/tools.')
     if args.action == 'stage':
         stage()
         return

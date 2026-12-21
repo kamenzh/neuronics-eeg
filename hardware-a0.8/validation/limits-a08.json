@@ -1,6 +1,6 @@
 {
-  "candidate": "A0.8 RC1",
-  "pcb_sha256": "1c4f9fe6a966bc9462174d05eb4b55768663a7850830e95adb25e9cd0df8f0a7",
+  "candidate": "A0.8 RC2",
+  "pcb_sha256": "9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c",
   "status": "Computed screens only. Credited dynamic protection requires fixture evidence.",
   "screened_trip_v": {
     "AVDD": {

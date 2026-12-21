@@ -123,7 +123,12 @@ def placement(board, parts):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true', help='compare with the saved files; write nothing')
+    ap.add_argument('--allow-no-pcb', action='store_true',
+                    help='pre-layout only: allow --check without the routed PCB (placement files then unchecked)')
     a = ap.parse_args()
+    if a.check and not (A08 / 'kicad/neuronic_a08.kicad_pcb').exists() and not a.allow_no_pcb:
+        print('bom-variants FAIL: routed PCB missing, placement files cannot be checked (GB-005; use --allow-no-pcb only before layout)')
+        return 1
     files = build()
     board = A08 / 'kicad/neuronic_a08.kicad_pcb'
     note = ('placement files: ' + ', '.join(PLACEMENT.values())) if board.exists() else \

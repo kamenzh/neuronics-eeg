@@ -8,7 +8,9 @@ Gerbers with Gerbonara, rasterises them on the exact Edge.Cuts bounds at 1200 dp
   - drill_near_opening: 0.30 mm radius around via centre (0.15 mm drill radius + full 0.15 mm
     clearance, rounded UP via math.ceil so raster pixel rounding is conservative; must be 0).
 
-Usage: python -I check_cam_via_mask_a08.py <extracted bare-board dir> <scratch dir>
+Usage: python -I check_cam_via_mask_a08.py <extracted bare-board dir> <scratch dir> [expected CAD via count]
+GB-006 (2A): zero 0.30 mm via drills is a FAIL, and when the CAD via count is given the drill file must hold exactly
+that many 0.30 mm via drills (a changed via drill tool can no longer pass with 0 inspected vias).
 Needs gerbonara==1.6.3 and pymupdf; writes only SVG files into the scratch directory.
 Exits non-zero if any via drill reaches or encroaches on a mask opening.
 """
@@ -46,6 +48,11 @@ def main():
             dia = o.aperture.diameter if o.unit is None else o.unit.convert_to(MM, o.aperture.diameter)
             if abs(dia - 0.30) < 0.01:
                 vias.append((o.unit.convert_to(MM, o.x), o.unit.convert_to(MM, o.y)))
+    expected = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    if not vias or (expected is not None and len(vias) != expected):
+        print(f'cam-via-mask FAIL: {len(vias)} via drills of 0.30 mm found'
+              + (f', CAD has {expected}' if expected is not None else '') + ' (GB-006)')
+        return 1
     dpix = raster(drill, 'pth')
     W, H = dpix.width, dpix.height
 

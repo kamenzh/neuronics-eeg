@@ -29,7 +29,7 @@
     "Power": 0.2,
     "Default": 0.2
   },
-  "track_count": 2858,
+  "track_count": 2953,
   "track_min_width_mm": 0.15,
   "track_widths_mm": [
     0.15,
@@ -42,7 +42,7 @@
     0.25,
     0.27
   ],
-  "via_count": 490,
+  "via_count": 489,
   "via_drill_mm": [
     0.3
   ],
@@ -55,7 +55,7 @@
   ],
   "inner_tracks": {
     "In1.Cu": 0,
-    "In2.Cu": 545
+    "In2.Cu": 530
   },
   "pth_annular_min_mm": [
     0.3,
@@ -224,6 +224,74 @@
       "value_mm": 0.15,
       "limit_mm": 0.15,
       "ok": true
+    },
+    {
+      "item": "In1 signal tracks (project: 0)",
+      "value_mm": 0,
+      "limit_mm": 0,
+      "ok": true
+    },
+    {
+      "item": "plated slot count (project: 16)",
+      "value_mm": 16,
+      "limit_mm": 16,
+      "ok": true
+    },
+    {
+      "item": "plated slot sizes (project: 2.10 x 4.20 mm)",
+      "value_mm": [
+        [
+          2.1,
+          4.2
+        ]
+      ],
+      "limit_mm": [
+        [
+          2.1,
+          4.2
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "item": "via annular ring on every copper layer (project screen 0.10 mm)",
+      "value_mm": 0.1,
+      "limit_mm": 0.1,
+      "ok": true
     }
-  ]
+  ],
+  "via_ring_min_all_layers_mm": [
+    0.1,
+    "0b30f6c1"
+  ],
+  "via_pad_by_layer_mm": {
+    "F.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6
+    ],
+    "In1.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6
+    ],
+    "In2.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6
+    ],
+    "B.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6
+    ]
+  }
 }

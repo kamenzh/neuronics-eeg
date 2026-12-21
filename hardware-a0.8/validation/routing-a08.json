@@ -2,25 +2,25 @@
  "tool": "hardware-a0.8/tools/check_routing_a08.py",
  "board": "neuronic_a08.kicad_pcb",
  "kicad": "10.0.7",
- "tracks": 2858,
- "vias": 490,
+ "tracks": 2953,
+ "vias": 489,
  "tracks_mm_by_layer": {
-  "F.Cu": 2148.2,
-  "B.Cu": 1429.3,
-  "In2.Cu": 1246.3
+  "F.Cu": 2163.9,
+  "B.Cu": 1454.1,
+  "In2.Cu": 1231.7
  },
  "zones": [
   {
    "net": "GND",
    "layer": "In1.Cu",
    "filled": true,
-   "filled_area_mm2": 6765.9
+   "filled_area_mm2": 6767.8
   },
   {
    "net": "GND",
    "layer": "In2.Cu",
    "filled": true,
-   "filled_area_mm2": 5919.2
+   "filled_area_mm2": 5932.9
   }
  ],
  "jack_links": {
@@ -109,7 +109,7 @@
    "check": 0,
    "rule": "copper exists",
    "ok": true,
-   "detail": "2858 tracks, 490 vias"
+   "detail": "2953 tracks, 489 vias"
   },
   {
    "check": 1,
@@ -175,7 +175,7 @@
    "check": 2,
    "rule": "no track crosses the courtyard of a two-pin part it connects to",
    "ok": true,
-   "detail": "158 two-pin parts scanned; none"
+   "detail": "166 two-pin parts scanned; none"
   },
   {
    "check": 2,
@@ -187,7 +187,7 @@
    "check": 3,
    "rule": "no via drill within 0.15 mm of an SMD mask opening; no ring in another net's opening",
    "ok": true,
-   "detail": "490 vias x 572 SMD pad sides; none"
+   "detail": "489 vias x 588 SMD pad sides; none"
   },
   {
    "check": 4,
@@ -211,13 +211,13 @@
    "check": 14,
    "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
    "ok": true,
-   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6765.9)]; In2.Cu GND pour filled: True"
+   "detail": "0 tracks, 0 graphics, zones [('GND', True, 6767.8)]; In2.Cu GND pour filled: True"
   },
   {
    "check": 14,
    "rule": "In1.Cu continuity: one main GND sheet (>=99% area), 0 floating islands, continuous under bus",
    "ok": true,
-   "detail": "9 outlines; main sheet 6748.4/6765.9 mm2 (99.74%); 0 floating minor islands; anchors missing: none"
+   "detail": "9 outlines; main sheet 6750.3/6767.8 mm2 (99.74%); 0 floating minor islands; anchors missing: none"
   },
   {
    "check": 15,

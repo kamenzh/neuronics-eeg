@@ -1,4 +1,4 @@
-NEURONIC A0.8 BENCH REVIEW CANDIDATE   2026-12-13
+NEURONIC A0.8 RC2 BENCH REVIEW CANDIDATE   2026-12-20
 Bare PCB for instrumented bench evaluation. Electrodes stay off people.
 ORDER HOLD: actual jack and plug fit (V-07), power-path qualification
 and fabricator production CAM approval remain open.
@@ -31,3 +31,9 @@ Check 0-expansion mask and local webs at U1, the 2520 Y1, and both TSSOP
 guards. Minimum design track 0.15 mm and nominal clearance 0.20 mm.
 
 Report CAM/DFM changes for engineering review. Nothing has been submitted.
+Review items flagged for production CAM confirmation (frozen copper retained):
+  - In2.Cu same-net ADS_PWDN_N enclosed pocket (~30 um dia, 2501 um^2) at
+    KiCad (124.31, 109.38) mm (inner 0.5 oz layer, single net).
+  - Two open same-net ADC_CLK acute cusps at R145: F.Cu (116.75, 103.85) mm
+    and B.Cu (116.32, 104.35) mm.
+  - Unchanged Phase 1B features (A1, A3-A5, C1-C5, D1-D3) and 16 plated slots.

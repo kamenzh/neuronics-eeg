@@ -28,6 +28,9 @@ LIMITS = {
     'inner_plane_pth_mm': 0.3, 'inner_plane_via_mm': 0.2, 'mask_web_green_mm': 0.10,
     'silk_line_mm': 0.15, 'silk_text_height_mm': 1.0,
 }
+# GB-007 (2A): project rules checked exactly (not JLC limits): every via keeps the 0.10 mm annular-ring screen
+# (board rule min_via_annular_width) on every copper layer, 16 plated slots 2.10 x 4.20 mm, no In1 tracks.
+PROJECT = {'via_ring_all_layers_mm': 0.10, 'slot_count': 16, 'slot_size_mm': (2.1, 4.2), 'in1_tracks': 0}
 
 
 def mm(v):
@@ -141,12 +144,15 @@ def main():
     res['in1_plane_to_hole_min_mm'] = plane
 
     web = (1e9, '')
-    pads = [(f.GetReference(), p) for f in b.GetFootprints() for p in f.Pads() if p.IsOnLayer(k.F_Mask)]
-    for (ra, pa), (rc, pc) in itertools.combinations(pads, 2):
+    pads = [(f.GetReference(), p, layer) for layer in (k.F_Mask, k.B_Mask)
+            for f in b.GetFootprints() for p in f.Pads() if p.IsOnLayer(layer)]
+    for (ra, pa, la), (rc, pc, lc) in itertools.combinations(pads, 2):
+        if la != lc:
+            continue
         if abs(pa.GetPosition().x - pc.GetPosition().x) > k.FromMM(5) or \
                 abs(pa.GetPosition().y - pc.GetPosition().y) > k.FromMM(5):
             continue
-        sa, sc = pa.GetEffectiveShape(k.F_Mask), pc.GetEffectiveShape(k.F_Mask)
+        sa, sc = pa.GetEffectiveShape(la), pc.GetEffectiveShape(la)
         lo, hi = 0, k.FromMM(1)
         if sa.Collide(sc, 0):
             web = min(web, (0, f'{ra}.{pa.GetNumber()} / {rc}.{pc.GetNumber()}'))
@@ -159,13 +165,13 @@ def main():
                 hi = mid
             else:
                 lo = mid
-        exp = pa.GetSolderMaskExpansion(k.F_Mask) + pc.GetSolderMaskExpansion(k.F_Mask)
+        exp = pa.GetSolderMaskExpansion(la) + pc.GetSolderMaskExpansion(la)
         web = min(web, ((hi - exp) / 1e6, f'{ra}.{pa.GetNumber()} / {rc}.{pc.GetNumber()}'))
     res['mask_web_min_mm'] = [round(web[0], 4), web[1]]
 
     silk_lines, texts = [], []
     for d in list(b.GetDrawings()) + [d for f in b.GetFootprints() for d in f.GraphicalItems()]:
-        if d.GetLayer() != k.F_SilkS:
+        if d.GetLayer() not in (k.F_SilkS, k.B_SilkS):
             continue
         if isinstance(d, (k.PCB_TEXT, k.PCB_TEXTBOX)):
             texts.append((mm(d.GetTextHeight()), mm(d.GetTextThickness()), d.GetText()[:24]))
@@ -173,7 +179,7 @@ def main():
             silk_lines.append(mm(d.GetWidth()))
     for f in b.GetFootprints():
         for t in (f.Reference(), f.Value()):
-            if t.IsVisible() and t.GetLayer() == k.F_SilkS:
+            if t.IsVisible() and t.GetLayer() in (k.F_SilkS, k.B_SilkS):
                 texts.append((mm(t.GetTextHeight()), mm(t.GetTextThickness()), t.GetText()[:24]))
     res['silk_line_min_mm'] = min(silk_lines) if silk_lines else None
     res['silk_text_min'] = sorted(texts)[:3]
@@ -202,6 +208,21 @@ def main():
         ('silkscreen text stroke', min((t[1] for t in res['silk_text_min']), default=9.9), L['silk_line_mm']),
     ]
     res['verdict'] = [{'item': n, 'value_mm': v, 'limit_mm': lim, 'ok': v >= lim - 1e-6} for n, v, lim in verdict]
+    rings_v = [(mm((v.GetWidth(layer) - v.GetDrillValue()) / 2), v.m_Uuid.AsString()[:8])
+               for v in vias for layer in (k.F_Cu, k.In1_Cu, k.In2_Cu, k.B_Cu)]
+    res['via_ring_min_all_layers_mm'] = min(rings_v) if rings_v else None
+    res['via_pad_by_layer_mm'] = {name: sorted({mm(v.GetWidth(layer)) for v in vias})
+                                  for name, layer in (('F.Cu', k.F_Cu), ('In1.Cu', k.In1_Cu), ('In2.Cu', k.In2_Cu), ('B.Cu', k.B_Cu))}
+    exact = [
+        ('In1 signal tracks (project: 0)', res['inner_tracks']['In1.Cu'], PROJECT['in1_tracks']),
+        ('plated slot count (project: 16)', res['slots']['count'], PROJECT['slot_count']),
+        ('plated slot sizes (project: 2.10 x 4.20 mm)', res['slots']['sizes_mm'], [PROJECT['slot_size_mm']]),
+    ]
+    res['verdict'] += [{'item': n, 'value_mm': v, 'limit_mm': want, 'ok': v == want} for n, v, want in exact]
+    res['verdict'].append({'item': 'via annular ring on every copper layer (project screen 0.10 mm)',
+                           'value_mm': res['via_ring_min_all_layers_mm'][0] if rings_v else None,
+                           'limit_mm': PROJECT['via_ring_all_layers_mm'],
+                           'ok': bool(rings_v) and res['via_ring_min_all_layers_mm'][0] >= PROJECT['via_ring_all_layers_mm'] - 1e-6})
     if PCB.resolve() == (A08 / 'kicad' / 'neuronic_a08.kicad_pcb').resolve():   # only the saved board writes the record
         OUT.write_text(json.dumps(res, indent=2, default=str) + '\n', encoding='utf-8', newline='\n')
     for key, val in res.items():
@@ -210,7 +231,7 @@ def main():
     bad = [r for r in res['verdict'] if not r['ok']]
     for r in bad:
         print(f"  FAIL {r['item']}: {r['value_mm']} mm < {r['limit_mm']} mm")
-    print(f"jlc {'FAIL' if bad else 'PASS'}: {len(verdict) - len(bad)}/{len(verdict)} limits met "
+    print(f"jlc {'FAIL' if bad else 'PASS'}: {len(res['verdict']) - len(bad)}/{len(res['verdict'])} limits met "
           f"(JLCPCB published capabilities as read 2026-12-06)")
     return 1 if bad else 0
 
