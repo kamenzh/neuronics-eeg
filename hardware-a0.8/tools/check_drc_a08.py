@@ -22,9 +22,9 @@ SAVED = A08 / 'kicad' / 'neuronic_a08.kicad_pcb'
 PCB = Path(sys.argv[1]) if len(sys.argv) > 1 else SAVED
 OUT = A08 / 'validation' / 'drc-a08.json'
 KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
-# KiCad 10's default "ignore" severities, the same set as the A0.6 project. A missing courtyard is
-# asserted by check_routing_a08 (check 2); courtyard overlap stays a DRC error; footprint/symbol
-# agreement is check_padmap_a08. Any other ignored rule or any excluded marker counts as an exclusion.
+# KiCad 10's default "ignore" severities, audited in Phase 2D:
+# 5/7 fire 0 violations; track_not_centered_on_via has 11 benign sub-pad router offsets;
+# footprint_filters_mismatch masks GB-001 (C1-C6 Device:R) + D19-D22 Nexperia naming (covered by padmap).
 DEFAULT_IGNORED = {'missing_courtyard', 'track_not_centered_on_via', 'tuning_profile_track_geometries',
                    'footprint_filters_mismatch', 'pth_inside_courtyard', 'npth_inside_courtyard',
                    'footprint_type_mismatch'}
@@ -43,11 +43,16 @@ def drc(refill):
     if not data or data.get('source') != PCB.name:
         return None, {'error': f'no fresh report (exit {p.returncode}): {(p.stderr or p.stdout).strip()[-300:]}'}
     v = data.get('violations', [])
+    errors = sum(1 for x in v if x.get('severity') == 'error')
+    warnings = sum(1 for x in v if x.get('severity') == 'warning')
+    excluded_v = sum(1 for x in v if x.get('excluded'))
+    other_v = sum(1 for x in v if x.get('severity') not in ('error', 'warning') and not x.get('excluded'))
     counts = {
-        'errors': sum(1 for x in v if x.get('severity') == 'error'),
-        'warnings': sum(1 for x in v if x.get('severity') == 'warning'),
-        'exclusions': sum(1 for x in v if x.get('excluded'))
+        'errors': errors,
+        'warnings': warnings,
+        'exclusions': excluded_v
                       + len({c.get('key') for c in data.get('ignored_checks') or []} - DEFAULT_IGNORED),
+        'other_violations': other_v,
         'unconnected': len(data.get('unconnected_items', [])),
         'parity': len(data.get('schematic_parity', [])),
     }
@@ -60,6 +65,8 @@ def drc(refill):
 
 
 def main():
+    if PCB.resolve() == SAVED.resolve() and OUT.exists():
+        OUT.unlink()   # never leave a stale PASS record if kicad-cli crashes
     results, ok_all = {}, True
     for label, refill in (('as saved', False), ('zones refilled', True)):
         counts, info = drc(refill)

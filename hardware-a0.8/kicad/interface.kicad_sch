@@ -299,7 +299,7 @@
 (symbol "Neuronic:TXU0204_PW" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
 (property "Reference" "U" (at 0 0 0) (effects (font (size 1.27 1.27))))
 (property "Value" "TXU0204_PW" (at 0 0 0) (effects (font (size 1.27 1.27))))
-(property "ki_description" "TI TXU0204 PW14, SCES929A pin functions; A host, B AFE; not galvanic isolation" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+(property "ki_description" "TI TXU0204 PW14, SCES936A pin functions; A host, B AFE; not galvanic isolation" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
 (symbol "TXU0204_PW_0_1" (rectangle (start -12.7 17.78) (end 12.7 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "TXU0204_PW_1_1"
 (pin power_in line (at -15.24 15.24 0) (length 2.54) (name "VCCA" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))

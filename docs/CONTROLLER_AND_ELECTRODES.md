@@ -1,3 +1,8 @@
+> [!NOTE]
+> **HISTORICAL — A0.5 CONTROLLER & ELECTRODE RECORD (2026-12-06).**
+> This document records the historical 8-channel A0.5 `ESP32-P4-WIFI6-DB` / 12-pin `J11` design and initial Sino-k `SGE117DN` / P1 jack discussion. The active **A0.8 RC2 (Phase 2D)** 12-channel candidate uses the Waveshare **`ESP32-S3-Zero`** via keyed **14-pin `J11`** + `TP10` (`GPIO14` `RUN_OK`) ([`hardware-a0.8/BENCH.md`](../hardware-a0.8/BENCH.md)), and **`V-07`** (Sinelink `81000000040` / `850002-05` jack + `H88222-1.5` leads) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`** (no independent physical measurements claimed; retain incoming inspection, straightedge mounting, tab isolation, and fit checks). Original A0.5 document is preserved verbatim below.
+
+---
 # Controller and electrodes
 
 Kamen selected the external Waveshare **ESP32-P4-WIFI6-DB** on 2026-12-06 for Neuronic and future projects. Purchase is unconfirmed. Kamen reports owning an ESP32-WROOM and an ESP32-S3-Zero. The P4 acquires frames over SPI and the onboard ESP32-C5 provides Wi-Fi over SDIO using ESP-Hosted. [Waveshare GPIO allocation](https://docs.waveshare.com/ESP32-P4-WIFI6-DB) · [Manufacturer firmware examples](https://github.com/waveshareteam/ESP32-P4-WIFI6-DB)

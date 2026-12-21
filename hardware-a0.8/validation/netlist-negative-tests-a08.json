@@ -156,7 +156,7 @@
       "sample_failure": {
         "section": "series damping (RC2)",
         "ok": false,
-        "what": "R148: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'SLOT1', 'dnp': False, 'exclude_bom': False})"
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'SLOT1', 'dnp': False, 'exclude_bom': False})"
       }
     },
     {
@@ -213,8 +213,74 @@
         "ok": false,
         "what": "R146 driver net ADC_MOSI_DRV: got [('R146', '1'), ('R149', '1'), ('U14', '14'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
       }
+    },
+    {
+      "name": "20_stale_value_R148_82R",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "21_stale_mpn_R148_RC0603FR_0782RL",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "22_accidental_120R_on_R146",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "23_accidental_120R_on_R147",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R147: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "24_accidental_120R_on_R149",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R149: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "25_accidental_120R_mpn_on_R146",
+      "ok": true,
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+      }
     }
   ],
-  "passed": 20,
+  "passed": 26,
   "failed": 0
 }

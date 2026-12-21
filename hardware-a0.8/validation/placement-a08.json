@@ -34,7 +34,7 @@
   {
    "rule": "courtyards inside",
    "ok": true,
-   "detail": "courtyards outside the outline (jacks excepted): none"
+   "detail": "courtyards outside the outline or missing (jacks excepted): none"
   },
   {
    "rule": "22 source resistors",
@@ -154,7 +154,7 @@
   {
    "rule": "DRC placement",
    "ok": true,
-   "detail": "DRC: 0 violations , 0 parity errors, 0 unconnected items (expected before routing)"
+   "detail": "DRC: 0 violations , 0 parity errors, extra ignored none, 0 unconnected items (expected before routing)"
   }
  ]
 }

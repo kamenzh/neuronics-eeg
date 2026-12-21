@@ -3,9 +3,9 @@
   "results": [
     {
       "check": 12,
-      "rule": "manifest holds fabrication for V-07 and production-file approval",
+      "rule": "manifest enforces NO-GO, open gates (V-08/V-09/V-10/Production-file/P-03..P-09) and owner-confirmed V-07 closure",
       "ok": true,
-      "detail": "fabrication_verdict='NO-GO', open_release_gates=['V-07', 'Production-file approval', 'P-03/P-05/P-09 qualification']"
+      "detail": "fabrication_verdict='NO-GO', open_release_gates=['V-08', 'V-09/USB-01', 'V-10', 'Production-file approval', 'P-03/P-05/P-09 qualification'], V-07='CLOSED \u2014 OWNER-CONFIRMED COMPATIBILITY'"
     },
     {
       "check": 12,
@@ -33,9 +33,9 @@
     },
     {
       "check": 13,
-      "rule": "bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt",
+      "rule": "bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt with ORDER HOLD",
       "ok": true,
-      "detail": "13/13 files; all inner hashes match"
+      "detail": "13/13 files; shop_hold_ok=True; all inner hashes match"
     },
     {
       "check": 13,
@@ -48,6 +48,12 @@
       "rule": "gbrjob reports 4 copper layers and 94 x 100 mm outline",
       "ok": true,
       "detail": "LayerNumber=4, Size={'X': 94.05, 'Y': 100.05}"
+    },
+    {
+      "check": 13,
+      "rule": "gbrjob stackup matches JLC04161H-7628 (0.2104/1.065/0.2104, 1oz/0.5oz) and ENIG finish (G-006)",
+      "ok": true,
+      "detail": "Finish='ENIG', BoardThickness=1.6 mm, stackup matches JLC04161H-7628"
     },
     {
       "check": 9,

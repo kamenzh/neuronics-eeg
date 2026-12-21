@@ -9,8 +9,9 @@ Gerbers with Gerbonara, rasterises them on the exact Edge.Cuts bounds at 1200 dp
     clearance, rounded UP via math.ceil so raster pixel rounding is conservative; must be 0).
 
 Usage: python -I check_cam_via_mask_a08.py <extracted bare-board dir> <scratch dir> [expected CAD via count]
-GB-006 (2A): zero 0.30 mm via drills is a FAIL, and when the CAD via count is given the drill file must hold exactly
-that many 0.30 mm via drills (a changed via drill tool can no longer pass with 0 inspected vias).
+GB-006 (2A + 2D): zero 0.30 mm via drills is a FAIL; any unexpected via-sized round drill
+(< 0.80 mm outside 0.30 +/- 0.01 mm) is a FAIL even without the CAD count argument; and when the
+CAD via count is given, the drill file must hold exactly that many 0.30 mm via drills.
 Needs gerbonara==1.6.3 and pymupdf; writes only SVG files into the scratch directory.
 Exits non-zero if any via drill reaches or encroaches on a mask opening.
 """
@@ -26,6 +27,9 @@ from gerbonara.graphic_objects import Flash
 from gerbonara.utils import MM
 
 DPI = 1200
+VIA_DIA_MM = 0.30
+VIA_DIA_TOL_MM = 0.01
+SMALLEST_COMPONENT_PTH_MM = 0.80
 
 
 def main():
@@ -42,13 +46,21 @@ def main():
         p.write_text(svg, encoding='utf-8')
         return pymupdf.open(p)[0].get_pixmap(dpi=DPI, colorspace=pymupdf.csGRAY)
 
-    vias = []
+    vias, unexpected_small = [], []
     for o in drill.objects:
         if isinstance(o, Flash):
             dia = o.aperture.diameter if o.unit is None else o.unit.convert_to(MM, o.aperture.diameter)
-            if abs(dia - 0.30) < 0.01:
-                vias.append((o.unit.convert_to(MM, o.x), o.unit.convert_to(MM, o.y)))
+            ox = o.x if o.unit is None else o.unit.convert_to(MM, o.x)
+            oy = o.y if o.unit is None else o.unit.convert_to(MM, o.y)
+            if abs(dia - VIA_DIA_MM) < VIA_DIA_TOL_MM:
+                vias.append((ox, oy))
+            elif dia < SMALLEST_COMPONENT_PTH_MM:
+                unexpected_small.append((round(dia, 4), round(ox, 3), round(oy, 3)))
     expected = int(sys.argv[3]) if len(sys.argv) > 3 else None
+    if unexpected_small:
+        print(f'cam-via-mask FAIL: {len(unexpected_small)} unexpected via-sized drill(s) != 0.30 mm '
+              f'(sample: {unexpected_small[:5]}) (GB-006)')
+        return 1
     if not vias or (expected is not None and len(vias) != expected):
         print(f'cam-via-mask FAIL: {len(vias)} via drills of 0.30 mm found'
               + (f', CAD has {expected}' if expected is not None else '') + ' (GB-006)')
@@ -73,12 +85,16 @@ def main():
 
     hits = {flip: sum(dark(dpix, x, y, flip) for x, y in vias) for flip in (True, False)}
     flip = max(hits, key=hits.get)
-    assert hits[flip] == len(vias), f'drill calibration mismatch: {hits} vs {len(vias)}'
+    if hits[flip] != len(vias):
+        print(f'cam-via-mask FAIL: drill calibration mismatch: {hits} vs {len(vias)}')
+        return 1
 
     in_opening, near_opening = [], []
     for side in ('F_Mask', 'B_Mask'):
         m = raster(GerberFile.open(next(d.glob(f'*-{side}.gbr'))), side)
-        assert (m.width, m.height) == (W, H)
+        if (m.width, m.height) != (W, H):
+            print(f'cam-via-mask FAIL: raster dimension mismatch on {side}: {(m.width, m.height)} != {(W, H)}')
+            return 1
         for x, y in vias:
             if dark(m, x, y, flip, 0.15):
                 in_opening.append((side, round(x, 4), round(y, 4)))

@@ -1,43 +1,37 @@
 #!/usr/bin/env python3
-"""A0.8 stack mechanics checks on the saved board (prompt M3 step 2; architecture 3.2, 3.3, 3.5).
+"""A0.8 RC2 (Phase 2D) stack mechanics validator — 5-state classification.
 
 Run with KiCad's Python:
-    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware-a0.8/tools/check_mech_a08.py
+    "C:/Program Files/KiCad/10.0/bin/python.exe" check_mech_a08.py [options]
 
-Inputs: the saved board, design-a08.json (variants), parts-a08.json (MPNs) and
-mechanics-a08.json (stack hardware, tolerances, a sourced maximum height per MPN).
-Worst case uses every tolerance at its limit: standoff, board thickness, and the Samtec
-print's body and overall lengths (the tail is their difference).
+Options:
+  --project-dir PATH    hardware-a0.8 directory (default: parent of tools/)
+  --mechanics PATH      mechanics-a08.json path (default: <project-dir>/mechanics-a08.json)
+  --out PATH            output JSON path (default: <project-dir>/validation/mech-a08.json)
+  --config MODE         baseline | trial_stock | trial_sorted (default: baseline)
+  --wrench TOOL         nut_driver_od8p5 | open_end_thin (default: nut_driver_od8p5)
+  --meas-U FLOAT        expanded measurement uncertainty in mm for trial_sorted (default: 0.01)
+  --no-guardband        do not guardband sorted readings (adds meas-U to effective G tolerance)
 
-Rules:
-  - height table: every footprint except bare pads and holes maps to an MPN with a sourced
-    height; every table entry is used; clipped leads only on base-only parts; the ESQ rows
-    agree with the print limits;
-  - heights SLOT2 under SLOT1 and SLOT3 under SLOT2 (architecture 3.3, review C-03): for
-    every part fitted on the lower board, height + the longest lead end of the upper board's
-    fitted THT parts whose pads overlap its courtyard + 0.5 mm <= the shortest standoff. The
-    mated ESQ pair counts the fillet allowance instead of the tail, which enters the socket;
-  - heights within 11.05 mm: the same sum for every part except the ESQ also meets the
-    prompt's literal limit, the ESQ body height (it predates the 12 mm standoff datum, C-04);
-  - ESQ mating: worst-case insertion inside Samtec's range and room for 0.5 mm fillets;
-  - keying (architecture 3.2, review C-07, 16 C-06 and C-09): the upper board is rotated
-    180 degrees about the board centre and offset by one pitch in X and Y (rotated and not):
-      * rotated poses: no tail within 1.27 mm of a contact, and a stud blocks the board;
-      * unrotated offsets: two-row connectors on a 2.54 mm grid always land some tails in
-        contacts, so a stud must block the board: some stud misses every hole by more than
-        the radial clearance plus the stud's lead-in;
-      * guard lead: the studs reach the upper board before any tail reaches a socket's
-        entry face. Pass needs >= 0.5 mm nominal and > 0 with the tolerances combined as
-        root-sum-square; the linear worst case is reported;
-  - standoff keepout: no courtyard or foreign pad within the hex circumradius + 0.3 mm of a
-    hole centre (the hex bodies clamp both faces);
-  - feet: the longest lead end of the bottom board + 0.5 mm <= the shortest foot, for every
-    stack size;
-  - jig: the shortest tail passes the 2.4 mm nut spacer and the full thickness of the spare
-    board used as the gauge (architecture 3.5).
+Classification states (every result carries exactly one):
+  - GUARANTEED_COMPLIANCE           Linear worst-case verified with sourced limits.
+  - ASSUMPTION_DEPENDENT_COMPLIANCE Passes only under explicit assumptions (e.g., zero bow/lift,
+                                    assumed chamfer, assumed jack height, parallel approach).
+  - INSUFFICIENT_EVIDENCE           Missing vendor specification or untoleranced dimension.
+  - PHYSICAL_QUALIFICATION_REQUIRED Open physical build/bench gate (V-07 retained build checks,
+                                    V-08, V-09, V-10, USB-01).
+  - CONFIRMED_FAILURE               Linear worst-case failure or geometric interference.
 
-Writes hardware-a0.8/validation/mech-a08.json. Exit 1 on any FAIL.
+Exit codes (never weakens limits to fabricate PASS):
+  0 = Zero CONFIRMED_FAILURE, zero INSUFFICIENT_EVIDENCE, zero PHYSICAL_QUALIFICATION_REQUIRED.
+  1 = At least one CONFIRMED_FAILURE in active_config.
+  2 = Zero CONFIRMED_FAILURE in active_config, but open INSUFFICIENT_EVIDENCE or
+      PHYSICAL_QUALIFICATION_REQUIRED holds remain.
+
+NOTE: RSS values are reported strictly as SUPPLEMENTAL_ONLY and are NEVER used for pass/fail.
 """
+import argparse
+import itertools
 import json
 import math
 import sys
@@ -45,14 +39,15 @@ from pathlib import Path
 
 import pcbnew as k
 
-A08 = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(A08 / 'tools'))
-import a08_common as c  # noqa: E402
-
-PCB = A08 / 'kicad/neuronic_a08.kicad_pcb'
-MECH = A08 / 'mechanics-a08.json'
-OUT = A08 / 'validation/mech-a08.json'
 STACK_CONNECTORS = ('J18', 'J19')
+VALID_STATES = (
+    'GUARANTEED_COMPLIANCE',
+    'ASSUMPTION_DEPENDENT_COMPLIANCE',
+    'INSUFFICIENT_EVIDENCE',
+    'PHYSICAL_QUALIFICATION_REQUIRED',
+    'CONFIRMED_FAILURE',
+)
+EPS = 1e-9  # IEEE-754 rounding guard only; never relaxes acceptance limits
 
 
 def mm(v):
@@ -76,48 +71,269 @@ def point_box(p, b):
     return math.hypot(max(b[0] - p[0], 0.0, p[0] - b[2]), max(b[1] - p[1], 0.0, p[1] - b[3]))
 
 
+def rss(*vals):
+    return math.sqrt(sum(v * v for v in vals))
+
+
+def stack_64_corners(g_nom, g_tol, s_nom, s_tol, c_nom, d_nom, esq_tol, t_nom, t_tol,
+                     ins_min, ins_max, fillet_allow, fillet_target, nut_h, washer_h,
+                     tli_nom, tli_tol, s_l=0.0, s_u=0.0, bow_extra=0.0, axial_chamfer=0.0):
+    """Exact 2^6 = 64-corner linear worst-case evaluation + supplemental RSS."""
+    vals_i, vals_f, vals_l, vals_exp = [], [], [], []
+    for a, b, c, d, e, f in itertools.product((-1.0, 1.0), repeat=6):
+        t = t_nom + a * t_tol
+        g = g_nom + b * (g_tol + bow_extra)
+        c_lo = c_nom + c * esq_tol
+        d_up = d_nom + d * esq_tol
+        c_up = c_nom + e * esq_tol
+        s = s_nom + f * s_tol
+        fil = g - c_lo - s_l
+        ins = d_up - c_up - t - s_u - fil
+        lead = s - ins
+        vals_f.append(fil)
+        vals_i.append(ins)
+        vals_l.append(lead)
+        vals_exp.append(s - t)
+
+    i_nom = d_nom - t_nom - g_nom + s_l - s_u
+    f_nom = g_nom - c_nom - s_l
+    l_nom = s_nom - i_nom
+    l_rss = l_nom - rss(s_tol, g_tol + bow_extra, esq_tol, esq_tol, esq_tol, t_tol)
+    i_min, i_max = min(vals_i), max(vals_i)
+    f_min, f_max = min(vals_f), max(vals_f)
+    l_tip_wc = min(vals_l)
+    exp_min, exp_max = min(vals_exp), max(vals_exp)
+    return {
+        'I_nom': i_nom,
+        'I_min_wc': i_min,
+        'I_max_wc': i_max,
+        'margin_I_low': i_min - ins_min,
+        'margin_I_high': ins_max - i_max,
+        'F_nom': f_nom,
+        'F_min_wc': f_min,
+        'F_max_wc': f_max,
+        'fillet_res_0p50': f_min - fillet_allow,
+        'fillet_res_target': f_min - fillet_target,
+        'L_nom': l_nom,
+        'L_rss_supplemental': l_rss,
+        'L_tip_wc': l_tip_wc,
+        'L_after_axial_wc': l_tip_wc - axial_chamfer,
+        'stud_exp_min': exp_min,
+        'stud_exp_max': exp_max,
+        'above_nut_min': exp_min - nut_h,
+        'above_nut_max': exp_max - nut_h,
+        'above_nut_washer_min': exp_min - nut_h - washer_h,
+        'above_nut_washer_max': exp_max - nut_h - washer_h,
+        'blind_Tli_clear_3bd_min': (tli_nom - tli_tol) - exp_max,
+    }
+
+
+def resolve_config(st, config, meas_u, guardbanded):
+    so = st['standoff']
+    foot = st['foot']
+    stud = st['stud']
+    trial = st['trial_hardware']
+    so_t = trial['standoff_971120354']
+    ft_t = trial['foot_971100354']
+
+    if config == 'baseline':
+        return {
+            'name': 'baseline_971120324',
+            'so_mpn': so.get('mpn', '971120324'),
+            'foot_mpn': foot.get('mpn', '971100324'),
+            'g_nom': float(so['length']),
+            'g_tol': float(so['tol']),
+            's_nom': float(stud['length']),
+            's_tol': float(stud['tol']),
+            'tli_nom': float(so.get('tli', 6.0)),
+            'tli_tol': float(so.get('tli_tol', 0.1)),
+            'hex_af': float(so.get('hex_af', st['hex_af'])),
+            'foot_len': float(foot['length']),
+            'foot_tol': float(foot['tol']),
+            'foot_tlo': float(foot.get('stud_length', 6.0)),
+            'foot_tlo_tol': float(foot.get('stud_tol', 0.1)),
+            'sorted': False,
+            'meas_U': 0.0,
+            'guardbanded': False,
+            'accept_band_mm': None,
+        }
+    elif config == 'trial_stock':
+        return {
+            'name': 'trial_971120354_stock',
+            'so_mpn': so_t['mpn'],
+            'foot_mpn': ft_t['mpn'],
+            'g_nom': float(so_t['length']),
+            'g_tol': float(so_t['tol']),
+            's_nom': float(so_t['stud_length']),
+            's_tol': float(so_t['stud_tol']),
+            'tli_nom': float(so_t['tli']),
+            'tli_tol': float(so_t['tli_tol']),
+            'hex_af': float(so_t['hex_af']),
+            'foot_len': float(ft_t['length']),
+            'foot_tol': float(ft_t['tol']),
+            'foot_tlo': float(ft_t['stud_length']),
+            'foot_tlo_tol': float(ft_t['stud_tol']),
+            'sorted': False,
+            'meas_U': 0.0,
+            'guardbanded': False,
+            'accept_band_mm': None,
+        }
+    else:  # trial_sorted
+        target_tol = float(so_t['sorted_target_tol'])
+        g_eff_tol = target_tol if guardbanded else (target_tol + meas_u)
+        if guardbanded and meas_u >= target_tol:
+            raise ValueError(f'Expanded uncertainty U={meas_u} >= target_tol={target_tol}: empty guardbanded band')
+        band = ([round(so_t['length'] - (target_tol - meas_u), 4),
+                 round(so_t['length'] + (target_tol - meas_u), 4)]
+                if guardbanded else
+                [round(so_t['length'] - target_tol, 4),
+                 round(so_t['length'] + target_tol, 4)])
+        return {
+            'name': 'trial_971120354_sorted',
+            'so_mpn': so_t['mpn'],
+            'foot_mpn': ft_t['mpn'],
+            'g_nom': float(so_t['length']),
+            'g_tol': g_eff_tol,
+            's_nom': float(so_t['stud_length']),
+            's_tol': float(so_t['stud_tol']),
+            'tli_nom': float(so_t['tli']),
+            'tli_tol': float(so_t['tli_tol']),
+            'hex_af': float(so_t['hex_af']),
+            'foot_len': float(ft_t['length']),
+            'foot_tol': float(ft_t['tol']),
+            'foot_tlo': float(ft_t['stud_length']),
+            'foot_tlo_tol': float(ft_t['stud_tol']),
+            'sorted': True,
+            'meas_U': meas_u,
+            'guardbanded': guardbanded,
+            'accept_band_mm': band,
+        }
+
+
+def parse_args():
+    default_a08 = Path(__file__).resolve().parents[1]
+    ap = argparse.ArgumentParser(description='A0.8 RC2 5-state mechanical validator')
+    ap.add_argument('--project-dir', type=Path, default=default_a08)
+    ap.add_argument('--mechanics', type=Path, default=None)
+    ap.add_argument('--out', type=Path, default=None)
+    ap.add_argument('--config', choices=('baseline', 'trial_stock', 'trial_sorted'), default='baseline')
+    ap.add_argument('--wrench', choices=('nut_driver_od8p5', 'open_end_thin'), default='nut_driver_od8p5')
+    ap.add_argument('--meas-U', type=float, default=0.01, dest='meas_u')
+    ap.add_argument('--no-guardband', action='store_true')
+    return ap.parse_args()
+
+
 def main():
-    mech = json.loads(MECH.read_text(encoding='utf-8'))
+    args = parse_args()
+    a08 = args.project_dir.resolve()
+    sys.path.insert(0, str(a08 / 'tools'))
+    import a08_common as c  # noqa: E402
+
+    pcb = a08 / 'kicad/neuronic_a08.kicad_pcb'
+    mech_path = (args.mechanics or (a08 / 'mechanics-a08.json')).resolve()
+    out_path = (args.out or (a08 / 'validation/mech-a08.json')).resolve()
+    if out_path.exists():
+        out_path.unlink()  # never leave stale output on early error
+
+    mech = json.loads(mech_path.read_text(encoding='utf-8'))
     st = mech['stack']
-    b = k.LoadBoard(str(PCB))
+    esq = st['esq']
+    stud = st['stud']
+    b = k.LoadBoard(str(pcb))
     fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
-    variant = {p['ref']: p['variant'] for p in c.design()['parts']}
-    mpn = {r: g['mpn'] for g in c.catalog()['groups'] for r in g['references']}
+    design_data = json.loads((a08 / 'design-a08.json').read_text(encoding='utf-8'))
+    parts_data = json.loads((a08 / 'parts-a08.json').read_text(encoding='utf-8'))
+    variant = {p['ref']: p['variant'] for p in design_data['parts']}
+    mpn = {r: g['mpn'] for g in parts_data['groups'] for r in g['references']}
+
+    cfg = resolve_config(st, args.config, args.meas_u, not args.no_guardband)
+
     results = []
 
-    def check(rule, ok, detail):
-        results.append({'rule': rule, 'ok': bool(ok), 'detail': detail})
+    def emit(rule, status, detail, scope='active_config'):
+        assert status in VALID_STATES, f'Invalid status {status}'
+        ok = True if status in ('GUARANTEED_COMPLIANCE', 'ASSUMPTION_DEPENDENT_COMPLIANCE') else (
+            False if status == 'CONFIRMED_FAILURE' else None
+        )
+        results.append({'rule': rule, 'status': status, 'ok': ok, 'scope': scope, 'detail': detail})
 
-    # tolerance limits
-    t_min, t_max = st['pcb_t'] - st['pcb_tol'], st['pcb_t'] + st['pcb_tol']
-    so, foot, stud, esq = st['standoff'], st['foot'], st['stud'], st['esq']
-    gap_min, gap_max = so['length'] - so['tol'], so['length'] + so['tol']
-    body_min, body_max = esq['body'] - esq['body_tol'], esq['body'] + esq['body_tol']
-    tail_nom = esq['overall'] - esq['body']
-    tail_min = esq['overall'] - esq['overall_tol'] - body_max
-    tail_max = esq['overall'] + esq['overall_tol'] - body_min
-    margin = st['margin']
+    # Tolerance limits (exact inch-derived ESQ dimensions)
+    t_nom, t_tol = float(st['pcb_t']), float(st['pcb_tol'])
+    t_min, t_max = t_nom - t_tol, t_nom + t_tol
+    c_nom, d_nom = float(esq['body']), float(esq['overall'])
+    esq_tol = float(esq['body_tol'])
+    if abs(float(esq['overall_tol']) - esq_tol) > EPS:
+        raise ValueError('body_tol and overall_tol differ; update 64-corner evaluator for distinct tolerances')
+    body_min, body_max = c_nom - esq_tol, c_nom + esq_tol
+    tail_min = (d_nom - esq_tol) - body_max
+    tail_max = (d_nom + esq_tol) - body_min
+    ins_lo, ins_hi = float(esq['insertion'][0]), float(esq['insertion'][1])
+    margin = float(st['margin'])
+    fillet_allow = float(st['fillet_max'])
+    fillet_target = float(st.get('fillet_target_hand', 0.30))
+    nut_h = float(st['nut_h'])
+    washer_h = float(st.get('washer_h', 0.50))
+    axial_sens = float(stud.get('axial_chamfer_sensitivity', 0.30))
+    ipc_pct = float(st.get('ipc6012_bow_twist_pct', 0.75))
+    driver_od = float(st.get('nut_driver_barrel_od', 8.50))
+    driver_r = driver_od / 2.0
 
-    # height table
-    table, missing, bad_clip = {}, [], []
+    gap_min = cfg['g_nom'] - cfg['g_tol']
+    gap_max = cfg['g_nom'] + cfg['g_tol']
+
+    # Board outline & mounting holes
+    edges = [d for d in b.GetDrawings() if d.GetLayer() == k.Edge_Cuts]
+    ends = [q for d in edges for q in ((mm(d.GetStart().x), mm(d.GetStart().y)), (mm(d.GetEnd().x), mm(d.GetEnd().y)))]
+    x_min, x_max = min(p[0] for p in ends), max(p[0] for p in ends)
+    y_min, y_max = min(p[1] for p in ends), max(p[1] for p in ends)
+    cx, cy = (x_min + x_max) / 2.0, (y_min + y_max) / 2.0
+    board_diag = math.hypot(x_max - x_min, y_max - y_min)
+
+    hole_fps = [fps[r] for r in sorted(fps) if str(fps[r].GetFPID().GetLibItemName()).startswith('MountingHole')]
+    holes_map = {fp.GetReference(): xy(fp) for fp in hole_fps}
+    holes = [xy(fp) for fp in hole_fps]
+    span_h3_h4 = math.dist(holes_map['H3'], holes_map['H4'])
+    bow_h3_h4 = span_h3_h4 * ipc_pct / 100.0
+    bow_diag = board_diag * ipc_pct / 100.0
+
+    j18_pads = [xy(p) for p in fps['J18'].Pads()]
+    j19_pads = [xy(p) for p in fps['J19'].Pads()]
+    lever_h1_j18 = max(math.dist(holes_map['H1'], p) for p in j18_pads)
+    lever_h2_j19 = max(math.dist(holes_map['H2'], p) for p in j19_pads)
+
+    # 1. Height table completeness + sourcing audit
+    table, missing, bad_clip, assumed_mpns = {}, [], [], set()
     for r, fp in sorted(fps.items()):
         if str(fp.GetFPID().GetLibItemName()) in mech['pad_only']:
             continue
-        e = mech['parts'].get(mpn.get(r))
+        m = mpn.get(r)
+        e = mech['parts'].get(m)
         if e is None or not e.get('source') or 'h' not in e or 'below' not in e:
-            missing.append(f'{r} ({mpn.get(r)})')
+            missing.append(f'{r} ({m})')
             continue
         table[r] = e
         if e.get('clip') and variant.get(r) != 'BASE':
             bad_clip.append(r)
+        if '[assume]' in e['source'].lower() or 'assumed' in e['source'].lower():
+            assumed_mpns.add(m)
     unused = sorted(set(mech['parts']) - set(mpn.values()))
     esq_rows = {m: e for m, e in mech['parts'].items() if e.get('esq')}
     esq_bad = [m for m, e in esq_rows.items()
-               if abs(e['h'] - body_max) > 0.005 or abs(e['below'] - tail_max) > 0.005]
-    check('height table', not missing and not unused and not bad_clip and not esq_bad and len(esq_rows) == 2,
-          f'{len(table)} footprints with a sourced height; missing {missing or "none"}; entries without a part '
-          f'{unused or "none"}; clipped leads off the base {bad_clip or "none"}; ESQ rows off the print limits '
-          f'{esq_bad or "none"}')
+               if abs(e['h'] - body_max) > 0.001 or abs(e['below'] - tail_max) > 0.001]
+    ht_ok = not missing and not unused and not bad_clip and not esq_bad and len(esq_rows) == 2
+    emit(
+        'height table completeness',
+        'GUARANTEED_COMPLIANCE' if ht_ok else 'CONFIRMED_FAILURE',
+        f'{len(table)} footprints mapped; missing {missing or "none"}; unused {unused or "none"}; '
+        f'clipped leads off base {bad_clip or "none"}; ESQ rows off exact inch limits '
+        f'({body_max:.3f}/{tail_max:.3f} mm) {esq_bad or "none"}',
+    )
+    emit(
+        'component height sourcing',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if assumed_mpns else 'GUARANTEED_COMPLIANCE',
+        f'{len(assumed_mpns)} fitted MPN(s) retain assumed height/notes (incl. 81000000040 vertical h=6.70 mm '
+        f'and RC0805 [assume] entries): {sorted(assumed_mpns) or "none"}',
+    )
 
     def protrusion(r):
         e = table[r]
@@ -132,77 +348,139 @@ def main():
     for r in table:
         fp = fps[r]
         fp.BuildCourtyardCaches()
-        cy = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
-        yard[r] = box(cy.BBox()) if cy.OutlineCount() else box(fp.GetBoundingBox(False))
+        cy_obj = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
+        yard[r] = box(cy_obj.BBox()) if cy_obj.OutlineCount() else box(fp.GetBoundingBox(False))
         tht[r] = [box(p.GetBoundingBox()) for p in fp.Pads() if p.GetAttribute() == k.PAD_ATTRIB_PTH]
 
-    # Also check the tallest bare underside protrusion over any empty lower area.
+    # 2. Maximum underside protrusion (checked even against IPC-6012 diagonal bow!)
     for slot in ('SLOT1', 'SLOT2'):
         h, ref = max((protrusion(r), r) for r in table if c.fitted(variant[r], slot))
-        check('maximum underside protrusion', h + margin <= gap_min,
-              f'{slot}: {ref} extends {h:.2f} mm into the {gap_min:.2f} mm stack gap')
+        slack_flat = gap_min - (h + margin)
+        slack_bow = (gap_min - bow_diag) - (h + margin)
+        st_name = (
+            'GUARANTEED_COMPLIANCE' if slack_bow >= -EPS
+            else ('ASSUMPTION_DEPENDENT_COMPLIANCE' if slack_flat >= -EPS else 'CONFIRMED_FAILURE')
+        )
+        emit(
+            f'maximum underside protrusion ({slot})',
+            st_name,
+            f'{slot}: {ref} extends {h:.3f} mm + {margin:.2f} mm margin vs gap_min {gap_min:.3f} mm '
+            f'(flat slack {slack_flat:+.3f} mm; with IPC-6012 diag bow {bow_diag:.3f} mm: {slack_bow:+.3f} mm)',
+        )
 
-    # heights, lower board under upper board
+    # 3. Heights SLOT2 under SLOT1
     rows = []
-    for lower, upper in (('SLOT2', 'SLOT1'),):
-        worst, viol, n = None, [], 0
-        for r, e in table.items():
-            if fps[r].IsFlipped() or not c.fitted(variant[r], lower):
-                continue
-            n += 1
-            above = [(u, protrusion(u)) for u in table
-                     if c.fitted(variant[u], upper) and protrusion(u) > 0
-                     and not (e.get('esq') and u == r)
-                     and any(overlap(yard[r], bx) for bx in ([yard[u]] if fps[u].IsFlipped() else tht[u]))]
-            who, p = max(above, key=lambda t: t[1]) if above else ('flat underside', 0.0)
-            slack = gap_min - (e['h'] + p + margin)
-            rows.append({'pair': f'{lower} under {upper}', 'ref': r, 'mpn': mpn[r], 'h': e['h'], 'above': who,
-                         'protrusion': round(p, 2), 'slack': round(slack, 2)})
-            if worst is None or slack < worst[0]:
-                worst = (slack, r, e['h'], who, p)
-            if slack < -1e-9:
-                viol.append(f'{r} {e["h"]:.2f} + {who} {p:.2f}')
-        s, r, h, who, p = worst
-        check(f'heights {lower} under {upper}', not viol,
-              f'{n} parts; least slack {s:.2f} mm at {r} ({h:.2f} mm + {who} {p:.2f} mm + {margin} mm vs '
-              f'standoff {gap_min:.2f} mm); violations {viol or "none"}')
-    # the prompt's literal limit (M3 step 2): <= 11.05 mm, the ESQ body, for everything but the ESQ itself
-    body = esq['body']
-    over = [f'{x["ref"]} ({x["pair"]})' for x in rows
-            if not table[x['ref']].get('esq') and table[x['ref']]['h'] + x['protrusion'] + margin > body + 1e-9]
-    worst = min((x for x in rows if not table[x['ref']].get('esq')),
-                key=lambda x: body - (table[x['ref']]['h'] + x['protrusion'] + margin))
-    check('heights within 11.05 mm', not over,
-          f'every non-ESQ part: height + lead end above + {margin} mm <= {body} mm (the ESQ body, the prompt\'s '
-          f'limit); least slack {body - (worst["h"] + worst["protrusion"] + margin):.2f} mm at {worst["ref"]} '
-          f'under {worst["above"]}; over {over or "none"}')
-    tall = sorted((x for x in rows if x['pair'] == 'SLOT2 under SLOT1' and x['above'] != 'flat underside'),
-                  key=lambda x: x['slack'])[:3]
-    check('heights under lead ends', True,
-          'parts under a lead end of the board above (least slack first): '
-          + '; '.join(f'{x["ref"]} under {x["above"]} slack {x["slack"]:.2f}' for x in tall))
+    worst, viol, n = None, [], 0
+    for r, e in table.items():
+        if fps[r].IsFlipped() or not c.fitted(variant[r], 'SLOT2'):
+            continue
+        n += 1
+        above = [(u, protrusion(u)) for u in table
+                 if c.fitted(variant[u], 'SLOT1') and protrusion(u) > 0
+                 and not (e.get('esq') and u == r)
+                 and any(overlap(yard[r], bx) for bx in ([yard[u]] if fps[u].IsFlipped() else tht[u]))]
+        who, p = max(above, key=lambda t: t[1]) if above else ('flat underside', 0.0)
+        slack = gap_min - (e['h'] + p + margin)
+        rows.append({'pair': 'SLOT2 under SLOT1', 'ref': r, 'mpn': mpn[r], 'h': round(e['h'], 3),
+                     'above': who, 'protrusion': round(p, 3), 'slack': round(slack, 3)})
+        if worst is None or slack < worst[0]:
+            worst = (slack, r, e['h'], who, p)
+        if slack < -EPS:
+            viol.append(f'{r} {e["h"]:.3f} + {who} {p:.3f} (slack {slack:+.3f})')
+    s_w, r_w, h_w, who_w, p_w = worst
+    emit(
+        'heights SLOT2 under SLOT1',
+        'CONFIRMED_FAILURE' if viol else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        f'{n} parts; least slack {s_w:+.3f} mm at {r_w} ({h_w:.3f} + {who_w} {p_w:.3f} + {margin:.2f} vs '
+        f'gap_min {gap_min:.3f} mm; zero bow/lift assumed); violations {viol or "none"}',
+    )
 
-    # ESQ mating
-    ins_nom = esq['body'] - (so['length'] - (tail_nom - st['pcb_t']))
-    ins_min = body_min - (gap_max - (tail_min - t_max))
-    ins_max = body_max - (gap_min - (tail_max - t_min))
-    fil = gap_min - body_max
-    lo, hi = esq['insertion']
-    check('ESQ mating', lo <= ins_min and ins_max <= hi and fil >= st['fillet_max'],
-          f'insertion {ins_nom:.2f} mm nominal, {ins_min:.2f}-{ins_max:.2f} mm worst case (allowed {lo}-{hi}); '
-          f'fillet room {fil:.2f} mm worst case (fillets <= {st["fillet_max"]} mm)')
+    # Legacy 11.049 mm nominal ESQ body envelope (non-ESQ parts)
+    over = [f'{x["ref"]}' for x in rows
+            if not table[x['ref']].get('esq') and table[x['ref']]['h'] + x['protrusion'] + margin > c_nom + EPS]
+    worst_non = min((x for x in rows if not table[x['ref']].get('esq')),
+                    key=lambda x: c_nom - (table[x['ref']]['h'] + x['protrusion'] + margin))
+    non_slack = c_nom - (worst_non['h'] + worst_non['protrusion'] + margin)
+    emit(
+        'heights within nominal ESQ body (11.049 mm)',
+        'CONFIRMED_FAILURE' if over else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        f'non-ESQ h + lead + {margin:.2f} <= {c_nom:.3f} mm (0.435 in); least slack {non_slack:+.3f} mm at '
+        f'{worst_non["ref"]} under {worst_non["above"]} (81000000040 h=6.70 mm assumed); over {over or "none"}',
+    )
 
-    # keying
-    edges = [d for d in b.GetDrawings() if d.GetLayer() == k.Edge_Cuts]
-    ends = [q for d in edges for q in ((mm(d.GetStart().x), mm(d.GetStart().y)), (mm(d.GetEnd().x), mm(d.GetEnd().y)))]
-    cx = (min(p[0] for p in ends) + max(p[0] for p in ends)) / 2
-    cy = (min(p[1] for p in ends) + max(p[1] for p in ends)) / 2
+    tall = sorted((x for x in rows if x['above'] != 'flat underside'), key=lambda x: x['slack'])[:3]
+    emit(
+        'heights under lead ends',
+        'CONFIRMED_FAILURE' if any(x['slack'] < -EPS for x in tall) else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        'least slack first (81000000040 h=6.70 mm assumed): '
+        + '; '.join(f'{x["ref"]} under {x["above"]} slack {x["slack"]:+.3f}' for x in tall),
+    )
+
+    # 4. ESQ mating (exact 64-corner linear WC)
+    sc = stack_64_corners(
+        cfg['g_nom'], cfg['g_tol'], cfg['s_nom'], cfg['s_tol'],
+        c_nom, d_nom, esq_tol, t_nom, t_tol, ins_lo, ins_hi,
+        fillet_allow, fillet_target, nut_h, washer_h,
+        cfg['tli_nom'], cfg['tli_tol'], axial_chamfer=axial_sens,
+    )
+    ins_ok = sc['margin_I_low'] >= -EPS and sc['margin_I_high'] >= -EPS
+    emit(
+        'ESQ mating insertion (64-corner linear WC)',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if ins_ok else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] I_nom={sc["I_nom"]:.3f}, I_wc=[{sc["I_min_wc"]:.3f}, {sc["I_max_wc"]:.3f}] mm '
+        f'vs [{ins_lo:.3f}, {ins_hi:.3f}] (low margin {sc["margin_I_low"]:+.3f}, high {sc["margin_I_high"]:+.3f}); '
+        f'assumes zero lift sU=sL=0, zero bow, parallel mating',
+    )
+    emit(
+        'ESQ fillet reserve vs 0.50 mm allowance',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if sc['fillet_res_0p50'] >= -EPS else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] F_min_wc={sc["F_min_wc"]:.3f} mm vs {fillet_allow:.2f} mm allowance '
+        f'(reserve {sc["fillet_res_0p50"]:+.3f} mm); zero lower lift & bow assumed',
+    )
+    emit(
+        'ESQ fillet reserve vs 0.30 mm hand-solder target',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if sc['fillet_res_target'] >= -EPS else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] F_min_wc={sc["F_min_wc"]:.3f} mm vs {fillet_target:.2f} mm target '
+        f'(reserve {sc["fillet_res_target"]:+.3f} mm; target does NOT replace 0.50 mm allowance)',
+        scope='sensitivity',
+    )
+
+    # Bow sensitivity (IPC-6012 0.75% over H3-H4)
+    sc_bow = stack_64_corners(
+        cfg['g_nom'], cfg['g_tol'], cfg['s_nom'], cfg['s_tol'],
+        c_nom, d_nom, esq_tol, t_nom, t_tol, ins_lo, ins_hi,
+        fillet_allow, fillet_target, nut_h, washer_h,
+        cfg['tli_nom'], cfg['tli_tol'], bow_extra=bow_h3_h4, axial_chamfer=axial_sens,
+    )
+    bow_ok = (sc_bow['margin_I_low'] >= -EPS and sc_bow['margin_I_high'] >= -EPS
+              and sc_bow['fillet_res_0p50'] >= -EPS and sc_bow['L_tip_wc'] > EPS)
+    emit(
+        'ESQ sensitivity: IPC-6012 0.75% H3-H4 bow',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if bow_ok else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] bow={bow_h3_h4:.3f} mm across {span_h3_h4:.1f} mm: '
+        f'I_wc=[{sc_bow["I_min_wc"]:.3f}, {sc_bow["I_max_wc"]:.3f}], '
+        f'F_res(0.50)={sc_bow["fillet_res_0p50"]:+.3f}, L_tip_wc={sc_bow["L_tip_wc"]:+.3f} mm',
+        scope='sensitivity',
+    )
+
+    # 5. Exact installed board gap window
+    g_req_min = body_max + fillet_allow
+    g_req_max = (d_nom - esq_tol) - body_max + body_min - t_max - ins_lo
+    g_center = 0.5 * (g_req_min + g_req_max)
+    g_hw = 0.5 * (g_req_max - g_req_min)
+    emit(
+        'installed board gap window (exact inches)',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        f'simultaneous I_min>={ins_lo:.3f} & F_min>={fillet_allow:.2f} (zero lift/bow) requires '
+        f'{g_req_min:.3f} < G < {g_req_max:.3f} mm (center {g_center:.4f}, half-width {g_hw:.4f} mm); '
+        f'active G=[{gap_min:.3f}, {gap_max:.3f}] mm',
+    )
+
+    # 6. Keying poses & guard lead
     contacts = [xy(p) for r in STACK_CONNECTORS for p in fps[r].Pads()]
-    hole_fps = [fps[r] for r in sorted(fps) if str(fps[r].GetFPID().GetLibItemName()).startswith('MountingHole')]
-    holes = [xy(fp) for fp in hole_fps]
     drill = min(mm(p.GetDrillSize().x) for fp in hole_fps for p in fp.Pads())
-    capture = (drill - stud['diameter']) / 2 + stud['lead_in']
-    keep, pitch = st['contact_keepout'], st['pitch']
+    capture = (drill - float(stud['diameter'])) / 2.0 + float(stud['lead_in'])
+    keep, pitch = float(st['contact_keepout']), float(st['pitch'])
 
     def pose(pt, rot, dx, dy):
         x, y = (2 * cx - pt[0], 2 * cy - pt[1]) if rot else pt
@@ -223,23 +501,40 @@ def main():
                 poses.append({'pose': name, 'nearest_tail_mm': round(min(near), 2), 'tails_in_contacts': engaged,
                               'worst_stud_miss_mm': round(miss, 2), 'blocked': blocked})
                 if rot:
-                    check('keying rotated', min(near) >= keep and blocked,
-                          f'{name}: nearest tail {min(near):.2f} mm from a contact (>= {keep}); worst stud misses '
-                          f'its hole by {miss:.2f} mm (blocked above {capture:.2f})')
+                    ok_p = min(near) >= keep and blocked
+                    emit(
+                        f'keying rotated ({name})',
+                        'ASSUMPTION_DEPENDENT_COMPLIANCE' if ok_p else 'CONFIRMED_FAILURE',
+                        f'nearest tail {min(near):.2f} mm (>= {keep}); stud miss {miss:.2f} mm '
+                        f'(> {capture:.2f} assumed capture; blocking still depends on guard lead & tilt)',
+                    )
                 else:
-                    check('keying offset', blocked,
-                          f'{name}: {engaged} tails would enter contacts; worst stud misses its hole by {miss:.2f} mm '
-                          f'(blocked above {capture:.2f})')
-    lead_nom = so['length'] + stud['length'] - (tail_nom - st['pcb_t']) - esq['body']
-    terms = [so['tol'], stud['tol'], esq['overall_tol'], esq['body_tol'], st['pcb_tol'], esq['body_tol']]
-    lead_rss = lead_nom - math.sqrt(sum(t * t for t in terms))
-    lead_wc = lead_nom - sum(terms)
-    check('keying guard lead', lead_nom >= 0.5 and lead_rss > 0,
-          f'studs ({stud["length"]} mm) reach the upper board {lead_nom:.2f} mm before the tails reach a socket entry '
-          f'face (nominal), {lead_rss:.2f} mm root-sum-square, {lead_wc:.2f} mm linear worst case')
+                    emit(
+                        f'keying offset ({name})',
+                        'ASSUMPTION_DEPENDENT_COMPLIANCE' if blocked else 'CONFIRMED_FAILURE',
+                        f'{engaged} tails align if unblocked; stud miss {miss:.2f} mm '
+                        f'(> {capture:.2f} assumed capture; blocking still depends on guard lead & tilt)',
+                    )
 
-    # standoff keepout
-    r_keep = st['hex_af'] / math.sqrt(3) + st['keepout_tol']
+    emit(
+        'keying guard lead (tip, 64-corner linear WC)',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if sc['L_tip_wc'] > EPS else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] S={cfg["s_nom"]:.1f}+/-{cfg["s_tol"]:.2f}: '
+        f'L_nom={sc["L_nom"]:+.3f}, L_wc={sc["L_tip_wc"]:+.3f} mm '
+        f'[supplemental RSS ONLY: {sc["L_rss_supplemental"]:+.3f} mm]; parallel zero-tilt assumed '
+        f'(crit tilt H1->J18 {lever_h1_j18:.1f} mm: '
+        f'{math.degrees(math.atan(sc["L_tip_wc"]/lever_h1_j18)) if sc["L_tip_wc"]>0 else 0.0:.3f} deg)',
+    )
+    emit(
+        'keying guard lead (after 0.30 mm axial chamfer)',
+        'ASSUMPTION_DEPENDENT_COMPLIANCE' if sc['L_after_axial_wc'] > EPS else 'CONFIRMED_FAILURE',
+        f'[{cfg["name"]}] L_after_axial_wc={sc["L_after_axial_wc"]:+.3f} mm '
+        f'(sensitivity treating assumed {axial_sens:.2f} mm chamfer as axial loss)',
+        scope='sensitivity',
+    )
+
+    # 7. Standoff keepout & tool access
+    r_keep = cfg['hex_af'] / math.sqrt(3.0) + float(st['keepout_tol'])
     for fp, h in zip(hole_fps, holes):
         near = []
         for r, f in fps.items():
@@ -249,7 +544,6 @@ def main():
             cyd = f.GetCourtyard(k.B_CrtYd if f.IsFlipped() else k.F_CrtYd)
             if r in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9', 'J10'):
                 x, y = xy(f)
-                # Nominal landed jack body plus width and fixture allowance.
                 bx = [(x - 18.1, y - 3.5, x - 2.54, y + 3.5)]
                 distances = [point_box(h, q) for q in bx]
                 for pad in f.Pads():
@@ -257,55 +551,278 @@ def main():
                         distances.append(math.dist(h, xy(pad)) - 1.55)
                     else:
                         px, py = xy(pad)
-                        distances.append(math.hypot(max(abs(h[0] - px) - 1.05, 0), h[1] - py) - 1.45)
+                        distances.append(math.hypot(max(abs(h[0] - px) - 1.05, 0.0), h[1] - py) - 1.45)
                 near.append((min(distances), r))
             else:
                 bx = [box(cyd.BBox())] if cyd.OutlineCount() else []
                 bx += [box(p.GetBoundingBox()) for p in f.Pads()]
                 if bx:
                     near.append((min(point_box(h, q) for q in bx), r))
-        d, r = min(near)
-        check('standoff keepout', d >= r_keep,
-              f'{fp.GetReference()} at ({h[0]:.1f}, {h[1]:.1f}): nearest courtyard or pad {r} at {d:.2f} mm '
-              f'(>= {r_keep:.2f}: hex {st["hex_af"]} mm across flats)')
+        d_min, r_min = min(near)
+        is_jack = r_min in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9', 'J10')
+        st_k = 'CONFIRMED_FAILURE' if d_min < r_keep - EPS else (
+            'ASSUMPTION_DEPENDENT_COMPLIANCE' if is_jack else 'GUARANTEED_COMPLIANCE'
+        )
+        emit(
+            f'standoff keepout ({fp.GetReference()})',
+            st_k,
+            f'{fp.GetReference()} at ({h[0]:.1f}, {h[1]:.1f}): nearest {r_min} at {d_min:.3f} mm '
+            f'vs SW {cfg["hex_af"]:.1f} keepout {r_keep:.3f} mm (margin {d_min - r_keep:+.3f} mm'
+            f'{"; jack body width 6.4+/-0.3+0.15 assumed" if is_jack else ""})',
+        )
+        if fp.GetReference() in ('H1', 'H4'):
+            drv_clear = d_min - driver_r
+            if args.wrench == 'nut_driver_od8p5':
+                emit(
+                    f'tool access OD 8.5 mm driver ({fp.GetReference()}-{r_min})',
+                    'CONFIRMED_FAILURE' if drv_clear < -EPS else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+                    f'OD {driver_od:.1f} mm nut-driver barrel (r={driver_r:.2f} mm) vs {d_min:.3f} mm body distance '
+                    f'-> {drv_clear:+.3f} mm interference; assemble before end jacks or use thin open-end wrench',
+                )
+            else:
+                emit(
+                    f'tool access thin open-end wrench ({fp.GetReference()}-{r_min})',
+                    'ASSUMPTION_DEPENDENT_COMPLIANCE',
+                    f'open_end_thin selected (SW {cfg["hex_af"]:.1f}, body margin {d_min - r_keep:+.3f} mm); '
+                    f'verify actual jaw OD and insulate exposed metal (OD {driver_od:.1f} mm barrel would interfere '
+                    f'by {drv_clear:+.3f} mm)',
+                )
 
-    # feet
-    foot_min = foot['length'] - foot['tol']
-    for n, bottom in ((1, 'SOLO'), (2, 'SLOT2')):
+    # 8. Thread engagement, exposed stud & foot pairing
+    emit(
+        'exposed stud & 3-board blind thread depth',
+        'CONFIRMED_FAILURE' if sc['blind_Tli_clear_3bd_min'] <= EPS else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        f'[{cfg["name"]}] raw stud above PCB [{sc["stud_exp_min"]:.2f}, {sc["stud_exp_max"]:.2f}] mm; '
+        f'above DIN 934 nut ({nut_h:.1f} mm) [{sc["above_nut_min"]:.2f}, {sc["above_nut_max"]:.2f}] mm '
+        f'(w/ {washer_h:.1f} mm washer [{sc["above_nut_washer_min"]:.2f}, {sc["above_nut_washer_max"]:.2f}] mm); '
+        f'3-board Tli={cfg["tli_nom"]:.1f}+/-{cfg["tli_tol"]:.2f} clear {sc["blind_Tli_clear_3bd_min"]:+.2f} mm '
+        f'(blind cap-nut depth & usable full thread runout unverified)',
+    )
+    foot_stud_exp_max = (cfg['foot_tlo'] + cfg['foot_tlo_tol']) - t_min
+    foot_pair_clear = (cfg['tli_nom'] - cfg['tli_tol']) - foot_stud_exp_max
+    emit(
+        f'foot-to-standoff pairing ({cfg["foot_mpn"]} -> {cfg["so_mpn"]})',
+        'CONFIRMED_FAILURE' if foot_pair_clear <= EPS else 'ASSUMPTION_DEPENDENT_COMPLIANCE',
+        f'foot Tlo max protrusion {foot_stud_exp_max:.2f} mm into standoff Tli min '
+        f'{cfg["tli_nom"] - cfg["tli_tol"]:.2f} mm -> clear {foot_pair_clear:+.2f} mm '
+        f'(usable full thread depth unverified)',
+    )
+    # Cross-pairing warning: 971100354 foot into 971120324 standoff
+    cross_exp_max = (8.0 + 0.20) - t_min
+    cross_clear = (6.0 - 0.10) - cross_exp_max
+    emit(
+        'cross-pairing advisory (971100354 foot -> 971120324 standoff)',
+        'CONFIRMED_FAILURE',
+        f'DO NOT MIX: 971100354 stud (Tlo=8+/-0.20, max protrusion {cross_exp_max:.2f} mm) bottoms out in '
+        f'971120324 (Tli=6+/-0.10, min {6.0 - 0.10:.2f} mm) by {cross_clear:+.2f} mm',
+        scope='cross_pairing_advisory',
+    )
+
+    # 9. Feet height clearance (even under IPC-6012 diagonal bow!)
+    foot_min = cfg['foot_len'] - cfg['foot_tol']
+    for n_b, bottom in ((1, 'SOLO'), (2, 'SLOT2')):
         p, r = max((protrusion(r), r) for r in table if c.fitted(variant[r], bottom))
-        check('feet', p + margin <= foot_min,
-              f'{n} board(s), bottom board {bottom}: longest lead end {r} {p:.2f} mm + {margin} mm <= foot '
-              f'{foot_min:.2f} mm (slack {foot_min - p - margin:.2f})')
+        slack_f = foot_min - (p + margin)
+        slack_fb = (foot_min - bow_diag) - (p + margin)
+        emit(
+            f'feet clearance ({n_b} board {bottom})',
+            'GUARANTEED_COMPLIANCE' if slack_fb >= -EPS else (
+                'ASSUMPTION_DEPENDENT_COMPLIANCE' if slack_f >= -EPS else 'CONFIRMED_FAILURE'
+            ),
+            f'{cfg["foot_mpn"]} foot_min={foot_min:.2f} mm vs {r} {p:.3f} + {margin:.2f} mm '
+            f'(flat slack {slack_f:+.3f} mm; w/ IPC-6012 diag bow {bow_diag:.3f} mm: {slack_fb:+.3f} mm)',
+        )
 
-    # jig
+    # 9b. Plated jack mechanical slots (GB-007 / M07 regression guard)
+    jack_slots = []
+    for ref_j in ('J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9', 'J10'):
+        if ref_j not in fps:
+            continue
+        for pad in fps[ref_j].Pads():
+            d = pad.GetDrillSize()
+            if d.x > 0 and d.y > 0 and d.x != d.y and pad.GetAttribute() == k.PAD_ATTRIB_PTH:
+                jack_slots.append((round(min(mm(d.x), mm(d.y)), 3), round(max(mm(d.x), mm(d.y)), 3),
+                                   f'{ref_j}.{pad.GetNumber()}'))
+    bad_slots = [s for s in jack_slots if abs(s[0] - 2.10) > 0.02 or abs(s[1] - 4.20) > 0.02]
+    slots_ok = (len(jack_slots) == 16 and not bad_slots)
+    emit(
+        'jack plated slots (GB-007)',
+        'GUARANTEED_COMPLIANCE' if slots_ok else 'CONFIRMED_FAILURE',
+        f'{len(jack_slots)}/16 plated slots across J1-J6/J9/J10 (expected 2.10 x 4.20 mm); bad {bad_slots or "none"}',
+    )
+
+    # 10. Solder jig
     p_min = tail_min - t_max
-    need = st['nut_h'] + t_max
-    check('jig', p_min >= need,
-          f'shortest tail protrusion {p_min:.2f} mm >= nut {st["nut_h"]} mm + gauge board {t_max:.2f} mm = {need:.2f} mm; '
-          f'the gauge is a bare board of this design, so its hole pattern is identical')
+    need = nut_h + t_max
+    jig_slack = p_min - need
+    emit(
+        'solder jig protrusion',
+        'GUARANTEED_COMPLIANCE' if jig_slack >= -EPS else 'CONFIRMED_FAILURE',
+        f'shortest ESQ tail protrusion {p_min:.3f} mm vs DIN 934 nut {nut_h:.2f} + gauge PCB max {t_max:.2f} = '
+        f'{need:.2f} mm (slack {jig_slack:+.3f} mm; with {washer_h:.2f} mm washer: {jig_slack - washer_h:+.3f} mm)',
+    )
 
-    failed = [r for r in results if not r['ok']]
-    heights = [n * st['pcb_t'] + (n - 1) * so['length'] for n in (1, 2, 3)]
-    OUT.write_text(json.dumps({'tool': 'hardware-a0.8/tools/check_mech_a08.py', 'board': PCB.name,
-                               'limits_mm': {'standoff_min': gap_min, 'standoff_max': gap_max, 'pcb_min': t_min,
-                                             'pcb_max': t_max, 'esq_body': [body_min, body_max],
-                                             'esq_tail': [round(tail_min, 2), round(tail_max, 2)],
-                                             'stud_capture': round(capture, 2), 'hole_keepout': round(r_keep, 2)},
-                               'stack_heights_mm': heights, 'results': results, 'poses': poses,
-                               'heights': rows}, indent=1) + '\n', encoding='utf-8', newline='\n')
+    # 11. Explicit INSUFFICIENT_EVIDENCE vendor / spec gaps
+    evidence_gaps = [
+        ('vendor gap: Samtec .535 vs .435 in title',
+         'ESQ-106-13-G-D product page lists .535 in height + .290 tail (inconsistent with D=.725; '
+         'print CN gives C=.435 in). Real .535 in interferes by 1.589 mm at 12 mm; quarantine lots.'),
+        ('vendor gap: Samtec resin & lead-free soldering',
+         'Print CN says LCP UL94 V-0; catalog F-226 rev 16JUN26 says Black Glass Filled Polyester, '
+         '"Lead-Free Solderable: No, Lead Wave only". Written hand-solder/rework limits missing.'),
+        ('vendor gap: Samtec first-touch contact depth',
+         'Internal contact-beam entry depth where electrical first touch occurs and tail-tip chamfer '
+         'are unpublished; required to bound live/offset contact timing.'),
+        ('vendor gap: Samtec ESQ-into-ESQ mating',
+         'Catalog mates list names header families; confirm G tail finish, wipe, force, and cycle life.'),
+        ('vendor gap: Samtec C/D statistical correlation',
+         'Sheet 3 shows independent press operations; worst-case independent bounds used (no RSS guarantee).'),
+        ('vendor gap: Würth 971xxxxx4 drawing currency & thread depth',
+         'Drawing Rev 1.0 (2014-10-01); usable full thread depth, thread runout, and stud-tip chamfer '
+         'datum are not separately dimensioned.'),
+        ('vendor gap: Sinelink 850002-05 incomplete tolerancing',
+         'Rev A0 blank date/general tol; dim 8 untoleranced; vertical housing height not printed '
+         '(6.70 mm assumes square 6.4+/-0.3 mm).'),
+        ('vendor gap: PCB fabricator PTH/NPTH/flatness confirmation',
+         'Finished 1.02 mm PTH range (assumed 0.94-1.15 vs 0.898026 mm post diag), 3.20 mm NPTH, '
+         'and delivered bow/twist below IPC-6012 0.75% require fab confirmation.'),
+    ]
+    for rule, detail in evidence_gaps:
+        emit(rule, 'INSUFFICIENT_EVIDENCE', detail, scope='evidence_gap')
+
+    # 12. Explicit PHYSICAL_QUALIFICATION_REQUIRED gates (incl. V-07 owner disposition)
+    gates = mech.get('verification_gates', {})
+    v07_status = gates.get('V-07', {}).get('status', 'CLOSED — OWNER-CONFIRMED COMPATIBILITY')
+    emit(
+        'gate V-07 retained physical build checks',
+        'PHYSICAL_QUALIFICATION_REQUIRED',
+        f'Compatibility status: {v07_status} (Kamen confirmed Sinelink 81000000040 / 850002-05 & H88222-1.5; '
+        f'NO independent physical measurements claimed). Retain: incoming inspection, jack mounting & '
+        f'straight-edge tacking, soldering, tab isolation / dummy continuity, assembled-board fit.',
+        scope='physical_gate',
+    )
+    emit(
+        'gate V-08 ESQ coupon & solder qualification',
+        'PHYSICAL_QUALIFICATION_REQUIRED',
+        'Spare ESQ strips required (missing in current purchasing BOM): 0.94 mm min PTH fit vs 0.898026 mm '
+        'diag & 2 deg sway, lot check against .535 in, hand-solder/wicking/fillet<=0.40 mm, Y1/F1 separate.',
+        scope='physical_gate',
+    )
+    emit(
+        'gate V-09 J11 / ESP32-S3-Zero harness contract',
+        'PHYSICAL_QUALIFICATION_REQUIRED',
+        'Confirm Waveshare ESP32-S3-Zero GPIO map, 14-pin J11 + TP10 (GPIO14 RUN_OK), protected power branch, J11.2 keyed/unwired blank, and removable harness.',
+        scope='physical_gate',
+    )
+    emit(
+        'gate V-10 standoff, installed gap & dry-mate',
+        'PHYSICAL_QUALIFICATION_REQUIRED',
+        f'Measure installed gap G in ({g_req_min:.3f}, {g_req_max:.3f}) mm at both ends of J18 and J19 under '
+        f'final torque, PCB flatness/bow, seating lifts sU/sL, dry-mate tilt/offset/reverse, exposed stud/cap-nut '
+        f'clearance, and tool access.',
+        scope='physical_gate',
+    )
+    emit(
+        'gate USB-01 two-way physical exclusion',
+        'PHYSICAL_QUALIFICATION_REQUIRED',
+        'Verify unpowered: all controller power, ground, and signal contacts disconnect before USB can mate, '
+        'and an inserted USB plug blocks docking before first contact.',
+        scope='physical_gate',
+    )
+
+    # Side-by-side comparison table across all 3 hardware modes
+    comparison = {}
+    for mode_name in ('baseline', 'trial_stock', 'trial_sorted'):
+        mc = resolve_config(st, mode_name, args.meas_u, not args.no_guardband)
+        ms = stack_64_corners(
+            mc['g_nom'], mc['g_tol'], mc['s_nom'], mc['s_tol'],
+            c_nom, d_nom, esq_tol, t_nom, t_tol, ins_lo, ins_hi,
+            fillet_allow, fillet_target, nut_h, washer_h,
+            mc['tli_nom'], mc['tli_tol'], axial_chamfer=axial_sens,
+        )
+        comparison[mc['name']] = {
+            'G_mm': [round(mc['g_nom'] - mc['g_tol'], 4), round(mc['g_nom'] + mc['g_tol'], 4)],
+            'accept_band_mm': mc['accept_band_mm'],
+            'S_mm': [round(mc['s_nom'] - mc['s_tol'], 3), round(mc['s_nom'] + mc['s_tol'], 3)],
+            'I_wc_mm': [round(ms['I_min_wc'], 3), round(ms['I_max_wc'], 3)],
+            'margin_I_low_mm': round(ms['margin_I_low'], 3),
+            'margin_I_high_mm': round(ms['margin_I_high'], 3),
+            'F_min_wc_mm': round(ms['F_min_wc'], 3),
+            'fillet_res_0p50_mm': round(ms['fillet_res_0p50'], 3),
+            'L_tip_wc_mm': round(ms['L_tip_wc'], 3),
+            'L_after_axial_wc_mm': round(ms['L_after_axial_wc'], 3),
+            'L_rss_supplemental_mm': round(ms['L_rss_supplemental'], 3),
+            'above_nut_mm': [round(ms['above_nut_min'], 2), round(ms['above_nut_max'], 2)],
+            'blind_Tli_clear_3bd_min_mm': round(ms['blind_Tli_clear_3bd_min'], 2),
+            'hex_clear_J9_J10_mm': round(4.0 - (mc['hex_af'] / math.sqrt(3.0) + float(st['keepout_tol'])), 3),
+        }
+
+    # Counts
+    counts_all = {s: sum(1 for r in results if r['status'] == s) for s in VALID_STATES}
+    active_fails = [r for r in results if r['scope'] == 'active_config' and r['status'] == 'CONFIRMED_FAILURE']
+    open_holds = [r for r in results if r['status'] in ('INSUFFICIENT_EVIDENCE', 'PHYSICAL_QUALIFICATION_REQUIRED')]
+
+    if active_fails:
+        exit_code = 1
+        overall = 'FAIL_CONFIRMED_ACTIVE_CONFIG'
+    elif open_holds:
+        exit_code = 2
+        overall = 'HOLD_OPEN_EVIDENCE_AND_PHYSICAL_GATES'
+    else:
+        exit_code = 0
+        overall = 'PASS_UNQUALIFIED'
+
+    heights = [round(n * t_nom + (n - 1) * cfg['g_nom'], 2) for n in (1, 2, 3)]
+    payload = {
+        'tool': 'hardware-a0.8/tools/check_mech_a08.py',
+        'board': pcb.name,
+        'mechanics_file': mech_path.name,
+        'config': cfg,
+        'wrench': args.wrench,
+        'overall_verdict': overall,
+        'exit_code': exit_code,
+        'limits_mm': {
+            'gap_min': round(gap_min, 4),
+            'gap_max': round(gap_max, 4),
+            'installed_gap_window_zero_lift': [round(g_req_min, 3), round(g_req_max, 3)],
+            'installed_gap_center': round(g_center, 4),
+            'installed_gap_half_width': round(g_hw, 4),
+            'pcb_min': round(t_min, 3),
+            'pcb_max': round(t_max, 3),
+            'esq_body_inch_mm': [round(body_min, 3), round(body_max, 3)],
+            'esq_tail_ref_inch_mm': [round(tail_min, 3), round(tail_max, 3)],
+            'esq_insertion_inch_mm': [round(ins_lo, 3), round(ins_hi, 3)],
+            'stud_capture_assumed_radial': round(capture, 3),
+            'hole_keepout': round(r_keep, 3),
+            'driver_barrel_r': round(driver_r, 3),
+            'ipc6012_bow_H3_H4': round(bow_h3_h4, 3),
+            'ipc6012_bow_diag': round(bow_diag, 3),
+            'lever_H1_J18_far': round(lever_h1_j18, 3),
+            'lever_H2_J19_far': round(lever_h2_j19, 3),
+        },
+        'stack_heights_mm': heights,
+        'verification_gates': gates,
+        'summary_by_state': counts_all,
+        'active_config_failures': len(active_fails),
+        'comparison_baseline_vs_trial': comparison,
+        'results': results,
+        'poses': poses,
+        'heights': rows,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+
+    print(f'mech [{cfg["name"]} | wrench={args.wrench}] -> {overall} (exit {exit_code})')
+    print('  States:', ' | '.join(f'{s}={counts_all[s]}' for s in VALID_STATES))
+    print(f'  Active-config CONFIRMED_FAILURE: {len(active_fails)} | Open holds: {len(open_holds)}')
+    for r in active_fails:
+        print(f'  FAIL [active] {r["rule"]} | {r["detail"]}')
     for r in results:
-        if not r['ok']:
-            print('  FAIL', r['rule'], '|', r['detail'])
-    groups, passed = {}, {}
-    for r in results:
-        groups[r['rule']] = groups.get(r['rule'], 0) + 1
-        passed[r['rule']] = passed.get(r['rule'], 0) + (1 if r['ok'] else 0)
-    print(f'mech {"FAIL" if failed else "PASS"}: {len(results) - len(failed)}/{len(results)} assertions ('
-          + '; '.join(f'{g} {passed[g]}/{n}' for g, n in groups.items()) + ')')
-    for r in results:
-        if r['rule'] in ('heights SLOT2 under SLOT1', 'heights SLOT3 under SLOT2', 'ESQ mating', 'keying guard lead', 'jig'):
-            print('  ', r['rule'], '|', r['detail'])
-    return 1 if failed else 0
+        if r['scope'] in ('sensitivity', 'cross_pairing_advisory') and r['status'] == 'CONFIRMED_FAILURE':
+            print(f'  FAIL [{r["scope"]}] {r["rule"]} | {r["detail"]}')
+    print(f'  Gate V-07: {v07_status} (retained physical checks still active)')
+    print('  Exit legend: 0=full pass; 1=active CONFIRMED_FAILURE; 2=no active failure, held by open gates/evidence')
+    return exit_code
 
 
 if __name__ == '__main__':

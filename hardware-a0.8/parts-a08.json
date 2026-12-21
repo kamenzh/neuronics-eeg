@@ -1,6 +1,6 @@
 {
-  "revision": "A0.8 RC1",
-  "purpose": "A0.8 RC1 approved population for file review only. Use with the matching board. Fit and qualification remain pending.",
+  "revision": "A0.8 RC2",
+  "purpose": "A0.8 RC2 (Phase 2D) population for review under ORDER HOLD / NO-GO. Post-R148 = 120R (RC0603FR-07120RL) across SLOT1/SLOT2/SOLO (67 purchasing codes, 331 fitted). V-07 closed (owner-confirmed compatibility; no independent physical measurements claimed); V-08, V-09/USB-01, V-10, P-03/P-05/P-09, CAM, GB-004, and battery holds remain open.",
   "groups": [
     {
       "references": [
@@ -189,7 +189,7 @@
       "specification": "Black 3P touch-proof jack, 1.5 mm contact; provisional P1 land pattern and plated slots.",
       "source": "https://www.sine-link.com/medical-cable-accessories/3-pin-socket-for-din42802",
       "origin": "A0.7 pre-fab",
-      "review": "V-07 pending with actual Sinelink jack and Sino-k SGE227DN plug; inspect tab retention, face and stack clearance."
+      "review": "V-07 CLOSED — OWNER-CONFIRMED COMPATIBILITY with actual Sinelink 81000000040 / 850002-05 jack and eBay H88222-1.5 DIN 42802 electrode leads (no independent physical measurements claimed). Retain incoming inspection, straightedge jack mounting, soldering, floating-tab isolation, and assembled-board fit verification."
     },
     {
       "references": [
@@ -1067,17 +1067,29 @@
       "references": [
         "R146",
         "R147",
-        "R148",
         "R149"
       ],
       "mpn": "RC0603FR-0782RL",
       "manufacturer": "Yageo",
       "value": "82R",
       "footprint": "Neuronic:R_0603_1608Metric",
-      "specification": "82 ohm 1% 0603 series damping resistors: R146 U14.18 to ADC_MOSI (DIN); R147 U14.17 to ADC_PWDN_N; R148 U14.16 to ADC_RESET_N; R149 U14.14 to ADC_START. Provisional value from simulation.",
+      "specification": "82 ohm 1% 0603 series damping resistors: R146 U14.18 to ADC_MOSI (DIN); R147 U14.17 to ADC_PWDN_N; R149 U14.14 to ADC_START. Provisional value from simulation.",
       "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0782RL",
       "origin": "A0.8 RC2 scratch (Phase 2B1)",
       "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R148"
+      ],
+      "mpn": "RC0603FR-07120RL",
+      "manufacturer": "Yageo",
+      "value": "120R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "120 ohm 1% 0.1 W (70 C) +/-100 ppm/C 0603 (1608 Metric, max height 0.55 mm) thick-film series damping resistor: R148 U14.16 to ADC_RESET_N (U1.36 + R120). Updated from 82R in Phase 2D per 2B3/2B4/2C RESET stress-margin review.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-07120RL",
+      "origin": "A0.8 RC2 Phase 2D (R148 82R -> 120R)",
+      "review": "Phase 2D R148 update (82R -> 120R). Fitted on base, expansion and standalone (ALL). Identical 0603 package to RC0603FR-0782RL (zero copper change; max H 0.55 mm per Yageo specsheet 2026-12-20). Keep 100R (RC0603FR-07100RL) and 82R spares for bench A/B testing."
     }
   ]
 }

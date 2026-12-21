@@ -1,17 +1,9 @@
 #!/usr/bin/env python3
 """A0.8 pad-map check (prompt M2 step 3): every non-passive part against its datasheet pinout.
 
-For every part that is not a plain R or C, three things must agree:
-  1. the datasheet pin table typed below (each with its citation: document, revision, table or
-     page), keyed by MPN;
-  2. the schematic symbol's pin names (KiCad netlist libparts) for every reference with that MPN;
-  3. the bundled footprint (hardware-a0.8/kicad/Neuronic.pretty): its numbered pads equal the
-     datasheet's pins, and the pad positions follow the package's standard numbering (pin 1
-     location, counter-clockwise order seen from the top, pitch), plus the drills the record
-     fixes (ESQ 1.02 mm per Samtec ESQ-SDT; JST XH 2-circuit 1.0 mm per V-05).
-The ADS1299-6 symbol names are compared with the typed TI table of ads_pin_table_a08.py
-(SBAS499C), which the pin-table check ties to A0.6. A shared package pin map does not approve any change of the amplifier or C15.
-Every non-passive footprint and MPN in the design must be covered; an uncovered one fails.
+Scope boundary (GB-009): validates schematic symbol pins against typed datasheet pinouts and
+bundled library footprints (hardware-a0.8/kicad/Neuronic.pretty/*.kicad_mod). Embedded PCB
+footprint parity is enforced by check_drc_a08.py (--schematic-parity) and check_routing_a08.py.
 
 Usage:  python hardware-a0.8/tools/check_padmap_a08.py
 """
@@ -47,14 +39,14 @@ PINOUTS = {
                    'TI SCES935A, PW pin functions, p.4 (A1-A3 in / B1-B3 out; B4 in / A4 out)'),
     'TXU0204PWR': ('TSSOP-14', {'1': 'VCCA', '2': 'A1', '3': 'A2', '4': 'A3', '5': 'A4', '6': 'NC', '7': 'GND',
                                 '8': 'OE', '9': 'NC', '10': 'B4', '11': 'B3', '12': 'B2', '13': 'B1', '14': 'VCCB'},
-                   'TI TXU0204 PW pin functions: A1/A2 inputs, A3/A4 outputs'),
+                   'TI SCES936A, PW pin functions, p.4 (A1/A2 in, A3/A4 out; GB-008 corrected)'),
     'SiT8008BIF11-33E-2.048000G': ('SiT8008', {'1': 'OE', '2': 'GND', '3': 'OUT', '4': 'VDD'},
                                     'SiTime SiT8008B rev. 1.08 pp.2 and 10'),
-    'TLV9022DDFR': ('DDF8', dict(zip(map(str, range(1,9)),
-                       ('OUT1','IN1-','IN1+','V-','IN2+','IN2-','OUT2','V+'))), 'TI SNOSDA3H Table 4-2 and DDF0008A'),
+    'TLV9022DDFR': ('DDF8', dict(zip(map(str, range(1, 9)),
+                       ('OUT1', 'IN1-', 'IN1+', 'V-', 'IN2+', 'IN2-', 'OUT2', 'V+'))), 'TI SNOSDA3H Table 4-2 and DDF0008A'),
     '74LVC541APW-Q100J': ('TSSOP-20', {'1': 'OE1', '10': 'GND', '19': 'OE2', '20': 'VCC',
-                                     **{str(i+1): f'A{i-1}' for i in range(1,9)},
-                                     **{str(19-i): f'Y{i-1}' for i in range(1,9)}}, 'Nexperia 74LVC541A-Q100 Rev 4 Table 2, SOT360-1'),
+                                     **{str(i + 1): f'A{i - 1}' for i in range(1, 9)},
+                                     **{str(19 - i): f'Y{i - 1}' for i in range(1, 9)}}, 'Nexperia 74LVC541A-Q100 Rev 4 Table 2, SOT360-1'),
     'SN74AUP1G125DBVR': (SOT5, {'1': 'OE', '2': 'A', '3': 'GND', '4': 'Y', '5': 'VCC'}, 'TI SCES595N, DBV pin map'),
     'SN74LVC1G04DBVR': (SOT5, {'1': 'NC', '2': 'A', '3': 'GND', '4': 'Y', '5': 'VCC'}, 'TI SCES214, DBV pin map'),
     'ADG4612BRUZ': ('TSSOP-16', dict(zip(map(str, range(1, 17)),
@@ -63,10 +55,10 @@ PINOUTS = {
                      'ADI ADG4612 rev. 0 Figure 2 and Table 8, TSSOP'),
     'TLV803EA30DBZR': (SOT3, {'1': 'GND', '2': 'RESET', '3': 'VDD'}, 'TI SLVSES2J Fig 6-1 and Table 12-1, standard DBZ'),
     'REF3312AIDBZT': (SOT3, {'1': 'IN', '2': 'OUT', '3': 'GND'}, 'TI SBOS392I Table 5-1'),
-    'SN74LVC1G97DBVR': (SOT6, {'1': 'B', '2': 'GND', '3': 'A', '4': 'Y', '5': 'VCC','6':'C'}, 'TI SCES416O Tables 4-1, 7-1'),
+    'SN74LVC1G97DBVR': (SOT6, {'1': 'B', '2': 'GND', '3': 'A', '4': 'Y', '5': 'VCC', '6': 'C'}, 'TI SCES416O Tables 4-1, 7-1'),
     'AO3400A': (SOT3, {'1': 'G', '2': 'S', '3': 'D'}, 'AOS AO3400A p.1'),
-    'PMEG2010ER,115': ('SOD123W', {'1': 'K', '2': 'A'}, 'Nexperia PMEG2010ER 2023 Table 4, cathode bar on pin 1'),
-
+    'PMEG2010ER,115': ('SOD123W', {'1': 'K', '2': 'A'},
+                       'Nexperia PMEG2010ER (2023-07-01) Table 2 (Pinning), p.2, cathode bar on pin 1 (GB-008 corrected)'),
     'BAT54,235': (SOT3, {'1': 'A', '2': 'NC', '3': 'K'}, 'Nexperia BAT54 series Rev 5, Table 2 (BAT54), p.1'),
     'BAV199,215': (SOT3, {'1': 'A1', '2': 'K2', '3': 'K1A2'},
                    'Nexperia/NXP BAV199 (2001 Oct 12) pinning p.2; onsemi BAV199L SOT-23 style 11'),
@@ -75,11 +67,11 @@ PINOUTS = {
     'ESQ-112-13-G-D': ('ESQ-12', {str(k): str(k) for k in range(1, 25)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
     'ESQ-106-13-G-D': ('ESQ-6', {str(k): str(k) for k in range(1, 13)}, 'Samtec ESQ-1XX print rev CN; ESQ-SDT hole 1.02 mm'),
     '612014235121': ('HDR-2x7', {str(k): str(k) for k in range(1, 15)},
-                    'Wurth 612014235121 2x7 shrouded header, odd/even rows (hole 1.10 mm unverified)'),
+                    'Wurth 612014235121 Rev 002.001 p.1 2x7 shrouded header (rec 1.02 +/-0.05 mm; CAD 1.10 mm per GB-003)'),
     '61300211121': ('HDR-1x2', {'1': 'A', '2': 'B'}, 'Wurth 61300211121 1x2 header used as SW1 (SW_SPST A = pad 1, B = pad 2)'),
     'B2B-XH-A': ('XH-2', {'1': '1', '2': '2'}, 'JST eXH catalog: pitch 2.5, hole 1.0 +0.1/0 for 2 circuits (V-05)'),
     '81000000040': ('JACK', {'1': '1'},
-                     'Sinelink black 3P gallery drawing, signal pin 1.5 mm, tab offset 10.15 mm'),
+                    'Sinelink black 3P gallery drawing, signal pin 1.5 mm, tab offset 10.15 mm'),
 }
 ALTERNATES = {'OPA376AIDBVT': ('OPA388IDBVT', OPA_DBV, 'TI SBOS406G, DBV column, p.3')}
 PASSIVE_LIBS = ('Device:R', 'Device:C', 'Device:C_Polarized', 'Device:Polyfuse', 'Connector:TestPoint')
@@ -145,7 +137,7 @@ def geometry(pkg, p):
     elif pkg == 'DDF8':
         dual(8, 0.65)
         for pin, pad in p.items():
-            if not (close(abs(pad['x']),1.3) and close(pad['sx'],1.05) and close(pad['sy'],0.45)):
+            if not (close(abs(pad['x']), 1.3) and close(pad['sx'], 1.05) and close(pad['sy'], 0.45)):
                 probs.append('TI DDF0008A pad ' + pin + ' land mismatch')
     elif pkg == SOT6:
         dual(6, 0.95)
@@ -246,6 +238,8 @@ def main():
         check('footprint pads', set(p) == set(pins), f'{ref} {fp}: pads {len(p)} = datasheet pins {len(pins)}'
               + (f'; differ {sorted(set(p) ^ set(pins))[:6]}' if set(p) != set(pins) else ''))
 
+    check('coverage', len(seen_mpn) > 0, f'non-passive MPNs inspected: {len(seen_mpn)} (must be > 0)')
+
     # package geometry, once per footprint
     for pkg, fp in FOOTPRINT_OF.items():
         if fp not in seen_fp:
@@ -267,13 +261,14 @@ def main():
         sections[s][0] += ok
         sections[s][1] += 1
     detail = '; '.join(f'{k} {a}/{b}' for k, (a, b) in sections.items())
+    scope = 'scope: schematic symbols vs library .kicad_mod (PCB parity requires check_drc_a08 + check_routing_a08)'
     if failed:
-        print(f'padmap FAIL: {len(results) - len(failed)}/{len(results)} assertions ({detail})')
+        print(f'padmap FAIL: {len(results) - len(failed)}/{len(results)} assertions ({detail}); {scope}')
         for s, _, what in failed[:25]:
             print(f'  [{s}] {what}')
         return 1
     print(f'padmap PASS: {len(results)}/{len(results)} assertions over {len(seen_mpn)} MPNs and {len(seen_fp)} '
-          f'footprints ({detail})')
+          f'footprints ({detail}); {scope}')
     return 0
 
 

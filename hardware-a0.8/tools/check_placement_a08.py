@@ -2,47 +2,24 @@
 """A0.8 placement checks on the saved board (prompt M3 step 1, section 6 check 22).
 
 Run with KiCad's Python:
-    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware-a0.8/tools/check_placement_a08.py
+    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware-a0.8/tools/check_placement_a08.py [board.kicad_pcb]
 
-Rules, each with its number printed:
-  - outline: Edge.Cuts rectangle <= 100 x 100 mm (target 90 x 90 is reported, not enforced);
-  - holes: four M3 holes; three on a pattern symmetric about the board centre, each within
-    6 mm of its corner; the fourth exactly 2.0 mm off its symmetric spot (architecture
-    16 C-06);
-  - jacks: the eight P1 jacks on one edge (same x), 10.0 mm pitch, ordered BIAS, CH6 ... CH1,
-    REF by their contact nets (architecture 3.4);
-  - top side only: every footprint and every SMD pad on F.Cu (architecture 3.3);
-  - courtyards inside the outline, except the jacks, whose noses overhang the jack edge;
-  - check 22: each of the ten driven bus nets leaves its driver pin through its series
-    resistor, pad centre to pad centre <= 3.0 mm: R41-R46 (SCLK, MOSI, CS1, RESET_N, START,
-    PWDN_N), R141 (CS2), R142 (DRDY2), R95 (MARK), R70 (ADS_CLK). Driver and resistor are found
-    from the board's nets: the resistor pad that shares a net with a pad of U4, U5, U7, U8
-    or Y1;
-  - R54 within 3.0 mm of U1 DOUT (pin 43); R97 and C90 (REF_MOD pad) within 5.0 mm of the
-    nearest INxN pin;
-  - clusters: U9, D18, R85, R87 and C92 within a 10 mm span; every STACK_PG pad of U10, U12,
-    and R92 within 15 mm of Y1's OE pin (STACK_PG; D18 belongs to the U9 group);
-  - J19 between U11 and the INxN pins (path via J19 <= 1.5 x the direct distance), and
-    >= 10 mm from J18 (courtyard to courtyard);
-  - bench test points CLK, DRDY, PG, AVDD and REF_BUF: <= 10 mm from an edge other than the
-    jack edge, >= 5 mm from every jack courtyard, >= 6 mm from every hole centre;
-  - DRC at placement stage (kicad-cli, schematic parity on): no violation other than
-    unconnected items, and no parity error.
-
-Writes hardware-a0.8/validation/placement-a08.json and drc-placement-a08.json.
-Exit 1 on any FAIL.
+Writes hardware-a0.8/validation/placement-a08.json and drc-placement-a08.json only when checking
+the saved board. Exit 1 on any FAIL.
 """
 import json
 import math
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from pathlib import Path
 
 import pcbnew as k
 
 A08 = Path(__file__).resolve().parents[1]
-PCB = A08 / 'kicad/neuronic_a08.kicad_pcb'
+SAVED = A08 / 'kicad/neuronic_a08.kicad_pcb'
+PCB = Path(sys.argv[1]) if len(sys.argv) > 1 else SAVED
 OUT = A08 / 'validation/placement-a08.json'
 DRC = A08 / 'validation/drc-placement-a08.json'
 KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
@@ -51,6 +28,9 @@ DRIVERS = {'U4', 'U5', 'U7', 'U8', 'U22', 'Y1'}
 JACK_ORDER = ['CONTACT_BIAS'] + [f'CONTACT_{c}' for c in range(6, 0, -1)] + ['CONTACT_REF']
 BENCH_TPS = {'ADS_CLK': 'CLK', 'ADS_DRDY_N': 'DRDY', 'PG_LOCAL': 'PG', 'AVDD_5V': 'AVDD', 'REF_BUF': 'REF_BUF'}
 INXN = {'5', '7', '9', '11', '13', '15'}   # IN1N..IN6N (Appendix A)
+DEFAULT_IGNORED = {'missing_courtyard', 'track_not_centered_on_via', 'tuning_profile_track_geometries',
+                   'footprint_filters_mismatch', 'pth_inside_courtyard', 'npth_inside_courtyard',
+                   'footprint_type_mismatch'}
 
 
 def mm(v):
@@ -71,6 +51,9 @@ def box_gap(a, b):
 
 
 def main():
+    is_saved = PCB.resolve() == SAVED.resolve()
+    if is_saved and OUT.exists():
+        OUT.unlink()
     b = k.LoadBoard(str(PCB))
     fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
     parts = {r: fp for r, fp in fps.items() if not r.startswith('H')}
@@ -86,7 +69,6 @@ def main():
     w, h = ob[2] - ob[0], ob[3] - ob[1]
     check('outline', len(edges) == 4 and w <= 100.0 + 1e-6 and h <= 100.0 + 1e-6,
           f'{len(edges)} edge segments, {w:.2f} x {h:.2f} mm (limit 100 x 100, target 90 x 90)')
-    cx, cy = (ob[0] + ob[2]) / 2, (ob[1] + ob[3]) / 2
 
     # Front holes are inset for jack-hardware clearance. Offset them by 2 mm to retain the key.
     named_holes = {r: xy(fp) for r, fp in fps.items() if r.startswith('H')}
@@ -122,18 +104,19 @@ def main():
           f'{len(bottom)} bottom parts; unexpected sides {sorted(bottom ^ declared_bottom)}, '
           f'bottom through-hole parts {sorted(tht_on_bottom)}')
 
-    # courtyards inside the outline
+    # courtyards inside the outline (missing courtyards fail closed rather than skipping silently)
     outside = []
     for r, fp in parts.items():
         fp.BuildCourtyardCaches()
         c = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
         if not c.OutlineCount():
+            outside.append(f'{r} MISSING_COURTYARD')
             continue
         cb = box(c.BBox())
         over = max(ob[0] - cb[0], cb[2] - ob[2], ob[1] - cb[1], cb[3] - ob[3])
         if over > 1e-6 and not fp.GetFPID().GetLibItemName().wx_str().startswith('P1_36619'):
             outside.append(f'{r} {over:.2f} mm')
-    check('courtyards inside', not outside, f'courtyards outside the outline (jacks excepted): {outside or "none"}')
+    check('courtyards inside', not outside, f'courtyards outside the outline or missing (jacks excepted): {outside or "none"}')
 
     # check 22: source resistors
     pad_of = {(r, p.GetNumber()): p for r, fp in parts.items() for p in fp.Pads()}
@@ -152,7 +135,7 @@ def main():
         check('22 source resistors', ok, f'{r}: ' + (f'{best[3]} pad to {best[1]} pin {best[2]} {best[0]:.2f} mm (limit {limit:.1f})'
                                                      if best else 'shares no net with a driver'))
 
-    # DOUT is now isolated at U15 and R54 is the series part at the shared driver.
+    # DOUT is isolated at U15 and R54 is the series part at the shared driver.
     dout = pad_of[('U15', '4')]
     r54 = [p for p in parts['R54'].Pads() if p.GetNetname() == dout.GetNetname()]
     d = math.dist(xy(r54[0]), xy(dout)) if r54 else None
@@ -210,26 +193,31 @@ def main():
         check('bench test points', open_d <= 10.0 and jd >= 5.0 and hd >= 6.0,
               f'{name} {tp[0]}: open edge {open_d:.1f} mm (<= 10), jack courtyards {jd:.1f} mm (>= 5), holes {hd:.1f} mm (>= 6)')
 
-    # DRC at placement stage. The old report is deleted first and the exit status checked, so a
-    # failed kicad-cli run can never leave a stale clean report to be read (review MR-03).
-    DRC.unlink(missing_ok=True)
-    p = subprocess.run([KICAD_CLI, 'pcb', 'drc', '--format', 'json', '--severity-all', '--schematic-parity',
-                        '-o', str(DRC), str(PCB)], capture_output=True, text=True, encoding='utf-8', errors='replace')
-    rep = json.loads(DRC.read_text(encoding='utf-8')) if p.returncode == 0 and DRC.exists() else {}
+    # DRC at placement stage (also reject unexpected ignored rules / exclusions).
+    with tempfile.TemporaryDirectory(prefix='a08pldrc_') as td:
+        drc_path = DRC if is_saved else (Path(td) / 'drc-placement.json')
+        drc_path.unlink(missing_ok=True)
+        p = subprocess.run([KICAD_CLI, 'pcb', 'drc', '--format', 'json', '--severity-all', '--schematic-parity',
+                            '-o', str(drc_path), str(PCB)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        rep = json.loads(drc_path.read_text(encoding='utf-8')) if p.returncode == 0 and drc_path.exists() else {}
     if not rep or rep.get('source') != PCB.name:
         check('DRC placement', False, f'kicad-cli drc exit {p.returncode}, report '
               f'{"source " + repr(rep.get("source")) if rep else "missing"}: {(p.stdout + p.stderr).strip()[:200]}')
         rep = {'violations': [{'type': 'no_fresh_report'}]}
     bad = [v for v in rep.get('violations', []) if v['type'] != 'unconnected_items']
+    extra_ignored = sorted({c.get('key') for c in rep.get('ignored_checks') or []} - DEFAULT_IGNORED)
     parity = rep.get('schematic_parity', [])
     types = dict(Counter(v['type'] for v in bad))
-    check('DRC placement', not bad and not parity, f'DRC: {len(bad)} violations {types or ""}, {len(parity)} parity errors, '
+    check('DRC placement', not bad and not parity and not extra_ignored,
+          f'DRC: {len(bad)} violations {types or ""}, {len(parity)} parity errors, '
+          f'extra ignored {extra_ignored or "none"}, '
           f'{len(rep.get("unconnected_items", []))} unconnected items (expected before routing)')
 
     failed = [r for r in results if not r['ok']]
-    OUT.write_text(json.dumps({'tool': 'hardware-a0.8/tools/check_placement_a08.py', 'board': PCB.name,
-                               'outline_mm': [round(w, 2), round(h, 2)], 'results': results}, indent=1) + '\n',
-                   encoding='utf-8', newline='\n')
+    if is_saved:
+        OUT.write_text(json.dumps({'tool': 'hardware-a0.8/tools/check_placement_a08.py', 'board': PCB.name,
+                                   'outline_mm': [round(w, 2), round(h, 2)], 'results': results}, indent=1) + '\n',
+                       encoding='utf-8', newline='\n')
     for r in results:
         if not r['ok']:
             print('  FAIL', r['rule'], '|', r['detail'])

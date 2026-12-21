@@ -1,39 +1,84 @@
 NEURONIC A0.8 RC2 BENCH REVIEW CANDIDATE   2026-12-20
 Bare PCB for instrumented bench evaluation. Electrodes stay off people.
-ORDER HOLD: actual jack and plug fit (V-07), power-path qualification
-and fabricator production CAM approval remain open.
+ORDER HOLD (NO-GO): do NOT fabricate or release without explicit sign-off.
+V-07 (Sinelink jack & electrode-lead compatibility) is CLOSED by project
+owner confirmation (retaining incoming inspection, jack mounting, soldering,
+floating-tab isolation, and assembled-board fit verification; no claim of
+independent physical measurements). Open release gates keeping ORDER HOLD
+in force: V-08 (Samtec ESQ assembly/mate qualification), V-09/USB-01
+(power/USB exclusion), V-10 (stack mechanics/fixture fit), fabricator
+Confirm Production File CAM approval, P-03/P-05/P-09 power qualification,
+and GB-004 clean-commit provenance.
 
-Outline 94.00 x 100.00 mm at profile centreline. Thickness 1.60 mm nominal.
-4 copper layers, JLC04161H-7628: 0.2104 mm prepreg on L1-L2 and L3-L4,
-about 1.065 mm core, 1 oz outer copper and 0.5 oz inner copper. Require
-confirmed stackup in the production preview. Top to bottom: F_Cu / In1_Cu
-(ground plane) / In2_Cu (routing and ground) / B_Cu. Use green mask, ENIG
-1 microinch and white legend. Single design, no stencil or assembly.
-Select Confirm Production File. Remove fab order marking where offered.
+Outline 94.00 x 100.00 mm at Edge_Cuts profile centerline (note: KiCad
+.gbrjob reports 94.05 x 100.05 mm stroked bounding box due to 0.05 mm
+Edge_Cuts line width; fabricate to 94.00 x 100.00 mm centerline).
+Thickness 1.60 mm +/-10% nominal. 4 copper layers, JLCPCB stackup
+JLC04161H-7628:
+  L1 F_Cu:       0.0350 mm (1 oz finished)
+  L1-L2 Prepreg: 0.2104 mm 7628 x 1 (FR-4, Er ~ 4.4)
+  L2 In1_Cu:     0.0152 mm (0.5 oz finished / 0.0175 mm raw foil) — solid GND
+  L2-L3 Core:    1.0650 mm FR-4 NP-155F (Er ~ 4.6)
+  L3 In2_Cu:     0.0152 mm (0.5 oz finished / 0.0175 mm raw foil) — routing+GND
+  L3-L4 Prepreg: 0.2104 mm 7628 x 1 (FR-4, Er ~ 4.4)
+  L4 B_Cu:       0.0350 mm (1 oz finished)
+Require confirmed JLC04161H-7628 stackup in Confirm Production File preview.
+Keep In1_Cu continuous ground plane with zero added tracks or cuts.
+Surface finish: ENIG-RoHS (1 microinch / 0.025 um gold over nickel; .gbrjob
+reports standardized "ENIG"). Green LPI solder mask (1:1 / 0 mm expansion),
+white silkscreen legend. Single design, no stencil or assembly. Select
+Confirm Production File. Remove fab order number where offered.
 
-X2 Gerbers and separate metric PTH/NPTH Excellon drills share one origin.
-Use centerline outline dimensions. Drill sizes are finished bores.
+X2 Gerbers (9 layers + .gbrjob) and separate metric PTH/NPTH Excellon
+drills share one absolute origin. Drill diameters are finished plated/unplated
+bores (PTH tol +0.13/-0.08 mm; hole position +/-0.075 mm):
+  - Sinelink 81000000040 jacks J1-J6, J9, J10 (11.00 mm pitch): preserve
+    8 plated round 2.10 mm signal holes (2.00 mm min finished) at X=67.026 mm
+    and 16 plated oblong 4.20 x 2.10 mm slots (L/W=2.00, 4.10 x 2.00 mm min
+    finished, 5.00 x 2.90 mm pads) at X=56.866 mm. Mechanical tab pads are
+    intentionally floating (unconnected). KEEP ALL 16 SLOTS COPPER-PLATED
+    (PTH) AND RETAIN FLOATING PADS — do NOT convert to NPTH or strip pads.
+    Preserve signal-to-slot registration within +/-0.15 mm per axis.
+  - Samtec ESQ J18 (24) / J19 (12): 36 plated round 1.02 mm at 2.54 mm grid.
+    Do NOT round drill down below 1.02 mm nominal (standard +0.13/-0.08 mm
+    yields 0.94-1.15 mm; request optional +/-0.05 mm press-fit tolerance if
+    available for 0.97-1.07 mm).
+  - J11/SW1: 16 plated round 1.10 mm. J12/J17: 4 plated round 1.00 mm.
+  - Four 3.20 mm NPTH mounting holes (0 NPTH slots) at KiCad (61,54),
+    (140,54), (140,146), (63,146) mm (front asymmetric orientation keying).
 
-Sinelink 81000000040 jacks J1-J6, J9, J10: 11.00 mm center pitch.
-Preserve 8 plated round Ø2.10 signal holes (2.00 mm finished min)
-and 16 plated 4.20 x 2.10 mm slots (4.10 x 2.00 mm finished min).
-The mechanical tabs use floating copper. Keep slot plating and shape.
-Check signal-to-slot position within +/-0.15 mm per axis.
-Samtec ESQ J18/J19: 36 plated round Ø1.02 mm at 2.54 mm pitch.
-J11/SW1: 16 plated round Ø1.10 mm. J12/J17: 4 plated round Ø1.00 mm.
-Four Ø3.20 mm NPTH at KiCad positions (61,54), (140,54), (140,146),
-(63,146) mm. The unequal front inset provides stack orientation keying.
+Via covering MUST be TENTED both sides (0 via mask openings on F_Mask/B_Mask;
+489 vias, 0.30 mm drill, 0.50-0.60 mm pads, min radial annular ring 0.100 mm
+on 23 vias). Standard ink-PLUGGED vias are PROHIBITED (104 unique vias <
+0.35 mm drill-to-mask / 240 ring-to-mask vs JLCPCB 0.35 mm rule). Do NOT
+convert vias to UNTENTED without engineering review (tightest drill-to-mask
+0.170 mm / ring-to-mask 0.020 mm at B.Mask R106.2 and F.Mask R115.1).
+Verify intact green mask dams >= 0.200 mm at U1 (TQFP-64) and U13 (TSSOP-8),
+>= 0.250 mm at U4/U5/U7/U14/U17, and 0.500 mm at Y1 (2520).
+Minimum track 0.15 mm; nominal different-net clearance 0.20 mm.
 
-Preserve via tenting where the fab process allows. The design uses
-Ø0.30 mm drill and Ø0.50–0.60 mm via pads. If the order must use untented vias,
-verify all openings, narrow webs and wicking risk in the production files.
-Check 0-expansion mask and local webs at U1, the 2520 Y1, and both TSSOP
-guards. Minimum design track 0.15 mm and nominal clearance 0.20 mm.
-
-Report CAM/DFM changes for engineering review. Nothing has been submitted.
-Review items flagged for production CAM confirmation (frozen copper retained):
-  - In2.Cu same-net ADS_PWDN_N enclosed pocket (~30 um dia, 2501 um^2) at
-    KiCad (124.31, 109.38) mm (inner 0.5 oz layer, single net).
-  - Two open same-net ADC_CLK acute cusps at R145: F.Cu (116.75, 103.85) mm
-    and B.Cu (116.32, 104.35) mm.
-  - Unchanged Phase 1B features (A1, A3-A5, C1-C5, D1-D3) and 16 plated slots.
+Report ALL CAM/DFM edits for engineering approval. Nothing has been submitted.
+Same-net features flagged for Confirm Production File disposition (frozen
+copper retained; confirm accept or benign same-net fill/bridge ONLY — do NOT
+shave tracks/via pads, do NOT expand solder mask, do NOT alter other nets):
+  1. P1-A1: In2.Cu (0.5 oz) PG_LOCAL 25 um x 770 um parallel slit at
+     KiCad (92.68, 123.29) mm (preserve >=0.20 mm clearance to J19.11/12).
+  2. P1-A3: B.Cu (1 oz) DVDD_3V3 45 um x 478 um enclosed slit beside U16.5
+     at (112.47, 108.44) mm (fill same-net ONLY; do NOT enlarge U16.5 B.Mask).
+  3. P1-A4: F.Cu (1 oz) VREFP 75 um x 1100 um parallel trench beside C29.1
+     at (99.41, 109.11) mm (protected analog net; do NOT enlarge C29.1 F.Mask
+     or thin track).
+  4. P1-A5: F.Cu (1 oz) PG_LOCAL 0 um tangent kiss / 27 um (29 x 141 um)
+     enclosed acute sliver at (108.51, 133.12) mm (confirm same-net fill).
+  5. P1-C1: F.Cu & B.Cu (1 oz) GND 0.52 um circular via-pad kiss at
+     (115.09, 116.70) mm (In1/In2 solid GND; confirm merge/accept without
+     pad shaving).
+  6. P1-C2: All 4L AVDD_5V 2.08 um circular via-pad kiss at (113.03, 75.20) mm
+     (protected power net; confirm F/B merge/accept without pad shaving and
+     state In1/In2 inner NFP handling without cutting In1 GND plane).
+  7. P1-C3a: F.Cu ONLY (1 oz) GND 2.08 um circular via-pad kiss at
+     (99.03, 103.80) mm (B.Cu/In1/In2 already merged; do NOT shave F.Cu pads).
+  8. In2.Cu (0.5 oz) ADS_PWDN_N enclosed pocket (~31 um dia, 2665 um^2,
+     13.6 deg) at (124.31, 109.38) mm (confirm accept or same-net solid fill).
+Note: R145/ADC_CLK F.Cu (116.75, 103.85) and B.Cu (116.32, 104.35) are open
+exterior junctions (67.5 deg / 45 deg, 0 enclosed voids); retain frozen copper.

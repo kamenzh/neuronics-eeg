@@ -1,25 +1,37 @@
 {
   "revision": "A0.8 RC2",
-  "purpose": "A0.8 physical envelopes and tolerance inputs. Vendor package limits and explicit assumptions. See release review for jig and two-board fit criteria.",
+  "purpose": "A0.8 RC2 physical envelopes, exact inch-derived Samtec ESQ limits, W\u00fcrth DIN ISO 2768-1m standoff tolerances (baseline 971120324 + trial 971120354), verified Yageo RC0603 max heights, and explicit owner/qualification gate states. No copper or footprint changes.",
   "stack": {
     "standoff": {
+      "mpn": "971120324",
       "length": 12.0,
-      "tol": 0.1,
-      "part": "M3 x 12 mm male-female hex standoff, 5.5 mm across flats, 6 mm stud",
-      "source": "architecture 16 C-04 and C-09; tolerance [assume]"
+      "tol": 0.2,
+      "tli": 6.0,
+      "tli_tol": 0.1,
+      "hex_af": 5.5,
+      "part": "W\u00fcrth 971120324 M3 x 12 mm male-female brass hex standoff, Tlo=6.0 mm, Tli=6.0 mm, SW 5.5 mm",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768 T1m: L=12 (6-30]->+/-0.20 mm, Tli=6 (3-6]->+/-0.10 mm; confirm drawing rev currency & usable full thread depth"
     },
     "foot": {
+      "mpn": "971100324",
       "length": 10.0,
-      "tol": 0.1,
-      "part": "M3 x 10 mm male-female hex standoff, stud up through the bottom board",
-      "source": "architecture 16 C-04 and C-09; tolerance [assume]"
+      "tol": 0.2,
+      "stud_length": 6.0,
+      "stud_tol": 0.1,
+      "tli": 5.0,
+      "tli_tol": 0.1,
+      "hex_af": 5.5,
+      "part": "W\u00fcrth 971100324 M3 x 10 mm male-female brass hex standoff, Tlo=6.0 mm, Tli=5.0 mm, SW 5.5 mm",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768 T1m: L=10->+/-0.20 mm, Tlo=6->+/-0.10 mm, Tli=5->+/-0.10 mm"
     },
     "stud": {
       "length": 6.0,
-      "tol": 0.2,
+      "tol": 0.1,
       "diameter": 3.0,
       "lead_in": 0.3,
-      "source": "M3 male thread 6 mm, the common catalogue length; lead-in is the chamfer allowance [assume]"
+      "lead_in_type": "assumed_radial_capture_only_not_on_wurth_drawing",
+      "axial_chamfer_sensitivity": 0.3,
+      "source": "[DS] W\u00fcrth 971120324 Tlo=6.0 +/-0.10 mm (DIN ISO 2768 T1m, 3-6]); 0.30 mm radial chamfer & axial loss sensitivity are [assume]"
     },
     "hex_af": 5.5,
     "keepout_tol": 0.3,
@@ -32,16 +44,76 @@
     "contact_keepout": 1.27,
     "pitch": 2.54,
     "esq": {
-      "body": 11.05,
-      "body_tol": 0.25,
-      "overall": 18.41,
-      "overall_tol": 0.25,
+      "units_controlling": "inch",
+      "body_in": 0.435,
+      "overall_in": 0.725,
+      "tail_ref_in": 0.29,
+      "tol_in": 0.01,
+      "body": 11.049,
+      "body_tol": 0.254,
+      "overall": 18.415,
+      "overall_tol": 0.254,
+      "tail_ref": 7.366,
+      "insertion_in": [
+        0.145,
+        0.25
+      ],
       "insertion": [
-        3.68,
+        3.683,
         6.35
       ],
-      "source": "[DS] Samtec print ESQ-1XX rev CN sheet 2 Table 1 (B tail REF, C body +/-.010 [0.25], D overall +/-.010 [0.25]); catalog F-226 rev 16JUN26 insertion range"
-    }
+      "post_sq_ref_in": 0.025,
+      "post_sq_ref_mm": 0.635,
+      "post_diag_ref_mm": 0.898026,
+      "sway_max_deg": 2.0,
+      "bow_in_per_in": 0.003,
+      "jlc_pth_minus_mm": 0.08,
+      "jlc_pth_plus_mm": 0.13,
+      "product_page_discrepancy_in": 0.535,
+      "first_touch_depth_mm": null,
+      "soldering_spec_status": "UNRESOLVED_LCP_VS_POLYESTER_LEAD_WAVE",
+      "source": "[DS] Samtec print ESQ-1XX-XX-X-X-XXX-XX-X-XX Rev CN Sheets 1-3 (exact inch x 25.4: C=0.435+/-0.010 in, D=0.725+/-0.010 in, B=0.290 in REF, .025 in SQ REF, 2 deg max sway); catalog F-226 rev 16JUN26 insertion 0.145-0.250 in. Unresolved: .535 in web title vs .435 in print, resin LCP vs polyester/lead-wave, first-touch contact depth."
+    },
+    "trial_hardware": {
+      "standoff_971120354": {
+        "mpn": "971120354",
+        "length": 12.0,
+        "tol": 0.2,
+        "stud_length": 8.0,
+        "stud_tol": 0.2,
+        "tli": 8.0,
+        "tli_tol": 0.2,
+        "hex_af": 5.0,
+        "sorted_target_tol": 0.03,
+        "uncertainty_expanded_U": 0.01,
+        "accept_band_mm": [
+          11.98,
+          12.02
+        ],
+        "uncertainty_alt_U": 0.02,
+        "accept_band_alt_mm": [
+          11.99,
+          12.01
+        ],
+        "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768 T1m: L=12, Tlo=8, Tli=8 all +/-0.20 mm (6-30]), SW 5.0 mm. Proposed trial only; sorting to true 12.00+/-0.03 mm requires calibrated flat-anvil metrology."
+      },
+      "foot_971100354": {
+        "mpn": "971100354",
+        "length": 10.0,
+        "tol": 0.2,
+        "stud_length": 8.0,
+        "stud_tol": 0.2,
+        "tli": 5.0,
+        "tli_tol": 0.1,
+        "hex_af": 5.0,
+        "note": "Do NOT mix with 971120324 standoff (Tlo=8 exposed max 6.76 mm bottoms out in Tli=6 min 5.90 mm by 0.86 mm). Safe with 971120354 (Tli=8 min 7.80 mm).",
+        "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768 T1m"
+      }
+    },
+    "nut_driver_barrel_od": 8.5,
+    "washer_h": 0.5,
+    "fillet_target_hand": 0.3,
+    "ipc6012_bow_twist_pct": 0.75
   },
   "pad_only": {
     "TestPoint_Pad_D1.5mm": "bare SMD copper pad, no part [repo footprint]",
@@ -89,16 +161,16 @@
       "source": "[DS] Bourns MF-MSMF p.4, MF-MSMF020/33X dimension C 0.60-1.10"
     },
     "ESQ-112-13-G-D": {
-      "h": 11.3,
-      "below": 7.86,
+      "h": 11.303,
+      "below": 7.874,
       "esq": true,
-      "source": "[DS] Samtec print rev CN, body 11.05 +/- 0.25; tail = overall - body, max 18.66 - 10.80"
+      "source": "[DS] Samtec print ESQ-1XX Rev CN Sheets 1-3 (exact inch x 25.4): C_max = 0.445 in = 11.303 mm; B_max = D_max - C_min = 0.735 - 0.425 = 0.310 in = 7.874 mm (independent press ops)"
     },
     "ESQ-106-13-G-D": {
-      "h": 11.3,
-      "below": 7.86,
+      "h": 11.303,
+      "below": 7.874,
       "esq": true,
-      "source": "[DS] Samtec print rev CN, as ESQ-112"
+      "source": "[DS] Samtec print ESQ-1XX Rev CN Sheets 1-3, same -13 cross-section as ESQ-112-13-G-D"
     },
     "RT0805BRD0710KL": {
       "h": 0.6,
@@ -230,12 +302,12 @@
       "h": 9.0,
       "below": 3.0,
       "clip": true,
-      "source": "Würth 612014235121 drawing; base only"
+      "source": "W\u00fcrth 612014235121 drawing; base only"
     },
     "81000000040": {
       "h": 6.7,
       "below": 4.3,
-      "source": "Sinelink gallery drawing, T6 final review; sample pending"
+      "source": "[assume] vertical height 6.70 mm assumes square 6.4+/-0.3 mm (not explicitly printed on Sinelink 850002-05 Rev A0, blank date/general tol); V-07 CLOSED \u2014 OWNER-CONFIRMED COMPATIBILITY with H88222-1.5; incoming/mounting/soldering/tab-isolation/assembled-fit checks retained"
     },
     "SiT8008BIF11-33E-2.048000G": {
       "h": 0.8,
@@ -369,19 +441,76 @@
       "source": "[DS] C0805C220J5GACTU package maximum / conservative allowance, https://search.kemet.com/component-documentation/download/specsheet/C0805C220J5GACTU"
     },
     "RC0603FR-0747RL": {
-      "h": 0.45,
+      "h": 0.55,
       "below": 0,
-      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
+      "source": "[DS] Yageo RC0603 specsheet T = 0.45 +/-0.10 mm -> max 0.55 mm (verified via Yageo group web search; same RC0603 1608 body as archived RC0603FR-0782RL/RC0603FR-07120RL PDFs)"
     },
     "RC0603FR-0773R2L": {
-      "h": 0.45,
+      "h": 0.55,
       "below": 0,
-      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
+      "source": "[DS] Yageo RC0603 specsheet T = 0.45 +/-0.10 mm -> max 0.55 mm (verified via Yageo group web search; same RC0603 1608 body as archived RC0603FR-0782RL/RC0603FR-07120RL PDFs)"
     },
     "RC0603FR-0782RL": {
-      "h": 0.45,
+      "h": 0.55,
       "below": 0,
-      "source": "[assume] Yageo RC0603 thickness 0.45 +-0.10 mm (RC_L series datasheet) (R146-R151, A0.8 RC2 scratch, Phase 2B1)"
+      "source": "[DS] Yageo RC0603FR-0782RL specsheet (https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0782RL, verified 2026-12-20): T = 0.45 mm +/-0.1 mm -> max 0.55 mm"
+    },
+    "RC0603FR-07120RL": {
+      "h": 0.55,
+      "below": 0,
+      "source": "[DS] Yageo RC0603FR-07120RL specsheet (https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-07120RL, verified 2026-12-20): T = 0.45 mm +/-0.1 mm -> max 0.55 mm"
+    }
+  },
+  "verification_gates": {
+    "V-07": {
+      "status": "CLOSED \u2014 OWNER-CONFIRMED COMPATIBILITY",
+      "owner_decision": "Kamen confirmed actual Sinelink jack (81000000040 / 850002-05) and electrode-lead (H88222-1.5) compatibility is acceptable. No independent physical measurements claimed.",
+      "retained_requirements": [
+        "incoming inspection",
+        "jack mounting and straight-edge face alignment",
+        "soldering quality",
+        "tab isolation and dummy continuity",
+        "assembled-board fit"
+      ]
+    },
+    "V-08": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "spare ESQ coupon",
+        "0.94 mm min PTH fit vs 0.898026 mm diag & 2 deg sway",
+        ".535 vs .435 lot check",
+        "LCP vs polyester / lead-free hand-solder profile",
+        "first-touch contact depth",
+        "fillet <= 0.40 mm",
+        "Y1/F1 process"
+      ]
+    },
+    "V-09": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "Waveshare ESP32-S3-Zero GPIO map, 14-pin J11 + TP10 (GPIO14 RUN_OK) harness, and protected power branch",
+        "J11.2 keyed and unwired",
+        "removable harness"
+      ]
+    },
+    "V-10": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "standoff selection/sorting",
+        "installed gap G in (11.803, 12.210) mm at both ends of J18 and J19 under final torque",
+        "PCB bow/flatness",
+        "seating lifts sU/sL",
+        "dry-mate tilt/offset/reverse",
+        "exposed stud & blind cap-nut clearance",
+        "tool access"
+      ]
+    },
+    "USB-01": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "two-way physical exclusion: disconnect all controller power/ground/signals before USB mates",
+        "inserted USB plug blocks docking"
+      ]
     }
   }
 }

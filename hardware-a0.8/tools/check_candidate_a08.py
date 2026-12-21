@@ -11,6 +11,7 @@ import pcbnew as k
 from a08_common import A08, ROOT, interface
 
 BASELINE = A08 / 'validation/a07-baseline.json'
+OUT = A08 / 'validation/candidate-a08.json'
 # GB-002 (2A): content is bound to the git blob of the pinned A0.8 base commit with CRLF folded to LF (the manifest
 # convention). The recorded raw digest must then also be reproduced by one explicit convention: exact bytes, LF-folded
 # or CRLF-folded. These eleven files were recorded from a working copy whose line endings no single convention
@@ -25,6 +26,15 @@ LEGACY_RAW_DIGEST = {
     'docs/reviews/a0.7-final-9248e4f/T8-system.md', 'hardware-a0.7/footprints/Oscillator_SiT8008_2520.kicad_mod',
     'hardware-a0.7/tools/prefab_model_a07.py',
 }
+PROTECTED_PREFIXES = ('EEG', 'JACK', 'VCAP', 'REF_FILTERED')
+PROTECTED_EXACT = (
+    'REF_MOD', 'REF_BRANCH', 'REF_DRIVE_SW', 'REF_BUF',
+    'BIASINV', 'BIASINV_OPT', 'BIASOUT', 'AVDD_5V', 'VREFP',
+)
+
+
+def is_protected_net(netname):
+    return netname.startswith(PROTECTED_PREFIXES) or netname in PROTECTED_EXACT
 
 
 def lf(data):
@@ -57,6 +67,8 @@ def a07_compare(baseline):
         else:
             changed.append(name)
     return changed, conventions, legacy
+
+
 OLD = ROOT / 'hardware-a0.7/kicad/neuronic_a07.kicad_pcb'
 SAVED = A08 / 'kicad/neuronic_a08.kicad_pcb'
 
@@ -92,6 +104,8 @@ def read_bom(path):
 
 
 def main():
+    if OUT.exists():
+        OUT.unlink()   # never leave a stale PASS record if an input file is missing or unreadable
     baseline = json.loads(BASELINE.read_text(encoding='utf-8'))
     changed, conventions, legacy = a07_compare(baseline)
     # Session preferences are written by the GUI. Report their state independently
@@ -100,12 +114,15 @@ def main():
     design_changes = [name for name in changed if name not in preferences]
     old, new = k.LoadBoard(str(OLD)), k.LoadBoard(str(SAVED))
     before, after = tracks(old), tracks(new)
-    protected = {uid: record for uid, record in before.items()
-                 if record[0].startswith(('EEG', 'JACK', 'VCAP', 'REF_FILTERED'))
-                 or record[0] in ('REF_MOD', 'REF_BRANCH', 'REF_DRIVE_SW', 'REF_BUF',
-                                  'BIASINV', 'BIASINV_OPT', 'BIASOUT', 'AVDD_5V', 'VREFP')}
+    # D1-14: enforce TWO-SIDED exact equality on protected nets (reject deletions, modifications, AND additions).
+    protected = {uid: record for uid, record in before.items() if is_protected_net(record[0])}
+    protected_after = {uid: record for uid, record in after.items() if is_protected_net(record[0])}
+    missing_or_modified_protected = sorted(uid for uid, record in protected.items() if after.get(uid) != record)
+    added_protected = sorted((uid, record[0]) for uid, record in protected_after.items() if uid not in protected)
+
     footprint_refs = {'J1', 'J2', 'J3', 'J4', 'J5', 'J6', 'J9', 'J10', 'J11', 'J12', 'J17',
                       'J18', 'J19', 'H1', 'H2', 'H3', 'H4', 'U1', 'U2', 'U3', 'U11', 'U17', 'Y1'}
+    geom_old, geom_new = geometry(old, footprint_refs), geometry(new, footprint_refs)
     new_same = sum(after.get(uid) == data for uid, data in before.items())
     profiles = {
         'slot1-base': ({'R80', 'R83', 'R114'}, 'SLOT1'),
@@ -122,22 +139,29 @@ def main():
         pop[name] = {'fitted': sorted(actual), 'identity': wiring['gpio4_3_code'],
                      'pass': actual == expected == want}
     checks = {
-        'saved_a07_design_and_evidence_byte_equal': not design_changes,
-        'exact_protected_copper': all(after.get(uid) == record for uid, record in protected.items()),
-        'retained_mechanical_and_analog_placement': geometry(old, footprint_refs) == geometry(new, footprint_refs),
+        'saved_a07_design_and_evidence_byte_equal': bool(baseline.get('sha256')) and not design_changes,
+        'exact_protected_copper': bool(protected) and protected_after == protected,
+        'retained_mechanical_and_analog_placement': (set(geom_old) == footprint_refs and geom_old == geom_new),
         'populations_match_harness_contract': all(row['pass'] for row in pop.values()),
     }
-    evidence = {'base_commit': baseline['head'], 'board_sha256': sha(SAVED),
-                'checked_a07_file_count': len(baseline['sha256']), 'changed_a07_files': changed,
-                'a07_hash_convention': {'content': f'LF-folded working file == LF-folded git blob at {PIN}',
-                                        'recorded_digest_matches': conventions,
-                                        'legacy_raw_digest_by_name': sorted(legacy)},
-                'changed_gui_preferences': preferences, 'changed_design_or_evidence': design_changes,
-                'same_exact_track_or_via': new_same, 'baseline_copper_objects': len(before),
-                'candidate_copper_objects': len(after), 'protected_objects': len(protected),
-                'populations': pop, 'checks': checks}
-    (A08 / 'validation/candidate-a08.json').write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
-    print(f'candidate {sum(checks.values())}/{len(checks)} checks; retained {new_same}/{len(before)} track/via records')
+    evidence = {
+        'base_commit': baseline['head'], 'board_sha256': sha(SAVED),
+        'checked_a07_file_count': len(baseline['sha256']), 'changed_a07_files': changed,
+        'a07_hash_convention': {'content': f'LF-folded working file == LF-folded git blob at {PIN}',
+                                'recorded_digest_matches': conventions,
+                                'legacy_raw_digest_by_name': sorted(legacy)},
+        'changed_gui_preferences': preferences, 'changed_design_or_evidence': design_changes,
+        'same_exact_track_or_via': new_same, 'baseline_copper_objects': len(before),
+        'candidate_copper_objects': len(after),
+        'protected_objects': len(protected),
+        'protected_objects_after': len(protected_after),
+        'missing_or_modified_protected': missing_or_modified_protected,
+        'added_protected_objects': added_protected,
+        'populations': pop, 'checks': checks,
+    }
+    OUT.write_text(json.dumps(evidence, indent=2) + '\n', encoding='utf-8')
+    print(f'candidate {sum(checks.values())}/{len(checks)} checks; retained {new_same}/{len(before)} track/via records '
+          f'(protected {len(protected_after)}/{len(protected)}, added {len(added_protected)})')
     for name, result in checks.items():
         print(f'{name} = {result}')
     return 0 if all(checks.values()) else 1

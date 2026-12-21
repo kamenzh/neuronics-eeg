@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <export version="E">
   <design>
-    <source>C:\Users\MSI\neuronics-review\a08-rc2-2b2\project\hardware-a0.8\kicad\neuronic_a08.kicad_sch</source>
-    <date>2026-12-20T11:28:07</date>
+    <source>C:\Users\MSI\neuronics-review\a08-rc2-2d\project\hardware-a0.8\kicad\neuronic_a08.kicad_sch</source>
+    <date>2026-12-20T23:39:18</date>
     <tool>Eeschema 10.0.7</tool>
     <textvar name="REVISION">A0.8 RC2</textvar>
     <sheet number="1" name="/" tstamps="/">
@@ -3753,7 +3753,7 @@
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
-      <libsource lib="Neuronic" part="TXU0204_PW" description="TI TXU0204 PW14, SCES929A pin functions; A host, B AFE; not galvanic isolation"/>
+      <libsource lib="Neuronic" part="TXU0204_PW" description="TI TXU0204 PW14, SCES936A pin functions; A host, B AFE; not galvanic isolation"/>
       <property name="Candidate_MPN" value="TXU0204PWR"/>
       <property name="Variant" value="BASE"/>
       <property name="Sheetname" value="04 - Power-off protected host interface (base only)"/>
@@ -6026,17 +6026,17 @@
       </units>
     </comp>
     <comp ref="R148">
-      <value>82R</value>
+      <value>120R</value>
       <footprint>Neuronic:R_0603_1608Metric</footprint>
       <fields>
-        <field name="Candidate_MPN">RC0603FR-0782RL</field>
+        <field name="Candidate_MPN">RC0603FR-07120RL</field>
         <field name="Variant">ALL</field>
         <field name="Footprint">Neuronic:R_0603_1608Metric</field>
         <field name="Datasheet"/>
         <field name="Description"/>
       </fields>
       <libsource lib="Device" part="R" description="Resistor"/>
-      <property name="Candidate_MPN" value="RC0603FR-0782RL"/>
+      <property name="Candidate_MPN" value="RC0603FR-07120RL"/>
       <property name="Variant" value="ALL"/>
       <property name="Sheetname" value="07 - Local bus guards, rail supervision and discharge"/>
       <property name="Sheetfile" value="guards.kicad_sch"/>
@@ -7072,13 +7072,13 @@
       </pins>
     </libpart>
     <libpart lib="Neuronic" part="TXU0204_PW">
-      <description>TI TXU0204 PW14, SCES929A pin functions; A host, B AFE; not galvanic isolation</description>
+      <description>TI TXU0204 PW14, SCES936A pin functions; A host, B AFE; not galvanic isolation</description>
       <fields>
         <field name="Reference">U</field>
         <field name="Value">TXU0204_PW</field>
         <field name="Footprint"/>
         <field name="Datasheet"/>
-        <field name="Description">TI TXU0204 PW14, SCES929A pin functions; A host, B AFE; not galvanic isolation</field>
+        <field name="Description">TI TXU0204 PW14, SCES936A pin functions; A host, B AFE; not galvanic isolation</field>
       </fields>
       <pins>
         <pin num="1" name="VCCA" type="power_in"/>

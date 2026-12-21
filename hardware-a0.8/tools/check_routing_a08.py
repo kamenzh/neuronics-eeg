@@ -7,34 +7,6 @@ board path argument it checks that board and writes nothing (used on disposable 
 KiCad DRC (clearance, connectivity, schematic parity) runs separately; this covers what DRC cannot
 express. Adapted from hardware-a0.6/tools/check_routing_a06.py (net graph, cut test, stacked-run
 and stray-capacitance methods); the rules are those of A0_7_STACK_PROMPT.md section 6.
-
-  1  Each jack-to-first-resistor link, J9 included, is one straight F.Cu segment with no via.
-     The base REF series pair (R17, R18) retains the inter-resistor geometry of channel 1
-     (R1, R2) when the jack row changes pitch. REF_FILTERED has no via and only F.Cu copper; its C9 -> U11 +IN path is
-     <= 10 mm and every track on it is >= 0.5 mm from any other net's F.Cu copper.
-  2  No track crosses the courtyard of a two-pin part it connects to, except to end on that
-     part's own pad: inside the courtyard it must stay on its own pad's half and be joined to
-     a track that ends in that pad.
-  3  No via drill within 0.15 mm of any SMD pad's solder-mask opening, and no via ring inside
-     an opening of another net. No exception list.
-  4  No collinear overlap of two same-net segments on one layer; no segment shorter than 0.01 mm.
-  7  Cut each AVDD_5V via in turn: every AVDD pad, test points included, still reaches both
-     bleeds. Each bleed's AVDD pad and GND pad has its own via (within 2 mm, joined by copper,
-     not shared with the other bleed).
-  8  SCLK, MOSI, MISO and clock nets never run over or under another signal on an adjacent
-     layer (B.Cu over In2.Cu; In1 is the plane) for more than 2 mm per pair of nets.
-  14 In1.Cu has no tracks or graphics; its only zone is GND, filled. (In2 GND pour reported.)
-  15 No zone, on any layer, inside the jack-zone polygon (design-a08.json board.jack_zone).
-  16 J18/J19 pad -> net on the board equals architecture section 3.2.
-  21 Verify the reference path pad lists and copper continuity, including the two new switch legs.
-  23 Verify the role selection, guard and dual observation pad lists.
-  24 Verify the Y1 top-view pin map, land dimensions and local top-side routing.
-Also: the C9 + C15 value recomputed from the routed copper (calculator section 1a with the
-copper strays of the EEG nets, the base REF_FILTERED node and the module REF_MOD node). That is
-an estimate (+/-30 %); the bench common-mode null decides C15.
-
-Stack-up assumed for the estimate (A0.6): JLCPCB JLC04161H-7628, prepreg 0.2104 mm, core
-1.065 mm, er 4.4. Not a fabricator commitment.
 """
 import collections
 import json
@@ -112,7 +84,7 @@ def touch(o1, o2):
         if isinstance(a_, k.PCB_TRACK) and not is_via(a_):
             s, e, w = xy(a_.GetStart()), xy(a_.GetEnd()), mm(a_.GetWidth()) / 2
             if is_via(b_):
-                return seg_dist(xy(b_.GetPosition()), s, e) < w + mm(b_.GetWidth(k.F_Cu)) / 2
+                return seg_dist(xy(b_.GetPosition()), s, e) < w + mm(b_.GetWidth(a_.GetLayer())) / 2
             if isinstance(b_, k.PAD):   # sample the centre line: a track may cross a pad
                 n = max(1, int(math.dist(s, e) / 0.05))
                 return any(b_.HitTest(vec((s[0] + (e[0] - s[0]) * i / n, s[1] + (e[1] - s[1]) * i / n)))
@@ -131,6 +103,7 @@ def net_graph(b, net, near=None):
     items += [p for f in b.GetFootprints() for p in f.Pads() if p.GetNetname() == net]
     if near:
         c, r = near
+
         def close(o):
             if isinstance(o, k.PCB_TRACK) and not is_via(o):
                 return seg_dist(c, xy(o.GetStart()), xy(o.GetEnd())) <= r
@@ -185,6 +158,8 @@ def poly_seg_dist(poly, s, e):
 
 def main():
     board = Path(sys.argv[1]) if len(sys.argv) > 1 else PCB
+    if board.resolve() == PCB.resolve() and OUT.exists():
+        OUT.unlink()   # never leave a stale PASS artifact on crash
     b = k.LoadBoard(str(board))
     lname = b.GetLayerName
     tracks = [t for t in b.GetTracks() if not is_via(t)]
@@ -208,6 +183,7 @@ def main():
     # ---- check 1: jack links, REF chain, REF_FILTERED --------------------------------------
     jacks = sorted((f for f in b.GetFootprints() if f.GetFPID().GetLibItemName().wx_str().startswith('P1_36619')),
                    key=lambda f: f.GetPosition().y)
+    check(1, 'all 8 touch-proof jacks present', len(jacks) == 8, f'{len(jacks)}/8 jacks found')
     links = {}
     for j in jacks:
         jp = [p for p in j.Pads() if p.GetNumber() == '1'][0]
@@ -246,7 +222,6 @@ def main():
     idx = {pad_name(o): i for i, o in enumerate(items) if isinstance(o, k.PAD)}
     path, plen = None, None
     if 'C9.1' in idx and 'U11.3' in idx:
-        # shortest track path between the two pads (Dijkstra over items; weights = track lengths)
         import heapq
         dist, prev = {idx['C9.1']: 0.0}, {}
         heap = [(0.0, idx['C9.1'])]
@@ -349,8 +324,6 @@ def main():
                                 f' at ({pin[0][0]:.2f}, {pin[0][1]:.2f})')
     check(2, 'no track crosses the courtyard of a two-pin part it connects to', not bad2,
           f'{scanned} two-pin parts scanned; ' + ('; '.join(bad2[:8]) if bad2 else 'none'))
-    # KiCad's default "missing_courtyard" severity is ignore (check_drc_a08 accepts it), so assert it here:
-    # a footprint without a courtyard would also escape check 2 and the placement courtyard checks.
     no_cy = []
     for f in b.GetFootprints():
         f.BuildCourtyardCaches()
@@ -359,7 +332,7 @@ def main():
     check(2, 'every footprint has a courtyard on its mounting side', not no_cy,
           f'{len(no_cy)} without: {no_cy[:8] or "none"}')
 
-    # ---- check 3: vias and SMD mask openings ----------------------------------------------
+    # ---- check 3: vias and SMD mask openings (use layer-specific via ring width) -----------
     smd = [(pad_name(p), p, lay) for f in b.GetFootprints() for p in f.Pads()
            if p.GetAttribute() == k.PAD_ATTRIB_SMD for lay in (k.F_Cu, k.B_Cu) if p.IsOnLayer(lay)]
     bad3 = []
@@ -377,7 +350,7 @@ def main():
                 continue
             if p.GetNetname() != v.GetNetname():
                 ps = k.SHAPE_POLY_SET()
-                p.TransformShapeToPolygon(ps, lay, exp + v.GetWidth(k.F_Cu) // 2, k.FromMM(0.002), k.ERROR_OUTSIDE)
+                p.TransformShapeToPolygon(ps, lay, exp + v.GetWidth(lay) // 2, k.FromMM(0.002), k.ERROR_OUTSIDE)
                 if ps.Contains(c):
                     bad3.append(f'ring {v.GetNetname()} ({mm(c.x):.3f}, {mm(c.y):.3f}) in the opening of {name}')
     check(3, 'no via drill within 0.15 mm of an SMD mask opening; no ring in another net\'s opening', not bad3,
@@ -495,23 +468,19 @@ def main():
     in1_fp = [g for f in b.GetFootprints() for g in f.GraphicalItems() if g.GetLayer() == k.In1_Cu]
     in1_zones = [z for z in b.Zones() if z.GetLayer() == k.In1_Cu or z.IsOnLayer(k.In1_Cu)]
     in2_gnd = [z for z in b.Zones() if z.IsOnLayer(k.In2_Cu) and z.GetNetname() == 'GND' and z.IsFilled()]
-    ok = (not in1_tracks and not in1_draw and not in1_fp and in1_zones and
+    ok = (not in1_tracks and not in1_draw and not in1_fp and len(in1_zones) == 1 and
           all(z.GetNetname() == 'GND' and z.IsFilled() and not z.GetIsRuleArea() for z in in1_zones))
-    check(14, 'In1.Cu: no tracks or graphics; only copper is the filled GND zone', ok,
+    check(14, 'In1.Cu: no tracks or graphics; only copper is the single filled GND zone', ok,
           f'{len(in1_tracks)} tracks, {len(in1_draw) + len(in1_fp)} graphics, zones '
           f'{[(z.GetNetname(), z.IsFilled(), round(z.GetFilledArea() / 1e12, 1)) for z in in1_zones]}; '
           f'In2.Cu GND pour filled: {bool(in2_gnd)}')
-    # F-02: enforce single continuous main GND sheet (>99% of filled area), 0 ungrounded minor islands,
-    # and continuous copper across U1, J18 bus corridor, J19 analog side and J11 host edge
-    gnd_pts = [p.GetPosition() for p in pads_by_net['GND']] + [v.GetPosition() for v in vias if v.GetNetname() == 'GND']
-    in1_cont_ok, in1_cont_detail = False, 'no filled In1.Cu zone'
-    if in1_zones and in1_zones[0].IsFilled():
+    in1_cont_ok, in1_cont_detail = False, 'no single filled In1.Cu GND zone'
+    if len(in1_zones) == 1 and in1_zones[0].IsFilled() and in1_zones[0].GetNetname() == 'GND':
         polys = in1_zones[0].GetFilledPolysList(k.In1_Cu)
         areas = [polys.Outline(i).Area() / 1e12 for i in range(polys.OutlineCount())]
         tot_a = sum(areas) if areas else 0.0
         main_i = max(range(len(areas)), key=lambda i: areas[i]) if areas else -1
         main_frac = (areas[main_i] / tot_a) if tot_a > 0 else 0.0
-        # Verify every smaller outline touches at least one GND pad copper or via (no floating islands)
         gnd_items = ([(p.GetPosition(), max(p.GetSize(k.In1_Cu).x, p.GetSize(k.In1_Cu).y) // 2 + k.FromMM(0.25))
                       for p in pads_by_net['GND']]
                      + [(v.GetPosition(), v.GetWidth(k.In1_Cu) // 2 + k.FromMM(0.1)) for v in vias if v.GetNetname() == 'GND'])
@@ -523,7 +492,6 @@ def main():
             sub.AddOutline(polys.Outline(i))
             if not any(sub.Contains(pt) or sub.Distance(pt) <= rad for pt, rad in gnd_items):
                 floating += 1
-        # Verify the single main polygon covers key anchors (U1, J18 bus corridor, J19, J11)
         main_poly = k.SHAPE_POLY_SET()
         if main_i >= 0:
             main_poly.AddOutline(polys.Outline(main_i))
@@ -615,9 +583,9 @@ def main():
           actual_land == land and nominal_lands and y1.GetValue() == 'SiT8008BIF11-33E-2.048000G',
           f'offsets and nets {actual_land}; nominal pad sizes {nominal_lands}')
     for src, other, ypad, opad, limit in (
-            ('Y1','C70','4','1',3.5), ('Y1','U22','3','2',5.0),
-            ('U22','R70','4','1',3.2), ('U22','C113','5','1',3.0),
-            ('Y1','R143','3','1',3.0)):
+            ('Y1', 'C70', '4', '1', 3.5), ('Y1', 'U22', '3', '2', 5.0),
+            ('U22', 'R70', '4', '1', 3.2), ('U22', 'C113', '5', '1', 3.0),
+            ('Y1', 'R143', '3', '1', 3.0)):
         a = fps[src].FindPadByNumber(ypad)
         z = fps[other].FindPadByNumber(opad)
         distance = math.dist(xy(a.GetPosition()), xy(z.GetPosition()))
@@ -649,16 +617,13 @@ def main():
     mean = sum(eeg.values()) / len(eeg)
     s_ref, s_mod = stray('REF_FILTERED'), stray('REF_MOD')
     c_node = (C_FILT + C_PIN) * 1e12 + mean
-    # First moment of the REF tree. One driver and one source switch feed two equal
-    # branches. Count the spare expansion switch capacitance even though its far end
-    # only drives an unpopulated resistor pad. Ron is the 4.5 V table maximum, Con
-    # is the 0 V typical. This is a trim starting point, never a component limit.
-    load_pf = (C_MOD + PINS_PER_MODULE*C_PIN)*1e12 + s_mod
-    per_slot_pf = stray('REF_BUF') + stray('REF_BRANCH') + stray('REF_DRIVE_SW') + 2*50.0
+    load_pf = (C_MOD + PINS_PER_MODULE * C_PIN) * 1e12 + s_mod
+    per_slot_pf = stray('REF_BUF') + stray('REF_BRANCH') + stray('REF_DRIVE_SW') + 2 * 50.0
     r_common, r_branch = 680 + 17, R_MOD + 17
+
     def trim(n):
         elmore = n * r_common * (load_pf + per_slot_pf) + r_branch * load_pf
-        return c_node - elmore/RS - C_BUF_IN * 1e12 - s_ref - C9_START
+        return c_node - elmore / RS - C_BUF_IN * 1e12 - s_ref - C9_START
     c_ref_node = trim(2) + C9_START + C_BUF_IN * 1e12 + s_ref
     c9_c15 = c_ref_node - C_BUF_IN * 1e12 - s_ref
     c15 = c9_c15 - C9_START
@@ -669,7 +634,7 @@ def main():
                 'c9_plus_c15_pf': round(c9_c15, 1), 'c15_exact_pf': round(c15, 1),
                 'c15_nearest_e12_pf': min(e12, key=lambda v: abs(v - c15)) if c15 > 0.5 else 0,
                 'branch_load_pf': round(load_pf, 3), 'bus_pf_per_board': round(per_slot_pf, 3),
-                'single_module_c15_pf': round(trim(1),2),
+                'single_module_c15_pf': round(trim(1), 2),
                 'equation': 'C9+C15 = Cnode - [N*(680+17)*(Cload+Cbus)+(10000+17)*Cload]/200000 - Cbuf - Cstray_REF',
                 'assumptions': 'N=2, 50 pF per U17 switch, 17 ohm per active path, no pole from U11 or external contacts.',
                 'scope': 'Estimate from saved copper, +/-30 %. The bench common-mode null decides C15.'}
@@ -688,7 +653,8 @@ def main():
             'zones': [{'net': z.GetNetname(), 'layer': lname(z.GetLayer()), 'filled': z.IsFilled(),
                        'filled_area_mm2': round(z.GetFilledArea() / 1e12, 1) if z.IsFilled() else 0} for z in b.Zones()],
             'jack_links': links, 'ref_match_estimate': estimate, 'results': results,
-            'scope': 'Layout-rule checks on the saved copper; not a noise, return-current or impedance validation.'},
+            'scope': 'Layout-rule checks on the saved copper; does not detect non-overlapping same-net etch slits (GA-001) '
+                     'and is not a noise, return-current or impedance validation.'},
             indent=1) + '\n', encoding='utf-8', newline='\n')
     else:
         print('checked', board, '(nothing written)')

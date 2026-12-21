@@ -1,7 +1,47 @@
 {
   "candidate": "A0.8 RC2",
-  "pcb_sha256": "9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c",
-  "status": "Computed screens only. Credited dynamic protection requires fixture evidence.",
+  "pcb_sha256": "1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529",
+  "status": "Computed static screens only. Dynamic propagation is unbounded; physical measurements: NONE (pending protected bench qualification).",
+  "epistemic_boundaries": {
+    "static_thresholds_calculated": {
+      "basis": "TI SBVS251A (TPS3702CX50, SET=HIGH) Section 5.5 + Footnote (2), SLVSES2J (TLV803E), SBVS050N (TPS3808), SNOSDA3H (TLV9022), SBOS392I (REF3312)",
+      "clear_vs_trip_distinction": "Static clear/release thresholds (V_IT+(UV), V_IT-(OV)) apply to recovery after fault assertion and are distinct from initial fault trip thresholds (V_IT-(UV), V_IT+(OV)).",
+      "u9_uv_clear_max_v": 4.8816,
+      "u9_ov_clear_min_v": 5.1116,
+      "u13_screened_avdd_release_max_v": 4.88114177,
+      "avdd_uv_release_dominating_device": "U9",
+      "avdd_start_margin_mv": 8.4,
+      "ov_clear_margin_mv": 1.6,
+      "caveat": "Guardband ripple, instrument uncertainty, and drift on bench. Static calculations do not promise cold start or recovery."
+    },
+    "dynamic_propagation_unbounded": {
+      "bounded_by_datasheet_max": false,
+      "pg_local_topology": "Shared wired-OR open-drain node driven by U13.1, U13.7, U9.1, U9.6, and U18.2; feeds Q2.1 (Q2.3 -> Q1.1 DUMP_GATE).",
+      "uv_first_sink_wins": "First valid open-drain device to pull PG_LOCAL low initiates UV dump; winner depends on crossing times, valid supplies, overdrive, and actual propagation delay.",
+      "u9_tpd_hl_typical_us": 19.0,
+      "u9_tpd_hl_note": "TPS3702 SBVS251A 19 us typical (VDD=2 V, 2.5% overdrive) is NEITHER a guaranteed maximum NOR a mandatory series delay in the UV path.",
+      "ov_detection_ownership": "U13 monitors undervoltage only and does NOT replace U9 for overvoltage (OV) detection.",
+      "u10_mr_timing_note": "TPS3808 SBVS050N tw(MR)=1 ns typ and tpd(MR->RESET)=150 ns typ have no guaranteed min/max.",
+      "u18_tpd_hl_max_us": 50.0,
+      "dump_delay_25us_status": "UNPROVEN \u2014 25 us in shutdown.bounded_scenario is an illustrative screen parameter only; actual dump latency includes comparator delay, Q2 release, R115/DUMP_GATE charging, Q1 current, effective biased capacitance, and real rail slope.",
+      "ldo_dropout_recovery_overshoot": "UNBOUNDED (C-013) \u2014 TPS7A24 SBVS386E 7.4.3 does not bound dropout-recovery overshoot; requires protected bench qualification before ADC fit or battery use."
+    },
+    "physical_measurements": {
+      "status": "NONE \u2014 pending protected bench qualification",
+      "hardware_qualified": false,
+      "battery_operation_authorized": false,
+      "human_use_authorized": false,
+      "required_bench_gates": [
+        "P-03",
+        "P-05",
+        "P-09",
+        "C-013",
+        "V-08",
+        "V-09/USB-01",
+        "V-10"
+      ]
+    }
+  },
   "screened_trip_v": {
     "AVDD": {
       "release": [
@@ -67,6 +107,11 @@
     ]
   },
   "u9_v": {
+    "uv_nom_trip": 4.8,
+    "ov_nom_trip": 5.2,
+    "accuracy_frac": 0.009,
+    "hysteresis_frac_max": 0.008,
+    "hysteresis_basis": "nominal trip point (SBVS251A Section 5.5 Footnote 2)",
     "uv": [
       4.7568,
       4.8432
@@ -75,8 +120,9 @@
       5.1532,
       5.2468
     ],
-    "max_uv_release": 4.8832,
-    "min_ov_clear": 5.1119744
+    "max_uv_release": 4.8816,
+    "min_ov_clear": 5.1116,
+    "uv_release_dominating_device": "U9"
   },
   "u18_v": {
     "fall": [
@@ -86,10 +132,10 @@
     "max_release": 3.188724
   },
   "margins_mv": {
-    "avdd_start_mv": 6.8,
+    "avdd_start_mv": 8.4,
     "avdd_unscreened_start_mv": -14.4159143,
     "avdd_ov_mv": 43.2,
-    "ov_clear_mv": 1.9744,
+    "ov_clear_mv": 1.6,
     "dvdd_start_mv": 35.276,
     "input_min_uv_mv": 144.70786991,
     "avdd_fall_after_5us_mv": 5.69654835,
@@ -136,6 +182,7 @@
     "peak_resistor_w": 2.17921053,
     "stored_mj": 0.57967,
     "max_tau_us": 593.6,
+    "delay_assumption_note": "25 us is an illustrative screen input only; no proof of 25 us dump delay.",
     "bounded_scenario": {
       "mv_per_us": 2,
       "cap_uf": 56,

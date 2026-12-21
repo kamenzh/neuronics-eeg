@@ -113,6 +113,12 @@
   },
   {
    "check": 1,
+   "rule": "all 8 touch-proof jacks present",
+   "ok": true,
+   "detail": "8/8 jacks found"
+  },
+  {
+   "check": 1,
    "rule": "jack link straight F.Cu, no via",
    "ok": true,
    "detail": "J10.1 CONTACT_BIAS -> R22.2: 1 segment(s) F.Cu, 0 via(s), 4.650 mm"
@@ -209,7 +215,7 @@
   },
   {
    "check": 14,
-   "rule": "In1.Cu: no tracks or graphics; only copper is the filled GND zone",
+   "rule": "In1.Cu: no tracks or graphics; only copper is the single filled GND zone",
    "ok": true,
    "detail": "0 tracks, 0 graphics, zones [('GND', True, 6767.8)]; In2.Cu GND pour filled: True"
   },
@@ -352,5 +358,5 @@
    "detail": "2.17 mm pad center spacing, limit 3.00 mm"
   }
  ],
- "scope": "Layout-rule checks on the saved copper; not a noise, return-current or impedance validation."
+ "scope": "Layout-rule checks on the saved copper; does not detect non-overlapping same-net etch slits (GA-001) and is not a noise, return-current or impedance validation."
 }

@@ -218,7 +218,7 @@ def initialize():
         ('9', 'NC', 'no_connect', 7.62, -20.32, 90), ('10', 'B4', 'input', 15.24, -5.08, 180),
         ('11', 'B3', 'input', 15.24, 0, 180), ('12', 'B2Y', 'tri_state', 15.24, 5.08, 180),
         ('13', 'B1Y', 'tri_state', 15.24, 10.16, 180), ('14', 'VCCB', 'power_in', 15.24, 15.24, 180)],
-        12.7, 17.78, 'TI TXU0204 PW14, SCES929A pin functions; A host, B AFE; not galvanic isolation')
+        12.7, 17.78, 'TI TXU0204 PW14, SCES936A pin functions; A host, B AFE; not galvanic isolation')
     LIB['Neuronic:BAV199'] = custom_symbol('BAV199', [
         ('1', 'A1', 'passive', -7.62, 2.54, 0), ('2', 'K2', 'passive', 7.62, 2.54, 180),
         ('3', 'K1_A2', 'passive', 0, -7.62, 90)], 5.08, 5.08,

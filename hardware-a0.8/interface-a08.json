@@ -1,13 +1,14 @@
 {
-  "revision": "A0.8",
-  "status": "Bench candidate. Use the same PCB revision in every slot. V-07 and production CAM remain open. No body connection.",
+  "revision": "A0.8 RC2",
+  "status": "A0.8 RC2 (Phase 2D) bench candidate (ORDER HOLD / NO-GO). Use the same PCB revision in every slot. V-07 CLOSED — OWNER-CONFIRMED COMPATIBILITY (no independent physical measurements claimed); V-08, V-09/USB-01, V-10, production CAM, P-03/P-05/P-09, GB-004, and battery holds remain open. No body connection.",
   "open_release_gates": [
-    "V-07",
+    "V-08",
+    "V-09/USB-01",
+    "V-10",
     "Production CAM",
     "P-03",
     "P-05",
-    "P-09",
-    "V-08 to V-10"
+    "P-09"
   ],
   "fabrication_verdict": "NO-GO",
   "controller": {
@@ -380,5 +381,18 @@
     "1 board": "Use standalone BOM with R113 fitted. Verify 01 and one ADC.",
     "2 boards": "R113 DNP. Base fits R80/R83/R114. Expansion fits R81/R84/R107/R106/R82.",
     "compatibility": "Use only A0.8 boards together. A0.7 J18.15 carries CS3 and must never mate to A0.8 (DRDY2)."
+  },
+  "closed_release_gates": {
+    "V-07": {
+      "status": "CLOSED — OWNER-CONFIRMED COMPATIBILITY",
+      "independent_physical_measurement": false,
+      "retained_requirements": [
+        "incoming_inspection",
+        "jack_mounting",
+        "soldering",
+        "tab_isolation",
+        "assembled_board_fit"
+      ]
+    }
   }
 }

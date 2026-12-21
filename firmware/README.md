@@ -1,3 +1,9 @@
+> [!WARNING]
+> **HISTORICAL — A0.5 / ESP32-P4 ONLY (DO NOT FLASH ONTO A0.8).**
+> This firmware targets the historical 8-channel A0.5 PCB and Waveshare `ESP32-P4-WIFI6-DB` (12-pin `J11`). It is **incompatible** with the active 12-channel **A0.8 RC2 (Phase 2D)** candidate (two `ADS1299-6PAG`, Waveshare `ESP32-S3-Zero`, 14-pin `J11`, `TP10`/`GPIO14` `RUN_OK`).
+> A0.8 firmware implementation is **postponed until after PCB and components are ordered**. For A0.8 requirements (documentation only), see `2B4/FIRMWARE_ADDENDUM.md`, `2C/PROTOTYPE_ROADMAP.md` §5, and [`hardware-a0.8/BENCH.md`](../hardware-a0.8/BENCH.md). Original A0.5 document is preserved verbatim below.
+
+---
 # ESP32-P4 acquisition firmware, A0.5
 
 Milestone 1 is a **bench-only** ESP-IDF application for the Waveshare

@@ -5,6 +5,7 @@
       "errors": 0,
       "warnings": 0,
       "exclusions": 0,
+      "other_violations": 0,
       "unconnected": 0,
       "parity": 0
     },
@@ -17,6 +18,7 @@
       "errors": 0,
       "warnings": 0,
       "exclusions": 0,
+      "other_violations": 0,
       "unconnected": 0,
       "parity": 0
     },

@@ -201,7 +201,7 @@ def plot(d, out, png_dir=None, final=False, locations=False, review=False):
                 fig.text(0.04, 0.931, f'{side_note}. Board mm x {x0:g}–{x1:g}, y {y0:g}–{y1:g}. '
                                       f'About {k:.1f}:1 on A4.', fontsize=8)
                 if final:
-                    fig.text(0.04, 0.916, 'FABRICATION HOLD. Pending actual V-07 fit and production-file approval.',
+                    fig.text(0.04, 0.916, 'FABRICATION HOLD. Pending V-08/V-09/V-10, power qualification, and production-file approval.',
                              fontsize=8, fontweight='bold', color='#a02b23')
                 elif review:
                     fig.text(0.04, 0.916, 'LAYOUT REVIEW. Fabrication hold pending board checks.',

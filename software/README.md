@@ -1,3 +1,8 @@
+> [!NOTE]
+> **HISTORICAL — A0.5 / ESP32-P4 MILESTONE-1 RECORDER.**
+> This PC recorder draft targets the historical 8-channel A0.5 / `ESP32-P4-WIFI6-DB` protocol v1 stream. It does **not** yet implement the dual-slot 12-channel **A0.8 RC2 (Phase 2D)** pairing, `RUN_OK` quarantine (`16.05 ms` minimum at `250 SPS` = `4 × 4.00 ms + 50 µs`; `20.00 ms` conservative buffer), or `CS2`/`DRDY2` checks. See [`hardware-a0.8/BENCH.md`](../hardware-a0.8/BENCH.md) and `2B4/FIRMWARE_ADDENDUM.md`. Original A0.5 document is preserved verbatim below.
+
+---
 # Neuronic PC recorder (milestone 1)
 
 This Python 3.13 recorder is a **bench-only** tool for the specified ESP32-P4 /

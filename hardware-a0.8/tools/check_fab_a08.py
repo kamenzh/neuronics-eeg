@@ -3,13 +3,18 @@
 
 Checks:
   - Check 12: manifest.json LF-normalised source SHA-256 matches disk (LF-folded) and `git show`
-    blob content for every unmodified tracked source; archive and inner-file hashes match bytes.
-  - Release gate (F-01): require NO-GO while V-07 and production-file approval are open.
+    blob content for every unmodified tracked source (GB-004: exact 11-file set, no skipped git
+    checks); archive and inner-file hashes match bytes.
+  - Release gate (F-01, Phase 2D owner decision): require fabrication_verdict == 'NO-GO', require
+    Shop-notes.txt ORDER HOLD, require all remaining open gates (V-08, V-09/USB-01, V-10,
+    Production-file approval, P-03/P-05/P-09 qualification), reject stale V-07 in open_release_gates,
+    and require closed_release_gates['V-07'] to record CLOSED — OWNER-CONFIRMED COMPATIBILITY with
+    independent_physical_measurement=false and all 5 retained physical requirements.
   - Check 13: bare-board zip contains the exact 9 X2 Gerbers, .gbrjob, PTH/NPTH drills and
     Shop-notes.txt (13 files). Every Gerber and drill is re-read with Gerbonara (in the scratch
-    venv via `python -I`), verifying outline dimensions (94 x 100 mm), 4-layer .gbrjob, the
-    complete PTH/NPTH drill-tool diameter/count distribution and all 16 plated-slot dimensions
-    (4.20 x 2.10 mm, F-03).
+    venv via `python -I`), verifying outline dimensions (94 x 100 mm), 4-layer .gbrjob with
+    JLC04161H-7628 stackup and ENIG finish (G-006), the complete PTH/NPTH drill-tool
+    diameter/count distribution and all 16 plated-slot dimensions (4.20 x 2.10 mm, F-03).
   - CAM-to-PCB binding (F-03): runs a fresh temporary kicad-cli Gerber + Excellon export from
     the saved PCB and asserts exact agreement with every archived Gerber and drill file (ignoring
     only KiCad CreationDate / date header lines).
@@ -56,12 +61,21 @@ BOM_MAP = {
     'Placement-slot2.csv': 'pos-a08-slot2.csv',
     'Placement-standalone.csv': 'pos-a08-solo.csv',
 }
-# GB-004 (2A): the RC1 package must bind exactly these sources (a new package declares its own set)
+# GB-004 (2A): the package must bind exactly these sources and verify each against git show.
 EXPECTED_SOURCES = {
     'hardware-a0.8/kicad/guards.kicad_sch', 'hardware-a0.8/kicad/inputs.kicad_sch', 'hardware-a0.8/kicad/interface.kicad_sch',
     'hardware-a0.8/kicad/marker.kicad_sch', 'hardware-a0.8/kicad/neuronic_a08.kicad_pcb', 'hardware-a0.8/kicad/neuronic_a08.kicad_pro',
     'hardware-a0.8/kicad/neuronic_a08.kicad_sch', 'hardware-a0.8/kicad/power.kicad_sch', 'hardware-a0.8/kicad/stack.kicad_sch',
     'hardware-a0.8/design-a08.json', 'hardware-a0.8/parts-a08.json',
+}
+# Phase 2D owner decision: V-07 closed by owner confirmation (no independent measurement claimed),
+# while NO-GO and ORDER HOLD remain strictly in force for all remaining open release gates.
+REQUIRED_OPEN_GATES = {
+    'V-08', 'V-09/USB-01', 'V-10', 'Production-file approval', 'P-03/P-05/P-09 qualification',
+}
+V07_CLOSED_STATUS = 'CLOSED — OWNER-CONFIRMED COMPATIBILITY'
+V07_RETAINED_REQUIREMENTS = {
+    'incoming_inspection', 'jack_mounting', 'soldering', 'tab_isolation', 'assembled_board_fit',
 }
 EXPECTED_PTH_COMPONENT_ROUND = {'1.00': 4, '1.02': 36, '1.10': 16, '2.10': 8}
 EXPECTED_NPTH_ROUND = {'3.20': 4}
@@ -131,6 +145,10 @@ def sha_lf(path):
     return sha(Path(path).read_bytes().replace(CRLF, LF))
 
 
+def count_cad_vias(pcb_path):
+    return len(re.findall(r'(?m)^\s*\(via(?:\s|$)', pcb_path.read_text(encoding='utf-8')))
+
+
 def strip_cam_timestamps(name, raw_bytes):
     text = raw_bytes.decode('utf-8', errors='replace').replace('\r\n', '\n')
     if name.endswith('.gbrjob'):
@@ -151,9 +169,55 @@ def git_blob_sha(rel):
     st = subprocess.run(['git', '-C', str(ROOT), 'status', '--porcelain', '--', rel],
                         capture_output=True, text=True, encoding='utf-8')
     if st.returncode != 0 or st.stdout.strip():
-        return None   # modified or untracked; disk LF hash still checked
+        return None   # modified, untracked, or non-git; GB-004 check fails closed below
     p = subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:{rel}'], capture_output=True)
     return sha(p.stdout) if p.returncode == 0 else None
+
+
+def check_gbrjob_stackup(gbrjob):
+    """Validate G-006: JLC04161H-7628 4-layer stackup (0.2104/1.065/0.2104, 1oz/0.5oz) and ENIG finish."""
+    issues = []
+    gs = gbrjob.get('GeneralSpecs', {})
+    finish = str(gs.get('Finish') or '')
+    if not ('enig' in finish.lower() or 'immersion gold' in finish.lower()):
+        issues.append(f'Finish={finish!r} (expected ENIG / Immersion Gold)')
+    thickness = gs.get('BoardThickness')
+    if not isinstance(thickness, (int, float)) or not (1.50 <= thickness <= 1.70):
+        issues.append(f'BoardThickness={thickness!r} (expected 1.50..1.70 mm)')
+    stack = gbrjob.get('MaterialStackup', [])
+    coppers = [item for item in stack if item.get('Type') == 'Copper']
+    diels = [item for item in stack if item.get('Type') == 'Dielectric']
+    if len(coppers) != 4:
+        issues.append(f'copper layer count={len(coppers)} (expected 4)')
+    else:
+        cu_t = [c.get('Thickness') for c in coppers]
+        if not all(isinstance(v, (int, float)) for v in cu_t):
+            issues.append(f'non-numeric copper thicknesses={cu_t}')
+        else:
+            if not (0.030 <= cu_t[0] <= 0.040 and 0.030 <= cu_t[3] <= 0.040):
+                issues.append(f'outer copper={cu_t[0]},{cu_t[3]} mm (expected 1 oz ~0.035 mm)')
+            if not (0.014 <= cu_t[1] <= 0.020 and 0.014 <= cu_t[2] <= 0.020):
+                issues.append(f'inner copper={cu_t[1]},{cu_t[2]} mm (expected 0.5 oz ~0.0152-0.0175 mm)')
+    if len(diels) != 3:
+        issues.append(f'dielectric layer count={len(diels)} (expected 3)')
+    else:
+        d_t = [d.get('Thickness') for d in diels]
+        if not all(isinstance(v, (int, float)) for v in d_t):
+            issues.append(f'non-numeric dielectric thicknesses={d_t}')
+        else:
+            if not (0.195 <= d_t[0] <= 0.225 and 0.195 <= d_t[2] <= 0.225):
+                issues.append(f'outer prepregs={d_t[0]},{d_t[2]} mm (expected JLC04161H-7628 0.2104 +/-0.015 mm)')
+            if not (1.00 <= d_t[1] <= 1.13):
+                issues.append(f'core dielectric={d_t[1]} mm (expected JLC04161H-7628 1.065 +/-0.05 mm)')
+    return not issues, issues
+
+
+def run_cam_subprocess(args):
+    """Fail closed cleanly if A08_CAM_PY is missing or unexecutable (no raw traceback)."""
+    try:
+        return subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace'), None
+    except OSError as exc:
+        return None, f'CAM_PY invocation failed ({args[0]!r}): {exc}'
 
 
 def main():
@@ -170,12 +234,33 @@ def main():
         return 1
     manifest = json.loads(mpath.read_text(encoding='utf-8'))
 
-    # ---- Release gate (F-01) ----
+    # ---- Release gate (F-01, updated for Phase 2D Owner V-07 decision) ----
     open_gates = manifest.get('open_release_gates', [])
+    closed_gates = manifest.get('closed_release_gates', {})
     verdict = manifest.get('fabrication_verdict')
-    check(12, 'manifest holds fabrication for V-07 and production-file approval',
-          verdict == 'NO-GO' and {'V-07', 'Production-file approval'} <= set(open_gates),
-          f'fabrication_verdict={verdict!r}, open_release_gates={open_gates}')
+    v07_rec = closed_gates.get('V-07') if isinstance(closed_gates, dict) else None
+    v07_retained = set(v07_rec.get('retained_requirements', [])) if isinstance(v07_rec, dict) else set()
+    v07_closed_ok = (
+        isinstance(v07_rec, dict)
+        and v07_rec.get('status') == V07_CLOSED_STATUS
+        and v07_rec.get('independent_physical_measurement') is False
+        and V07_RETAINED_REQUIREMENTS <= v07_retained
+    )
+    stale_v07_open = 'V-07' in open_gates
+    open_ok = isinstance(open_gates, list) and REQUIRED_OPEN_GATES <= set(open_gates)
+    gate_issues = []
+    if verdict != 'NO-GO':
+        gate_issues.append(f'fabrication_verdict={verdict!r} (must be NO-GO)')
+    if stale_v07_open:
+        gate_issues.append('stale V-07 still listed in open_release_gates')
+    if not open_ok:
+        gate_issues.append(f'missing open_release_gates={sorted(REQUIRED_OPEN_GATES - set(open_gates))}')
+    if not v07_closed_ok:
+        gate_issues.append(f'invalid closed_release_gates.V-07={v07_rec!r}')
+    check(12, 'manifest enforces NO-GO, open gates (V-08/V-09/V-10/Production-file/P-03..P-09) and owner-confirmed V-07 closure',
+          verdict == 'NO-GO' and not stale_v07_open and open_ok and v07_closed_ok,
+          '; '.join(gate_issues) if gate_issues else
+          f'fabrication_verdict={verdict!r}, open_release_gates={open_gates}, V-07={V07_CLOSED_STATUS!r}')
 
     # ---- Check 12: LF-normalised source hashes equal disk and git show ----
     src_bad, git_checked = [], 0
@@ -232,12 +317,14 @@ def main():
             asm_names = set(z.namelist())
             z.extractall(asm_dir)
 
-        # Check 13: exact CAM file list and inner hashes
+        # Check 13: exact CAM file list, inner hashes, and Shop-notes ORDER HOLD
         cam_hash_bad = [n for n in sorted(cam_names)
                         if sha((cam_dir / n).read_bytes()) != manifest.get('cam_files', {}).get(n)]
-        check(13, 'bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt',
-              cam_names == EXPECTED_CAM and not cam_hash_bad,
-              f'{len(cam_names)}/{len(EXPECTED_CAM)} files; '
+        shop_txt = (cam_dir / 'Shop-notes.txt').read_text(encoding='utf-8', errors='replace') if (cam_dir / 'Shop-notes.txt').exists() else ''
+        shop_hold_ok = ('ORDER HOLD' in shop_txt and 'Electrodes stay off people' in shop_txt)
+        check(13, 'bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt with ORDER HOLD',
+              cam_names == EXPECTED_CAM and not cam_hash_bad and shop_hold_ok,
+              f'{len(cam_names)}/{len(EXPECTED_CAM)} files; shop_hold_ok={shop_hold_ok}; '
               + (f'diff {sorted(cam_names ^ EXPECTED_CAM)}; ' if cam_names != EXPECTED_CAM else '')
               + (f'hash mismatch {cam_hash_bad}' if cam_hash_bad else 'all inner hashes match'))
 
@@ -263,19 +350,29 @@ def main():
         check(13, 'archived Gerbers, .gbrjob and drills match a fresh export from saved PCB (F-03)',
               not cam_drift, '; '.join(cam_drift) if cam_drift else '12/12 CAM files match fresh PCB export')
 
-        # Parse .gbrjob
+        # Parse .gbrjob: outline/layer count AND JLC04161H-7628 stackup + ENIG finish (G-006)
         gbrjob = json.loads((cam_dir / 'neuronic_a08-job.gbrjob').read_text(encoding='utf-8'))
         layers_n = gbrjob.get('GeneralSpecs', {}).get('LayerNumber')
         size_xy = gbrjob.get('GeneralSpecs', {}).get('Size', {})
         check(13, 'gbrjob reports 4 copper layers and 94 x 100 mm outline',
               layers_n == 4 and abs(size_xy.get('X', 0) - 94.0) < 0.2 and abs(size_xy.get('Y', 0) - 100.0) < 0.2,
               f'LayerNumber={layers_n}, Size={size_xy}')
+        stack_ok, stack_issues = check_gbrjob_stackup(gbrjob)
+        check(13, 'gbrjob stackup matches JLC04161H-7628 (0.2104/1.065/0.2104, 1oz/0.5oz) and ENIG finish (G-006)',
+              stack_ok, '; '.join(stack_issues) if stack_issues else
+              f'Finish={gbrjob.get("GeneralSpecs", {}).get("Finish")!r}, '
+              f'BoardThickness={gbrjob.get("GeneralSpecs", {}).get("BoardThickness")} mm, stackup matches JLC04161H-7628')
 
         # Check 9 & 10 + F-05: hand-assembly zip contents, BOM/placement agreement, V-08 prerequisite
         asm_hash_bad = [n for n in sorted(asm_names)
                         if sha((asm_dir / n).read_bytes()) != manifest.get('assembly_files', {}).get(n)]
-        bom_mismatch = [n for n, src in BOM_MAP.items()
-                        if (asm_dir / n).exists() and (asm_dir / n).read_bytes() != (A08 / 'bom' / src).read_bytes()]
+        bom_mismatch = []
+        for n, src in BOM_MAP.items():
+            src_path = A08 / 'bom' / src
+            if not src_path.exists():
+                bom_mismatch.append(f'{n}: missing source {src}')
+            elif (asm_dir / n).exists() and (asm_dir / n).read_bytes() != src_path.read_bytes():
+                bom_mismatch.append(n)
         pol_txt = (asm_dir / 'Polarity-notes.txt').read_text(encoding='utf-8') if (asm_dir / 'Polarity-notes.txt').exists() else ''
         has_v08_pol = all(needle in pol_txt for needle in
                           ('V-08', 'five power-off mates', 'R80, R83, R114.', 'R80, R83, R113, R114.',
@@ -288,14 +385,16 @@ def main():
               + (f'hash mismatch {asm_hash_bad}; ' if asm_hash_bad else '')
               + (f'bom/pos mismatch {bom_mismatch}' if bom_mismatch else 'all BOMs/pos match'))
 
-        # Gerbonara re-read & PDF check (isolated scratch venv)
+        # Gerbonara re-read & PDF check (isolated scratch venv; fail closed cleanly if CAM_PY missing/lacks deps)
         reader = tmp / 'read_cam.py'
         reader.write_text(GERBONARA_READER, encoding='utf-8')
-        p_gr = subprocess.run([CAM_PY, '-I', str(reader), str(cam_dir), str(asm_dir / 'Assembly-per-slot.pdf')],
-                              capture_output=True, text=True, encoding='utf-8', errors='replace')
-        if p_gr.returncode != 0:
+        p_gr, gr_err = run_cam_subprocess([CAM_PY, '-I', str(reader), str(cam_dir), str(asm_dir / 'Assembly-per-slot.pdf')])
+        if gr_err is not None or p_gr.returncode != 0:
+            detail = gr_err if gr_err is not None else f'exit {p_gr.returncode}: {(p_gr.stderr or p_gr.stdout).strip()[-300:]}'
             check(13, 'Gerbonara re-read of all 9 Gerbers and 2 drill files', False,
-                  f'exit {p_gr.returncode}: {(p_gr.stderr or p_gr.stdout).strip()[-300:]}')
+                  f'A08_CAM_PY unavailable or failed (set A08_CAM_PY to venv with gerbonara + pymupdf): {detail}')
+            check(10, 'Assembly PDF has 21 top/bottom pages and corrected slot recipes; location reference labelled', False,
+                  'blocked: PyMuPDF/Gerbonara reader did not succeed')
             cam_info = {}
         else:
             cam_info = json.loads(p_gr.stdout)
@@ -309,9 +408,9 @@ def main():
                         and all(abs(w - EXPECTED_SLOTS['width_mm']) <= 0.02
                                 and abs(l - EXPECTED_SLOTS['length_mm']) <= 0.02 for w, l, _, _ in slots)
                         and {(x, y) for _, _, x, y in slots} ==
-                        {(56.866, -round(61.5 + 11*i + off, 2)) for i in range(8) for off in (-2.54, 2.54)})
+                        {(56.866, -round(61.5 + 11 * i + off, 2)) for i in range(8) for off in (-2.54, 2.54)})
             expected_pth = dict(EXPECTED_PTH_COMPONENT_ROUND)
-            expected_pth['0.30'] = sum(line.strip() == '(via' for line in PCB.read_text(encoding='utf-8').splitlines())
+            expected_pth['0.30'] = count_cad_vias(PCB)
             holes = {tuple(p) for p in npth.get('mounting_centers', [])}
             drills_ok = (pth.get('round_by_dia_mm') == expected_pth
                          and npth.get('round_by_dia_mm') == EXPECTED_NPTH_ROUND
@@ -333,13 +432,16 @@ def main():
                   ok_pdf, str(pdf))
 
         # Gerber-level via-mask check (F-04 full 0.30 mm conservative radius)
-        cad_vias = sum(line.strip() == '(via' for line in PCB.read_text(encoding='utf-8').splitlines())
-        p_vm = subprocess.run([CAM_PY, '-I', str(A08 / 'tools' / 'check_cam_via_mask_a08.py'),
-                               str(cam_dir), str(tmp / 'vm'), str(cad_vias)],
-                              capture_output=True, text=True, encoding='utf-8', errors='replace')
-        vm_line = (p_vm.stdout or p_vm.stderr).strip().splitlines()[-1] if (p_vm.stdout or p_vm.stderr).strip() else ''
+        cad_vias = count_cad_vias(PCB)
+        p_vm, vm_err = run_cam_subprocess([CAM_PY, '-I', str(A08 / 'tools' / 'check_cam_via_mask_a08.py'),
+                                           str(cam_dir), str(tmp / 'vm'), str(cad_vias)])
+        if vm_err is not None:
+            vm_ok, vm_line = False, vm_err
+        else:
+            vm_ok = p_vm.returncode == 0
+            vm_line = (p_vm.stdout or p_vm.stderr).strip().splitlines()[-1] if (p_vm.stdout or p_vm.stderr).strip() else ''
         check(3, 'Gerber-level via-mask check clean (0 via drills within conservative 0.15 mm of mask, F-04)',
-              p_vm.returncode == 0, vm_line)
+              vm_ok, vm_line)
 
     failed = [r for r in results if not r['ok']]
     OUT.write_text(json.dumps({'tool': 'hardware-a0.8/tools/check_fab_a08.py', 'results': results,
@@ -347,7 +449,8 @@ def main():
     for r in failed:
         print(f'  FAIL check {r["check"]}: {r["rule"]} | {r["detail"]}')
     print(f'fab {"FAIL" if failed else "PASS"}: {len(results) - len(failed)}/{len(results)} checks '
-          f'(V-07 NO-GO gate, LF hashes, fresh CAM match, full drill/slot table, 0.15 mm via-mask, V-08 assembly)')
+          f'(NO-GO gate + V-07 owner-confirmed closure, GB-004 git hashes, fresh CAM match, G-006 stackup/ENIG, '
+          f'full drill/slot table, 0.15 mm via-mask, V-08 assembly)')
     return 1 if failed else 0
 
 

@@ -217,6 +217,42 @@ def build_mutants():
         _move_node(root, 'R149', '1', 'ADC_MOSI_DRV')
     mutants.append(('19_cross_short_MOSI_START_DRV', m19_cross_short_drv_nets))
 
+    # 20. Stale value 82R on R148 (Phase 2D regression guard: R148 must be 120R)
+    def m20_stale_value_r148_82r(root, d):
+        _comp(root, 'R148').find('value').text = '82R'
+    mutants.append(('20_stale_value_R148_82R', m20_stale_value_r148_82r))
+
+    # 21. Stale MPN RC0603FR-0782RL on R148 (Phase 2D regression guard: R148 must be RC0603FR-07120RL)
+    def m21_stale_mpn_r148_82r(root, d):
+        c = _comp(root, 'R148')
+        for f in c.findall('fields/field'):
+            if f.get('name') == 'Candidate_MPN':
+                f.text = 'RC0603FR-0782RL'
+    mutants.append(('21_stale_mpn_R148_RC0603FR_0782RL', m21_stale_mpn_r148_82r))
+
+    # 22. Accidental 120R on R146 (R146 must stay 82R / RC0603FR-0782RL)
+    def m22_accidental_120r_on_r146(root, d):
+        _comp(root, 'R146').find('value').text = '120R'
+    mutants.append(('22_accidental_120R_on_R146', m22_accidental_120r_on_r146))
+
+    # 23. Accidental 120R on R147 (R147 must stay 82R / RC0603FR-0782RL)
+    def m23_accidental_120r_on_r147(root, d):
+        _comp(root, 'R147').find('value').text = '120R'
+    mutants.append(('23_accidental_120R_on_R147', m23_accidental_120r_on_r147))
+
+    # 24. Accidental 120R on R149 (R149 must stay 82R / RC0603FR-0782RL)
+    def m24_accidental_120r_on_r149(root, d):
+        _comp(root, 'R149').find('value').text = '120R'
+    mutants.append(('24_accidental_120R_on_R149', m24_accidental_120r_on_r149))
+
+    # 25. Accidental 120R MPN RC0603FR-07120RL on R146 (prevents silent BOM cross-contamination)
+    def m25_accidental_120r_mpn_on_r146(root, d):
+        c = _comp(root, 'R146')
+        for f in c.findall('fields/field'):
+            if f.get('name') == 'Candidate_MPN':
+                f.text = 'RC0603FR-07120RL'
+    mutants.append(('25_accidental_120R_mpn_on_R146', m25_accidental_120r_mpn_on_r146))
+
     return mutants
 
 

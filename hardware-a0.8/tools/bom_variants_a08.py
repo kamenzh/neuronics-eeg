@@ -52,14 +52,22 @@ def rows():
             if ref in groups:
                 raise SystemExit(f'FAIL: {ref} in two catalog groups')
             groups[ref] = g
+    seen_design = set()
     out = []
     for p in design()['parts']:
-        g = groups.get(p['ref'])
+        ref = p['ref']
+        if ref in seen_design:
+            raise SystemExit(f'FAIL: duplicate reference {ref} in design-a08.json')
+        seen_design.add(ref)
+        g = groups.get(ref)
         if g is None:
-            raise SystemExit(f'FAIL: {p["ref"]} has no catalog group')
+            raise SystemExit(f'FAIL: {ref} has no catalog group')
         if g.get('no_part'):
             continue
-        out.append((p['ref'], g, p['variant']))
+        out.append((ref, g, p['variant']))
+    orphans = sorted(set(groups) - seen_design)
+    if orphans:
+        raise SystemExit(f'FAIL: orphan references in parts-a08.json not in design-a08.json: {orphans[:10]}')
     return sorted(out, key=lambda r: natural(r[0]))
 
 
@@ -111,11 +119,19 @@ def placement(board, parts):
         subprocess.run([KICAD_CLI, 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both',
                         '-o', str(out), str(board)], check=True, capture_output=True)
         table = list(csv.reader(out.read_text(encoding='utf-8').splitlines()))
+    if not table:
+        raise SystemExit('FAIL: kicad-cli pcb export pos produced an empty file')
     head, body = table[0], table[1:]
     variant = {ref: v for ref, g, v in parts}
     files = {}
     for slot, name in PLACEMENT.items():
-        keep = [r for r in body if r[0] in variant and fitted(variant[r[0]], slot)]
+        want_refs = {ref for ref, v in variant.items() if fitted(v, slot)}
+        keep = [r for r in body if r and r[0] in want_refs]
+        got_refs = {r[0] for r in keep}
+        if got_refs != want_refs or len(keep) != len(want_refs):
+            missing = sorted(want_refs - got_refs)
+            raise SystemExit(f'FAIL: placement export for {slot} incomplete '
+                             f'({len(keep)} rows vs {len(want_refs)} fitted BOM parts; missing {missing[:10]})')
         files[name] = render([head] + sorted(keep, key=lambda r: natural(r[0])))
     return files
 

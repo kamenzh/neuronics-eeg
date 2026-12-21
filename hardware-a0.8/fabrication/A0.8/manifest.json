@@ -2,13 +2,14 @@
   "revision": "A0.8 RC2 pre-fab",
   "baseline": "9248e4ffb870bda6a9f56426a7d55086bb69d47c",
   "saved_a07_pcb_sha256": "c1a52891d954868db3de07a4ae4deaf2bd387a4e2c2626c8358b5c2d2a10303c",
-  "pcb_exact_sha256": "9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c",
+  "pcb_exact_sha256": "1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529",
   "tool": "10.0.7",
   "drc_gate": {
     "as saved": {
       "errors": 0,
       "warnings": 0,
       "exclusions": 0,
+      "other_violations": 0,
       "unconnected": 0,
       "parity": 0
     },
@@ -16,6 +17,7 @@
       "errors": 0,
       "warnings": 0,
       "exclusions": 0,
+      "other_violations": 0,
       "unconnected": 0,
       "parity": 0
     }
@@ -33,57 +35,73 @@
   ],
   "expected_cam_file_count": 13,
   "source_sha256": {
-    "hardware-a0.8/kicad/guards.kicad_sch": "8cdb220594ae08eefda8e18fdc54df00e70b4a00e10be239b1143243c5faefb3",
+    "hardware-a0.8/kicad/guards.kicad_sch": "aa5e38fdd2f419a4dd95dbcb30d21e2a59e592ffb37d3253d4168145913b049a",
     "hardware-a0.8/kicad/inputs.kicad_sch": "cc42e307cdd4f22ba0aae98a36c9f1f26a339aa607fd5ec3b3cb6026c5038fc4",
-    "hardware-a0.8/kicad/interface.kicad_sch": "11ed8bb385bbe33884431b0732294b55d8d97f344b751feb024c4ca4c448aaab",
+    "hardware-a0.8/kicad/interface.kicad_sch": "882b41250982c3db7299fd45cb88ca1229f9a6d9af18f5443746a1308431958e",
     "hardware-a0.8/kicad/marker.kicad_sch": "c26184406a6a6f9d972dc6cb41fa3adf23e65d03861ff60d60cf956489e6cb1e",
-    "hardware-a0.8/kicad/neuronic_a08.kicad_pcb": "0029e79b42ecd6582be8405c62b74cd17a4590468c3607a28afda39b82c7ebb2",
+    "hardware-a0.8/kicad/neuronic_a08.kicad_pcb": "9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f",
     "hardware-a0.8/kicad/neuronic_a08.kicad_pro": "d53ff0c2b5dbe30a21088d8e55ae0cf9d23c3dfffb87948bcb5a3e5b5928fe40",
     "hardware-a0.8/kicad/neuronic_a08.kicad_sch": "e11cf869b75c4463acee85e988d635ff74dd9442e43c1fe641a4424a7c5e85c8",
     "hardware-a0.8/kicad/power.kicad_sch": "3fbe692785030b9b5a4a2f1f8cc96ff93d5be16f2f6bd40bc506c9adeb84fd86",
     "hardware-a0.8/kicad/stack.kicad_sch": "b1d65c7bfd13ce4283d94ef0aef3e51a6168151224078ad1f23ee89a0d2453cd",
     "hardware-a0.8/design-a08.json": "971d301b856e69e79400e838b97a6121e9a68f7a82017d8143641b391b8f72dd",
-    "hardware-a0.8/parts-a08.json": "97113f040b792ea87636efdc779af689032427e0a47241e1e1983a3665a12547"
+    "hardware-a0.8/parts-a08.json": "573f7e4c29fff8bb1d3941b83fa137efea0eac1809998bc6abc7144cff0f1c40"
   },
   "source_hash_convention": "SHA-256 of each text source file with CRLF folded to LF, matching Git blob content (check 12 / review R-04). Archive, CAM and assembly hashes are of the exact bytes.",
   "archives": {
-    "Neuronic-A0.8-bare-board-review.zip": "699e881d86f5aa83eb2f55a52505679c9f10c98f42aca1e3def6a747362cb1b1",
-    "Neuronic-A0.8-hand-assembly.zip": "b4a5ed4865e4606cbe0eb60c92137a9d217e44f47a3c058d45299dad9c5e9201"
+    "Neuronic-A0.8-bare-board-review.zip": "83216cea3f6123e14076cfae743c6a9511ae35f575b102f7f8bc84330e32b10b",
+    "Neuronic-A0.8-hand-assembly.zip": "43e2618ec5ace87e0ac33003d65ac5f0b2d27659c391d3e32b3dd56241a75c6e"
   },
   "cam_files": {
-    "Shop-notes.txt": "7a837008a2b03cd876727900b2a3c81740f18eb3478b2bd50d888eb2a42858c8",
-    "neuronic_a08-B_Cu.gbr": "a7395849c2af1f4f596c710ea7d86d084b188d5940b5274c87e7d236bb93aa1c",
-    "neuronic_a08-B_Mask.gbr": "5a3e1327b775b317a3671d59185ab966862574b44aeaa2e17be2d0ff861189d9",
-    "neuronic_a08-B_Silkscreen.gbr": "739790b794453eaf2c025ed4fd51408f53da7ce09fd019a29ef0a3385571c71c",
-    "neuronic_a08-Edge_Cuts.gbr": "583b564f01295e76ab7c388577bf02ef2ef3bf7a1b416f832e60171fbc4bb6ac",
-    "neuronic_a08-F_Cu.gbr": "f1560408389f6e6658f864279a33e192557da023ec34a3ddf5803320e50e9b28",
-    "neuronic_a08-F_Mask.gbr": "d347b9780d72dfa069048ac01e4aed22fcf658ad564f4ae5605db01b1b5b7be9",
-    "neuronic_a08-F_Silkscreen.gbr": "1d61c8d0bdcac2bcec7dd641831b412dc5a6972d6b338068c1d72497e8a8408d",
-    "neuronic_a08-In1_Cu.gbr": "68116afb785f3f391a8e809bf4ee77553fc62f1e6991f1b5ba23440fab3233e2",
-    "neuronic_a08-In2_Cu.gbr": "6d3c32eb2775410c01b10b54a7082c446ccdcb608b8b533a8cb60cccc7c5cee0",
-    "neuronic_a08-NPTH.drl": "e55f6937413c0333603c9ecd09b4f71c42a53f811a73f80db25846deb58f44a7",
-    "neuronic_a08-PTH.drl": "682aaf9886c9bab8c3e218905699ca016006f29f14cb4095a49d383a6366d5b1",
-    "neuronic_a08-job.gbrjob": "c45624ed230e510aa0f68100211583b642695553f8715191093ce4d321e8b5d8"
+    "Shop-notes.txt": "4216f70c33e280b840a4689687224f329b590be705acae87fade279092afb186",
+    "neuronic_a08-B_Cu.gbr": "7d25b4bf013998f484d8e649241b4afb392b5fd6451c57113410d0bf92834a61",
+    "neuronic_a08-B_Mask.gbr": "9d4e9b5f42d155bc547dabf50ec6da07fc9bbfa87c890050cdf59a096aa2393b",
+    "neuronic_a08-B_Silkscreen.gbr": "34a8e7074bcee92fda1eb53cc2d8fb93594340f2040ebdb99050e40efea9faa3",
+    "neuronic_a08-Edge_Cuts.gbr": "65d9678cd201434ab73a3b91cb3e2554bb91a453bd46b1d49028501afebd7f83",
+    "neuronic_a08-F_Cu.gbr": "c5b2d8774d7dfd1ebb258e4c81c66ab5a67ed396a5781695c8a0f7391d67b38c",
+    "neuronic_a08-F_Mask.gbr": "3ea1798c19b95f2eccb69d585c8adb0156af2b382926fbe9af3ecd685b74f3fc",
+    "neuronic_a08-F_Silkscreen.gbr": "5be03c355044739778a6444101b610a29f7c10b1cf60e83c0a84896030034862",
+    "neuronic_a08-In1_Cu.gbr": "504ec8263d787286a82aeca37831be3c1f5cdb63f71a625d37a0ce54866d3699",
+    "neuronic_a08-In2_Cu.gbr": "7d5aca6b36d10ddd352e6f55631761a115d20b043acb63bc678b1ad277a6ceeb",
+    "neuronic_a08-NPTH.drl": "f9a3b1469cfb71a6696412be5a216b5a17959c20f6e987d72890cef06e8387f8",
+    "neuronic_a08-PTH.drl": "91051473c876c03cac200d800a6db4b7a029fa8fc983eb96637ba1764c31a3b0",
+    "neuronic_a08-job.gbrjob": "8b3aa56dedc394071fdf175eb88a23fd75a0457ec6db38be86eec862c1b31601"
   },
   "assembly_files": {
-    "Assembly-per-slot.pdf": "2c7872fe55cbe9e4e5863b26e105fed274c4b72dcad9f6f5ff38307136fd1572",
-    "BOM-purchasing.csv": "a8d772ef0dc1da08dc69d28b7ff82d6b3f5682a1b322cb70bae287c4e4cdf310",
-    "BOM-slot1-base.csv": "0f34adcdeb9bb15378e5595849a5de5fbb7517dfc280ac948682120ffd024ef8",
-    "BOM-slot2.csv": "a3e748f97af440d5f33dd2f87900590014ff1f7769051f9532fb58ef9128c840",
-    "BOM-standalone.csv": "d8893b0c77d6d16351daba2177b090bdce82dedf0d9e83df4c2b3fb44a763c6a",
+    "Assembly-per-slot.pdf": "1327184169d5924cd3a50554d894e652feb7e4e97335aba4f1e7dea41bf1c9bf",
+    "BOM-purchasing.csv": "285e1a93cbd3b9b5ae1337966c5ab3f35d114c05f1240e77802f6eadd625f2c4",
+    "BOM-slot1-base.csv": "29cc1ce05901d6c33d5605d361300ca3ef539f1eb696bc443811d075434436e1",
+    "BOM-slot2.csv": "d584a7be8f0efc196515f1662be00e6d8106e125edd4879feed373d71bde564c",
+    "BOM-standalone.csv": "9f8fca7b3e63e33a276de66983b5412b3aac1491c80325cc39394349b27b834b",
     "Location-reference.pdf": "14cca48ea9fd7ecaa912e9c750adc3cdf509f547076d17f62cab4881b5e68319",
-    "Placement-slot1.csv": "d5719ba7719ee86907988a1e1cd75ea7791adfc445f2cc42da9166c99a1ea190",
-    "Placement-slot2.csv": "332a8c85cf49e8e15208fdc44b5cf489c6d1c0e19dc28377a92dfc1074dcd1dd",
-    "Placement-standalone.csv": "46802b0475baf556e4d849cde06c1cbc051dcbc94766fed70f694e956de8e508",
-    "Polarity-notes.txt": "be78240647125bfe8f350d6a448fd3b893e836524f1649330b514d882b3914b9"
+    "Placement-slot1.csv": "3e72573bac87647ae9dab7347a5f6fd7ef732ab335721d73a37eb89eb46fafeb",
+    "Placement-slot2.csv": "7b62d4a5c35a518fd6945871af449c06c334462aeaf937042a8e02cb1210244b",
+    "Placement-standalone.csv": "a7f93a412bda3a30a53c75e13c3d9b3cbf3a871482e141c0097904cbef6ebcdb",
+    "Polarity-notes.txt": "dcc974c13ac207d29abc1c30ec15ce4def22008aca37c36a84278b1ad35b13ae"
   },
   "assembly_drawing_summary": "assembly drawing PASS: 21 A4 pages, 220 parts, scale 2.04:1 whole / 3.52:1 detail, min text 4.07 pt; every whole-board page labels every reference, including 13 jacks and connectors; written Assembly-per-slot.pdf",
   "open_release_gates": [
-    "V-07",
+    "V-08",
+    "V-09/USB-01",
+    "V-10",
     "Production-file approval",
     "P-03/P-05/P-09 qualification"
   ],
+  "closed_release_gates": {
+    "V-07": {
+      "status": "CLOSED — OWNER-CONFIRMED COMPATIBILITY",
+      "independent_physical_measurement": false,
+      "retained_requirements": [
+        "incoming_inspection",
+        "jack_mounting",
+        "soldering",
+        "tab_isolation",
+        "assembled_board_fit"
+      ],
+      "note": "Owner-confirmed compatibility for Sinelink 81000000040 / 850002-05 jack and H88222-1.5 leads; no independent physical measurements claimed. Incoming inspection, jack mounting, soldering, tab isolation, and assembled-board fit remain mandatory."
+    }
+  },
   "fabrication_verdict": "NO-GO",
-  "status": "Fabrication hold pending measured fit, rail and fault qualification, and actual production-file approval.",
-  "note": "Engineering review candidate. Not submitted to any fabricator. Fabrication verdict remains NO-GO while V-07 (plug grip) is open."
+  "status": "ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and GB-004 clean-commit provenance.",
+  "note": "Engineering review candidate (Phase 2D: R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO."
 }

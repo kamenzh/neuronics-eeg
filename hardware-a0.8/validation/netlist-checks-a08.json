@@ -837,7 +837,7 @@
   {
    "section": "series damping (RC2)",
    "ok": true,
-   "what": "R148: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
+   "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'dnp': False, 'exclude_bom': False})"
   },
   {
    "section": "series damping (RC2)",

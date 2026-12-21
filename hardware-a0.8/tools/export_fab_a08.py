@@ -90,11 +90,12 @@ Put the base at the top. Use exclusively boards from this candidate.
    Verify the base 01 and expansion 10 IDs and the selected population
    against readback. The all-positions PDF is a location reference only.
    RC2 damping resistors: R144/R145 are 0805 82R (B.Cu, RC0805FR-0782RL);
-   R146-R149 are 0603 82R (F.Cu, RC0603FR-0782RL); R150 is 0603 73R2 (F.Cu,
-   RC0603FR-0773R2L); R151 is 0603 47R (F.Cu, RC0603FR-0747RL). Keep the 0805
-   and 0603 82R bags strictly separate. Solder F.Cu 0603 R146-R151 before B.Cu
-   U14/R145 and before tall THT J11; use a fine-tip iron and avoid hot air on
-   R146-R150 once B.Cu is populated.
+   R146, R147, R149 are 0603 82R (F.Cu, RC0603FR-0782RL); R148 is 0603 120R
+   (F.Cu, RC0603FR-07120RL); R150 is 0603 73R2 (F.Cu, RC0603FR-0773R2L); R151
+   is 0603 47R (F.Cu, RC0603FR-0747RL). Keep the 0805 82R, 0603 82R, and 0603
+   120R bags strictly separate (R148 is the sole 0603 120R). Solder F.Cu 0603
+   R146-R151 before B.Cu U14/R145 and before tall THT J11; use a fine-tip iron
+   and avoid hot air on R146-R150 once B.Cu is populated.
 
 2. POLARITY AND PROCESS
    Follow the pin-1 dots on the top and flipped bottom views.
@@ -192,13 +193,36 @@ def main():
             'cam_files': {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())},
             'assembly_files': {name: hashlib.sha256(data).hexdigest() for name, data in sorted(assembly.items())},
             'assembly_drawing_summary': p_asm.stdout.strip().splitlines()[-1],
-            'open_release_gates': ['V-07', 'Production-file approval', 'P-03/P-05/P-09 qualification'],
+            'open_release_gates': [
+                'V-08',
+                'V-09/USB-01',
+                'V-10',
+                'Production-file approval',
+                'P-03/P-05/P-09 qualification',
+            ],
+            'closed_release_gates': {
+                'V-07': {
+                    'status': 'CLOSED — OWNER-CONFIRMED COMPATIBILITY',
+                    'independent_physical_measurement': False,
+                    'retained_requirements': [
+                        'incoming_inspection',
+                        'jack_mounting',
+                        'soldering',
+                        'tab_isolation',
+                        'assembled_board_fit',
+                    ],
+                    'note': (
+                        'Owner-confirmed compatibility for Sinelink 81000000040 / 850002-05 jack and '
+                        'H88222-1.5 leads; no independent physical measurements claimed. Incoming inspection, '
+                        'jack mounting, soldering, tab isolation, and assembled-board fit remain mandatory.'
+                    ),
+                },
+            },
             'fabrication_verdict': 'NO-GO',
-            'status': 'Fabrication hold pending measured fit, rail and fault qualification, and actual production-file approval.',
-            'note': 'Engineering review candidate. Not submitted to any fabricator. Fabrication verdict '
-                    'remains NO-GO while V-07 (plug grip) is open.',
+            'status': 'ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and GB-004 clean-commit provenance.',
+            'note': 'Engineering review candidate (Phase 2D: R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO.',
         }
-        (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8', newline='\n')
+        (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     print(f'export_fab PASS: wrote {bare.name} ({len(files)} files), {hand.name} ({len(assembly)} files) and manifest.json')
     return 0
 

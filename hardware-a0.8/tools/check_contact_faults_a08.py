@@ -37,6 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from a08_common import A08, export_netlist, load_netlist  # noqa: E402
 
+OUT = A08 / 'validation/contact-faults-a08.json'
 LIMIT = 0.25          # V, prompt M2 injection bound
 LDO_LIMIT = 0.3       # V, TPS7A24 VOUT <= VIN + 0.3 V
 PIN_LIMIT_A = 10e-3   # A, ADS1299 input current rating [DS SBAS499C p.7]
@@ -51,11 +52,27 @@ def value_ohm(text):
 
 
 def main():
+    if OUT.exists():
+        OUT.unlink()   # never leave a stale PASS record if netlist checks fail early
     pin, members, comps = load_netlist(export_netlist())
     problems, value_notes = [], []
 
-    def resistor(ref, value, nets):
+    def require_fitted(ref, expected_variant=None):
+        c = comps.get(ref)
+        if c is None:
+            problems.append(f'{ref}: missing from netlist')
+            return
+        if c['dnp'] or c['exclude_bom']:
+            problems.append(f'{ref}: marked DNP/excluded in schematic (must be fitted)')
+        if expected_variant is not None and c['variant'] != expected_variant:
+            problems.append(f'{ref}: variant {c["variant"]!r}, expected {expected_variant!r}')
+
+    def resistor(ref, value, nets, expected_variant=None):
         """Topology must match the model; the value used is the schematic's (record value noted)."""
+        if ref not in comps:
+            problems.append(f'{ref}: missing from netlist')
+            return 1.0
+        require_fitted(ref, expected_variant)
         got = [pin.get((ref, '1')), pin.get((ref, '2'))]
         if got != nets:
             problems.append(f'{ref}: expected {nets}, netlist {got}')
@@ -64,43 +81,52 @@ def main():
             value_notes.append(f'{ref}: schematic {actual}, record {value}')
         return value_ohm(actual)
 
-    def clamp(ref, node, rail):
+    def clamp(ref, node, rail, expected_variant=None):
+        require_fitted(ref, expected_variant)
         got = [pin.get((ref, str(i))) for i in (1, 2, 3)]
         if got != ['GND', rail, node]:
             problems.append(f'{ref}: clamp on {node} expected [GND, {rail}, {node}], netlist {got}')
 
     def variant(ref):
-        return comps[ref]['variant']
+        return comps[ref]['variant'] if ref in comps else None
 
     channels = []
     for ch in range(1, 7):
         j, ra, rb = f'J{ch}', f'R{2 * ch - 1}', f'R{2 * ch}'
-        raw, mid, out = f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}'
+        raw, mid, out_n = f'CONTACT_{ch}', f'INPUT_RMID_{ch}', f'EEG{ch}'
         if pin.get((j, '1')) != raw:
             problems.append(f'{j}.1 on {pin.get((j, "1"))}, expected {raw}')
-        channels.append((f'CH{ch}', resistor(ra, '100k', [raw, mid]), resistor(rb, '100k', [mid, out]),
+        channels.append((f'CH{ch}', resistor(ra, '100k', [raw, mid], 'ALL'), resistor(rb, '100k', [mid, out_n], 'ALL'),
                          {variant(j), variant(ra), variant(rb)}))
-        clamp(f'D{ch}', out, 'AVDD_5V')
-    ref_path = ('REF', resistor('R17', '100k', ['CONTACT_REF', 'INPUT_RMID_REF']),
-                resistor('R18', '100k', ['INPUT_RMID_REF', 'REF_FILTERED']), {variant('J9'), variant('R17'), variant('R18')})
-    clamp('D9', 'REF_FILTERED', 'AVDD_5V')
-    bias_path = ('BIAS', resistor('R21', '499k', ['BIASOUT', 'BIAS_LIMIT_MID']),
-                 resistor('R22', '499k', ['BIAS_LIMIT_MID', 'CONTACT_BIAS']), {variant('J10'), variant('R21'), variant('R22')})
-    bleeds = [resistor(r, '499R', ['AVDD_5V', 'GND']) for r in ('R50', 'R52')]
+        clamp(f'D{ch}', out_n, 'AVDD_5V', 'ALL')
+    ref_path = ('REF', resistor('R17', '100k', ['CONTACT_REF', 'INPUT_RMID_REF'], 'BASE'),
+                resistor('R18', '100k', ['INPUT_RMID_REF', 'REF_FILTERED'], 'BASE'),
+                {variant('J9'), variant('R17'), variant('R18')})
+    clamp('D9', 'REF_FILTERED', 'AVDD_5V', 'BASE')
+    bias_path = ('BIAS', resistor('R21', '499k', ['BIASOUT', 'BIAS_LIMIT_MID'], 'BASE'),
+                 resistor('R22', '499k', ['BIAS_LIMIT_MID', 'CONTACT_BIAS'], 'BASE'),
+                 {variant('J10'), variant('R21'), variant('R22')})
+    bleeds = [resistor(r, '499R', ['AVDD_5V', 'GND'], 'ALL') for r in ('R50', 'R52')]
     if any(variant(r) != 'ALL' for r in ('R50', 'R52')):
         problems.append('R50/R52 must be fitted on every module')
     if any(v != {'ALL'} for *_, v in channels):
         problems.append('channel paths must be fitted on every module')
     if ref_path[3] != {'BASE'} or bias_path[3] != {'BASE'}:
         problems.append(f'REF and BIAS chains must be base only: {ref_path[3]}, {bias_path[3]}')
-    r97 = resistor('R97', '10k', ['REF_BRANCH', 'REF_MOD'])
-    r96 = resistor('R96', '680R', ['REF_BUF_DRV', 'REF_DRIVE_SW'])
+    r97 = resistor('R97', '10k', ['REF_BRANCH', 'REF_MOD'], 'ALL')
+    r96 = resistor('R96', '680R', ['REF_BUF_DRV', 'REF_DRIVE_SW'], 'BASE')
     if len(members.get('REF_MOD', ())) != 8:
         problems.append('REF_MOD must reach exactly R97, C90 and six INxN pins')
-    r74 = resistor('R74', '47k', ['MARK_PU', 'MARK_IN'])
-    r75 = resistor('R75', '47k', ['MARK_IN', 'MARK_SCHMITT'])
-    r51 = resistor('R51', '1k', ['DVDD_3V3', 'GND'])
-    clamp('D16', 'MARK_SCHMITT', 'DVDD_3V3')
+    # Bypass jumpers R98 (REF_FILTERED -> REF_BUF) and R58 (BIASINV -> BIASINV_OPT) must remain DNP.
+    for bypass_ref in ('R98', 'R58'):
+        bc = comps.get(bypass_ref)
+        if bc is None or bc['variant'] != 'DNP':
+            problems.append(f'{bypass_ref}: bypass jumper must remain DNP (got {bc and bc["variant"]!r})')
+    r74 = resistor('R74', '47k', ['MARK_PU', 'MARK_IN'], 'BASE')
+    r75 = resistor('R75', '47k', ['MARK_IN', 'MARK_SCHMITT'], 'BASE')
+    r51 = resistor('R51', '1k', ['DVDD_3V3', 'GND'], 'BASE')
+    clamp('D16', 'MARK_SCHMITT', 'DVDD_3V3', 'BASE')
+    require_fitted('D15', 'BASE')
     if [pin.get(('D15', '1')), pin.get(('D15', '3'))] != ['DVDD_3V3', 'MARK_PU'] or pin.get(('J17', '1')) != 'MARK_IN':
         problems.append('marker: D15 must be DVDD (A) -> MARK_PU (K), J17.1 on MARK_IN')
     problems.extend(value_notes)
@@ -167,10 +193,10 @@ def main():
     s12 = live[0]
     # Hard sink and a single pin. Include the possible R96 short in the intact-R97 case.
     stress = []
-    for name,r in [('intact',r96*SER+r97*.998),('R97 shorted',r96*SER),('R96 shorted',r97*.998)]:
+    for name, r in [('intact', r96 * SER + r97 * .998), ('R97 shorted', r96 * SER), ('R96 shorted', r97 * .998)]:
         for v in (2.5, 4.7, 5.25, 5.5):
-            stress.append(dict(case=name,source_v=v,one_pin_upper_ma=round(1000*v/r,4),
-                               series_power_mw=round(1000*v*v/r,3)))
+            stress.append(dict(case=name, source_v=v, one_pin_upper_ma=round(1000 * v / r, 4),
+                               series_power_mw=round(1000 * v * v / r, 3)))
     out.update(forced_on_one_pin=stress,
                scope='DC current screen only. R97-short case may lift the rail above 0.25 V. No backfeed, transient or isolation approval.')
 
@@ -184,7 +210,7 @@ def main():
         'stored charge and fast transients', 'open common copper/ground', 'any triple fault',
         'negative injection, ESD and external mains (marker: both polarities checked)',
         'USB or instrument ground leakage', 'person safety'])
-    (A08 / 'validation/contact-faults-a08.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
+    OUT.write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
 
     fails = []
     mod, w = worst_all

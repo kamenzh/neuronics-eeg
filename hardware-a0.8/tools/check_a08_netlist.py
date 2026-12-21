@@ -92,7 +92,7 @@ SERIES_DAMPING = {
                  value='82R', fp='Neuronic:R_0603_1608Metric', mpn='RC0603FR-0782RL',
                  variant='ALL', far_members={('U1', '35'), ('R119', '1')}),
     'R148': dict(side='out', u14_pin='16', src_net='ADC_RESET_N_DRV', dst_net='ADC_RESET_N',
-                 value='82R', fp='Neuronic:R_0603_1608Metric', mpn='RC0603FR-0782RL',
+                 value='120R', fp='Neuronic:R_0603_1608Metric', mpn='RC0603FR-07120RL',
                  variant='ALL', far_members={('U1', '36'), ('R120', '1')}),
     'R149': dict(side='out', u14_pin='14', src_net='ADC_START_DRV', dst_net='ADC_START',
                  value='82R', fp='Neuronic:R_0603_1608Metric', mpn='RC0603FR-0782RL',

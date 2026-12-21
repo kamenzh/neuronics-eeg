@@ -1,3 +1,8 @@
+> [!NOTE]
+> **HISTORICAL — A0.5 PROCUREMENT HANDOFF (2026-12-06).**
+> This document records the historical 8-channel A0.5 single-board sourcing snapshot (`110` fitted parts, `ADS1299IPAG`, `ESP32-P4-WIFI6-DB`, P1/Sinelink/Sino-k comparison). For the active 12-channel **A0.8 RC2 (Phase 2D)** candidate (`67` distinct fitted purchasing codes post-`R148 = 120 Ω`, `331` fitted parts, separate spares/coupons/trial mechanicals, live cart reconciliation deferred to Phase 4), see [`hardware-a0.8/bom/BUYING_DELTA.md`](../hardware-a0.8/bom/BUYING_DELTA.md). Note **`V-07`** (Sinelink `81000000040` / `850002-05` + `H88222-1.5`) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`**. Original A0.5 document is preserved verbatim below.
+
+---
 # Parts and sourcing handoff
 
 Updated 2026-12-06 for one hand-assembled A0.5 board delivered to Bulgaria. The [grouped PCB BOM](../hardware/bom/bom-candidates.csv) has 110 fitted electrical components in 29 groups with 27 distinct MPNs. The December 5 conversation reviewed a newer private DigiKey export. It accounted for 99 of the 110 fitted positions, with U1 and all ten jacks intentionally absent. R41–R48 were present in that export. An earlier cart lacked them. Recheck quantities against the exact cart being ordered.

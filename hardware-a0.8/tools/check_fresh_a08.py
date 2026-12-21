@@ -36,6 +36,9 @@ def main():
             return 1
         made = {f.relative_to(tmp / 'k').as_posix() for pat in GENERATED for f in (tmp / 'k').glob(pat)}
         saved = {f.relative_to(KICAD).as_posix() for pat in GENERATED for f in KICAD.glob(pat)}
+        if not made:
+            print('fresh FAIL: generator produced 0 expected files (vacuous check rejected)')
+            return 1
         # Line endings are normalised: with core.autocrlf a Windows checkout holds CRLF copies of
         # the LF files the generator writes (A0.6 lesson R-04).
         differ = sorted(n for n in made & saved if lf(tmp / 'k' / n) != lf(KICAD / n))

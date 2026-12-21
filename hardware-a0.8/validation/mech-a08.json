@@ -1,187 +1,614 @@
 {
  "tool": "hardware-a0.8/tools/check_mech_a08.py",
  "board": "neuronic_a08.kicad_pcb",
+ "mechanics_file": "mechanics-a08.json",
+ "config": {
+  "name": "baseline_971120324",
+  "so_mpn": "971120324",
+  "foot_mpn": "971100324",
+  "g_nom": 12.0,
+  "g_tol": 0.2,
+  "s_nom": 6.0,
+  "s_tol": 0.1,
+  "tli_nom": 6.0,
+  "tli_tol": 0.1,
+  "hex_af": 5.5,
+  "foot_len": 10.0,
+  "foot_tol": 0.2,
+  "foot_tlo": 6.0,
+  "foot_tlo_tol": 0.1,
+  "sorted": false,
+  "meas_U": 0.0,
+  "guardbanded": false,
+  "accept_band_mm": null
+ },
+ "wrench": "nut_driver_od8p5",
+ "overall_verdict": "FAIL_CONFIRMED_ACTIVE_CONFIG",
+ "exit_code": 1,
  "limits_mm": {
-  "standoff_min": 11.9,
-  "standoff_max": 12.1,
-  "pcb_min": 1.4400000000000002,
+  "gap_min": 11.8,
+  "gap_max": 12.2,
+  "installed_gap_window_zero_lift": [
+   11.803,
+   12.21
+  ],
+  "installed_gap_center": 12.0065,
+  "installed_gap_half_width": 0.2035,
+  "pcb_min": 1.44,
   "pcb_max": 1.76,
-  "esq_body": [
-   10.8,
-   11.3
+  "esq_body_inch_mm": [
+   10.795,
+   11.303
   ],
-  "esq_tail": [
-   6.86,
-   7.86
+  "esq_tail_ref_inch_mm": [
+   6.858,
+   7.874
   ],
-  "stud_capture": 0.4,
-  "hole_keepout": 3.48
+  "esq_insertion_inch_mm": [
+   3.683,
+   6.35
+  ],
+  "stud_capture_assumed_radial": 0.4,
+  "hole_keepout": 3.475,
+  "driver_barrel_r": 4.25,
+  "ipc6012_bow_H3_H4": 0.578,
+  "ipc6012_bow_diag": 1.029,
+  "lever_H1_J18_far": 115.296,
+  "lever_H2_J19_far": 92.606
  },
  "stack_heights_mm": [
   1.6,
   15.2,
   28.8
  ],
+ "verification_gates": {
+  "V-07": {
+   "status": "CLOSED — OWNER-CONFIRMED COMPATIBILITY",
+   "owner_decision": "Kamen confirmed actual Sinelink jack (81000000040 / 850002-05) and electrode-lead (H88222-1.5) compatibility is acceptable. No independent physical measurements claimed.",
+   "retained_requirements": [
+    "incoming inspection",
+    "jack mounting and straight-edge face alignment",
+    "soldering quality",
+    "tab isolation and dummy continuity",
+    "assembled-board fit"
+   ]
+  },
+  "V-08": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "spare ESQ coupon",
+    "0.94 mm min PTH fit vs 0.898026 mm diag & 2 deg sway",
+    ".535 vs .435 lot check",
+    "LCP vs polyester / lead-free hand-solder profile",
+    "first-touch contact depth",
+    "fillet <= 0.40 mm",
+    "Y1/F1 process"
+   ]
+  },
+  "V-09": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "Waveshare ESP32-S3-Zero GPIO map, 14-pin J11 + TP10 (GPIO14 RUN_OK) harness, and protected power branch",
+    "J11.2 keyed and unwired",
+    "removable harness"
+   ]
+  },
+  "V-10": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "standoff selection/sorting",
+    "installed gap G in (11.803, 12.210) mm at both ends of J18 and J19 under final torque",
+    "PCB bow/flatness",
+    "seating lifts sU/sL",
+    "dry-mate tilt/offset/reverse",
+    "exposed stud & blind cap-nut clearance",
+    "tool access"
+   ]
+  },
+  "USB-01": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "two-way physical exclusion: disconnect all controller power/ground/signals before USB mates",
+    "inserted USB plug blocks docking"
+   ]
+  }
+ },
+ "summary_by_state": {
+  "GUARANTEED_COMPLIANCE": 9,
+  "ASSUMPTION_DEPENDENT_COMPLIANCE": 27,
+  "INSUFFICIENT_EVIDENCE": 8,
+  "PHYSICAL_QUALIFICATION_REQUIRED": 5,
+  "CONFIRMED_FAILURE": 8
+ },
+ "active_config_failures": 5,
+ "comparison_baseline_vs_trial": {
+  "baseline_971120324": {
+   "G_mm": [
+    11.8,
+    12.2
+   ],
+   "accept_band_mm": null,
+   "S_mm": [
+    5.9,
+    6.1
+   ],
+   "I_wc_mm": [
+    3.693,
+    5.937
+   ],
+   "margin_I_low_mm": 0.01,
+   "margin_I_high_mm": 0.413,
+   "F_min_wc_mm": 0.497,
+   "fillet_res_0p50_mm": -0.003,
+   "L_tip_wc_mm": -0.037,
+   "L_after_axial_wc_mm": -0.337,
+   "L_rss_supplemental_mm": 0.666,
+   "above_nut_mm": [
+    1.74,
+    2.26
+   ],
+   "blind_Tli_clear_3bd_min_mm": 1.24,
+   "hex_clear_J9_J10_mm": 0.525
+  },
+  "trial_971120354_stock": {
+   "G_mm": [
+    11.8,
+    12.2
+   ],
+   "accept_band_mm": null,
+   "S_mm": [
+    7.8,
+    8.2
+   ],
+   "I_wc_mm": [
+    3.693,
+    5.937
+   ],
+   "margin_I_low_mm": 0.01,
+   "margin_I_high_mm": 0.413,
+   "F_min_wc_mm": 0.497,
+   "fillet_res_0p50_mm": -0.003,
+   "L_tip_wc_mm": 1.863,
+   "L_after_axial_wc_mm": 1.563,
+   "L_rss_supplemental_mm": 2.638,
+   "above_nut_mm": [
+    3.64,
+    4.36
+   ],
+   "blind_Tli_clear_3bd_min_mm": 1.04,
+   "hex_clear_J9_J10_mm": 0.813
+  },
+  "trial_971120354_sorted": {
+   "G_mm": [
+    11.97,
+    12.03
+   ],
+   "accept_band_mm": [
+    11.98,
+    12.02
+   ],
+   "S_mm": [
+    7.8,
+    8.2
+   ],
+   "I_wc_mm": [
+    3.863,
+    5.767
+   ],
+   "margin_I_low_mm": 0.18,
+   "margin_I_high_mm": 0.583,
+   "F_min_wc_mm": 0.667,
+   "fillet_res_0p50_mm": 0.167,
+   "L_tip_wc_mm": 2.033,
+   "L_after_axial_wc_mm": 1.733,
+   "L_rss_supplemental_mm": 2.675,
+   "above_nut_mm": [
+    3.64,
+    4.36
+   ],
+   "blind_Tli_clear_3bd_min_mm": 1.04,
+   "hex_clear_J9_J10_mm": 0.813
+  }
+ },
  "results": [
   {
-   "rule": "height table",
+   "rule": "height table completeness",
+   "status": "GUARANTEED_COMPLIANCE",
    "ok": true,
-   "detail": "210 footprints with a sourced height; missing none; entries without a part none; clipped leads off the base none; ESQ rows off the print limits none"
+   "scope": "active_config",
+   "detail": "210 footprints mapped; missing none; unused none; clipped leads off base none; ESQ rows off exact inch limits (11.303/7.874 mm) none"
   },
   {
-   "rule": "maximum underside protrusion",
+   "rule": "component height sourcing",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "SLOT1: J19 extends 6.42 mm into the 11.90 mm stack gap"
+   "scope": "active_config",
+   "detail": "10 fitted MPN(s) retain assumed height/notes (incl. 81000000040 vertical h=6.70 mm and RC0805 [assume] entries): ['81000000040', 'RC0805FR-0710KL', 'RC0805FR-071KL', 'RC0805FR-071ML', 'RC0805FR-072K7L', 'RC0805FR-0733RL', 'RC0805FR-0747KL', 'RC0805FR-07499KL', 'RC0805FR-0782RL', 'RC0805JR-070RL']"
   },
   {
-   "rule": "maximum underside protrusion",
+   "rule": "maximum underside protrusion (SLOT1)",
+   "status": "GUARANTEED_COMPLIANCE",
    "ok": true,
-   "detail": "SLOT2: J19 extends 6.42 mm into the 11.90 mm stack gap"
+   "scope": "active_config",
+   "detail": "SLOT1: J19 extends 6.434 mm + 0.50 mm margin vs gap_min 11.800 mm (flat slack +4.866 mm; with IPC-6012 diag bow 1.029 mm: +3.837 mm)"
+  },
+  {
+   "rule": "maximum underside protrusion (SLOT2)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "SLOT2: J19 extends 6.434 mm + 0.50 mm margin vs gap_min 11.800 mm (flat slack +4.866 mm; with IPC-6012 diag bow 1.029 mm: +3.837 mm)"
   },
   {
    "rule": "heights SLOT2 under SLOT1",
-   "ok": true,
-   "detail": "96 parts; least slack 0.10 mm at J18 (11.30 mm + flat underside 0.00 mm + 0.5 mm vs standoff 11.90 mm); violations none"
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "active_config",
+   "detail": "96 parts; least slack -0.003 mm at J18 (11.303 + flat underside 0.000 + 0.50 vs gap_min 11.800 mm; zero bow/lift assumed); violations ['J18 11.303 + flat underside 0.000 (slack -0.003)', 'J19 11.303 + flat underside 0.000 (slack -0.003)']"
   },
   {
-   "rule": "heights within 11.05 mm",
+   "rule": "heights within nominal ESQ body (11.049 mm)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "every non-ESQ part: height + lead end above + 0.5 mm <= 11.05 mm (the ESQ body, the prompt's limit); least slack 0.99 mm at J1 under J1; over none"
+   "scope": "active_config",
+   "detail": "non-ESQ h + lead + 0.50 <= 11.049 mm (0.435 in); least slack +0.989 mm at J1 under J1 (81000000040 h=6.70 mm assumed); over none"
   },
   {
    "rule": "heights under lead ends",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "parts under a lead end of the board above (least slack first): J1 under J1 slack 1.84; J2 under J2 slack 1.84; J3 under J3 slack 1.84"
+   "scope": "active_config",
+   "detail": "least slack first (81000000040 h=6.70 mm assumed): J1 under J1 slack +1.740; J2 under J2 slack +1.740; J3 under J3 slack +1.740"
   },
   {
-   "rule": "ESQ mating",
+   "rule": "ESQ mating insertion (64-corner linear WC)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "insertion 4.81 mm nominal, 3.80-5.82 mm worst case (allowed 3.68-6.35); fillet room 0.60 mm worst case (fillets <= 0.5 mm)"
+   "scope": "active_config",
+   "detail": "[baseline_971120324] I_nom=4.815, I_wc=[3.693, 5.937] mm vs [3.683, 6.350] (low margin +0.010, high +0.413); assumes zero lift sU=sL=0, zero bow, parallel mating"
   },
   {
-   "rule": "keying offset",
-   "ok": true,
-   "detail": "unrotated dx -2.54 dy -2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+   "rule": "ESQ fillet reserve vs 0.50 mm allowance",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "active_config",
+   "detail": "[baseline_971120324] F_min_wc=0.497 mm vs 0.50 mm allowance (reserve -0.003 mm); zero lower lift & bow assumed"
   },
   {
-   "rule": "keying offset",
+   "rule": "ESQ fillet reserve vs 0.30 mm hand-solder target",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx -2.54 dy +0.00: 32 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+   "scope": "sensitivity",
+   "detail": "[baseline_971120324] F_min_wc=0.497 mm vs 0.30 mm target (reserve +0.197 mm; target does NOT replace 0.50 mm allowance)"
   },
   {
-   "rule": "keying offset",
-   "ok": true,
-   "detail": "unrotated dx -2.54 dy +2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+   "rule": "ESQ sensitivity: IPC-6012 0.75% H3-H4 bow",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "sensitivity",
+   "detail": "[baseline_971120324] bow=0.578 mm across 77.0 mm: I_wc=[3.115, 6.514], F_res(0.50)=-0.580, L_tip_wc=-0.614 mm"
   },
   {
-   "rule": "keying offset",
+   "rule": "installed board gap window (exact inches)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx +0.00 dy -2.54: 18 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "simultaneous I_min>=3.683 & F_min>=0.50 (zero lift/bow) requires 11.803 < G < 12.210 mm (center 12.0065, half-width 0.2035 mm); active G=[11.800, 12.200] mm"
   },
   {
-   "rule": "keying offset",
+   "rule": "keying offset (unrotated dx -2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx +0.00 dy +2.54: 18 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "16 tails align if unblocked; stud miss 3.59 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying offset",
+   "rule": "keying offset (unrotated dx -2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx +2.54 dy -2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "32 tails align if unblocked; stud miss 2.54 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying offset",
+   "rule": "keying offset (unrotated dx -2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx +2.54 dy +0.00: 32 tails would enter contacts; worst stud misses its hole by 2.54 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "16 tails align if unblocked; stud miss 3.59 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying offset",
+   "rule": "keying offset (unrotated dx +0.00 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "unrotated dx +2.54 dy +2.54: 16 tails would enter contacts; worst stud misses its hole by 3.59 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "18 tails align if unblocked; stud miss 2.54 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying offset (unrotated dx +0.00 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx -2.54 dy -2.54: nearest tail 46.93 mm from a contact (>= 1.27); worst stud misses its hole by 11.82 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "18 tails align if unblocked; stud miss 2.54 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying offset (unrotated dx +2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx -2.54 dy +0.00: nearest tail 44.42 mm from a contact (>= 1.27); worst stud misses its hole by 11.54 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "16 tails align if unblocked; stud miss 3.59 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying offset (unrotated dx +2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx -2.54 dy +2.54: nearest tail 41.90 mm from a contact (>= 1.27); worst stud misses its hole by 11.82 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "32 tails align if unblocked; stud miss 2.54 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying offset (unrotated dx +2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +0.00 dy -2.54: nearest tail 47.33 mm from a contact (>= 1.27); worst stud misses its hole by 9.35 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "16 tails align if unblocked; stud miss 3.59 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying rotated (rotated 180 dx -2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +0.00 dy +0.00: nearest tail 44.83 mm from a contact (>= 1.27); worst stud misses its hole by 9.00 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "nearest tail 46.93 mm (>= 1.27); stud miss 11.82 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying rotated (rotated 180 dx -2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +0.00 dy +2.54: nearest tail 42.34 mm from a contact (>= 1.27); worst stud misses its hole by 9.35 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "nearest tail 44.42 mm (>= 1.27); stud miss 11.54 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying rotated (rotated 180 dx -2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +2.54 dy -2.54: nearest tail 47.85 mm from a contact (>= 1.27); worst stud misses its hole by 6.94 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "nearest tail 41.90 mm (>= 1.27); stud miss 11.82 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying rotated (rotated 180 dx +0.00 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +2.54 dy +0.00: nearest tail 45.39 mm from a contact (>= 1.27); worst stud misses its hole by 6.46 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "nearest tail 47.33 mm (>= 1.27); stud miss 9.35 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying rotated",
+   "rule": "keying rotated (rotated 180 dx +0.00 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "rotated 180 dx +2.54 dy +2.54: nearest tail 42.93 mm from a contact (>= 1.27); worst stud misses its hole by 6.94 mm (blocked above 0.40)"
+   "scope": "active_config",
+   "detail": "nearest tail 44.83 mm (>= 1.27); stud miss 9.00 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "keying guard lead",
+   "rule": "keying rotated (rotated 180 dx +0.00 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "studs (6.0 mm) reach the upper board 1.19 mm before the tails reach a socket entry face (nominal), 0.68 mm root-sum-square, -0.02 mm linear worst case"
+   "scope": "active_config",
+   "detail": "nearest tail 42.34 mm (>= 1.27); stud miss 9.35 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "standoff keepout",
+   "rule": "keying rotated (rotated 180 dx +2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "H1 at (61.0, 54.0): nearest courtyard or pad J10 at 4.00 mm (>= 3.48: hex 5.5 mm across flats)"
+   "scope": "active_config",
+   "detail": "nearest tail 47.85 mm (>= 1.27); stud miss 6.94 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "standoff keepout",
+   "rule": "keying rotated (rotated 180 dx +2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "H2 at (140.0, 54.0): nearest courtyard or pad J12 at 16.72 mm (>= 3.48: hex 5.5 mm across flats)"
+   "scope": "active_config",
+   "detail": "nearest tail 45.39 mm (>= 1.27); stud miss 6.46 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "standoff keepout",
+   "rule": "keying rotated (rotated 180 dx +2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "H3 at (140.0, 146.0): nearest courtyard or pad TP9 at 5.95 mm (>= 3.48: hex 5.5 mm across flats)"
+   "scope": "active_config",
+   "detail": "nearest tail 42.93 mm (>= 1.27); stud miss 6.94 mm (> 0.40 assumed capture; blocking still depends on guard lead & tilt)"
   },
   {
-   "rule": "standoff keepout",
-   "ok": true,
-   "detail": "H4 at (63.0, 146.0): nearest courtyard or pad J9 at 4.00 mm (>= 3.48: hex 5.5 mm across flats)"
+   "rule": "keying guard lead (tip, 64-corner linear WC)",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "active_config",
+   "detail": "[baseline_971120324] S=6.0+/-0.10: L_nom=+1.185, L_wc=-0.037 mm [supplemental RSS ONLY: +0.666 mm]; parallel zero-tilt assumed (crit tilt H1->J18 115.3 mm: 0.000 deg)"
   },
   {
-   "rule": "feet",
-   "ok": true,
-   "detail": "1 board(s), bottom board SOLO: longest lead end J19 6.42 mm + 0.5 mm <= foot 9.90 mm (slack 2.98)"
+   "rule": "keying guard lead (after 0.30 mm axial chamfer)",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "sensitivity",
+   "detail": "[baseline_971120324] L_after_axial_wc=-0.337 mm (sensitivity treating assumed 0.30 mm chamfer as axial loss)"
   },
   {
-   "rule": "feet",
+   "rule": "standoff keepout (H1)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
-   "detail": "2 board(s), bottom board SLOT2: longest lead end J19 6.42 mm + 0.5 mm <= foot 9.90 mm (slack 2.98)"
+   "scope": "active_config",
+   "detail": "H1 at (61.0, 54.0): nearest J10 at 4.000 mm vs SW 5.5 keepout 3.475 mm (margin +0.525 mm; jack body width 6.4+/-0.3+0.15 assumed)"
   },
   {
-   "rule": "jig",
+   "rule": "tool access OD 8.5 mm driver (H1-J10)",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "active_config",
+   "detail": "OD 8.5 mm nut-driver barrel (r=4.25 mm) vs 4.000 mm body distance -> -0.250 mm interference; assemble before end jacks or use thin open-end wrench"
+  },
+  {
+   "rule": "standoff keepout (H2)",
+   "status": "GUARANTEED_COMPLIANCE",
    "ok": true,
-   "detail": "shortest tail protrusion 5.10 mm >= nut 2.4 mm + gauge board 1.76 mm = 4.16 mm; the gauge is a bare board of this design, so its hole pattern is identical"
+   "scope": "active_config",
+   "detail": "H2 at (140.0, 54.0): nearest J12 at 16.723 mm vs SW 5.5 keepout 3.475 mm (margin +13.248 mm)"
+  },
+  {
+   "rule": "standoff keepout (H3)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "H3 at (140.0, 146.0): nearest TP9 at 5.945 mm vs SW 5.5 keepout 3.475 mm (margin +2.470 mm)"
+  },
+  {
+   "rule": "standoff keepout (H4)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "H4 at (63.0, 146.0): nearest J9 at 4.000 mm vs SW 5.5 keepout 3.475 mm (margin +0.525 mm; jack body width 6.4+/-0.3+0.15 assumed)"
+  },
+  {
+   "rule": "tool access OD 8.5 mm driver (H4-J9)",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "active_config",
+   "detail": "OD 8.5 mm nut-driver barrel (r=4.25 mm) vs 4.000 mm body distance -> -0.250 mm interference; assemble before end jacks or use thin open-end wrench"
+  },
+  {
+   "rule": "exposed stud & 3-board blind thread depth",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "[baseline_971120324] raw stud above PCB [4.14, 4.66] mm; above DIN 934 nut (2.4 mm) [1.74, 2.26] mm (w/ 0.5 mm washer [1.24, 1.76] mm); 3-board Tli=6.0+/-0.10 clear +1.24 mm (blind cap-nut depth & usable full thread runout unverified)"
+  },
+  {
+   "rule": "foot-to-standoff pairing (971100324 -> 971120324)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "foot Tlo max protrusion 4.66 mm into standoff Tli min 5.90 mm -> clear +1.24 mm (usable full thread depth unverified)"
+  },
+  {
+   "rule": "cross-pairing advisory (971100354 foot -> 971120324 standoff)",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "cross_pairing_advisory",
+   "detail": "DO NOT MIX: 971100354 stud (Tlo=8+/-0.20, max protrusion 6.76 mm) bottoms out in 971120324 (Tli=6+/-0.10, min 5.90 mm) by -0.86 mm"
+  },
+  {
+   "rule": "feet clearance (1 board SOLO)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "971100324 foot_min=9.80 mm vs J19 6.434 + 0.50 mm (flat slack +2.866 mm; w/ IPC-6012 diag bow 1.029 mm: +1.837 mm)"
+  },
+  {
+   "rule": "feet clearance (2 board SLOT2)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "971100324 foot_min=9.80 mm vs J19 6.434 + 0.50 mm (flat slack +2.866 mm; w/ IPC-6012 diag bow 1.029 mm: +1.837 mm)"
+  },
+  {
+   "rule": "jack plated slots (GB-007)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "16/16 plated slots across J1-J6/J9/J10 (expected 2.10 x 4.20 mm); bad none"
+  },
+  {
+   "rule": "solder jig protrusion",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "shortest ESQ tail protrusion 5.098 mm vs DIN 934 nut 2.40 + gauge PCB max 1.76 = 4.16 mm (slack +0.938 mm; with 0.50 mm washer: +0.438 mm)"
+  },
+  {
+   "rule": "vendor gap: Samtec .535 vs .435 in title",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "ESQ-106-13-G-D product page lists .535 in height + .290 tail (inconsistent with D=.725; print CN gives C=.435 in). Real .535 in interferes by 1.589 mm at 12 mm; quarantine lots."
+  },
+  {
+   "rule": "vendor gap: Samtec resin & lead-free soldering",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Print CN says LCP UL94 V-0; catalog F-226 rev 16JUN26 says Black Glass Filled Polyester, \"Lead-Free Solderable: No, Lead Wave only\". Written hand-solder/rework limits missing."
+  },
+  {
+   "rule": "vendor gap: Samtec first-touch contact depth",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Internal contact-beam entry depth where electrical first touch occurs and tail-tip chamfer are unpublished; required to bound live/offset contact timing."
+  },
+  {
+   "rule": "vendor gap: Samtec ESQ-into-ESQ mating",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Catalog mates list names header families; confirm G tail finish, wipe, force, and cycle life."
+  },
+  {
+   "rule": "vendor gap: Samtec C/D statistical correlation",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Sheet 3 shows independent press operations; worst-case independent bounds used (no RSS guarantee)."
+  },
+  {
+   "rule": "vendor gap: Würth 971xxxxx4 drawing currency & thread depth",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Drawing Rev 1.0 (2014-10-01); usable full thread depth, thread runout, and stud-tip chamfer datum are not separately dimensioned."
+  },
+  {
+   "rule": "vendor gap: Sinelink 850002-05 incomplete tolerancing",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Rev A0 blank date/general tol; dim 8 untoleranced; vertical housing height not printed (6.70 mm assumes square 6.4+/-0.3 mm)."
+  },
+  {
+   "rule": "vendor gap: PCB fabricator PTH/NPTH/flatness confirmation",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Finished 1.02 mm PTH range (assumed 0.94-1.15 vs 0.898026 mm post diag), 3.20 mm NPTH, and delivered bow/twist below IPC-6012 0.75% require fab confirmation."
+  },
+  {
+   "rule": "gate V-07 retained physical build checks",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "Compatibility status: CLOSED — OWNER-CONFIRMED COMPATIBILITY (Kamen confirmed Sinelink 81000000040 / 850002-05 & H88222-1.5; NO independent physical measurements claimed). Retain: incoming inspection, jack mounting & straight-edge tacking, soldering, tab isolation / dummy continuity, assembled-board fit."
+  },
+  {
+   "rule": "gate V-08 ESQ coupon & solder qualification",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "Spare ESQ strips required (missing in current purchasing BOM): 0.94 mm min PTH fit vs 0.898026 mm diag & 2 deg sway, lot check against .535 in, hand-solder/wicking/fillet<=0.40 mm, Y1/F1 separate."
+  },
+  {
+   "rule": "gate V-09 J11 / ESP32-S3-Zero harness contract",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "Confirm Waveshare ESP32-S3-Zero GPIO map, 14-pin J11 + TP10 (GPIO14 RUN_OK), protected power branch, J11.2 keyed/unwired blank, and removable harness."
+  },
+  {
+   "rule": "gate V-10 standoff, installed gap & dry-mate",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "Measure installed gap G in (11.803, 12.210) mm at both ends of J18 and J19 under final torque, PCB flatness/bow, seating lifts sU/sL, dry-mate tilt/offset/reverse, exposed stud/cap-nut clearance, and tool access."
+  },
+  {
+   "rule": "gate USB-01 two-way physical exclusion",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "Verify unpowered: all controller power, ground, and signal contacts disconnect before USB can mate, and an inserted USB plug blocks docking before first contact."
   }
  ],
  "poses": [
@@ -313,7 +740,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -322,7 +749,7 @@
    "h": 2.8,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 8.6
+   "slack": 8.5
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -331,7 +758,7 @@
    "h": 1.45,
    "above": "U17",
    "protrusion": 1.2,
-   "slack": 8.75
+   "slack": 8.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -340,7 +767,7 @@
    "h": 0.88,
    "above": "U16",
    "protrusion": 1.45,
-   "slack": 9.07
+   "slack": 8.97
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -349,7 +776,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -358,7 +785,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -367,7 +794,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -376,7 +803,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -385,7 +812,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -394,7 +821,7 @@
    "h": 2.11,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.29
+   "slack": 9.19
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -403,7 +830,7 @@
    "h": 1.45,
    "above": "R118",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -412,7 +839,7 @@
    "h": 1.45,
    "above": "R122",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -421,7 +848,7 @@
    "h": 0.88,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.52
+   "slack": 10.42
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -430,7 +857,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -439,7 +866,7 @@
    "h": 2.8,
    "above": "R119",
    "protrusion": 0.6,
-   "slack": 8.0
+   "slack": 7.9
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -448,7 +875,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -457,7 +884,7 @@
    "h": 0.88,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.52
+   "slack": 10.42
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -466,7 +893,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -475,7 +902,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -484,7 +911,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -493,7 +920,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -502,7 +929,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -511,7 +938,7 @@
    "h": 1.45,
    "above": "R123",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -520,7 +947,7 @@
    "h": 1.45,
    "above": "R86",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -529,7 +956,7 @@
    "h": 0.88,
    "above": "R86",
    "protrusion": 0.6,
-   "slack": 9.92
+   "slack": 9.82
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -538,7 +965,7 @@
    "h": 1.45,
    "above": "R120",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -547,7 +974,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -556,7 +983,7 @@
    "h": 1.45,
    "above": "R123",
    "protrusion": 0.6,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -565,7 +992,7 @@
    "h": 0.88,
    "above": "U15",
    "protrusion": 1.45,
-   "slack": 9.07
+   "slack": 8.97
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -574,7 +1001,7 @@
    "h": 2.8,
    "above": "R102",
    "protrusion": 0.65,
-   "slack": 7.95
+   "slack": 7.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -583,7 +1010,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -592,7 +1019,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -601,7 +1028,7 @@
    "h": 0.7,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.7
+   "slack": 10.6
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -610,7 +1037,7 @@
    "h": 1.45,
    "above": "U19",
    "protrusion": 1.45,
-   "slack": 8.5
+   "slack": 8.4
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -619,7 +1046,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -628,7 +1055,7 @@
    "h": 1.1,
    "above": "C107",
    "protrusion": 0.88,
-   "slack": 9.42
+   "slack": 9.32
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -637,7 +1064,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -646,7 +1073,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -655,7 +1082,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -664,7 +1091,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -673,7 +1100,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -682,7 +1109,7 @@
    "h": 1.1,
    "above": "U17",
    "protrusion": 1.2,
-   "slack": 9.1
+   "slack": 9.0
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -691,7 +1118,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -700,7 +1127,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -709,7 +1136,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -718,7 +1145,7 @@
    "h": 1.1,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.3
+   "slack": 10.2
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -727,25 +1154,25 @@
    "h": 6.7,
    "above": "J1",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "J18",
    "mpn": "ESQ-112-13-G-D",
-   "h": 11.3,
+   "h": 11.303,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 0.1
+   "slack": -0.003
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "J19",
    "mpn": "ESQ-106-13-G-D",
-   "h": 11.3,
+   "h": 11.303,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 0.1
+   "slack": -0.003
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -754,7 +1181,7 @@
    "h": 6.7,
    "above": "J2",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -763,7 +1190,7 @@
    "h": 6.7,
    "above": "J3",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -772,7 +1199,7 @@
    "h": 6.7,
    "above": "J4",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -781,7 +1208,7 @@
    "h": 6.7,
    "above": "J5",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -790,7 +1217,7 @@
    "h": 6.7,
    "above": "J6",
    "protrusion": 2.86,
-   "slack": 1.84
+   "slack": 1.74
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -799,7 +1226,7 @@
    "h": 1.1,
    "above": "U13",
    "protrusion": 1.1,
-   "slack": 9.2
+   "slack": 9.1
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -808,7 +1235,7 @@
    "h": 1.1,
    "above": "C106",
    "protrusion": 1.45,
-   "slack": 8.85
+   "slack": 8.75
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -817,7 +1244,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -826,7 +1253,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -835,7 +1262,7 @@
    "h": 0.6,
    "above": "U18",
    "protrusion": 1.45,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -844,7 +1271,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -853,7 +1280,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -862,7 +1289,7 @@
    "h": 0.65,
    "above": "R114",
    "protrusion": 0.6,
-   "slack": 10.15
+   "slack": 10.05
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -871,7 +1298,7 @@
    "h": 0.65,
    "above": "R103",
    "protrusion": 0.65,
-   "slack": 10.1
+   "slack": 10.0
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -880,61 +1307,61 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R146",
    "mpn": "RC0603FR-0782RL",
-   "h": 0.45,
+   "h": 0.55,
    "above": "R145",
    "protrusion": 0.6,
-   "slack": 10.35
+   "slack": 10.15
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R147",
    "mpn": "RC0603FR-0782RL",
-   "h": 0.45,
+   "h": 0.55,
    "above": "U14",
    "protrusion": 1.2,
-   "slack": 9.75
+   "slack": 9.55
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R148",
-   "mpn": "RC0603FR-0782RL",
-   "h": 0.45,
+   "mpn": "RC0603FR-07120RL",
+   "h": 0.55,
    "above": "U14",
    "protrusion": 1.2,
-   "slack": 9.75
+   "slack": 9.55
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R149",
    "mpn": "RC0603FR-0782RL",
-   "h": 0.45,
+   "h": 0.55,
    "above": "U14",
    "protrusion": 1.2,
-   "slack": 9.75
+   "slack": 9.55
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R150",
    "mpn": "RC0603FR-0773R2L",
-   "h": 0.45,
+   "h": 0.55,
    "above": "U14",
    "protrusion": 1.2,
-   "slack": 9.75
+   "slack": 9.55
   },
   {
    "pair": "SLOT2 under SLOT1",
    "ref": "R151",
    "mpn": "RC0603FR-0747RL",
-   "h": 0.45,
+   "h": 0.55,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.95
+   "slack": 10.75
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -943,7 +1370,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -952,7 +1379,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -961,7 +1388,7 @@
    "h": 0.6,
    "above": "U15",
    "protrusion": 1.45,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -970,7 +1397,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -979,7 +1406,7 @@
    "h": 0.6,
    "above": "U21",
    "protrusion": 1.45,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -988,7 +1415,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -997,7 +1424,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1006,7 +1433,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1015,7 +1442,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1024,7 +1451,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1033,7 +1460,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1042,7 +1469,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1051,7 +1478,7 @@
    "h": 0.6,
    "above": "R54",
    "protrusion": 0.6,
-   "slack": 10.2
+   "slack": 10.1
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1060,7 +1487,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1069,7 +1496,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1078,7 +1505,7 @@
    "h": 0.6,
    "above": "U16",
    "protrusion": 1.45,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1087,7 +1514,7 @@
    "h": 0.6,
    "above": "R117",
    "protrusion": 0.65,
-   "slack": 10.15
+   "slack": 10.05
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1096,7 +1523,7 @@
    "h": 0.6,
    "above": "C110",
    "protrusion": 0.88,
-   "slack": 9.92
+   "slack": 9.82
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1105,7 +1532,7 @@
    "h": 0.6,
    "above": "U19",
    "protrusion": 1.45,
-   "slack": 9.35
+   "slack": 9.25
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1114,7 +1541,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1123,7 +1550,7 @@
    "h": 0.65,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.75
+   "slack": 10.65
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1132,7 +1559,7 @@
    "h": 0.6,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 10.8
+   "slack": 10.7
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1141,7 +1568,7 @@
    "h": 1.2,
    "above": "R118",
    "protrusion": 0.6,
-   "slack": 9.6
+   "slack": 9.5
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1150,7 +1577,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1159,7 +1586,7 @@
    "h": 1.45,
    "above": "flat underside",
    "protrusion": 0.0,
-   "slack": 9.95
+   "slack": 9.85
   },
   {
    "pair": "SLOT2 under SLOT1",
@@ -1168,7 +1595,7 @@
    "h": 1.1,
    "above": "U19",
    "protrusion": 1.45,
-   "slack": 8.85
+   "slack": 8.75
   }
  ]
 }
