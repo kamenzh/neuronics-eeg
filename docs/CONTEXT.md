@@ -1,8 +1,10 @@
 # Project context
 
-Neuronic is an affordable, hand-assembled, battery-powered wireless EEG project for TUES/VMKS in Bulgaria. The active engineering candidate is **A0.8 RC2 (Phase 2D)**: a **12-channel** instrument built from two identical four-layer PCBs (`94.00 × 100.00 mm` centerline, one `ADS1299-6PAG` per board — Slot 1 upper base + Slot 2 lower expansion, plus a 6-channel `SOLO` bring-up fit) paired with a Waveshare **ESP32-S3-Zero**. Earlier **A0.5** (8-channel, `ESP32-P4-WIFI6-DB` target), **A0.6** (single-board 12-channel), **A0.7** (stackable predecessor with U18 pin error), and **A0.8 RC1** records remain preserved as historical baselines. [Status and next work](STATUS.md) · [Decision history](DECISIONS.md)
+> **[Phase 3A local engineering branch](reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
 
-## Active A0.8 RC2 (Phase 2D) signal and power paths
+Neuronic is an affordable, hand-assembled, battery-powered wireless EEG project for TUES/VMKS in Bulgaria. The active engineering candidate is **A0.8 RC2 (Phase 3A)**: a **12-channel** instrument built from two identical four-layer PCBs (`94.00 × 100.00 mm` centerline, one `ADS1299-6PAG` per board — Slot 1 upper base + Slot 2 lower expansion, plus a 6-channel `SOLO` bring-up fit) paired with a Waveshare **ESP32-S3-Zero**. Earlier **A0.5** (8-channel, `ESP32-P4-WIFI6-DB` target), **A0.6** (single-board 12-channel), **A0.7** (stackable predecessor with U18 pin error), and **A0.8 RC1** records remain preserved as historical baselines. [Status and next work](STATUS.md) · [Decision history](DECISIONS.md)
+
+## Active A0.8 RC2 (Phase 3A) signal and power paths
 
 - **Architecture:** Two identical A0.8 4-layer PCBs (`1.60 mm` nominal, `JLC04161H-7628`, ENIG, green mask, tented vias, `In1.Cu` continuous ground plane without signal tracks). Slot 1 (upper base) and Slot 2 (lower expansion) stack through Samtec `ESQ-112-13-G-D` (`J18`) and `ESQ-106-13-G-D` (`J19`). **Do not mix A0.7 and A0.8 modules** (`J18.15` changed from `CS3` to `DRDY2`).
 - **Inputs, reference, and bias:** Six recording channels per board (`J1–J6`), one shared buffered electrode reference (`J9`/`U11` `OPA388IDBVT`/switched `U17` `ADG4612BRUZ` via `J19.3`) feeding negative inputs (distinct from each ADC's `VREFP`), and one provisioned active bias path on the base only (`J10`, disabled at boot, `R58` DNP). Start with bias, lead-off, and test injection disabled.

@@ -1,8 +1,10 @@
 # Neuronic
 
-Neuronic is an affordable, hand-assembled **12-channel** wireless ADS1299-6 EEG instrument in development for a TUES/VMKS school project in Bulgaria. The current engineering candidate is **A0.8 RC2 (Phase 2D)** — two identical stacked four-layer PCBs (`94.00 × 100.00 mm` centerline), each carrying one `ADS1299-6PAG` (six channels per board: Slot 1 upper base + Slot 2 lower expansion, plus a six-channel `SOLO` bring-up fit), interfacing with a Waveshare **ESP32-S3-Zero** over keyed 14-pin `J11`. No board has been fabricated, assembled, or qualified for connection to a person or animal.
+> **[Phase 3A local engineering branch](docs/reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
 
-> **Current order status:** **ORDER HOLD / NO-GO.** `V-07` (Sinelink jack / `H88222-1.5` lead compatibility) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`**, while incoming inspection, jack mounting, soldering, tab isolation, and assembled-board fit checks remain required. All other holds remain in force: `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, `GB-004`, battery hold, no human/animal use, and no purchasing, fabrication, or power authorization.
+Neuronic is an affordable, hand-assembled **12-channel** wireless ADS1299-6 EEG instrument in development for a TUES/VMKS school project in Bulgaria. The current engineering candidate is **A0.8 RC2 (Phase 3A)** — two identical stacked four-layer PCBs (`94.00 × 100.00 mm` centerline), each carrying one `ADS1299-6PAG` (six channels per board: Slot 1 upper base + Slot 2 lower expansion, plus a six-channel `SOLO` bring-up fit), interfacing with a Waveshare **ESP32-S3-Zero** over keyed 14-pin `J11`. No board has been fabricated, assembled, or qualified for connection to a person or animal.
+
+> **Current order status:** **ORDER HOLD / NO-GO.** `V-07` (Sinelink jack / `H88222-1.5` lead compatibility) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`**, while incoming inspection, jack mounting, soldering, tab isolation, and assembled-board fit checks remain required. All other holds remain in force: `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, renewed release provenance, battery hold, no human/animal use, and no purchasing, fabrication, or power authorization.
 
 | Start here | Use it for |
 | --- | --- |
@@ -70,7 +72,7 @@ The old CortexLink README is retained in `docs/archive/initial-README.md`. The e
 
 Read [A0.8 verification](hardware-a0.8/VERIFICATION.md) before using the A0.8 files. Saved checks compare the **actual KiCad-exported netlist** with the source, component footprints, and physical pin contract. They do not prove analog performance, layout quality, dynamic protection timing, or body safety. Run destructive validators only in a disposable copy for a read-only review.
 
-- **A0.8 RC2 (Phase 2D) post-integration verification:** PCB raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` (`0` copper/pad/via/track/zone/drill diff vs `9f188a80…`, `11/11` Gerbers/drills geometry-identical excluding `CreationDate` timestamps, `447/447` protected copper unchanged); `41/41` fresh, `0/0` ERC, `2/2` parity DRC, `342/342` netlist, `26/26` negative tests, `176/176` padmap, `30/30` placement, `42/42` routing, `31/31` JLC+stackup, `7/7` BOM/POS (`67` codes, `331` fitted), `489` via-mask clean, `check_release_model` (`+8.40/+1.60 mV`), `check_contact_faults` PASS; 5-state `check_mech` honest exit `1` (baseline) / exit `2` (sorted trial); `check_fab` `12/13` & `check_candidate` `3/4` failing closed ONLY on non-Git `GB-004`/`GB-002`.
+- **A0.8 RC2 (Phase 3A) post-integration verification:** PCB raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` (`0` copper/pad/via/track/zone/drill diff vs `9f188a80…`, `11/11` Gerbers/drills geometry-identical excluding `CreationDate` timestamps, `447/447` protected copper unchanged); `41/41` fresh, `0/0` ERC, `2/2` parity DRC, `342/342` netlist, `26/26` (1 control + 25 negative), `176/176` padmap, `30/30` placement, `42/42` routing, `31/31` JLC+stackup, `7/7` BOM/POS (`67` codes, `331` fitted), `489` via-mask clean, `check_release_model` (`+8.40/+1.60 mV`), `check_contact_faults` PASS; 5-state `check_mech` honest exit `1` (baseline) / exit `2` (sorted trial); Phase 3A local Git fab 13/13 and candidate 4/4.
 - **Historical A0.5 validation commands** (KiCad 9; preserved in `hardware/validation/STATUS.md`):
 
 ```bash
@@ -90,7 +92,7 @@ python3 tools/simulate_input.py
 - [x] Specify `R148 = 120 Ω` (`RC0603FR-07120RL`) drop-in BOM change across all variants (`66 → 67` purchasing codes).
 - [x] Integrate Phase 2D changes and record final hashes/validator results (PCB raw `1365bfedbf29…`, zero copper change; `ORDER HOLD / NO-GO` preserved pending Phase 3 review and open gates).
 - [ ] Reconcile live shopping carts in **Phase 4** (separate from CAD BOM).
-- [ ] Close remaining holds: `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, `GB-004`, and battery hold.
+- [ ] Close remaining holds: `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, renewed release provenance, and battery hold.
 - [ ] Authorize and complete bare-PCB fabrication, incoming inspection, coupons, and assembly.
 - [ ] Implement A0.8 dual-slot firmware (postponed until after PCB/components are ordered; docs-only contract active now) and raw PC recorder updates.
 - [ ] Complete dummy-fixture bench qualification and whole-system electrical safety review before any scalp testing.

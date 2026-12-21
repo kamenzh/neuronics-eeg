@@ -1,8 +1,10 @@
 # Current status and handoff
 
-## A0.8 RC2 — Phase 2D engineering candidate (**ORDER HOLD / NO-GO**)
+> **[Phase 3A local engineering branch](reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
 
-Updated 2026-12-20. **A0.8 RC2 (Phase 2D)** is the active 12-channel engineering candidate (two identical `94.00 × 100.00 mm` 4-layer PCBs, `1.60 mm` `JLC04161H-7628`, ENIG, green mask, tented vias, one `ADS1299-6PAG` per board, Waveshare `ESP32-S3-Zero` target). It supersedes A0.8 RC1 (`62` codes, `315` fitted parts; PCB `1c4f9fe6…`), the unbuildable first A0.8 (`7114dcc5…`), and A0.7 (`9248e4f`, same U18 pin error).
+## A0.8 RC2 — Phase 3A engineering candidate (**ORDER HOLD / NO-GO**)
+
+Updated 2026-12-21. **A0.8 RC2 (Phase 3A)** is the active 12-channel engineering candidate (two identical `94.00 × 100.00 mm` 4-layer PCBs, `1.60 mm` `JLC04161H-7628`, ENIG, green mask, tented vias, one `ADS1299-6PAG` per board, Waveshare `ESP32-S3-Zero` target). It supersedes A0.8 RC1 (`62` codes, `315` fitted parts; PCB `1c4f9fe6…`), the unbuildable first A0.8 (`7114dcc5…`), and A0.7 (`9248e4f`, same U18 pin error).
 
 ### Summary of counts and hashes (post-`R148 = 120 Ω`)
 
@@ -12,7 +14,7 @@ Updated 2026-12-20. **A0.8 RC2 (Phase 2D)** is the active 12-channel engineering
 | Fitted parts (2-board stack / `SOLO`) | `331` fitted (`201` SLOT1 + `130` SLOT2) / `202` `SOLO` |
 | Distinct fitted purchasing codes | **`67`** (up from `66` pre-`R148`: `RC0603FR-0782RL` `4/4/4/8 → 3/3/3/6`, new `RC0603FR-07120RL` `1/1/1/2`) |
 | `R148` update | `120 Ω` (`Yageo RC0603FR-07120RL`, 0603, 1%, 0.1 W, max h `0.55 mm`) across `SLOT1`, `SLOT2`, `SOLO` — zero copper change |
-| Post-integration PCB SHA-256 & validator counts | Raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` (`41/41` fresh, `0/0` ERC, `2/2` DRC, `342/342` netlist, `26/26` neg-tests, `176/176` padmap, `30/30` placement, `42/42` routing, `31/31` JLC+stackup, `7/7` BOM/POS, `489` via-mask, `0` copper/drill diff; mech exit `1` baseline / exit `2` sorted; `check_fab` `12/13` & `check_candidate` `3/4` fail-closed on non-Git `GB-004`/`GB-002`) *(pre-`R148` RC2 baseline raw: `9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c`)* |
+| Post-integration PCB SHA-256 & validator counts | Raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` (`41/41` fresh, `0/0` ERC, `2/2` DRC, `342/342` netlist, `26/26` (1 control + 25 negative), `176/176` padmap, `30/30` placement, `42/42` routing, `31/31` JLC+stackup, `7/7` BOM/POS, `489` via-mask, `0` copper/drill diff; mech exit `1` baseline / exit `2` sorted; Phase 3A local Git fab 13/13 and candidate 4/4) *(pre-`R148` RC2 baseline raw: `9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c`)* |
 | Live shopping cart reconciliation | Deferred to **Phase 4** (do **not** use the historical RC1 `.xlsx` workbook as a live order list) |
 | Firmware | **Documentation only** (`2B4/FIRMWARE_ADDENDUM.md`, `2C/PROTOTYPE_ROADMAP.md` §5); implementation postponed until after PCB/components are ordered. Do **not** flash legacy A0.5/P4 firmware. |
 
@@ -26,7 +28,7 @@ Updated 2026-12-20. **A0.8 RC2 (Phase 2D)** is the active 12-channel engineering
 | **V-10** (standoffs, gap, engagement & twist/tilt) | **HOLD — OPEN** | `971120324` (`6 mm` stud) has essentially zero worst-case fillet reserve (`−3 µm`) / negative lead (`−0.037 mm`); evaluate trial Würth `971120354` (`8 mm` stud) + sorting/asymmetric guide fixture. |
 | **P-03 / P-05 / P-09** (shutdown, rail dips, partial power) | **HOLD — OPEN** | Pending dummy-fixture bench qualification. Note `TPS3702` static clear thresholds (UV clear max `4.8816 V`, `+8.40 mV` margin; OV clear min `5.1116 V`, `+1.60 mV` margin to `5.110 V`) vs unverified dynamic delays (`tpd(HL)=19 µs` typ, no max). |
 | **Production-file CAM approval** | **HOLD — OPEN** | Fabricator stackup confirmation (`JLC04161H-7628`, `1.60 mm`, ENIG, green mask, tented vias), same-net copper features, `R145` cusps, `In2.Cu` `ADS_PWDN_N` pocket, and isolated plated slots. |
-| **GB-004** (Git/manifest provenance) | **HOLD — OPEN** | Expected fail-closed on non-Git isolated candidate (`check_fab_a08.py`: `12/13`, `0/11 git show`; `check_candidate_a08.py`: `3/4`, `447/447` protected copper PASS, `0` added). Clean Git release commit required before fabrication. |
+| **GB-004 / GB-002** | **Local Git checks passed** | Held package 13/13 and candidate 4/4. Repeat on each freeze. Supplier release is separate. |
 | **Battery hold, no human/animal use, no buy/fab/power auth** | **HOLD — OPEN** | **ORDER HOLD / NO-GO.** No purchasing, fabrication, assembly, powering, battery, or human/animal use authorized by these documents. |
 
 ## Historical records (preserved)
@@ -55,8 +57,8 @@ Neuronic A0.5 is a routed 8-channel `88 × 90 mm` PCB targeting Waveshare `ESP32
 
 ## Open work in dependency order (A0.8 RC2 Phase 2D)
 
-1. **Phase 2D integration & verification (COMPLETE locally; independent Phase 3 review next):** Integrated `R148 = 120R`, `JLC04161H-7628` `(stackup ...)`, 5-state mechanics, corrected TPS3702 release model (`4.8816 / 5.1116 V`), hardened validators, and docs; verified zero copper/Gerber/drill drift (`11/11` CAM files geometry-identical excluding timestamps, `447/447` protected copper unchanged).
-2. **Remaining interface & CAM gates:** Close `V-08` (ESQ coupon/process), `V-09/USB-01` (two-way USB exclusion), `V-10` (standoff/gap/engagement), `GB-004` (provenance), and production-file CAM review before bare-PCB order release.
+1. **Phase 3A local verification.** The 120 Ω PCB and seven schematic sheets match Phase 2D. Corrected gate logic, documents and held notes are committed. Start with the Phase 3A review record.
+2. **Before a prototype decision.** Resolve Samtec fit, mating and solder process, standoff screening and CAM questions. Keep power, interlock and physical gates open. A limited bare board exception would need separate authorization.
 3. **Phase 4 procurement reconciliation:** Reconcile live DigiKey/Mouser/Alibaba/eBay carts against the `67`-line post-`R148` CAD BOM plus separate spares/coupons/trial standoffs (leaving historical `.xlsx` untouched).
 4. **Post-order firmware implementation:** Implement A0.8 dual-slot firmware per `2B4/FIRMWARE_ADDENDUM.md` and `2C/PROTOTYPE_ROADMAP.md` §5, plus PC recorder updates (do **not** flash legacy A0.5 firmware).
 5. **Dummy-fixture bench qualification:** Incoming inspection, coupons, straightedge jack mounting, `SLOT1`/`SLOT2`/`SOLO` assembly, `P-03/P-05/P-09` dip matrix, `START`/`DRDY` phase, noise, `REF`/`BIAS`, and Wi-Fi coupling tests. Qualified complete-system safety review precedes any person connection.

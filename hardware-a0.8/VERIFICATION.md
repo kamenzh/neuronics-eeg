@@ -1,6 +1,10 @@
-# A0.8 RC2 (Phase 2D) verification and order hold
+# A0.8 RC2 (Phase 3A) verification and order hold
 
-**A0.8 RC2 (Phase 2D) is an engineering candidate under ORDER HOLD / NO-GO.** Do **not** build superseded RC1 (`1c4f9fe6…`), the first A0.8 board (`7114dcc5…`, U18 pin error), or A0.7 (`9248e4f`, same U18 pin error). [Architecture](../docs/A0_8_ARCHITECTURE.md) · [Bench & assembly](BENCH.md) · [Buying delta](bom/BUYING_DELTA.md)
+> **[Phase 3A local engineering branch](../docs/reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
+
+The current [shop specification](ORDER_SPECIFICATION.md) covers T2 and T3. The held bare archive differs from 2D only in Shop-notes.txt. The hand-assembly ZIP is unchanged. See the Phase 3A record for the C1–C6 drawing exception, Git checks and expected mechanical failures.
+
+**A0.8 RC2 (Phase 3A) is an engineering candidate under ORDER HOLD / NO-GO.** Do **not** build superseded RC1 (`1c4f9fe6…`), the first A0.8 board (`7114dcc5…`, U18 pin error), or A0.7 (`9248e4f`, same U18 pin error). [Architecture](../docs/A0_8_ARCHITECTURE.md) · [Bench & assembly](BENCH.md) · [Buying delta](bom/BUYING_DELTA.md)
 
 ## Revision and post-integration hashes
 
@@ -10,16 +14,16 @@
 | Same PCB, CRLF folded to LF (manifest convention) | `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` *(pre-`R148` RC2 baseline: `0029e79b42ecd6582be8405c62b74cd17a4590468c3607a28afda39b82c7ebb2`)* |
 | `design-a08.json` / `interface-a08.json` | `971d301b856e69e79400e838b97a6121e9a68f7a82017d8143641b391b8f72dd` / `4e2ca0fdea2106e96e0f20d5ca7bedebc1a331d350cfa3a78030a42d92e9f5fc` |
 | Schematic sheets (LF-normalized SHA-256, prefix) | guards `aa5e38fd`, inputs `cc42e307`, interface `882b4125`, marker `c2618440`, root `e11cf869`, power `3fbe6927`, stack `b1d65c7b` |
-| [Bare-board review ZIP](fabrication/A0.8/Neuronic-A0.8-bare-board-review.zip) | `83216cea3f6123e14076cfae743c6a9511ae35f575b102f7f8bc84330e32b10b` |
+| [Bare-board review ZIP](fabrication/A0.8/Neuronic-A0.8-bare-board-review.zip) | `53e5c49ba7f780206a2c29d38a9943501aed2b87a3c34dc27498771fc042fba5` |
 | [Hand-assembly ZIP](fabrication/A0.8/Neuronic-A0.8-hand-assembly.zip) | `43e2618ec5ace87e0ac33003d65ac5f0b2d27659c391d3e32b3dd56241a75c6e` |
 | [Grouped purchasing BOM](bom/bom-a08-purchasing.csv) (`67` lines post-`R148`) | `285e1a93cbd3b9b5ae1337966c5ab3f35d114c05f1240e77802f6eadd625f2c4` |
 | Zero-copper-change proof (`R148` `82R → 120R` + `JLC04161H-7628` stackup) | **PASS**: `2,953` tracks, `489` vias, `672` pads, `2` filled zones, `45` drawings `0` diffs; `447/447` protected copper unchanged (`0` added); `11/11` Gerber/drill files geometry-identical (identical excluding `CreationDate` timestamps; only `.gbrjob` & `Shop-notes.txt` changed) |
 
-## Post-integration validator suite (Phase 2D)
+## Post-integration validator suite (Phase 3A)
 
-All destructive validators were run on disposable copies of the integrated Phase 2D candidate:
+Run all validators in a disposable clone. The table records the 3A checks alongside prior results.
 
-| Check and tool | Pre-`R148` RC2 baseline (2C) | Phase 2D post-`R148` |
+| Check and tool | Pre-`R148` RC2 baseline (2C) | Phase 3A post-`R148` |
 | --- | --- | --- |
 | `check_fresh_a08.py` | `41/41` | **PASS `41/41`** |
 | `check_erc_a08.py` | `0` errors, `0` warnings | **PASS `0/0`** (`4/4` justified ignored) |
@@ -32,7 +36,7 @@ All destructive validators were run on disposable copies of the integrated Phase
 | `check_mech_a08.py` | `32/32` | **5-state honest**: baseline `971120324` **exit `1`** (`5` active WC fails); sorted `971120354`+thin wrench **exit `2`** (`0` active fails, `13` open holds; `GB-007` slots + `0.55 mm` RC0603 verified) |
 | `check_jlc_a08.py` | `21/21` (ref) | **PASS `31/31`** (incl. `JLC04161H-7628` stackup, ENIG, centerline, 4L PTH, all-text silk) |
 | `bom_variants_a08.py --check` | `7/7` (`66` codes) | **PASS `7/7`** (`67` codes, `331` fitted: `201 + 130`; `202` SOLO) |
-| `check_candidate_a08.py` / `check_fab_a08.py` | Historical RC1: `4/4`, `10/10` | **Expected non-Git fail-closed:** `check_candidate` `3/4` (`447/447` protected, `0` added; no `.git`), `check_fab` `12/13` (fails ONLY on `GB-004` `0/11 git show`; `NO-GO`/V-07/`G-006`/CAM/PDF/via-mask PASS) |
+| check_candidate_a08.py / check_fab_a08.py | Historical 2D standalone 3/4 and 12/13 | Phase 3A Git 4/4 and 13/13. 146 pinned engineering files, 447 protected objects, 11 source hashes and independent raw board digest. |
 | Mask screen (`489` vias, Gerbonara) | `0` open/near | **PASS `489` vias** (`y_flip=True`, `in_opening=0`, `within_0.15mm=0`) |
 
 *(Note: Phase 2D replaced the legacy assumed-tolerance `32/32` mechanical check with the 5-state `check_mech_a08.py` using exact inch-derived Samtec ESQ dimensions and Würth ISO 2768-1m limits, and added the native KiCad `(stackup ...)` matching `JLC04161H-7628` `1.60 mm` ENIG so `.gbrjob` passes `G-006` while retaining `94.05 × 100.05 mm` stroked extent. Remaining open vendor/physical gates keep `ORDER HOLD / NO-GO` in force.)*
@@ -44,10 +48,10 @@ All destructive validators were run on disposable copies of the integrated Phase
 | **V-07** (Sinelink `81000000040` / `850002-05` & `H88222-1.5` leads) | **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`** | Kamen confirmed actual jack and electrode-lead compatibility is checked and acceptable. **No independent physical measurements claimed.** Do not reopen jack/lead selection without contradictory evidence. Retain incoming inspection, straightedge jack mounting, soldering, tab isolation, and assembled-board fit checks. |
 | **V-08** (Samtec `ESQ` `J18`/`J19`) | **HOLD — OPEN** | Obtain controlled Samtec drawings/hand-solder profile, verify finished hole range, run spare-strip process coupon, never clip mating tails, check zero solder wicking. |
 | **V-09 / USB-01** (USB physical exclusion) | **HOLD — OPEN** | Verify two-way mechanical exclusion: all controller power, ground, and signals (including `TP10`) disconnect before USB can mate, and inserted USB blocks docking. |
-| **V-10** (standoffs, gap & tilt/twist) | **HOLD — OPEN** | Stock `971120324` (`6 mm` stud) has `−3 µm` worst-case fillet reserve and `−0.037 mm` lead; evaluate trial Würth `971120354` (`8 mm` stud), flat-anvil sorting (`11.98–12.02 mm` reading screen), asymmetric captive guide fixture, and wrench clearance at `H1–J10`/`H4–J9`. |
+| **V-10** (standoffs, gap & tilt/twist) | **HOLD — OPEN** | Stock `971120324` (`6 mm` stud) has `−3 µm` worst-case fillet reserve and `−0.037 mm` lead; evaluate trial Würth `971120354` (`8 mm` stud), flat-anvil sorting (`11.98–12.02 mm` illustrative reading screen at U = 0.01 mm with 0.001 mm resolution), asymmetric captive guide fixture, and wrench clearance at `H1–J10`/`H4–J9`. |
 | **P-03 / P-05 / P-09** (power, shutdown, dips) | **HOLD — OPEN** | Dummy-fixture bench qualification required (`BENCH.md`). Static `TPS3702` Note 2 clear thresholds: UV clear max `4.8816 V` (`+8.40 mV` margin to `4.890 V`), OV clear min `5.1116 V` (`+1.60 mV` margin to `5.110 V`). Dynamic delays (`TPS3702` `tpd(HL)=19 µs` typ, `TPS3808` `MR=1 ns` typ / `150 ns` typ, no MAX) are **unverified**; no physical measurements exist yet. |
 | **Production-file CAM approval** | **HOLD — OPEN** | Confirm `JLC04161H-7628`, `1.60 mm`, ENIG, green mask, tented vias, `94.00 × 100.00 mm` centerline outline, isolated plated slots, `In2.Cu` `ADS_PWDN_N` pocket, `R145` acute cusps, and unchanged Phase 1B same-net features. |
-| **GB-004** (Git / manifest provenance) | **HOLD — OPEN** | Expected fail-closed on non-Git isolated candidate (`12/13`, `0/11 git show`); clean release commit required before fabrication. |
+| **GB-004 / GB-002** | **Local Git checks passed** | Held package 13/13 and candidate 4/4. Repeat on each freeze. Supplier release is separate. |
 | **Battery hold / human use / auth** | **HOLD — OPEN** | **ORDER HOLD / NO-GO.** No purchasing, fabrication, assembly, powering, battery, or human/animal use authorized. |
 
 ## Historical RC1 verification record (2026-12-13 — preserved)

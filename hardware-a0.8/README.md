@@ -1,8 +1,10 @@
-# Neuronic A0.8 RC2 (Phase 2D)
+# Neuronic A0.8 RC2 (Phase 3A)
 
-**Current candidate is A0.8 RC2 (Phase 2D)** — **ORDER HOLD / NO-GO.** Post-integration PCB SHA-256: raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` *(pre-`R148` RC2 baseline raw SHA-256: `9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c`)*. Do **not** build the superseded RC1 board (`1c4f9fe6…`), the first A0.8 board (`7114dcc5…`, U18 pin error), or A0.7 (`9248e4f`, same U18 pin error).
+> **[Phase 3A local engineering branch](../docs/reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
 
-> **Hold status:** **`V-07`** (Sinelink `81000000040` / `850002-05` jack and `H88222-1.5` lead compatibility) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`** (no independent physical measurements claimed). Retain incoming inspection, straightedge jack mounting, soldering, tab isolation, and assembled-board fit checks. **All other holds remain in force:** `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, `GB-004`, battery hold, no human/animal use, and no purchasing, fabrication, or power authorization.
+**Current candidate is A0.8 RC2 (Phase 3A)** — **ORDER HOLD / NO-GO.** Post-integration PCB SHA-256: raw `1365bfedbf29f49879dfc4fe4e62c9782c2524782c26dff8b3740b6e6f6dd529` / LF `9bac4b159f53cce45a0d02ac6ee876372addf55324aee4b43d0aa5bda89eeb3f` *(pre-`R148` RC2 baseline raw SHA-256: `9f188a80ca3ed951d7890868f440ca7f3d7e81b0467782d72ca73ade1374d17c`)*. Do **not** build the superseded RC1 board (`1c4f9fe6…`), the first A0.8 board (`7114dcc5…`, U18 pin error), or A0.7 (`9248e4f`, same U18 pin error).
+
+> **Hold status:** **`V-07`** (Sinelink `81000000040` / `850002-05` jack and `H88222-1.5` lead compatibility) is **`CLOSED — OWNER-CONFIRMED COMPATIBILITY`** (no independent physical measurements claimed). Retain incoming inspection, straightedge jack mounting, soldering, tab isolation, and assembled-board fit checks. **All other holds remain in force:** `V-08`, `V-09/USB-01`, `V-10`, `P-03/P-05/P-09`, production-file CAM approval, renewed release provenance, battery hold, no human/animal use, and no purchasing, fabrication, or power authorization.
 
 ## System summary
 

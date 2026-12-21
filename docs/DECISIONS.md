@@ -1,8 +1,12 @@
 # Project decisions
 
+> **[Phase 3A local engineering branch](reviews/a0.8-rc2/README.md) · ORDER HOLD / NO-GO.** Phase 2D CAD remains frozen. Use the Phase 3A action register and controlled order specification for unresolved work.
+
+Preserve both P1-C2 power vias. For the prototype accept GB-001 only as a symbol drawing deviation. Keep R148 at 120 Ω and R101 at 10 kΩ pending electrical qualification. Keep RC1 and main separate.
+
 Use this record for accepted choices and their reasons. The [status page](STATUS.md) tracks pending evidence and open holds. Historical A0.5/A0.6/A0.7/RC1 decisions are preserved below for audit traceability.
 
-## Active A0.8 RC2 (Phase 2D) decisions
+## Active A0.8 RC2 (Phase 3A) decisions
 
 | Decision | Reason and boundary |
 | --- | --- |
@@ -11,7 +15,7 @@ Use this record for accepted choices and their reasons. The [status page](STATUS
 | Use **12-channel A0.8 RC2** (`94.00 × 100.00 mm`, 4-layer `JLC04161H-7628`, ENIG, green mask, tented vias) with Waveshare **`ESP32-S3-Zero`** (Phase 2D) | Two identical boards (`ADS1299-6PAG` each: Slot 1 upper base + Slot 2 lower expansion; plus `SOLO` 6-ch bring-up), keyed 14-pin `J11` (`CS2_N`/`DRDY2_N` on 13/14, `RUN_OK` on `TP10`/`GPIO14`), common `2.048 MHz` `Y1`, independent local `TPS7A24` `5 V` & `3.3 V` rails per board, one buffered `REF` (`J9`/`U11`/`U17`), one base-only provisioned `BIAS` (`R58` DNP). No mixing with A0.7 (`J18.15` changed from `CS3` to `DRDY2`). |
 | Fix quarantine hold arithmetic documentation (Phase 2D) | At `250 SPS` (`4.00 ms` period), `4 periods + 50 µs` = **`16.05 ms`** minimum quarantine hold (NOT `= 20 ms`). `20.00 ms` (`5 periods`) is a deliberate conservative buffer above the `16.05 ms` minimum. |
 | Defer A0.8 firmware implementation until after PCB/components are ordered (Phase 2D) | Keep firmware requirements as documentation only (`2B4/FIRMWARE_ADDENDUM.md`, `2C/PROTOTYPE_ROADMAP.md` §5). Do not implement firmware now and never flash legacy A0.5/P4 firmware onto A0.8. |
-| Keep all remaining holds in force (Phase 2D) | **`V-08`** (ESQ coupon/solder process/hole tolerance), **`V-09/USB-01`** (two-way USB physical exclusion), **`V-10`** (standoff/gap/engagement tolerance — trial Würth `971120354` vs `971120324` baseline), **`P-03/P-05/P-09`** (power, shutdown, and rail-dip qualification), **production-file CAM approval**, **`GB-004`** (clean-history/manifest provenance), **battery hold**, **no human/animal use**, and **no purchasing/fabrication/power authorization** remain active. Live cart reconciliation is deferred to **Phase 4**; historical `.xlsx` workbooks are untouched. |
+| Keep all remaining holds in force (Phase 2D) | **`V-08`** (ESQ coupon/solder process/hole tolerance), **`V-09/USB-01`** (two-way USB physical exclusion), **`V-10`** (standoff/gap/engagement tolerance — trial Würth `971120354` vs `971120324` baseline), **`P-03/P-05/P-09`** (power, shutdown, and rail-dip qualification), **production-file CAM approval**, **renewed release provenance** (clean-history/manifest provenance), **battery hold**, **no human/animal use**, and **no purchasing/fabrication/power authorization** remain active. Live cart reconciliation is deferred to **Phase 4**; historical `.xlsx` workbooks are untouched. |
 
 ## Historical decisions (preserved)
 
