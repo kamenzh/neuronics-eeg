@@ -49,11 +49,11 @@
   },
   "source_hash_convention": "SHA-256 of each text source file with CRLF folded to LF, matching Git blob content (check 12 / review R-04). Archive, CAM and assembly hashes are of the exact bytes.",
   "archives": {
-    "Neuronic-A0.8-bare-board-review.zip": "83216cea3f6123e14076cfae743c6a9511ae35f575b102f7f8bc84330e32b10b",
+    "Neuronic-A0.8-bare-board-review.zip": "53e5c49ba7f780206a2c29d38a9943501aed2b87a3c34dc27498771fc042fba5",
     "Neuronic-A0.8-hand-assembly.zip": "43e2618ec5ace87e0ac33003d65ac5f0b2d27659c391d3e32b3dd56241a75c6e"
   },
   "cam_files": {
-    "Shop-notes.txt": "4216f70c33e280b840a4689687224f329b590be705acae87fade279092afb186",
+    "Shop-notes.txt": "71aac3e4b6de0dcdb7453c93bb4bf0afbaf10988ce022414d13bc0f0a9684ee0",
     "neuronic_a08-B_Cu.gbr": "7d25b4bf013998f484d8e649241b4afb392b5fd6451c57113410d0bf92834a61",
     "neuronic_a08-B_Mask.gbr": "9d4e9b5f42d155bc547dabf50ec6da07fc9bbfa87c890050cdf59a096aa2393b",
     "neuronic_a08-B_Silkscreen.gbr": "34a8e7074bcee92fda1eb53cc2d8fb93594340f2040ebdb99050e40efea9faa3",
@@ -102,6 +102,6 @@
     }
   },
   "fabrication_verdict": "NO-GO",
-  "status": "ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and GB-004 clean-commit provenance.",
-  "note": "Engineering review candidate (Phase 2D: R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO."
+  "status": "ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and renewed GB-004 provenance for any future release.",
+  "note": "Engineering review candidate (Phase 3A, Phase 2D board with R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO."
 }

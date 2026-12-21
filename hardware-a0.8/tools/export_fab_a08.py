@@ -219,8 +219,8 @@ def main():
                 },
             },
             'fabrication_verdict': 'NO-GO',
-            'status': 'ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and GB-004 clean-commit provenance.',
-            'note': 'Engineering review candidate (Phase 2D: R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO.',
+            'status': 'ORDER HOLD / NO-GO pending V-08, V-09/USB-01, V-10, P-03/P-05/P-09 qualification, production-file CAM approval, and renewed GB-004 provenance for any future release.',
+            'note': 'Engineering review candidate (Phase 3A, Phase 2D board with R148=120R, JLC04161H-7628 stackup). Not submitted to any fabricator. Fabrication verdict remains NO-GO.',
         }
         (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     print(f'export_fab PASS: wrote {bare.name} ({len(files)} files), {hand.name} ({len(assembly)} files) and manifest.json')
