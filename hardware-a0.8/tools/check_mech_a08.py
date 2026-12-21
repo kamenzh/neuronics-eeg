@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A0.8 RC2 (Phase 2D) stack mechanics validator — 5-state classification.
+"""A0.8 RC2 (Phase 2D + P3-05) stack mechanics validator — 5-state classification.
 
 Run with KiCad's Python:
     "C:/Program Files/KiCad/10.0/bin/python.exe" check_mech_a08.py [options]
@@ -10,7 +10,10 @@ Options:
   --out PATH            output JSON path (default: <project-dir>/validation/mech-a08.json)
   --config MODE         baseline | trial_stock | trial_sorted (default: baseline)
   --wrench TOOL         nut_driver_od8p5 | open_end_thin (default: nut_driver_od8p5)
-  --meas-U FLOAT        expanded measurement uncertainty in mm for trial_sorted (default: 0.01)
+  --meas-U FLOAT        expanded measurement uncertainty in mm for trial_sorted (default: 0.01;
+                        must be finite and >= 0 in all modes, and < sorted_target_tol when guardbanded)
+  --meas-res FLOAT      instrument resolution in mm for inward rounding of accept_band_mm (default: 0.0001;
+                        must be finite and > 0)
   --no-guardband        do not guardband sorted readings (adds meas-U to effective G tolerance)
 
 Classification states (every result carries exactly one):
@@ -24,13 +27,14 @@ Classification states (every result carries exactly one):
 
 Exit codes (never weakens limits to fabricate PASS):
   0 = Zero CONFIRMED_FAILURE, zero INSUFFICIENT_EVIDENCE, zero PHYSICAL_QUALIFICATION_REQUIRED.
-  1 = At least one CONFIRMED_FAILURE in active_config.
+  1 = At least one CONFIRMED_FAILURE in active_config, or invalid input / runtime error.
   2 = Zero CONFIRMED_FAILURE in active_config, but open INSUFFICIENT_EVIDENCE or
       PHYSICAL_QUALIFICATION_REQUIRED holds remain.
 
 NOTE: RSS values are reported strictly as SUPPLEMENTAL_ONLY and are NEVER used for pass/fail.
 """
 import argparse
+from decimal import Decimal, InvalidOperation, localcontext
 import itertools
 import json
 import math
@@ -48,6 +52,8 @@ VALID_STATES = (
     'CONFIRMED_FAILURE',
 )
 EPS = 1e-9  # IEEE-754 rounding guard only; never relaxes acceptance limits
+DEFAULT_MEAS_RES_MM = 0.0001
+VALUE_FLAGS = ('--meas-U', '--meas-res')
 
 
 def mm(v):
@@ -73,6 +79,87 @@ def point_box(p, b):
 
 def rss(*vals):
     return math.sqrt(sum(v * v for v in vals))
+
+
+def _measurement(raw, *, positive):
+    """Do not silently underflow a negative U to zero or discard decimal digits."""
+    try:
+        value = Decimal(str(raw).strip())
+        number = float(value)
+    except (InvalidOperation, ValueError, OverflowError) as exc:
+        raise ValueError(f'Invalid measurement: {raw!r}') from exc
+    if (not value.is_finite() or not math.isfinite(number) or value < 0
+            or (positive and not value) or Decimal(str(number)) != value):
+        raise ValueError(f'Measurement out of range or precision: {raw!r}')
+    return number if number else 0.0
+
+
+def parse_meas_u(raw):
+    return _measurement(raw, positive=False)
+
+
+def parse_meas_resolution(raw):
+    return _measurement(raw, positive=True)
+
+
+def compute_accept_band(nominal, target_tol, meas_u, guardbanded, resolution=DEFAULT_MEAS_RES_MM):
+    """Compute sorting acceptance band [lo, hi] in mm, rounded strictly inward to resolution."""
+    if not isinstance(guardbanded, bool):
+        raise ValueError(f'guardbanded must be bool, got {guardbanded!r}')
+    nom = float(nominal)
+    tol = float(target_tol)
+    if not math.isfinite(nom) or nom <= 0.0:
+        raise ValueError(f'Invalid nominal length {nominal!r}: must be finite and > 0')
+    if not math.isfinite(tol) or tol <= 0.0:
+        raise ValueError(f'Invalid sorted_target_tol {target_tol!r}: must be finite and > 0')
+
+    u_val = parse_meas_u(meas_u)
+    res_val = parse_meas_resolution(resolution)
+
+    with localcontext() as ctx:
+        ctx.prec = 50
+        try:
+            nom_d = Decimal(str(nom))
+            tol_d = Decimal(str(tol))
+            u_d = Decimal(str(u_val))
+            res_d = Decimal(str(res_val))
+
+            if guardbanded:
+                if u_d >= tol_d:
+                    raise ValueError(
+                        f'Expanded uncertainty U={u_val} >= target_tol={tol}: empty guardbanded band'
+                    )
+                half_d = tol_d - u_d
+            else:
+                half_d = tol_d
+
+            lo_exact = nom_d - half_d
+            hi_exact = nom_d + half_d
+
+            q_lo, r_lo = divmod(lo_exact, res_d)
+            lo_q = (q_lo + (1 if lo_exact >= 0 and r_lo > 0 else 0)) * res_d
+            q_hi, r_hi = divmod(hi_exact, res_d)
+            hi_q = (q_hi - (1 if hi_exact < 0 and r_hi < 0 else 0)) * res_d
+        except InvalidOperation as exc:
+            raise ValueError(
+                f'Numeric overflow computing acceptance band for resolution {res_val} mm'
+            ) from exc
+
+        if lo_q < lo_exact or hi_q > hi_exact:
+            raise ValueError(
+                f'Internal error: acceptance band [{lo_q}, {hi_q}] escaped exact bounds [{lo_exact}, {hi_exact}]'
+            )
+        if lo_q >= hi_q:
+            mode = 'guardbanded' if guardbanded else 'unguarded'
+            raise ValueError(
+                f'Empty {mode} acceptance band after inward rounding to resolution {res_val} mm '
+                f'(exact [{lo_exact}, {hi_exact}] -> rounded [{lo_q}, {hi_q}])'
+            )
+        band = [float(lo_q), float(hi_q)]
+        if (band[0] >= band[1] or Decimal(str(band[0])) != lo_q or Decimal(str(band[1])) != hi_q
+                or (guardbanded and u_d > 0 and half_d == tol_d)):
+            raise ValueError('Measurement precision is outside the supported numeric range')
+        return band
 
 
 def stack_64_corners(g_nom, g_tol, s_nom, s_tol, c_nom, d_nom, esq_tol, t_nom, t_tol,
@@ -128,7 +215,12 @@ def stack_64_corners(g_nom, g_tol, s_nom, s_tol, c_nom, d_nom, esq_tol, t_nom, t
     }
 
 
-def resolve_config(st, config, meas_u, guardbanded):
+def resolve_config(st, config, meas_u, guardbanded, resolution=DEFAULT_MEAS_RES_MM):
+    if config not in ('baseline', 'trial_stock', 'trial_sorted'):
+        raise ValueError(f'Unknown config {config!r}')
+    meas_u_val = parse_meas_u(meas_u)
+    res_val = parse_meas_resolution(resolution)
+
     so = st['standoff']
     foot = st['foot']
     stud = st['stud']
@@ -180,14 +272,10 @@ def resolve_config(st, config, meas_u, guardbanded):
         }
     else:  # trial_sorted
         target_tol = float(so_t['sorted_target_tol'])
-        g_eff_tol = target_tol if guardbanded else (target_tol + meas_u)
-        if guardbanded and meas_u >= target_tol:
-            raise ValueError(f'Expanded uncertainty U={meas_u} >= target_tol={target_tol}: empty guardbanded band')
-        band = ([round(so_t['length'] - (target_tol - meas_u), 4),
-                 round(so_t['length'] + (target_tol - meas_u), 4)]
-                if guardbanded else
-                [round(so_t['length'] - target_tol, 4),
-                 round(so_t['length'] + target_tol, 4)])
+        band = compute_accept_band(
+            float(so_t['length']), target_tol, meas_u_val, guardbanded, resolution=res_val
+        )
+        g_eff_tol = target_tol if guardbanded else (target_tol + meas_u_val)
         return {
             'name': 'trial_971120354_sorted',
             'so_mpn': so_t['mpn'],
@@ -204,13 +292,30 @@ def resolve_config(st, config, meas_u, guardbanded):
             'foot_tlo': float(ft_t['stud_length']),
             'foot_tlo_tol': float(ft_t['stud_tol']),
             'sorted': True,
-            'meas_U': meas_u,
+            'meas_U': meas_u_val,
             'guardbanded': guardbanded,
             'accept_band_mm': band,
         }
 
 
-def parse_args():
+def _normalize_argv(argv):
+    """Attach negative/special value tokens (e.g. -inf, -1e-6) to value flags before argparse runs."""
+    out = []
+    i = 0
+    while i < len(argv):
+        tok = argv[i]
+        if tok in VALUE_FLAGS and i + 1 < len(argv):
+            nxt = argv[i + 1]
+            if nxt != '-h' and not nxt.startswith('--'):
+                out.append(f'{tok}={nxt}')
+                i += 2
+                continue
+        out.append(tok)
+        i += 1
+    return out
+
+
+def parse_args(argv=None):
     default_a08 = Path(__file__).resolve().parents[1]
     ap = argparse.ArgumentParser(description='A0.8 RC2 5-state mechanical validator')
     ap.add_argument('--project-dir', type=Path, default=default_a08)
@@ -218,35 +323,49 @@ def parse_args():
     ap.add_argument('--out', type=Path, default=None)
     ap.add_argument('--config', choices=('baseline', 'trial_stock', 'trial_sorted'), default='baseline')
     ap.add_argument('--wrench', choices=('nut_driver_od8p5', 'open_end_thin'), default='nut_driver_od8p5')
-    ap.add_argument('--meas-U', type=float, default=0.01, dest='meas_u')
+    ap.add_argument('--meas-U', nargs='?', const='', type=str, default='0.01', dest='meas_u')
+    ap.add_argument('--meas-res', nargs='?', const='', type=str, default=str(DEFAULT_MEAS_RES_MM), dest='meas_res')
     ap.add_argument('--no-guardband', action='store_true')
-    return ap.parse_args()
+    raw_argv = sys.argv[1:] if argv is None else list(argv)
+    return ap.parse_args(_normalize_argv(raw_argv))
 
 
-def main():
-    args = parse_args()
+def main(argv=None):
+    args = parse_args(argv)
     a08 = args.project_dir.resolve()
+    out_path = (args.out or (a08 / 'validation/mech-a08.json')).resolve()
+    if out_path.suffix.lower() != '.json' or out_path in {
+        (a08 / name).resolve() for name in ('design-a08.json', 'parts-a08.json', 'mechanics-a08.json', 'interface-a08.json')
+    } or (args.mechanics and out_path == args.mechanics.resolve()):
+        raise ValueError('Specify a separate JSON report file')
+    if out_path.exists():
+        out_path.unlink()  # never leave stale output on early error or bad input
+
+    meas_u = parse_meas_u(args.meas_u)
+    meas_res = parse_meas_resolution(args.meas_res)
+    guardbanded = not args.no_guardband
+
     sys.path.insert(0, str(a08 / 'tools'))
     import a08_common as c  # noqa: E402
 
     pcb = a08 / 'kicad/neuronic_a08.kicad_pcb'
     mech_path = (args.mechanics or (a08 / 'mechanics-a08.json')).resolve()
-    out_path = (args.out or (a08 / 'validation/mech-a08.json')).resolve()
-    if out_path.exists():
-        out_path.unlink()  # never leave stale output on early error
 
     mech = json.loads(mech_path.read_text(encoding='utf-8'))
     st = mech['stack']
     esq = st['esq']
     stud = st['stud']
+
+    # Validate active config and trial_sorted comparison upfront before board load
+    cfg = resolve_config(st, args.config, meas_u, guardbanded, resolution=meas_res)
+    resolve_config(st, 'trial_sorted', meas_u, guardbanded, resolution=meas_res)
+
     b = k.LoadBoard(str(pcb))
     fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
     design_data = json.loads((a08 / 'design-a08.json').read_text(encoding='utf-8'))
     parts_data = json.loads((a08 / 'parts-a08.json').read_text(encoding='utf-8'))
     variant = {p['ref']: p['variant'] for p in design_data['parts']}
     mpn = {r: g['mpn'] for g in parts_data['groups'] for r in g['references']}
-
-    cfg = resolve_config(st, args.config, args.meas_u, not args.no_guardband)
 
     results = []
 
@@ -684,7 +803,7 @@ def main():
          'Rev A0 blank date/general tol; dim 8 untoleranced; vertical housing height not printed '
          '(6.70 mm assumes square 6.4+/-0.3 mm).'),
         ('vendor gap: PCB fabricator PTH/NPTH/flatness confirmation',
-         'Finished 1.02 mm PTH range (assumed 0.94-1.15 vs 0.898026 mm post diag), 3.20 mm NPTH, '
+         'Request T3 0.97-1.07 and T2 0.95-1.05 mm. Standard 0.94-1.15 and 0.92-1.13 require explicit disposition. 3.20 mm NPTH '
          'and delivered bow/twist below IPC-6012 0.75% require fab confirmation.'),
     ]
     for rule, detail in evidence_gaps:
@@ -704,7 +823,7 @@ def main():
     emit(
         'gate V-08 ESQ coupon & solder qualification',
         'PHYSICAL_QUALIFICATION_REQUIRED',
-        'Spare ESQ strips required (missing in current purchasing BOM): 0.94 mm min PTH fit vs 0.898026 mm '
+        'Spare ESQ strips required (missing in current purchasing BOM): test selected finished bores at both limits vs actual posts, 0.898026 mm reference '
         'diag & 2 deg sway, lot check against .535 in, hand-solder/wicking/fillet<=0.40 mm, Y1/F1 separate.',
         scope='physical_gate',
     )
@@ -719,7 +838,7 @@ def main():
         'PHYSICAL_QUALIFICATION_REQUIRED',
         f'Measure installed gap G in ({g_req_min:.3f}, {g_req_max:.3f}) mm at both ends of J18 and J19 under '
         f'final torque, PCB flatness/bow, seating lifts sU/sL, dry-mate tilt/offset/reverse, exposed stud/cap-nut '
-        f'clearance, and tool access.',
+        f'clearance, and tool access; sorting requires documented real measurement uncertainty and cannot alone close V-10.',
         scope='physical_gate',
     )
     emit(
@@ -733,7 +852,7 @@ def main():
     # Side-by-side comparison table across all 3 hardware modes
     comparison = {}
     for mode_name in ('baseline', 'trial_stock', 'trial_sorted'):
-        mc = resolve_config(st, mode_name, args.meas_u, not args.no_guardband)
+        mc = resolve_config(st, mode_name, meas_u, guardbanded, resolution=meas_res)
         ms = stack_64_corners(
             mc['g_nom'], mc['g_tol'], mc['s_nom'], mc['s_tol'],
             c_nom, d_nom, esq_tol, t_nom, t_tol, ins_lo, ins_hi,
@@ -778,6 +897,7 @@ def main():
         'board': pcb.name,
         'mechanics_file': mech_path.name,
         'config': cfg,
+        'measurement': {'U_mm': meas_u, 'resolution_mm': meas_res, 'guardbanded': guardbanded},
         'wrench': args.wrench,
         'overall_verdict': overall,
         'exit_code': exit_code,
@@ -813,6 +933,11 @@ def main():
     out_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
 
     print(f'mech [{cfg["name"]} | wrench={args.wrench}] -> {overall} (exit {exit_code})')
+    if cfg['sorted']:
+        print(
+            f'  Sorted accept band (inward-rounded to {meas_res} mm): {cfg["accept_band_mm"]} mm '
+            f'(U={cfg["meas_U"]} mm, guardbanded={cfg["guardbanded"]}; sorting alone cannot close V-10)'
+        )
     print('  States:', ' | '.join(f'{s}={counts_all[s]}' for s in VALID_STATES))
     print(f'  Active-config CONFIRMED_FAILURE: {len(active_fails)} | Open holds: {len(open_holds)}')
     for r in active_fails:
@@ -826,4 +951,7 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except ValueError as exc:
+        sys.exit(f'mechanical input error: {exc}')

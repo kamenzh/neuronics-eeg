@@ -477,7 +477,7 @@
       "status": "PHYSICAL_QUALIFICATION_REQUIRED",
       "items": [
         "spare ESQ coupon",
-        "0.94 mm min PTH fit vs 0.898026 mm diag & 2 deg sway",
+        "Use ORDER_SPECIFICATION.md section 3.1. Record selected T3/T2 tolerance and test actual post geometry, sway, seating and coupon fit.",
         ".535 vs .435 lot check",
         "LCP vs polyester / lead-free hand-solder profile",
         "first-touch contact depth",
