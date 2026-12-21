@@ -16,14 +16,14 @@
     {
       "check": 12,
       "rule": "every manifest source was compared with its git show blob (GB-004: no skipped git check)",
-      "ok": false,
-      "detail": "0/11 compared with git show"
+      "ok": true,
+      "detail": "11/11 compared with git show"
     },
     {
       "check": 12,
-      "rule": "manifest source SHA-256 matches LF-normalised sources and git show blobs",
+      "rule": "raw pcb_exact_sha256 matches and LF-normalised source hashes match disk and Git",
       "ok": true,
-      "detail": "11 sources (0 matched git show); all match"
+      "detail": "11 sources (11 matched git show); all match"
     },
     {
       "check": 12,
