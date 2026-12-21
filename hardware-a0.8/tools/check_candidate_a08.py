@@ -41,9 +41,32 @@ def lf(data):
     return data.replace(b'\r\n', b'\n')
 
 
+GUI = 'hardware-a0.7/kicad/neuronic_a07.kicad_prl'
+HISTORICAL_HEAD = '9248e4ffb870bda6a9f56426a7d55086bb69d47c'
+
+
 def pinned_blob(name):
-    p = subprocess.run(['git', '-C', str(ROOT), 'show', f'{PIN}:{name}'], capture_output=True)
+    try:
+        p = subprocess.run(['git', '--no-replace-objects', '-C', str(ROOT), 'cat-file', 'blob',
+                            f'{PIN}:{name}'], capture_output=True)
+    except OSError:
+        return None
     return p.stdout if p.returncode == 0 else None
+
+
+def trusted_inventory():
+    """Only parse the fixed RC1 inventory. No candidate-selected paths or exceptions."""
+    ref = pinned_blob(BASELINE.relative_to(ROOT).as_posix())
+    if ref is None:
+        raise ValueError('pinned RC1 inventory unavailable')
+    if not BASELINE.is_file() or lf(BASELINE.read_bytes()) != lf(ref):
+        raise ValueError('missing or altered RC1 inventory')
+    inventory = json.loads(ref)
+    names = set(inventory['sha256'])
+    if (inventory['head'] != HISTORICAL_HEAD or GUI not in names or len(names - {GUI}) != 146
+            or not LEGACY_RAW_DIGEST <= names):
+        raise ValueError('unexpected pinned inventory')
+    return inventory
 
 
 def a07_compare(baseline):
@@ -51,6 +74,10 @@ def a07_compare(baseline):
     changed, conventions, legacy = [], {'exact': 0, 'lf': 0, 'crlf': 0}, []
     for name, digest in baseline['sha256'].items():
         path = ROOT / name
+        if name == GUI:
+            if not path.is_file() or sha(path) != digest:
+                changed.append(name)
+            continue
         blob = pinned_blob(name)
         if not path.is_file() or blob is None or lf(path.read_bytes()) != lf(blob):
             changed.append(name)
@@ -106,8 +133,13 @@ def read_bom(path):
 def main():
     if OUT.exists():
         OUT.unlink()   # never leave a stale PASS record if an input file is missing or unreadable
-    baseline = json.loads(BASELINE.read_text(encoding='utf-8'))
+    try:
+        baseline = trusted_inventory()
+    except (OSError, ValueError) as err:
+        print(f'candidate FAIL: {err}')
+        return 1
     changed, conventions, legacy = a07_compare(baseline)
+    matched = sum(conventions.values()) + len(legacy)
     # Session preferences are written by the GUI. Report their state independently
     # while keeping the legacy inventory intact and gating every design input.
     preferences = [name for name in changed if name == 'hardware-a0.7/kicad/neuronic_a07.kicad_prl']
@@ -139,14 +171,15 @@ def main():
         pop[name] = {'fitted': sorted(actual), 'identity': wiring['gpio4_3_code'],
                      'pass': actual == expected == want}
     checks = {
-        'saved_a07_design_and_evidence_byte_equal': bool(baseline.get('sha256')) and not design_changes,
+        'saved_a07_design_and_evidence_byte_equal': matched == 146 and not design_changes,
         'exact_protected_copper': bool(protected) and protected_after == protected,
         'retained_mechanical_and_analog_placement': (set(geom_old) == footprint_refs and geom_old == geom_new),
         'populations_match_harness_contract': all(row['pass'] for row in pop.values()),
     }
     evidence = {
         'base_commit': baseline['head'], 'board_sha256': sha(SAVED),
-        'checked_a07_file_count': len(baseline['sha256']), 'changed_a07_files': changed,
+        'inventory_pin': PIN, 'checked_a07_file_count': len(baseline['sha256']) - 1,
+        'matched_a07_engineering_files': matched, 'changed_a07_files': changed,
         'a07_hash_convention': {'content': f'LF-folded working file == LF-folded git blob at {PIN}',
                                 'recorded_digest_matches': conventions,
                                 'legacy_raw_digest_by_name': sorted(legacy)},

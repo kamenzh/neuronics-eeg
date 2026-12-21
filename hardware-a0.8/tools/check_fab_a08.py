@@ -170,8 +170,8 @@ def git_blob_sha(rel):
                         capture_output=True, text=True, encoding='utf-8')
     if st.returncode != 0 or st.stdout.strip():
         return None   # modified, untracked, or non-git; GB-004 check fails closed below
-    p = subprocess.run(['git', '-C', str(ROOT), 'show', f'HEAD:{rel}'], capture_output=True)
-    return sha(p.stdout) if p.returncode == 0 else None
+    p = subprocess.run(['git', '--no-replace-objects', '-C', str(ROOT), 'cat-file', 'blob', f'HEAD:{rel}'], capture_output=True)
+    return sha(p.stdout.replace(b'\r\n', b'\n')) if p.returncode == 0 else None
 
 
 def check_gbrjob_stackup(gbrjob):
@@ -220,6 +220,15 @@ def run_cam_subprocess(args):
         return None, f'CAM_PY invocation failed ({args[0]!r}): {exc}'
 
 
+def unique_keys(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError(f'duplicate key {key!r}')
+        result[key] = value
+    return result
+
+
 def main():
     results = []
 
@@ -232,7 +241,11 @@ def main():
     if not mpath.exists():
         print('fab FAIL: manifest.json missing')
         return 1
-    manifest = json.loads(mpath.read_text(encoding='utf-8'))
+    try:
+        manifest = json.loads(mpath.read_text(encoding='utf-8'), object_pairs_hook=unique_keys)
+    except ValueError as exc:
+        print(f'fab FAIL: invalid manifest: {exc}')
+        return 1
 
     # ---- Release gate (F-01, updated for Phase 2D Owner V-07 decision) ----
     open_gates = manifest.get('open_release_gates', [])
@@ -264,7 +277,12 @@ def main():
 
     # ---- Check 12: LF-normalised source hashes equal disk and git show ----
     src_bad, git_checked = [], 0
+    # Require exact board bytes independently of the LF-normalised Git comparisons.
+    if not PCB.is_file() or manifest.get('pcb_exact_sha256') != sha(PCB.read_bytes()):
+        src_bad.append('pcb_exact_sha256: raw PCB mismatch')
     for rel, want in manifest.get('source_sha256', {}).items():
+        if rel not in EXPECTED_SOURCES:
+            continue
         p = ROOT / rel
         if not p.exists():
             src_bad.append(f'{rel}: missing')
@@ -282,7 +300,7 @@ def main():
           f'missing {sorted(EXPECTED_SOURCES - srcset)}; unexpected {sorted(srcset - EXPECTED_SOURCES)}')
     check(12, 'every manifest source was compared with its git show blob (GB-004: no skipped git check)',
           git_checked == len(srcset) and git_checked > 0, f'{git_checked}/{len(srcset)} compared with git show')
-    check(12, 'manifest source SHA-256 matches LF-normalised sources and git show blobs',
+    check(12, 'raw pcb_exact_sha256 matches and LF-normalised source hashes match disk and Git',
           bool(manifest.get('source_sha256')) and not src_bad,
           f'{len(manifest.get("source_sha256", {}))} sources ({git_checked} matched git show); '
           + ('; '.join(src_bad[:6]) if src_bad else 'all match'))
@@ -312,16 +330,26 @@ def main():
         cam_dir.mkdir(); asm_dir.mkdir(); fresh_dir.mkdir()
         with zipfile.ZipFile(bare) as z:
             cam_names = set(z.namelist())
+            if (len(z.namelist()) != len(cam_names) or cam_names != EXPECTED_CAM
+                    or set(manifest.get('cam_files', {})) != EXPECTED_CAM):
+                print('fab FAIL: duplicate or unexpected cam members or manifest inventory')
+                return 1
             z.extractall(cam_dir)
         with zipfile.ZipFile(hand) as z:
             asm_names = set(z.namelist())
+            if (len(z.namelist()) != len(asm_names) or asm_names != EXPECTED_ASM
+                    or set(manifest.get('assembly_files', {})) != EXPECTED_ASM):
+                print('fab FAIL: duplicate or unexpected asm members or manifest inventory')
+                return 1
             z.extractall(asm_dir)
 
         # Check 13: exact CAM file list, inner hashes, and Shop-notes ORDER HOLD
         cam_hash_bad = [n for n in sorted(cam_names)
                         if sha((cam_dir / n).read_bytes()) != manifest.get('cam_files', {}).get(n)]
         shop_txt = (cam_dir / 'Shop-notes.txt').read_text(encoding='utf-8', errors='replace') if (cam_dir / 'Shop-notes.txt').exists() else ''
-        shop_hold_ok = ('ORDER HOLD' in shop_txt and 'Electrodes stay off people' in shop_txt)
+        shop = FAB / 'Shop-notes.txt'
+        shop_hold_ok = ('ORDER HOLD' in shop_txt and 'Electrodes stay off people' in shop_txt
+                        and shop.is_file() and shop.read_bytes() == (cam_dir / shop.name).read_bytes())
         check(13, 'bare-board zip has exact 9 Gerbers, .gbrjob, PTH/NPTH drills and Shop-notes.txt with ORDER HOLD',
               cam_names == EXPECTED_CAM and not cam_hash_bad and shop_hold_ok,
               f'{len(cam_names)}/{len(EXPECTED_CAM)} files; shop_hold_ok={shop_hold_ok}; '
