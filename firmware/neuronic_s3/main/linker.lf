@@ -1,0 +1,9 @@
+# Interrupts, pins, SPI and time: in RAM with their tables. The sampling task and everything that
+# switches off in an emergency, too.
+[mapping:neuronic_main]
+archive: libmain.a
+entries:
+    if NEU_QEMU = n:
+        hal (noflash)
+    sampler (noflash)
+    emergency (noflash)
