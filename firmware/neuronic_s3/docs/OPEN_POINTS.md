@@ -24,5 +24,5 @@
 
 1. What CH7SET and CH8SET read back on an ADS1299-6. They are only shown.
 2. The real error of the crystal on the module (decision 4).
-3. Whether an open MISO of the expansion really reads 0 (decision 12). If not, a single board stops with WRONG_ID.
+3. How long the open line `SPI_MISO` keeps its level with one board (decision 30). By calculation 0.1 ms, 15 pF with 5 Mohm. A scope at pin 10 of `U4` shows it, but the probe (10 Mohm, 10 pF) changes it. The firmware should not depend on it. If a single board still stops with WRONG_ID or ID_UNSTABLE, send `WAKE 1`.
 4. Whether 1 us from CS low to the first clock is enough with the real lines. The data sheet needs 6 ns.

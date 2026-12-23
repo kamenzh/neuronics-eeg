@@ -19,7 +19,7 @@ endif
 # Each test is its own process. The long ones stand first. Six at once.
 MAKEFLAGS += -j6
 TESTS = run_ok_everywhere commands limits recording identity disturbances slow_task bench \
-        start no_board restarts bias sim regs protocol command stream \
+        start no_board one_board restarts bias sim regs protocol command stream \
         edges time lines client pattern net texts
 FAST = $(TESTS:%=fast-%)
 CHECKED = $(TESTS:%=checked-%)

@@ -18,6 +18,7 @@ void test_stream(void);
 void test_start(void);
 void test_identity(void);
 void test_no_board(void);
+void test_one_board(void);
 void test_recording(void);
 void test_disturbances(void);
 void test_slow_task(void);

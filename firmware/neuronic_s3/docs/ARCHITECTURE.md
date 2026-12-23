@@ -60,7 +60,7 @@ READY, STOPPING, TESTING and MEASURING go to REST or LOCKED in the same way. `SL
 
 ## One sample
 
-1. Wait for one new edge of each fitted chip. Check order, distance to the other chip, and distance to the edges before.
+1. Wait for one new edge of each fitted chip. Check order, distance to the other chip, and the period against the one measured without SPI at the start.
 2. Wait 3 us, read 21 bytes from the base, then 21 bytes from the expansion. `RUN_OK` is checked before each transfer, and the HAL checks its latch again right before the first clock.
 3. The last clock must end 3 us before the next edge can come.
 4. Check the status words. The bytes are never changed.

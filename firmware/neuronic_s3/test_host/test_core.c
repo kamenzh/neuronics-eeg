@@ -194,12 +194,15 @@ static bool pins_safe(void)
            p[NEU_PIN_CS1_N] && p[NEU_PIN_CS2_N];
 }
 
-static void ready(unsigned boards)
+static void ready_ppm(unsigned boards, int ppm)
 {
     setup(boards);
+    w.fake.ppm = ppm;
     REPLIES("WAKE", "OK WAKE");
     CHECK(run_to(NEU_STATE_READY, 13000));
 }
+
+static void ready(unsigned boards) { ready_ppm(boards, 0); }
 
 static void recording(unsigned boards, uint32_t ms)
 {
@@ -291,16 +294,17 @@ void test_identity(void)
         CHECK(pins_safe());
         unbroken(__LINE__);
     }
-    /* A read that is not the same twice. */
-    for (uint32_t n = 2; n <= 10u; ++n) {
+    /* A read that is not the same twice. Transfers 1 and 6 are SDATAC. Before each of the four reads
+     * of the second chip the base is read, which pulls the line low: 7, 9, 11, 13. */
+    for (uint32_t n = 2; n <= 14u; ++n) {
         if (n == 6u) {
-            continue; /* SDATAC of the second chip */
+            continue;
         }
         setup(2);
         w.fake.flip_at = n;
         command("WAKE");
         CHECK(run_to(NEU_STATE_LOCKED, 13000));
-        EQUAL(w.core.last_fault, NEU_FAULT_ID_UNSTABLE);
+        EQUAL(w.core.last_fault, n > 6u && n % 2u == 1u ? NEU_FAULT_READBACK : NEU_FAULT_ID_UNSTABLE);
     }
     /* Every register that is written, on each chip: a wrong bit stops the start. */
     for (unsigned chip = 0; chip < 2u; ++chip) {
@@ -432,6 +436,53 @@ void test_no_board(void)
     EQUAL(w.fake.raised, 1);
 }
 
+/* SPI_MISO has no pull-down. With one board nobody drives it while CS2 is low. */
+void test_one_board(void)
+{
+    static const uint8_t open[] = {0x00, 0x01, 0x5A, 0x7F, 0x80, 0xFF};
+    for (size_t i = 0; i < sizeof(open); ++i) {
+        setup(1);
+        w.fake.open_miso = open[i];
+        REPLIES("WAKE 1", "OK WAKE"); /* the user says it: whatever comes is no second ADC */
+        CHECK(run_to(NEU_STATE_READY, 13000));
+        EQUAL(w.core.boards, 1);
+
+        setup(1);
+        w.fake.open_miso = open[i];
+        command("WAKE"); /* nobody says it: only 0 is "no expansion" */
+        CHECK(run_to(open[i] == 0u ? NEU_STATE_READY : NEU_STATE_LOCKED, 13000));
+        EQUAL(w.core.last_fault, open[i] == 0u ? NEU_FAULT_NONE : NEU_FAULT_WRONG_ID);
+        unbroken(__LINE__);
+    }
+    /* All bytes 0, but DRDY2 is high: a board is there and does not answer. */
+    setup(1);
+    w.fake.pin[NEU_PIN_DRDY2_N] = true;
+    command("WAKE");
+    CHECK(run_to(NEU_STATE_LOCKED, 13000));
+    EQUAL(w.core.last_fault, NEU_FAULT_WRONG_ID);
+    /* "WAKE 1" with two healthy boards is refused, not half used. */
+    setup(2);
+    command("WAKE 1");
+    CHECK(run_to(NEU_STATE_LOCKED, 13000));
+    EQUAL(w.core.last_fault, NEU_FAULT_BOARD_COUNT);
+
+    /* A disturbance on the unused DRDY2 does not end a recording. */
+    recording(1, 100);
+    fake_edge(&w.fake, NEU_EDGE_DRDY2_FALL);
+    run_ms(100);
+    EQUAL(w.core.state, NEU_STATE_RUNNING);
+    REPLIES("STOP", "OK STOP");
+    CHECK(run_to(NEU_STATE_READY, 100));
+    EQUAL(w.core.last_fault, NEU_FAULT_NONE);
+    /* Another controller board or colder crystals after SLEEP: the quiet period is measured again. */
+    ready_ppm(1, -80);
+    REPLIES("SLEEP", "OK SLEEP");
+    w.fake.ppm = 80;
+    REPLIES("WAKE", "OK WAKE");
+    CHECK(run_to(NEU_STATE_READY, 13000));
+    unbroken(__LINE__);
+}
+
 /* A1 to A7: a normal recording. */
 void test_recording(void)
 {
@@ -509,8 +560,6 @@ static void s_double(fake_t *f) { f->bad_double = true; }
 static void s_lost_clock(fake_t *f) { f->bad_shift = -39; f->bad_chip = 2; }
 static void s_added_clock(fake_t *f) { f->bad_shift = 39; f->bad_chip = 2; }
 static void s_lost_clock_one(fake_t *f) { f->bad_shift = -39; }
-static void s_lost_clock_ppm(fake_t *f) { f->bad_shift = -39; f->bad_chip = 2; f->ppm = 90; }
-static void s_added_clock_ppm(fake_t *f) { f->bad_shift = 39; f->bad_chip = 2; f->ppm = -90; }
 static void s_skew(fake_t *f) { f->bad_shift = 400; }
 static void s_late(fake_t *f) { f->bad_shift = 40 * 80; f->bad_chip = 2; }
 static void s_early(fake_t *f) { f->bad_shift = -200000; f->bad_chip = 2; }
@@ -529,8 +578,6 @@ void test_disturbances(void)
         {"lost clock", s_lost_clock, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"added clock", s_added_clock, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"lost clock on one", s_lost_clock_one, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
-        {"lost clock hidden by the crystals", s_lost_clock_ppm, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
-        {"added clock hidden by the crystals", s_added_clock_ppm, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"skew", s_skew, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"late", s_late, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"early", s_early, NEU_FAULT_EDGE_EXTRA, NEU_FAULT_EDGE_EXTRA},
@@ -539,8 +586,11 @@ void test_disturbances(void)
         {"power", s_power, NEU_FAULT_BOARD_POWER, NEU_FAULT_BOARD_POWER},
     };
     static const uint32_t moments[] = {2, 3, 4, 20, 100}; /* number of the disturbed edge */
-    for (unsigned boards = 1; boards <= 2u; ++boards) {
-        ready(boards);
+    /* With the worst crystals too: they could hide a lost clock, 29 - 39 = -10 ticks. */
+    for (unsigned run = 0; run < 6u; ++run) {
+        const unsigned boards = run % 2u + 1u;
+        const int ppm = 90 * ((int)(run / 2u) - 1);
+        ready_ppm(boards, ppm);
         saved = w;
         for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
             for (unsigned chip = 0; chip < boards; ++chip) {
@@ -555,7 +605,8 @@ void test_disturbances(void)
                     CHECK(run_to(NEU_STATE_REST, 1000));
                     const neu_fault_t expected = boards == 1u ? cases[i].one : cases[i].two;
                     if (w.core.last_fault != expected || w.core.state != NEU_STATE_REST) {
-                        printf("  case \"%s\", boards %u, chip %u, edge %u\n", cases[i].name, boards, chip, moments[m]);
+                        printf("  case \"%s\", boards %u, ppm %d, chip %u, edge %u\n", cases[i].name, boards, ppm, chip,
+                               moments[m]);
                     }
                     EQUAL(w.core.last_fault, expected);
                     EQUAL(seen.ends, 1);
@@ -572,17 +623,45 @@ void test_disturbances(void)
             }
         }
     }
-    /* A lost clock in the very first period, hidden by the crystals: found one period later. */
-    ready(1);
-    w.fake.ppm = 90;
-    w.fake.bad_edge = 2;
-    w.fake.bad_chip = 0;
-    w.fake.bad_shift = -39;
-    command("START");
-    CHECK(run_to(NEU_STATE_REST, 1000));
-    EQUAL(w.core.last_fault, NEU_FAULT_PERIOD);
-    EQUAL(seen.samples, 0);
-    EQUAL(seen.end.read, 2);
+    /* One false clock in every period: 122 ppm. Both periods are inside the wide limit, so only the
+     * quiet period of the start shows it, and at once. */
+    for (int sign = -1; sign <= 1; sign += 2) {
+        for (unsigned boards = 1; boards <= 2u; ++boards) {
+            ready_ppm(boards, sign * 90);
+            w.fake.ppm = sign * -32;
+            command("START");
+            CHECK(run_to(NEU_STATE_REST, 1000));
+            EQUAL(w.core.last_fault, NEU_FAULT_PERIOD);
+            EQUAL(seen.samples, 0);
+            EQUAL(seen.end.read, 1);
+        }
+    }
+    /* The crystals may drift 30 ppm against each other while the boards get warm. */
+    for (int sign = -1; sign <= 1; sign += 2) {
+        ready_ppm(2, sign * 60);
+        w.fake.ppm = sign * 90;
+        command("START");
+        run_ms(1000);
+        EQUAL(w.core.state, NEU_STATE_RUNNING);
+        ready_ppm(2, sign * 60);
+        w.fake.ppm = sign * 30;
+        command("START");
+        run_ms(1000);
+        EQUAL(w.core.state, NEU_STATE_RUNNING);
+    }
+    /* A clock that is lost or added between the quiet edges: the start stops. */
+    for (unsigned n = 2; n <= NEU_SUPPLY_SKIP; ++n) {
+        for (int sign = -1; sign <= 1; sign += 2) {
+            setup(2);
+            w.fake.ppm = sign * -90; /* hides it from the wide limit */
+            w.fake.bad_edge = n;
+            w.fake.bad_chip = 1;
+            w.fake.bad_shift = sign * 39;
+            command("WAKE");
+            CHECK(!run_to(NEU_STATE_READY, 11600));
+            EQUAL(w.core.last_fault, NEU_FAULT_PERIOD);
+        }
+    }
 
     /* The first edge: 50 us of tolerance against START. */
     for (int us = -75; us <= 75; us += 30) {
@@ -660,6 +739,24 @@ void test_slow_task(void)
         }
         EQUAL(w.fake.broken, 0);
     }
+    /* Asleep at any place after STOP: no good sample is thrown away. */
+    recording(2, 100);
+    const uint64_t calls = w.fake.call;
+    saved = w;
+    for (uint64_t n = 1; n < 400u; ++n) {
+        w = saved;
+        memset(&seen, 0, sizeof(seen));
+        seen.next_seq = w.stream.packet_seq;
+        w.fake.sleep_at_call = calls + n;
+        w.fake.stall_us = 16000;
+        command("STOP");
+        CHECK(run_to(NEU_STATE_READY, 100));
+        EQUAL(seen.end.cause, NEU_FAULT_NONE);
+        EQUAL(seen.end.discarded, 0);
+        EQUAL(w.fake.broken, 0);
+    }
+    CHECK(w.fake.call < calls + 400u); /* the loop went over the whole stop */
+
     /* Asleep so long that the edge queue runs over. */
     recording(2, 100);
     fake_advance(&w.fake, NEU_MS(800));
@@ -812,7 +909,7 @@ void test_restarts(void)
         if (round < 3u) {
             const uint32_t raised = w.fake.raised;
             EQUAL(w.core.state, NEU_STATE_REST);
-            while (w.fake.raised == raised) {
+            for (unsigned n = 0; n < 100000u && w.fake.raised == raised; ++n) {
                 neu_core_step(&w.core);
             }
             CHECK(w.fake.t - fell >= NEU_MS(250));
@@ -839,7 +936,7 @@ void test_restarts(void)
     fake_run_ok_falls(&w.fake);
     run_ms(5);
     w.fake.supplies = true;
-    while (w.core.state != NEU_STATE_STARTING || w.core.step != NEU_STEP_FINAL_CONFIG) {
+    for (unsigned n = 0; n < 100000u && (w.core.state != NEU_STATE_STARTING || w.core.step != NEU_STEP_FINAL_CONFIG); ++n) {
         neu_core_step(&w.core);
     }
     saved = w;

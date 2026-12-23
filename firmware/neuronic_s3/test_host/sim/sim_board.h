@@ -249,6 +249,8 @@ typedef struct {
     uint32_t clk_stop_delay_us;   /* Delay from PG_LOCAL drop to master clock stop (default 1 us; <= 5 us) */
     uint32_t run_ok_fall_delay_us;/* Delay from PG_LOCAL drop to RUN_OK fall (default 2 us; <= 10 us) */
     uint8_t idle_miso_byte;       /* MISO value when no chip drives bus (default 0x00) */
+    uint32_t miso_decay_us;       /* RC3.1 has no pull-down on SPI_MISO, only 5 Mohm inside U4 with about 15 pF. When nobody
+                                   * drives it, a high level stays for this long (default 100 us; UINT32_MAX = for ever). */
     uint32_t capture_fifo_cap;    /* Hardware capture FIFO capacity (1..SIM_MAX_CAPTURE_FIFO, default 64) */
     uint64_t initial_ticks;       /* Starting 80 MHz tick counter (default 0) */
 } sim_config_t;
@@ -434,6 +436,8 @@ typedef struct {
     /* Stuck MISO and SPI error fault states. */
     bool stuck_miso_active;
     uint8_t stuck_miso_byte;
+    bool miso_high;                 /* Last level that a chip drove on SPI_MISO */
+    uint64_t miso_released_ticks;   /* When the last chip let go of it (CS high) */
     uint32_t spi_err_rem;
     neu_hal_err_t spi_err_code;
 

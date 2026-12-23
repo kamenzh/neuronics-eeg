@@ -6,8 +6,8 @@
 
 | # | Decision | Reason |
 | ---: | --- | --- |
-| 1 | A period is checked twice: within 32 ticks of 4000 us, and within 19 ticks of the mean of up to 16 periods before. **Check** | One lost master clock is 39 ticks. Both crystals together may be 29 ticks wrong, so a single limit either refuses good boards or hides a lost clock. The mean removes the crystals. Calculation in `neu_limits.h` |
-| 2 | A lost clock in the very first period is found one period later | There is no mean yet. The samples are still held back, so none gets out |
+| 1 | A period is checked twice: within 32 ticks of 4000 us, and within 19 ticks of the **quiet period**. That is the mean of three periods in the start sequence, measured without any SPI. **Check** | One lost master clock is 39 ticks. Both crystals together may be 29 ticks wrong, so a single limit either refuses good boards or hides a lost clock. The quiet period removes the crystals. It also finds an SPI line that adds one false clock in **every** period. A mean of the periods just before, as in the first version, hides exactly that (found by the council). Calculation in `neu_limits.h` |
+| 2 | A clock lost between START and the first edge is not found | The time of START is only known to some microseconds. The values are not affected, all edges only come 0.49 us later. If one chip of a pair loses it, the skew grows by 39 ticks and stays below its limit |
 | 3 | Skew limit 118 ticks, not 120 | BENCH E5 says 1.5 us **including** the error of the time stamps, SPEC A3 says only 1.5 us. BENCH is stricter |
 | 4 | Module crystal assumed as +/-40 ppm. **Check** | No value is published for the ESP32-S3-Zero. If a real module is worse, good recordings stop with PERIOD. They are never silently wrong |
 | 5 | Supply limits 4792 to 5212 mV and 3160 to 3444 mV | BENCH limits, widened by the 2 % error of the chip's own reading. The meter at TP5 and TP6 decides, this only finds gross errors |
@@ -22,7 +22,9 @@
 | 9 | Faults of identity, registers and supplies never start again by themselves. **Check** | They do not pass, and repeating them stresses the ADC. SPEC F2 says "at most three" |
 | 10 | The three new starts count from the last `WAKE` or `START`, not from the last good minute. **Check** | A board that fails once per hour stays off after the fourth time, so somebody looks at it |
 | 11 | A new start must find the same number of boards | Otherwise a recording goes on with fewer channels |
-| 12 | All four bytes 0 from CS2 (ID and GPIO, each read twice) mean "no expansion". Anything else that is not a healthy expansion is a fault | U4 has pull-downs, so an open line reads 0. `WAKE 2` demands two boards |
+| 12 | "No expansion" needs two signs: all four bytes from CS2 are 0 (ID and GPIO, each read twice), **and** `DRDY2` is low. Anything else that is not a healthy expansion is a fault. After `WAKE 1`, or a new start with one board, the bytes are not judged: without a valid ID there is no second ADC | `R112` holds `DRDY2` low without an expansion, and a healthy one holds it high here. `WAKE 2` demands two boards |
+| 30 | Before each read of CS2 the base is read, register LOFF. Its last bit is 0 | RC3.1 has **no pull-down on `SPI_MISO`**, only 5 Mohm inside `U4`. The last bit of the base stays on the line for a time that nobody has measured, about 0.1 ms by calculation. After a 1 a single healthy board was refused (found by the council, confirmed in the netlist, then in the board model). Now a 0 stays there, however long it takes |
+| 31 | With one board, `DRDY2` is not captured any more after the start | Nobody drives this line, so a disturbance on it must not end a recording |
 | 13 | `RUN_OK` low without an edge from the interrupt: wait 50 us for it, then RUN_OK_LOW, and the **whole** recording is marked invalid | BENCH rule 4: the start of the fault is not known |
 | 14 | GPIO2 low at start needs a person, GPIO2 low in a sample may start again | SPEC A6b |
 | 15 | If two faults come together, `RUN_OK` is reported | It is the cause of the others |
@@ -69,7 +71,9 @@ Only comments. The HAL of the ESP32-S3 must do this, because the core relies on 
 
 ## Test method
 
-`test_stack.c` runs the core against the independent model in `test_host/sim`: whole sessions, and 26 kinds of faults at random moments. 12 mistakes that the lead planted in the core were all found by it.
+`test_stack.c` runs the core against the independent model in `test_host/sim`: whole sessions, and 26 kinds of faults at random moments. 12 mistakes that the lead planted in the core were all found by it, and later 14 of 15 more in the repairs after the first council round (decisions 1, 12, 30, 31 and the end of a recording). The one that was not found changes nothing: the second look at `RUN_OK` in `stopping()` is covered by the one before SDATAC.
+
+`test_stack.c` also tries 15 decay times of `SPI_MISO` from 0 to "for ever", and one false clock in every period with five pairs of crystal errors.
 
 82 deliberate errors were put into the core, one at a time. The tests noticed 75. The other 7 change nothing that can be seen:
 

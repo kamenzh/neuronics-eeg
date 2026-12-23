@@ -49,14 +49,15 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
  *     module +/-40 ppm assumed (no value is published for the ESP32-S3-Zero): 90 ppm of 320000
  *     = 28.8 ticks, plus 2 ticks for two time stamps = 30.8. Limit 32 (100 ppm).
  *     Alone this could hide a lost clock: +29 - 39 = -10 ticks.
- *  2. Against the mean of the periods just before (up to 16). Tolerance of the crystals drops
- *     out, only the time stamps remain: 2 ticks here + 2 in the mean = 4. A lost clock is at
- *     least 39 - 4 = 35. Limit half way between 0 and 39: 19 ticks = 238 ns.
- *  The first period has no mean. A lost clock in it shows in the second one, 4 ms later, while
- *  the samples are still held back. */
+ *  2. Against the quiet period: the mean of three periods in the start sequence, measured
+ *     without any SPI. The error of the crystals drops out. What remains: 2 ticks for the time
+ *     stamps, 1 for the mean, and the drift of both crystals since the start, 9.6 ticks if they
+ *     move 30 ppm against each other. So a good period is at most 13 off, one with a lost clock
+ *     at least 39 - 13 = 26. Limit half way between 0 and 39: 19 ticks = 238 ns.
+ *     This also finds an SPI line that adds a false clock in every period, always at the same
+ *     place. A mean of the periods just before would contain that error and hide it. */
 #define NEU_PERIOD_LIMIT_TICKS 32u
 #define NEU_PERIOD_STEP_TICKS 19u
-#define NEU_PERIOD_HISTORY 16u
 
 /* ---- Hold-back, BENCH "rules for the recorder" 4 ---- */
 #define NEU_HOLD_US 20000u           /* at least 16.05 ms, use 20 ms */
@@ -68,7 +69,9 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 #define NEU_DRAIN_EDGES_MAX 2u
 
 /* ---- Supply measurement, SPEC S1 and BENCH E3 ---- */
-#define NEU_SUPPLY_SKIP 4u           /* DS 9.4.1.1: settled on the fourth edge after a step */
+/* DS 9.4.1.1: settled on the fourth edge after a step. These four are not read at all: they give
+ * the three quiet periods. */
+#define NEU_SUPPLY_SKIP 4u
 #define NEU_SUPPLY_AVERAGE 16u
 /* BENCH section 2: 4.890 to 5.110 V and 3.224 to 3.376 V. The chip reads its supplies within 2 %
  * (DS 7.5). So a board inside the BENCH limits is never refused:

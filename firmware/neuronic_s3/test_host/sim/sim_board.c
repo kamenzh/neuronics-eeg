@@ -891,15 +891,31 @@ static uint8_t chip_read_register(const sim_board_t *sim, uint8_t chip_idx, uint
     return c->regs[addr];
 }
 
+static bool chip_drives_miso(const sim_board_t *sim, uint8_t chip_idx) {
+    const sim_chip_t *c = &sim->chips[chip_idx];
+    return c->present && !c->missing_fault && c->powered_up && !c->in_reset_pin && sim->module_ok[chip_idx];
+}
+
+/* What the host reads while nobody drives SPI_MISO: the last level, until it has decayed. */
+static uint8_t undriven_miso(const sim_board_t *sim) {
+    uint8_t byte = sim->cfg.idle_miso_byte;
+    for (unsigned bit = 0u; bit < 8u && sim->miso_high; bit++) {
+        const uint64_t age = sim->now_ticks + (bit + 1u) * SIM_TICKS_PER_SPI_BIT - sim->miso_released_ticks;
+        if (sim->cfg.miso_decay_us == UINT32_MAX || age < (uint64_t)sim->cfg.miso_decay_us * NEU_TICKS_PER_US) {
+            byte |= (uint8_t)(0x80u >> bit);
+        }
+    }
+    return byte;
+}
+
 /* Process one SPI byte on chip_idx.
  * Called at the start of the byte; returns DOUT byte for this byte, and
  * applies DIN command/data after the 8th SCLK falling edge (with 1st SCLK
  * falling edge clearing DRDY handled by spi_transfer). */
 static uint8_t chip_spi_prepare_dout(sim_board_t *sim, uint8_t chip_idx) {
     sim_chip_t *c = &sim->chips[chip_idx];
-    if (!c->present || c->missing_fault || !c->powered_up ||
-        c->in_reset_pin || !sim->module_ok[chip_idx]) {
-        return sim->cfg.idle_miso_byte;
+    if (!chip_drives_miso(sim, chip_idx)) {
+        return undriven_miso(sim);
     }
 
     if (c->spi_state == SIM_SPI_RREG_DATA) {
@@ -1025,7 +1041,8 @@ static void chip_spi_finish_byte(sim_board_t *sim, uint8_t chip_idx, uint8_t din
         return; /* NOP when idle in SDATAC */
     }
 
-    /* Check tSDECODE (4 tCLK) from previous command; SBAS499C Sec. 9.5.3.1, p. 40. */
+    /* Check tSDECODE (4 tCLK) from previous command; SBAS499C Sec. 9.5.3.1, p. 40.
+     * At 1 MHz a byte takes 16 tCLK, so this cannot fire for the core. It is no evidence for it. */
     if (c->has_last_cmd && (sim->board_clk_cycles - c->last_cmd_clks) < SIM_TCLK_SDECODE) {
         record_violation(sim, chip_idx, SIM_VIOL_CMD_DECODE_VIOLATION, 0u, din,
                          "Command sent within 4 tCLK tSDECODE of previous command");
@@ -1942,6 +1959,10 @@ static void hal_pin_write(void *ctx, neu_pin_t pin, bool level) {
         return;
     }
 
+    if ((pin == NEU_PIN_CS1_N || pin == NEU_PIN_CS2_N) && level && !sim->host_out[pin] &&
+        chip_drives_miso(sim, pin == NEU_PIN_CS1_N ? 0u : 1u)) {
+        sim->miso_released_ticks = sim->now_ticks;
+    }
     sim->host_out[pin] = level;
     update_board_bus(sim);
     sync_host_edges(sim, false);
@@ -2048,7 +2069,7 @@ static neu_hal_err_t hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx,
 
         /* Determine DOUT byte before advancing through this byte's 8 SCLK cycles.
          * CS-gated U15 drives MISO only for selected present chips (interface-a08.json). */
-        uint8_t dout = sim->cfg.idle_miso_byte;
+        uint8_t dout = undriven_miso(sim);
         if (sim->stuck_miso_active) {
             dout = sim->stuck_miso_byte;
         } else if (sel0 && sel1) {
@@ -2059,6 +2080,13 @@ static neu_hal_err_t hal_spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx,
             dout = chip_spi_prepare_dout(sim, 0u);
         } else if (sel1) {
             dout = chip_spi_prepare_dout(sim, 1u);
+        }
+
+        for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
+            if (((i == 0u) ? sel0 : sel1) && chip_drives_miso(sim, i)) {
+                sim->miso_high = (dout & 1u) != 0u;
+                sim->miso_released_ticks = sim->now_ticks + 8u * SIM_TICKS_PER_SPI_BIT;
+            }
         }
 
         /* Apply single-bit flip fault if armed for this byte and chip. */
@@ -2260,6 +2288,7 @@ void sim_config_default(sim_config_t *cfg) {
     cfg->clk_stop_delay_us    = SIM_CONTRACT_CLK_STOP_US;
     cfg->run_ok_fall_delay_us = SIM_CONTRACT_RUN_OK_FALL_US;
     cfg->idle_miso_byte       = 0x00u;
+    cfg->miso_decay_us        = 100u;
     cfg->capture_fifo_cap     = 64u;
     cfg->initial_ticks        = 0u;
 }

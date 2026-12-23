@@ -11,6 +11,7 @@ int main(int argc, char **argv)
     static const struct { const char *name; void (*run)(void); } tests[] = {
         {"regs", test_regs}, {"protocol", test_protocol}, {"command", test_command}, {"stream", test_stream},
         {"start", test_start}, {"identity", test_identity}, {"no_board", test_no_board},
+        {"one_board", test_one_board},
         {"recording", test_recording}, {"disturbances", test_disturbances}, {"slow_task", test_slow_task},
         {"run_ok_everywhere", test_run_ok_everywhere}, {"restarts", test_restarts}, {"bias", test_bias},
         {"bench", test_bench}, {"sim", test_sim}, {"commands", test_commands}, {"limits", test_limits},

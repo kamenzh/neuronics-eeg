@@ -29,6 +29,8 @@ static void push(fake_t *f, neu_edge_t source, uint64_t ticks)
     f->event[f->event_in++ % FAKE_EVENTS] = (neu_edge_event_t){source, ticks};
 }
 
+void fake_edge(fake_t *f, neu_edge_t source) { push(f, source, f->t); }
+
 static void reset_chips(fake_t *f)
 {
     f->reference_since = 0;
@@ -132,7 +134,10 @@ static fake_t *enter(void *ctx)
 {
     fake_t *f = ctx;
     fake_advance(f, 1);
-    if (++f->call == f->fail_at_call) {
+    if (++f->call == f->sleep_at_call) {
+        fake_advance(f, NEU_US(f->stall_us));
+    }
+    if (f->call == f->fail_at_call) {
         fake_run_ok_falls(f);
         fake_advance(f, NEU_US(f->fall_sleep_us));
     }
@@ -285,6 +290,7 @@ static neu_hal_err_t spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, siz
     rule(f, !f->pin[i == 0u ? NEU_PIN_CS1_N : NEU_PIN_CS2_N], "SPI without CS");
     fake_chip_t *c = &f->chip[i];
     if (!c->fitted || !clock_runs(f)) {
+        memset(rx, f->open_miso, length);
         return NEU_HAL_OK;
     }
     const uint8_t op = tx[0];
