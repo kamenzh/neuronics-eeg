@@ -8,6 +8,8 @@
 | Real ID, slot codes and GPIO bits `0x7F` and `0xBF` | S2, A6b | C3, E3 |
 | One board alone: the open line `SPI_MISO` is not taken for an expansion | S2 | C3, first `WAKE` |
 | No SPI edge while the master clock stands still | S3 | C6, F1 to F3 |
+| DRDY high for only 1.95 us when a sample is not read (first four edges of the supply measurement): does this pulse reach GPIO8 and GPIO2? If not, the start ends with EDGE_MISSING | A2, A4 | C3, scope on DRDY |
+| An expansion that is fitted but does not answer at all looks like no expansion. Test E therefore sends `WAKE 2`, Test C `WAKE 1` | S2 | C3, E3 |
 | SPI without a wrong bit at 1 MHz | A1, B2 | C4.1, E4 |
 | Both sampling points, and whether the falling edge is really sampled there | B2 | C4.2 |
 | Pauses around CS and DRDY on the real lines | A5 | E6 |

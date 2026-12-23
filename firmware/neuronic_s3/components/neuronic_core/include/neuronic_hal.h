@@ -77,6 +77,8 @@ typedef struct neu_hal {
     /* Bit n of the mask is neu_edge_t n. Arming clears older events of that source, and nothing of
      * the other sources. A disarmed RUN_OK gives no event, no latch and no change of pins: the
      * core disarms it before it switches IF_EN off on purpose. */
+    /* DRDY may be high for only 1.95 us before it falls (4 tCLK, if the sample before was not read:
+     * the start measures the period like that). No filter may swallow such a pulse. */
     void (*capture_arm)(void *ctx, uint32_t mask);
     void (*capture_disarm)(void *ctx, uint32_t mask);
     /* Oldest event first. False when none is waiting. */

@@ -219,7 +219,7 @@ The counters count from the restart of the controller and stop at their maximum.
 | ---: | --- | --- |
 | 0 | 16 bytes | common part |
 | 16 | u16 | cause: 0 = stopped by command, else the fault code |
-| 18 | u8 | bit 0 `ALL_INVALID`: the start of the fault is not known, or it lies before the last good sample. **Throw away the whole recording** |
+| 18 | u8 | bit 0 `ALL_INVALID`: the start of the fault is not known, or it lies less than 16.05 ms after the last good sample (`RUN_OK_FELL`), or before it (other faults). **Throw away the whole recording** |
 | 19 | u8 | reserved |
 | 20 | u64 | time of START, ticks |
 | 28 | u64 | time of the end: START low, or the start of the fault, ticks |

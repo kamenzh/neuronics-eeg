@@ -789,6 +789,15 @@ void test_slow_task(void)
     EQUAL(w.core.stats.edges_lost, 1);
     EQUAL(w.core.stats.edges_missing, 0);
 
+    ready(1); /* the same with the very first edge */
+    w.fake.bad_edge = 1;
+    w.fake.bad_lost = true;
+    command("START");
+    fake_advance(&w.fake, NEU_MS(21));
+    CHECK(run_to(NEU_STATE_REST, 10));
+    EQUAL(w.core.last_fault, NEU_FAULT_EDGE_LOST);
+    EQUAL(w.core.stats.edges_lost, 1);
+
     /* Asleep so long that the edge queue runs over. */
     recording(2, 100);
     fake_advance(&w.fake, NEU_MS(800));

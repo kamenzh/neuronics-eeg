@@ -122,6 +122,9 @@ static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
             return neu_fail(c, NEU_FAULT_EDGE_EXTRA, slot, ticks);
         }
         if (ticks > c->acq.start_after + NEU_SETTLE_TICKS + NEU_FIRST_EDGE_LIMIT_TICKS) {
+            if (edges_lost(c, c->acq.start_after + NEU_SETTLE_TICKS)) {
+                return false;
+            }
             count(&c->stats.edges_missing, 1);
             return neu_fail(c, NEU_FAULT_EDGE_MISSING, slot, ticks);
         }

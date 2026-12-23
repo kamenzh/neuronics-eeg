@@ -220,6 +220,10 @@ def _recording(device: Device, args, view) -> None:
         print("Starting the board, about 12 s:")
         device.wake(args.boards, retry=True)
         key, stop = device.start(), "STOP"
+        found = (device.begins.get(key) or {}).get("boards")
+        print("Boards: " + ("base and expansion." if found == 3 else "the base alone."))
+        if found == 1 and args.boards is None:
+            print("Is an expansion fitted? Then its ADC does not answer. Try --boards 2, it tells you why.")
     if args.synthetic or hello.get("synthetic"):
         print("SYNTHETIC data. This is not a measurement.")
     length = float("inf") if args.duration is None else args.duration

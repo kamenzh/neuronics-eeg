@@ -23,8 +23,9 @@ FAULTS = {
     10: ("NO_ANSWER", "The ADC of the base does not answer.",
          _CABLE + " Then CS1, SCLK, MOSI and MISO in the continuity list, then the 5 V and 3.3 V rails."),
     11: ("WRONG_ID", "The chip that answers is not an ADS1299-6.",
-         "Read the print on U1. " + _CABLE),
-    12: ("ID_UNSTABLE", "Two reads of the chip number differ.", _CABLE + " Then the ground wires of the carrier."),
+         "With the base alone, start with --boards 1. Read the print on U1. " + _CABLE),
+    12: ("ID_UNSTABLE", "Two reads of the chip number differ.", "With the base alone, start with --boards 1. " + _CABLE
+         + " Then the ground wires of the carrier."),
     13: ("WRONG_SLOT", "The slot code does not fit the chip select line.",
          "Is the base below and the expansion on J18? Are CS1 and CS2 exchanged on the carrier?"),
     14: ("BOARD_COUNT", "Another number of boards than asked for, or than before the fault.",
