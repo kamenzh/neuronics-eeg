@@ -106,6 +106,15 @@ static void command(const char *line)
 }
 
 /* Runs for some time, or until the state is reached. */
+/* The same on every computer: rand() of Windows ends at 32767, which is only 0.4 ms. */
+static uint32_t s_random;
+
+static uint32_t random_below(uint32_t limit)
+{
+    s_random = s_random * 1664525u + 1013904223u;
+    return (uint32_t)((uint64_t)s_random * limit >> 32);
+}
+
 static bool run(uint32_t ms, int state)
 {
     const uint64_t end = board.now_ticks + (uint64_t)ms * MS;
@@ -270,9 +279,9 @@ static void supply_fails_during_the_start(unsigned moments)
             }
             const sim_fault_t fault = {.kind = n % 2u ? SIM_FAULT_SUPPLY_FAIL_EXP : SIM_FAULT_SUPPLY_FAIL_BASE,
                                        .duration_ticks = 100 * MS,
-                                       .at_ticks = board.now_ticks + (uint32_t)rand() % (4u * MS)};
+                                       .at_ticks = board.now_ticks + random_below(4u * MS)};
             EXPECT(sim_board_schedule_fault(&board, &fault), "schedule");
-            (void)run(5, -1);
+            (void)run(6, -1); /* RUN_OK falls up to 4.01 ms from now, and the core looks once per ms */
             EXPECT(core.last_fault == NEU_FAULT_RUN_OK_FELL && core.state != NEU_STATE_LOCKED,
                    "supply fails in step %d: fault %d, state %s", step, (int)core.last_fault, neu_state_name(core.state));
             EXPECT(run(16000, NEU_STATE_READY), "no new start after a supply fault in step %d", step);
@@ -348,7 +357,7 @@ static void one_fault(const fault_case_t *k)
     command("START");
     (void)run(100, -1);
     sim_fault_t fault = k->fault;
-    fault.at_ticks = board.now_ticks + ((uint32_t)rand() * 32768u + (uint32_t)rand()) % (12u * MS);
+    fault.at_ticks = board.now_ticks + random_below(12u * MS);
     EXPECT(sim_board_schedule_fault(&board, &fault), "%s", k->name);
     (void)run(60, -1);
     if (k->causes[0] == 0u) {
@@ -372,7 +381,7 @@ int main(int argc, char **argv)
     const unsigned moments = argc > 1 ? (unsigned)atoi(argv[1]) : 100u;
     const unsigned seed = argc > 2 ? (unsigned)atoi(argv[2]) : 1u;
     static const int ppm[][2] = {{40, -50}, {-40, 50}, {0, 50}, {40, 50}};
-    srand(seed);
+    s_random = seed * 2654435761u;
     defaults();
     for (unsigned count = 1; count <= 2u; ++count) {
         clean_session(count, 0, 0, 60);

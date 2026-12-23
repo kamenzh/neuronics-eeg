@@ -10,6 +10,7 @@ SOURCES = $(wildcard $(CORE)/src/*.c) main.c test_small.c test_core.c fake.c
 HEADERS = $(wildcard $(CORE)/include/*.h) $(wildcard $(CORE)/src/*.h) fake.h check.h
 ifdef SANITIZE
 UB = -fsanitize=address,undefined -fno-sanitize-recover=all
+STACK_UB = $(UB)
 else
 UB = -fsanitize=undefined -fsanitize-undefined-trap-on-error
 endif
@@ -49,10 +50,10 @@ build/checked.exe: $(SOURCES) $(HEADERS) Makefile | build
 	$(CC) $(WARN) -O1 -g $(UB) -I$(CORE)/include $(SOURCES) -o $@ -pthread
 
 build/stack.exe: test_stack.c sim/sim_board.c sim/sim_board.h $(wildcard $(CORE)/src/*.c) $(HEADERS) Makefile | build
-	$(CC) -std=c11 -Wall -Wextra -Werror -O2 -I$(CORE)/include test_stack.c sim/sim_board.c $(wildcard $(CORE)/src/*.c) -o $@ -lm
+	$(CC) -std=c11 -Wall -Wextra -Werror -O2 $(STACK_UB) -I$(CORE)/include test_stack.c sim/sim_board.c $(wildcard $(CORE)/src/*.c) -o $@ -lm
 
 build/sim.exe: sim/test_sim.c sim/sim_board.c sim/sim_board.h $(CORE)/include/neuronic_hal.h Makefile | build
-	$(CC) -std=c11 -Wall -Wextra -Werror -O2 sim/test_sim.c sim/sim_board.c -o $@ -lm
+	$(CC) -std=c11 -Wall -Wextra -Werror -O2 $(STACK_UB) sim/test_sim.c sim/sim_board.c -o $@ -lm
 
 build:
 	mkdir build
