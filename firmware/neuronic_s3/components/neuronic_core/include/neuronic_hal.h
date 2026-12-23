@@ -67,23 +67,29 @@ typedef struct neu_hal {
     void (*pin_write)(void *ctx, neu_pin_t pin, bool level);
     bool (*pin_read)(void *ctx, neu_pin_t pin);
 
-    /* Mode 1, 1 MHz, MSB first, full duplex. Chip select is NOT touched here: the core
+    /* Mode 1, 1 MHz, MSB first, full duplex. tx and rx are never NULL, length is 1 to 26.
+     * Must check fault_latched right before the first clock edge and refuse then, and must have
+     * its own time limit. Chip select is NOT touched here: the core
      * drives it with pin_write and keeps the pauses. Returns after the last clock edge. */
     neu_hal_err_t (*spi_transfer)(void *ctx, const uint8_t *tx, uint8_t *rx, size_t length,
                                   neu_sample_point_t point);
 
-    /* Bit n of the mask is neu_edge_t n. Arming clears older events of that source. */
+    /* Bit n of the mask is neu_edge_t n. Arming clears older events of that source, and nothing of
+     * the other sources. A disarmed RUN_OK gives no event, no latch and no change of pins: the
+     * core disarms it before it switches IF_EN off on purpose. */
     void (*capture_arm)(void *ctx, uint32_t mask);
     void (*capture_disarm)(void *ctx, uint32_t mask);
     /* Oldest event first. False when none is waiting. */
     bool (*capture_pop)(void *ctx, neu_edge_event_t *event);
-    /* Waits at most timeout_us. False on timeout. */
+    /* Waits at most timeout_us, but not shorter: the core waits only 50 us for the second edge of
+     * a pair, so an RTOS tick is too coarse. False on timeout. */
     bool (*capture_wait)(void *ctx, neu_edge_event_t *event, uint32_t timeout_us);
     /* Edges that came but were lost before capture_pop, since the last arm. */
     uint32_t (*capture_lost)(void *ctx, neu_edge_t source);
 
     /* From the RUN_OK interrupt the HAL has already forced START and IF_EN low.
-     * True until the core clears it. While true, pin_write must refuse IF_EN high. */
+     * True until the core clears it. While true, pin_write must refuse IF_EN high, and should
+     * refuse START high too. ticks is the time stamp of the edge. */
     bool (*fault_latched)(void *ctx, uint64_t *ticks);
     void (*fault_clear)(void *ctx);
 } neu_hal_t;

@@ -312,7 +312,7 @@ UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <detai
 | 22 | SUPPLY_RANGE | no | Supply measurement outside the limits | boards outside, as in SUPPLY |
 | 30 | SPI_ERROR | yes | The SPI driver reported an error | driver code |
 | 31 | READ_LATE | yes | The read did not fit before the next conversion | |
-| 40 | EDGE_MISSING | yes | No DRDY edge in time | |
+| 40 | EDGE_MISSING | yes | No DRDY edge in time | slot, 0 = not known which |
 | 41 | EDGE_SECOND_MISSING | yes | Only one chip had an edge | slot that is missing |
 | 42 | EDGE_EXTRA | yes | One edge too many | slot |
 | 43 | SKEW | yes | Edges of a pair too far apart | ticks |
