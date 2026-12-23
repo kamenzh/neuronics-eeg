@@ -415,8 +415,8 @@ static void *writer(void *unused)
 
 void test_stream(void)
 {
-    CHECK(!neu_stream_init(&stream, storage, 63, 1));
-    CHECK(!neu_stream_init(&stream, storage, 8, 1));
+    CHECK(!neu_stream_init(&stream, storage, 0, 1));
+    CHECK(!neu_stream_init(&stream, storage, 15, 1));
     CHECK(!neu_stream_init(&stream, NULL, 64, 1));
     CHECK(neu_stream_init(&stream, storage, 64, 1));
     /* The counters of the queue run over in this test. */
@@ -466,8 +466,11 @@ void test_stream(void)
     CHECK(neu_stream_put_note(&stream, NEU_PKT_END, 0, 1, 0, "x", 1));
     CHECK(!neu_stream_put_note(&stream, NEU_PKT_END, 0, 1, 0, packet, NEU_NOTE_BODY_MAX + 1u));
 
-    /* Two real threads: nothing lost, nothing out of order. */
-    CHECK(neu_stream_init(&stream, storage, 64, 1));
+    /* Two real threads: nothing lost, nothing out of order. The size is no power of two, and the
+     * counters run over on the way. */
+    CHECK(neu_stream_init(&stream, storage, 61, 1));
+    atomic_store(&stream.sample_in, UINT32_MAX - 1000u);
+    atomic_store(&stream.sample_out, UINT32_MAX - 1000u);
     pthread_t thread;
     CHECK(pthread_create(&thread, NULL, writer, NULL) == 0);
     uint32_t next = 0, notes = 0, errors = 0;

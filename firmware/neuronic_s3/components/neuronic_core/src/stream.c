@@ -7,7 +7,7 @@ _Static_assert(ATOMIC_INT_LOCK_FREE == 2, "the queues need lock-free 32-bit coun
 bool neu_stream_init(neu_stream_t *stream, neu_sample_t *storage, uint32_t size, uint32_t boot_id)
 {
     memset(stream, 0, sizeof(*stream));
-    if (storage == NULL || size < 16u || (size & (size - 1u)) != 0u) {
+    if (storage == NULL || size < 16u || size > INT32_MAX) {
         return false;
     }
     stream->samples = storage;
@@ -35,7 +35,8 @@ bool neu_stream_put_sample(neu_stream_t *s, const neu_sample_t *sample)
     if (depth >= s->size || neu_data_max_frames(sample->boards) == 0u) {
         return false;
     }
-    s->samples[in & (s->size - 1u)] = *sample;
+    s->samples[s->slot_in] = *sample;
+    s->slot_in = s->slot_in + 1u == s->size ? 0u : s->slot_in + 1u;
     atomic_store_explicit(&s->sample_in, in + 1u, memory_order_release);
     if (depth + 1u > s->depth_max) {
         s->depth_max = depth + 1u;
@@ -85,7 +86,6 @@ size_t neu_stream_read(neu_stream_t *s, uint8_t *out, size_t capacity, uint32_t 
     if (capacity < NEU_PACKET_MAX) {
         return 0;
     }
-    const uint32_t mask = s->size - 1u;
     const uint32_t first = atomic_load_explicit(&s->sample_out, memory_order_relaxed);
     /* Samples before notes: a note that was put in before one of these samples is then visible,
      * so DATA can never pass its BEGIN. */
@@ -113,17 +113,19 @@ size_t neu_stream_read(neu_stream_t *s, uint8_t *out, size_t capacity, uint32_t 
         return 0;
     }
 
-    const neu_sample_t *head = &s->samples[first & mask];
+    const neu_sample_t *head = &s->samples[s->slot_out];
+    uint32_t slot = s->slot_out;
     const uint32_t max = neu_data_max_frames(head->boards);
     neu_sample_t frames[30];
     uint32_t count = 0;
     while (count < waiting && count < max) {
-        const neu_sample_t *next = &s->samples[(first + count) & mask];
+        const neu_sample_t *next = &s->samples[slot];
         if (!neu_data_same_packet(head, next)) {
             more_follows = true;
             break;
         }
         frames[count++] = *next;
+        slot = slot + 1u == s->size ? 0u : slot + 1u;
     }
     if (count == 0u || (count < min_samples && count < max && !more_follows)) {
         return 0;
@@ -132,6 +134,7 @@ size_t neu_stream_read(neu_stream_t *s, uint8_t *out, size_t capacity, uint32_t 
     const size_t length = neu_data_encode(frames, (uint8_t)count, body, NEU_BODY_MAX);
     const size_t size = finish(s, NEU_PKT_DATA, frames[0].flags, frames[0].session, frames[0].epoch, body,
                                length, out, capacity);
+    s->slot_out = slot;
     atomic_store_explicit(&s->sample_out, first + count, memory_order_release);
     return size;
 }
