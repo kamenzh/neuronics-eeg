@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | Start with real supplies, `RUN_OK` and VCAP1 | S1 | C3, C5.1 |
 | Real ID, slot codes and GPIO bits `0x7F` and `0xBF` | S2, A6b | C3, E3 |
+| One board alone: the open line `SPI_MISO` is not taken for an expansion | S2 | C3, first `WAKE` |
 | No SPI edge while the master clock stands still | S3 | C6, F1 to F3 |
 | SPI without a wrong bit at 1 MHz | A1, B2 | C4.1, E4 |
 | Both sampling points, and whether the falling edge is really sampled there | B2 | C4.2 |

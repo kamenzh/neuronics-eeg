@@ -119,6 +119,8 @@ static bool run(uint32_t ms, int state)
     return state < 0;
 }
 
+static uint32_t miso_decay_us = 100;
+
 static void setup(unsigned count, int host_ppm, int board_ppm)
 {
     static const neu_build_t build = {"0", "test", "power on", false, false};
@@ -130,6 +132,7 @@ static void setup(unsigned count, int host_ppm, int board_ppm)
     config.has_expansion = count == 2u;
     config.host_clk_ppm = host_ppm;
     config.board_clk_ppm = board_ppm;
+    config.miso_decay_us = miso_decay_us;
     sim_board_init(&board, &config);
     sim_board_hal(&board, &hal);
     for (unsigned b = 0; b < count; ++b) {
@@ -211,6 +214,44 @@ static void bench_functions(unsigned count)
     no_violation("bench functions");
 }
 
+/* SPI_MISO has no pull-down on the board. With one board nobody drives it while CS2 is low, and
+ * the last level stays for a time that nobody has measured yet. */
+static void floating_miso(void)
+{
+    static const uint32_t decay[] = {0, 5, 10, 20, 35, 50, 75, 100, 150, 200, 300, 500, 1000, 5000, UINT32_MAX};
+    for (size_t i = 0; i < sizeof(decay) / sizeof(decay[0]); ++i) {
+        miso_decay_us = decay[i];
+        setup(1, 0, 0);
+        EXPECT(core.boards == 1u, "decay %u us: boards %u", (unsigned)decay[i], core.boards);
+        setup(2, 0, 0);
+        EXPECT(core.boards == 3u, "decay %u us: boards %u", (unsigned)decay[i], core.boards);
+        no_violation("floating MISO");
+    }
+    miso_decay_us = 100;
+}
+
+/* A false master clock in every period, always at the same place, as a disturbance from the SPI
+ * lines would make it. The error of the crystals must not hide it. */
+static void false_clock_in_every_period(void)
+{
+    static const int offset[][2] = {{0, 0}, {10, -12}, {10, -20}, {40, -50}, {-40, 50}};
+    for (size_t i = 0; i < sizeof(offset) / sizeof(offset[0]); ++i) {
+        for (int drop = 0; drop < 2; ++drop) {
+            setup(2, offset[i][0], offset[i][1]);
+            command("START");
+            for (unsigned n = 0; n < 50u && seen.ends == 0u; ++n) {
+                const sim_fault_t fault = {.kind = drop ? SIM_FAULT_CLK_DROP_PULSE : SIM_FAULT_CLK_ADD_PULSE,
+                                           .at_ticks = board.now_ticks + 100};
+                EXPECT(sim_board_schedule_fault(&board, &fault), "schedule");
+                (void)run(4, -1);
+            }
+            EXPECT(seen.ends == 1u && seen.end.cause == NEU_FAULT_PERIOD && seen.samples == 0u,
+                   "ppm %d %d: %u ends, cause %u, %u samples got out", offset[i][0], offset[i][1], seen.ends,
+                   seen.end.cause, seen.samples);
+        }
+    }
+}
+
 /* What must happen after a fault in the middle of a recording. */
 typedef struct {
     const char *name;
@@ -283,6 +324,8 @@ int main(int argc, char **argv)
         clean_session(count, 0, 0, 60);
         bench_functions(count);
     }
+    floating_miso();
+    false_clock_in_every_period();
     for (size_t i = 0; i < sizeof(ppm) / sizeof(ppm[0]); ++i) {
         clean_session(2, ppm[i][0], ppm[i][1], 20);
     }

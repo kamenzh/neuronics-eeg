@@ -128,6 +128,16 @@ bool neu_read_frame(neu_core_t *c, unsigned index, uint8_t out[NEU_FRAME_BYTES])
     return transfer(c, index, zeros, out, NEU_FRAME_BYTES, NEU_SAMPLE_NORMAL);
 }
 
+/* RC3.1 has no pull-down on SPI_MISO, only the 5 Mohm inside U4. Without an expansion nobody drives
+ * the line while CS2 is low, and it keeps its last level for a time that nobody has measured. So
+ * the base pulls it low first: the last bit of LOFF is 0, and that level stays when CS1 goes high. */
+static bool pull_miso_low(neu_core_t *c)
+{
+    uint8_t loff = 0;
+    return neu_read_registers(c, 0, NEU_REG_LOFF, &loff, 1, NEU_SAMPLE_NORMAL) &&
+           (loff == 0u || neu_fail(c, NEU_FAULT_READBACK, 1u << 16 | (uint32_t)NEU_REG_LOFF << 8 | loff, now(c)));
+}
+
 bool neu_identify(neu_core_t *c)
 {
     uint8_t found = 0;
@@ -139,13 +149,21 @@ bool neu_identify(neu_core_t *c)
             return false;
         }
         for (unsigned i = 0; i < 2u; ++i) {
-            if (!neu_read_registers(c, b, NEU_REG_ID, &id[i], 1, NEU_SAMPLE_NORMAL) ||
+            if ((b == 1u && !pull_miso_low(c)) ||
+                !neu_read_registers(c, b, NEU_REG_ID, &id[i], 1, NEU_SAMPLE_NORMAL) ||
+                (b == 1u && !pull_miso_low(c)) ||
                 !neu_read_registers(c, b, NEU_REG_GPIO, &gpio[i], 1, NEU_SAMPLE_NORMAL)) {
                 return false;
             }
         }
-        if (b == 1u && (id[0] | id[1] | gpio[0] | gpio[1]) == 0u) {
-            continue; /* no expansion: nobody drives MISO, pull-downs make it 0 */
+        if (b == 1u && (id[0] & 0x1Fu) != 0x1Du) {
+            /* No expansion: all bytes 0, and R112 holds DRDY2 low. If DRDY2 is high, a board is
+             * there and does not answer. If the user or the recording before said "one board",
+             * the bytes do not matter: whatever a line without a driver gives, it is no ADC. */
+            const bool silent = (id[0] | id[1] | gpio[0] | gpio[1]) == 0u && !c->hal->pin_read(c->hal->ctx, NEU_PIN_DRDY2_N);
+            if (silent || c->boards_wanted == 1u) {
+                continue;
+            }
         }
         const uint8_t all_but_marker = 0xEF; /* the marker line may move at any time */
         if (id[0] != id[1] || ((gpio[0] ^ gpio[1]) & all_but_marker) != 0u) {
@@ -175,6 +193,9 @@ bool neu_identify(neu_core_t *c)
         return neu_fail(c, NEU_FAULT_BOARD_COUNT, found, now(c));
     }
     c->boards_wanted = found; /* a new start after a fault must find the same */
+    if (found == 1u) {
+        c->hal->capture_disarm(c->hal->ctx, 1u << NEU_EDGE_DRDY2_FALL); /* nobody drives this line */
+    }
     return true;
 }
 

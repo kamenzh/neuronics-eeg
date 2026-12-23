@@ -34,6 +34,8 @@ bool neu_conversions_start(neu_core_t *c);
 void neu_conversions_stop(neu_core_t *c);
 /* False while waiting or after neu_fail(). */
 bool neu_conversions_ended(neu_core_t *c);
+/* Waits for one checked edge of each fitted chip. Reads nothing. */
+bool neu_take_edges(neu_core_t *c, uint64_t edge[2]);
 bool neu_take_sample(neu_core_t *c, neu_sample_t *sample);
 
 enum { ADS_RDATAC = 0x10, ADS_SDATAC = 0x11, ADS_RREG = 0x20, ADS_WREG = 0x40 };

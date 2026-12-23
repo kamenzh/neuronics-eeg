@@ -10,14 +10,14 @@
 | P4 | yes | `neu_pins_off()`, step PINS in `core.c`. START goes low just before `IF_EN`, because it only stops conversions | all tests: the scripted board counts broken rules |
 | P5 | part | `neu_core_emergency_off()`, reset reason in HELLO. Panic, brown-out, watchdog: **Next** | `start`. `neu_core_emergency_off()` uses the same function as every fault |
 | S1 | yes | `starting()` in `core.c` | `start`, `no_board` |
-| S2 | yes | `neu_identify()` | `identity` |
+| S2 | yes | `neu_identify()` | `identity`, `stack` (open `SPI_MISO`) |
 | S3 | yes | `transfer()` in `board.c`, last look in the HAL (**Next**) | `run_ok_everywhere` |
 | S4 | yes | `neu_register_allowed()`, the only way to write | `regs`, `identity`: every register, every value, both chips |
 | S5 | yes | `starting()`, `start_recording()` | `start`, `identity` |
 | A1 | yes | `NEU_SPI_HZ`, no command for it. Clock setting: **Next** | `command` |
 | A2 | Next | Core only uses the time stamps of the HAL | |
-| A3 | yes | `take_edges()`, `neu_take_sample()` | `disturbances`, `slow_task` |
-| A4 | yes | `check_edge()` | `disturbances`, `recording` (-90, 0, +90 ppm) |
+| A3 | yes | `neu_take_edges()`, `neu_take_sample()` | `disturbances`, `slow_task` |
+| A4 | yes | `check_edge()`, `quiet_edge()` | `disturbances` (-90, 0, +90 ppm, drift, one false clock per period), `recording`, `stack` |
 | A5 | yes | `transfer()`, `neu_take_sample()` | all tests: rules in the scripted board |
 | A6 | yes | `check_status()` | `recording`, `disturbances` |
 | A6b | yes | `neu_identify()`, `check_status()`, `hold()` | `identity`, `disturbances` |

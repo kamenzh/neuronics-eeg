@@ -50,6 +50,8 @@ typedef struct {
     uint32_t spi_count, spi_error_at, flip_at; /* transfer number for an error or a wrong bit */
     uint32_t stall_at;       /* before this transfer the task sleeps */
     uint32_t stall_us;
+    uint64_t sleep_at_call;  /* before this HAL call the task sleeps for stall_us */
+    uint8_t open_miso;       /* what a read gives if no chip drives the line */
     bool run_ok_stuck, start_stuck, falling_point_bad;
     bool marker_moves;       /* GPIO1 of the base changes with every read */
     uint8_t wrong_write_reg; /* this register of this chip takes a wrong bit, 0 = none */
@@ -64,4 +66,5 @@ typedef struct {
 void fake_init(fake_t *f, unsigned boards);
 neu_hal_t fake_hal(fake_t *f);
 void fake_run_ok_falls(fake_t *f);
+void fake_edge(fake_t *f, neu_edge_t source); /* a disturbance on this line */
 void fake_advance(fake_t *f, uint64_t ticks);

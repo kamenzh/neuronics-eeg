@@ -40,7 +40,7 @@ Reader rule: search for the sync. If version, length or CRC is wrong, skip **one
 | ---: | --- | ---: | --- |
 | `0x01` | DATA | 28 + frames | while recording |
 | `0x02` | STATS | 148 | once per second and on command. Left out while 4 or more other packets wait, the counters only grow |
-| `0x03` | CONFIG | 44 | one per board: at start, at each recording, on `REGDUMP` |
+| `0x03` | CONFIG | 44 | one per board: at start, at each recording, on `REGDUMP`, and in READY after `MODE`, `BIAS ON` and `BIAS OFF` |
 | `0x04` | REPLY | 16 + text | answer to a command |
 | `0x05` | HELLO | 16 + JSON | at start and on command |
 | `0x06` | SUPPLY | 80 | supply measurement at start and on command |
@@ -189,12 +189,12 @@ The counters count from the restart of the controller and stop at their maximum.
 | 16 | u64 | time, ticks |
 | 24 | u8 | state |
 | 25 | u8 | start step, 0 outside STARTING |
-| 26 | u16 | fault code that led here, 0 = none |
+| 26 | u16 | last fault code, 0 = none. Stays during a new start, until the next `WAKE` or `START` |
 | 28 | u8 | automatic new starts used |
 | 29 | u8 | 1 = a new start follows by itself |
 | 30 | u8 | boards found |
 | 31 | u8 | reserved |
-| 32 | u32 | detail of the fault (section 5) |
+| 32 | u32 | detail of the fault (section 5). **Only valid when the state is REST or LOCKED**, else 0 |
 | 36 | u32 | time this step normally needs, ms. 0 = no fixed time |
 
 ### BEGIN (`0x08`)
@@ -219,7 +219,7 @@ The counters count from the restart of the controller and stop at their maximum.
 | ---: | --- | --- |
 | 0 | 16 bytes | common part |
 | 16 | u16 | cause: 0 = stopped by command, else the fault code |
-| 18 | u8 | bit 0 `ALL_INVALID`: the start of the fault is not known. **Throw away the whole recording** |
+| 18 | u8 | bit 0 `ALL_INVALID`: the start of the fault is not known, or it lies before the last good sample. **Throw away the whole recording** |
 | 19 | u8 | reserved |
 | 20 | u64 | time of START, ticks |
 | 28 | u64 | time of the end: START low, or the start of the fault, ticks |

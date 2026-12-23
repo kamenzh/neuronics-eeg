@@ -97,7 +97,7 @@ static bool next_event(neu_core_t *c, neu_edge_event_t *event, uint64_t until)
     return false;
 }
 
-/* Checks one DRDY edge against START or against the edges before it. */
+/* Checks one DRDY edge against START or against the edge before it. */
 static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
 {
     const uint32_t slot = b + 1u;
@@ -130,14 +130,9 @@ static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
         c->stats.period_max[b] = p;
     }
     bool good = p >= NEU_PERIOD_TICKS - NEU_PERIOD_LIMIT_TICKS && p <= NEU_PERIOD_TICKS + NEU_PERIOD_LIMIT_TICKS;
-    /* Compare with the mean of n periods before, without a division: |p - span/n| > limit. */
-    const uint32_t edges = c->acq.history_count < NEU_PERIOD_HISTORY ? c->acq.history_count : NEU_PERIOD_HISTORY;
-    if (good && edges >= 2u) {
-        const int64_t n = (int64_t)edges - 1;
-        const uint64_t oldest = c->acq.history[b][(c->acq.history_count - edges) % NEU_PERIOD_HISTORY];
-        const int64_t difference = (int64_t)p * n - (int64_t)(last - oldest);
-        const int64_t limit = (int64_t)NEU_PERIOD_STEP_TICKS * n;
-        good = difference <= limit && difference >= -limit;
+    const uint32_t quiet = c->quiet_period[b];
+    if (good && quiet != 0u) {
+        good = p <= quiet + NEU_PERIOD_STEP_TICKS && p + NEU_PERIOD_STEP_TICKS >= quiet;
     }
     if (!good) {
         count(&c->stats.period_errors, 1);
@@ -147,7 +142,7 @@ static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
 }
 
 /* One new edge of each fitted chip. */
-static bool take_edges(neu_core_t *c, uint64_t edge[2])
+bool neu_take_edges(neu_core_t *c, uint64_t edge[2])
 {
     const bool pair = c->boards == 3u;
     neu_edge_event_t event;
@@ -208,11 +203,6 @@ static bool take_edges(neu_core_t *c, uint64_t edge[2])
     }
     for (unsigned b = 0; b < SLOTS; ++b) {
         c->acq.last[b] = edge[b];
-        c->acq.history[b][c->acq.history_count % NEU_PERIOD_HISTORY] = edge[b];
-    }
-    c->acq.history_count++;
-    if (c->acq.history_count == 2u * NEU_PERIOD_HISTORY) {
-        c->acq.history_count = NEU_PERIOD_HISTORY; /* same place in the ring, never overflows */
     }
     c->acq.have_edge = true;
     return true;
@@ -247,7 +237,7 @@ static bool check_status(neu_core_t *c, unsigned b, const uint8_t *raw, uint64_t
 bool neu_take_sample(neu_core_t *c, neu_sample_t *sample)
 {
     memset(sample, 0, sizeof(*sample));
-    if (!neu_run_ok(c) || !take_edges(c, sample->edge)) {
+    if (!neu_run_ok(c) || !neu_take_edges(c, sample->edge)) {
         return false;
     }
     const bool pair = c->boards == 3u;

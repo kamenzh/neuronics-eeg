@@ -357,12 +357,25 @@ static void test_solo_board_without_expansion(void) {
     CHECK(hal.pin_read(hal.ctx, NEU_PIN_DRDY2_N) == false);
     CHECK(hal.pin_read(hal.ctx, NEU_PIN_DRDY1_N) == true);
 
-    /* Base responds with ID 0x3D; probing CS2 returns idle MISO 0x00. */
-    uint8_t id0 = 0u, id1 = 0xAAu;
-    CHECK(fw_rreg(&hal, 0u, SIM_REG_ID, &id0, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
-    CHECK(fw_rreg(&hal, 1u, SIM_REG_ID, &id1, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
-    CHECK((id0 & SIM_ADS1299_6_ID_MASK) == SIM_ADS1299_6_ID_VALUE);
-    CHECK(id1 == 0x00u);
+    /* Base responds with ID 0x3D. With CS2 low nobody drives MISO: it keeps the last level of the
+     * base (ID ends with 1, LOFF with 0) until that has decayed. */
+    static const struct { uint32_t decay_us, wait_us; uint8_t base_register, expected; } idle[] = {
+        {0u, 0u, SIM_REG_ID, 0x00u},          {100u, 0u, SIM_REG_ID, 0xFFu},
+        {100u, 200u, SIM_REG_ID, 0x00u},      {UINT32_MAX, 200000u, SIM_REG_ID, 0xFFu},
+        {UINT32_MAX, 0u, SIM_REG_LOFF, 0x00u}, {10u, 0u, SIM_REG_ID, 0x00u},
+    };
+    for (size_t i = 0; i < sizeof(idle) / sizeof(idle[0]); i++) {
+        sim.cfg.miso_decay_us = idle[i].decay_us;
+        uint8_t id0 = 0u, base = 0u, id1 = 0xAAu;
+        CHECK(fw_rreg(&hal, 0u, SIM_REG_ID, &id0, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
+        CHECK((id0 & SIM_ADS1299_6_ID_MASK) == SIM_ADS1299_6_ID_VALUE);
+        CHECK(fw_rreg(&hal, 0u, idle[i].base_register, &base, 1u, NEU_SAMPLE_HALF_CLOCK_LATER) == NEU_HAL_OK);
+        if (idle[i].wait_us != 0u) {
+            hal.delay_us(hal.ctx, idle[i].wait_us);
+        }
+        CHECK(fw_rreg(&hal, 1u, SIM_REG_ID, &id1, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
+        CHECK(id1 == idle[i].expected);
+    }
 
     /* Start conversions: only DRDY1 fires, never DRDY2. */
     CHECK(fw_wreg1(&hal, 0u, SIM_REG_CONFIG3, 0xE8u) == NEU_HAL_OK);
@@ -1079,6 +1092,7 @@ static void test_all_faults(void) {
         sim_fault_t f_gone = { .at_ticks = hal.now_ticks(hal.ctx), .kind = SIM_FAULT_MISSING_CHIP,
                                .chip_mask = 0x02u };
         CHECK(sim_board_schedule_fault(&sim, &f_gone));
+        hal.delay_us(hal.ctx, 200u); /* the last level on MISO decays */
         CHECK(fw_rreg(&hal, 1u, SIM_REG_ID, &id1, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
         CHECK(id1 == 0x00u);
 

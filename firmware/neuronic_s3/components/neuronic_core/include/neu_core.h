@@ -108,8 +108,6 @@ typedef struct {
         bool have_edge;
         uint64_t start_before, start_after; /* around the write that set START high */
         uint64_t last[2];
-        uint64_t history[2][NEU_PERIOD_HISTORY];
-        uint32_t history_count;
         uint64_t stopped;     /* START went low */
         uint32_t drain_edges[2];
     } acq;
@@ -131,8 +129,10 @@ typedef struct {
     struct {
         uint32_t count;
         uint8_t reason;
+        uint64_t first_edge[2];
         int64_t sum[2][6];
     } supply;
+    uint32_t quiet_period[2]; /* ticks, measured at the start without any SPI. 0 = not yet */
 
     neu_spitest_t test;
     neu_stats_t stats;

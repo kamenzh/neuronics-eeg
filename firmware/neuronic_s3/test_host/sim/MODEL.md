@@ -43,7 +43,7 @@ Compiles `sim_board.c` and `test_sim.c` with `gcc -std=c11 -Wall -Wextra -Werror
   - Base `TP8` low drops **only base** `TP9` (expansion `TP9` stays high), stops `Y1` within `<= 5 us`, drops `RUN_OK` within `<= 10 us` (`BENCH.md` C6, F2).
   - Recovery holds `RUN_OK` low for `U10`'s release delay (default `20 ms`, within `12..28 ms`; `interface-a08.json`).
 - **HAL `RUN_OK` fault latch**: falling `HOST_RUN_OK` while `IF_EN` is high immediately latches `fault_latched` with exact 80 MHz tick, pushes `NEU_EDGE_RUN_OK_FALL` (if armed), forces `START` and `IF_EN` low, and refuses `IF_EN` high until `fault_clear()` (`neuronic_hal.h`, `SPEC.md` F1).
-- **CS-gated MISO (`U15`) and optional second board**: 1-board SOLO (`has_expansion = false`, `R112` holds `DRDY2` low, CS2 reads `0x00`) or 2-board STACK (`has_expansion = true`).
+- **CS-gated MISO (`U15`) and optional second board**: 1-board SOLO (`has_expansion = false`, `R112` holds `DRDY2` low, nobody drives `SPI_MISO` while CS2 is low: it keeps the last level of the base for `miso_decay_us`, then `0x00`) or 2-board STACK (`has_expansion = true`).
 
 ### Known input signals and internal monitors
 - **Normal inputs (`MUX = 000`)**: per-channel deterministic `DC + A * sin(2*pi*f*t + phi)` or exact integer ramp `base + step * sample_idx` (`sim_expected_channel_code()` computes every expected 24-bit code).

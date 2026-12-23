@@ -397,6 +397,7 @@ static void start_up(neu_core_t *c)
 {
     c->boards = 0;
     memset(c->board, 0, sizeof(c->board));
+    memset(c->quiet_period, 0, sizeof(c->quiet_period));
     next_step(c, NEU_STEP_PINS, 0);
 }
 
@@ -443,21 +444,48 @@ static bool judge_supply(neu_core_t *c)
     return p.outside == 0u || neu_fail(c, NEU_FAULT_SUPPLY_RANGE, p.outside, now(c));
 }
 
+/* The first edges of the supply measurement: no SPI, so that nothing can disturb the master clock.
+ * They give the period that all later ones are compared with. Never true: more is to come. */
+static bool quiet_edge(neu_core_t *c)
+{
+    uint64_t edge[2] = {0, 0};
+    if (!neu_take_edges(c, edge)) {
+        return false;
+    }
+    if (c->supply.count++ == 0u) {
+        memcpy(c->supply.first_edge, edge, sizeof(edge));
+    }
+    if (c->supply.count == NEU_SUPPLY_SKIP) {
+        for (unsigned b = 0; b < SLOTS; ++b) {
+            if (fitted(c, b)) {
+                if (c->stats.period_max[b] - c->stats.period_min[b] > NEU_PERIOD_STEP_TICKS) {
+                    count(&c->stats.period_errors, 1);
+                    return neu_fail(c, NEU_FAULT_PERIOD, (b + 1u) << 24 | c->stats.period_max[b], edge[b]);
+                }
+                c->quiet_period[b] = (uint32_t)((edge[b] - c->supply.first_edge[b] + 1u) / (NEU_SUPPLY_SKIP - 1u));
+            }
+        }
+    }
+    return false;
+}
+
 /* One piece of the supply measurement. True when it is finished and good. */
 static bool measure_supply(neu_core_t *c)
 {
     if (c->acq.draining) {
         return neu_conversions_ended(c) && judge_supply(c);
     }
+    if (c->supply.count < NEU_SUPPLY_SKIP) {
+        return quiet_edge(c);
+    }
     neu_sample_t sample;
     if (!neu_take_sample(c, &sample)) {
         return false;
     }
-    if (c->supply.count++ >= NEU_SUPPLY_SKIP) {
-        for (unsigned b = 0; b < SLOTS; ++b) {
-            for (unsigned i = 0; i < 6u; ++i) {
-                c->supply.sum[b][i] += neu_code24(&sample.raw[b][3u + 3u * i]);
-            }
+    c->supply.count++;
+    for (unsigned b = 0; b < SLOTS; ++b) {
+        for (unsigned i = 0; i < 6u; ++i) {
+            c->supply.sum[b][i] += neu_code24(&sample.raw[b][3u + 3u * i]);
         }
     }
     if (c->supply.count == NEU_SUPPLY_SKIP + NEU_SUPPLY_AVERAGE) {
@@ -604,10 +632,12 @@ static void stop_recording(neu_core_t *c)
 
 static void stopping(neu_core_t *c)
 {
-    /* Read before the check of RUN_OK. The pause is 0.1 ms longer than the hold-back, so every
-     * sample is old enough even if this is a moment before the end of the pause. */
-    const uint64_t time = now(c);
     if (!neu_conversions_ended(c)) {
+        return;
+    }
+    /* Every sample is older than the hold-back now, however long the task was held up. */
+    const uint64_t time = now(c);
+    if (!neu_run_ok(c)) {
         return;
     }
     release(c, time);
