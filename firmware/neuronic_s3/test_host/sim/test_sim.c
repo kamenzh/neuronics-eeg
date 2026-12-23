@@ -263,7 +263,7 @@ static void test_clean_bench_c3_e3_stack(void) {
         0x00u, 0x00u, /* CH7SET/CH8SET on ADS1299-6: Table 11 fn 2, p. 44 */
         0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
         0x00u, 0x00u,
-        0x4Fu,        /* GPIO on base: slot 01 -> GPIOD=0100, GPIOC=1111 */
+        0x7Fu,        /* GPIO on base: 0111 (slot 01, PG_LOCAL=1, MARK=1), GPIOC=1111; SPEC A6b */
         0x00u, 0x00u, 0x00u
     };
 
@@ -274,7 +274,7 @@ static void test_clean_bench_c3_e3_stack(void) {
         for (uint8_t r = 0u; r < SIM_NUM_REGS; r++) {
             uint8_t exp = expected_reset[r];
             if (r == SIM_REG_GPIO && chip == 1u) {
-                exp = 0x8Fu; /* Expansion slot 10 -> GPIOD=1000, GPIOC=1111 */
+                exp = 0xBFu; /* Expansion: 1011 (slot 10, PG_LOCAL=1, MARK=1), GPIOC=1111; SPEC A6b */
             }
             CHECK(regs[r] == exp);
         }
@@ -316,9 +316,9 @@ static void test_clean_bench_c3_e3_stack(void) {
     CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
     CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
 
-    /* Verify status words: 0xC00004 (base slot 01) and 0xC00008 (exp slot 10). */
-    CHECK(f0[0] == 0xC0u && f0[1] == 0x00u && f0[2] == 0x04u);
-    CHECK(f1[0] == 0xC0u && f1[1] == 0x00u && f1[2] == 0x08u);
+    /* Verify status words: 0xC00007 (base 0111) and 0xC0000B (exp 1011); SPEC A6b. */
+    CHECK(f0[0] == 0xC0u && f0[1] == 0x00u && f0[2] == 0x07u);
+    CHECK(f1[0] == 0xC0u && f1[1] == 0x00u && f1[2] == 0x0Bu);
 
     /* Verify MVDD readings: CH1 = 0.5*5.0V = 2.5V, CH3 = 3.3V/4 = 0.825V. */
     int32_t exp_avdd = sim_voltage_to_code(2.5, 1u, 4.5);
@@ -418,21 +418,24 @@ static void test_ads1299_commands_and_modes(void) {
     CHECK(fw_wreg1(&hal, 0u, SIM_REG_CONFIG3, 0xE8u) == NEU_HAL_OK);
     CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_CONFIG3) == 0xE8u);
 
-    /* 3. GPIO input vs output behavior (SBAS499C Sec. 9.3.2.3, p. 27; Table 25, p. 58). */
+    /* 3. GPIO input vs output behavior (SBAS499C Sec. 9.3.2.3, p. 27; Table 25, p. 58; SPEC A6b). */
     CHECK(fw_wreg1(&hal, 0u, SIM_REG_GPIO, 0xFFu) == NEU_HAL_OK); /* GPIOC=0xF (all inputs) */
     uint8_t gpio_val = 0u;
     CHECK(fw_rreg(&hal, 0u, SIM_REG_GPIO, &gpio_val, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
-    CHECK(gpio_val == 0x4Fu); /* Writes to GPIOD ignored while inputs; external slot 01 read back */
-    CHECK(fw_wreg1(&hal, 0u, SIM_REG_GPIO, 0x1Eu) == NEU_HAL_OK); /* GPIO1 output = 1 */
+    CHECK(gpio_val == 0x7Fu); /* Writes to GPIOD ignored while inputs; healthy base 0111 read back */
+    CHECK(sim_board_violation_count(&sim) == 0u);
+    CHECK(fw_wreg1(&hal, 0u, SIM_REG_GPIO, 0x0Eu) == NEU_HAL_OK); /* GPIO1 output = 0 (violation on A0.8!) */
+    CHECK(has_violation(&sim, SIM_VIOL_GPIO_OUTPUT));
+    sim_board_violation_clear(&sim);
     CHECK(fw_rreg(&hal, 0u, SIM_REG_GPIO, &gpio_val, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
-    CHECK(gpio_val == 0x5Eu); /* GPIO4:3=01 (in), GPIO2=0 (in), GPIO1=1 (out) */
+    CHECK(gpio_val == 0x6Eu); /* GPIO4:2=011 (in), GPIO1=0 (out) */
 
     /* 4. RESET command (0x06) restores defaults and re-enters RDATAC (SBAS499C p. 41). */
     CHECK(fw_send_cmd(&hal, 0u, SIM_CMD_RESET) == NEU_HAL_OK);
     hal.delay_us(hal.ctx, 50u); /* >= 18 tCLK (8.79 us) and >= 50 us contract */
     CHECK(sim_board_chip_in_rdatac(&sim, 0u) == true);
     CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_CONFIG3) == 0x60u);
-    CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_GPIO) == 0x4Fu);
+    CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_GPIO) == 0x7Fu);
 
     /* 5. STANDBY and WAKEUP (SBAS499C Sec. 7.5 p. 10; Sec. 9.5.3.2-3 p. 40). */
     CHECK(fw_send_cmd(&hal, 0u, SIM_CMD_SDATAC) == NEU_HAL_OK);
@@ -579,7 +582,7 @@ static void test_drdy_dynamics_and_mid_read_update(void) {
     uint8_t torn[SIM_FRAME_BYTES];
     CHECK(fw_read_frame_rdatac(&hal, 0u, torn) == NEU_HAL_OK);
     CHECK(sim_decode_i24_be(&torn[3]) == 0x120000); /* Bytes 3..5 came from sample 2 */
-    CHECK(torn[6] == 0xC0u && torn[7] == 0x00u && torn[8] == 0x04u); /* Reloaded status of sample 3! */
+    CHECK(torn[6] == 0xC0u && torn[7] == 0x00u && torn[8] == 0x07u); /* Reloaded status of sample 3! */
     CHECK(sim_decode_i24_be(&torn[9]) == 0x130000); /* Sample 3's ch1 shifted right after status! */
     CHECK(has_violation(&sim, SIM_VIOL_PAUSE_BEFORE_DRDY)); /* Rule checker caught the overlap too! */
     sim_board_violation_clear(&sim);
@@ -596,7 +599,7 @@ static void test_drdy_dynamics_and_mid_read_update(void) {
     hal.delay_us(hal.ctx, 3952u); /* 48 us before sample 5 */
     uint8_t safe_frame[SIM_FRAME_BYTES];
     CHECK(fw_read_frame_rdata(&hal, 0u, safe_frame) == NEU_HAL_OK);
-    CHECK(safe_frame[0] == 0xC0u && safe_frame[1] == 0x00u && safe_frame[2] == 0x04u);
+    CHECK(safe_frame[0] == 0xC0u && safe_frame[1] == 0x00u && safe_frame[2] == 0x07u);
     CHECK(sim_decode_i24_be(&safe_frame[3]) == 0x140000); /* Sample 4 intact! */
     CHECK(sim_decode_i24_be(&safe_frame[6]) == 0);        /* Ch2 (shorted 0x61) intact, not torn! */
     /* Next RDATA (after sample 5) now returns sample 5! */
@@ -633,7 +636,7 @@ static void test_drdy_dynamics_and_mid_read_update(void) {
     CHECK(hal.spi_transfer(hal.ctx, tx24, rx24, 24u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
     hal.delay_us(hal.ctx, 3u);
     hal.pin_write(hal.ctx, NEU_PIN_CS1_N, true);
-    CHECK(rx24[21] == 0xC0u && rx24[22] == 0x00u && rx24[23] == 0x04u); /* Repeated status! */
+    CHECK(rx24[21] == 0xC0u && rx24[22] == 0x00u && rx24[23] == 0x07u); /* Repeated status! */
 }
 
 /* --------------------------------------------------------------------------
@@ -1251,9 +1254,18 @@ static void test_rule_checker_catches_all_violations(void) {
         hal.pin_write(hal.ctx, NEU_PIN_CS1_N, true);
         sim_board_violation_clear(&sim);
 
-        /* < 1 us between chips (CS1 high -> CS2 low immediately). */
+        /* < 1 us between chips: 0.5 us (40 ticks) must fail, while 1.0 us (80 ticks) passes. */
+        sim_board_advance_to(&sim, hal.now_ticks(hal.ctx) + 40ULL); /* 0.5 us < 1 us */
         hal.pin_write(hal.ctx, NEU_PIN_CS2_N, false);
         CHECK(has_violation(&sim, SIM_VIOL_PAUSE_BETWEEN_CHIPS));
+        sim_board_violation_clear(&sim);
+        hal.pin_write(hal.ctx, NEU_PIN_CS2_N, true);
+        hal.delay_us(hal.ctx, 1u); /* Exact 1.0 us between chips -> allowed! */
+        hal.pin_write(hal.ctx, NEU_PIN_CS1_N, false);
+        CHECK(!has_violation(&sim, SIM_VIOL_PAUSE_BETWEEN_CHIPS));
+        hal.pin_write(hal.ctx, NEU_PIN_CS1_N, true);
+        hal.delay_us(hal.ctx, 2u);
+        hal.pin_write(hal.ctx, NEU_PIN_CS2_N, false);
         sim_board_violation_clear(&sim);
 
         /* Both CS low simultaneously. */
@@ -1279,15 +1291,24 @@ static void test_rule_checker_catches_all_violations(void) {
         CHECK(has_violation(&sim, SIM_VIOL_PAUSE_AFTER_DRDY));
         sim_board_violation_clear(&sim);
 
-        /* End SPI 1 us before next DRDY (< 3 us before DRDY!).
-         * One 1-byte SPI transfer takes 8 us; from ev.ticks + 175 us, wait until
-         * ev.ticks + 3991 us -> finishes at ev.ticks + 3999 us = 1 us before DRDY! */
+        /* End SPI 2 us before next DRDY (< 3 us before DRDY!).
+         * One 1-byte SPI transfer takes 8 us; start at next_drdy - 10 us -> ends at
+         * next_drdy - 2 us (exact boundary test catching 3 us -> 2 us bugs!). */
         uint64_t next_drdy = ev.ticks + 320000ULL;
-        sim_board_advance_to(&sim, next_drdy - 9u * NEU_TICKS_PER_US);
+        sim_board_advance_to(&sim, next_drdy - 10u * NEU_TICKS_PER_US);
         hal.pin_write(hal.ctx, NEU_PIN_CS1_N, false);
         hal.spi_transfer(hal.ctx, &cmd, &rx, 1u, NEU_SAMPLE_FALLING_EDGE);
         sim_board_advance_to(&sim, next_drdy + 5u * NEU_TICKS_PER_US);
         CHECK(has_violation(&sim, SIM_VIOL_PAUSE_BEFORE_DRDY));
+        hal.pin_write(hal.ctx, NEU_PIN_CS1_N, true);
+        /* Also verify ending SPI exactly 3 us before the following DRDY passes with 0 violations! */
+        sim_board_violation_clear(&sim);
+        uint64_t next_drdy2 = next_drdy + 320000ULL;
+        sim_board_advance_to(&sim, next_drdy2 - 11u * NEU_TICKS_PER_US);
+        hal.pin_write(hal.ctx, NEU_PIN_CS1_N, false);
+        hal.spi_transfer(hal.ctx, &cmd, &rx, 1u, NEU_SAMPLE_FALLING_EDGE);
+        sim_board_advance_to(&sim, next_drdy2 + 5u * NEU_TICKS_PER_US);
+        CHECK(!has_violation(&sim, SIM_VIOL_PAUSE_BEFORE_DRDY));
         hal.pin_write(hal.ctx, NEU_PIN_CS1_N, true);
         hal.pin_write(hal.ctx, NEU_PIN_START, false);
         hal.delay_us(hal.ctx, 10000u);
@@ -1409,6 +1430,18 @@ static void test_rule_checker_catches_all_violations(void) {
         fw_wreg1(&hal, 0u, SIM_REG_BIAS_SENSN, 0x80u);
         CHECK(has_violation(&sim, SIM_VIOL_CH78_ENABLED));
 
+        /* GPIO output rule (SPEC A6b): writing 0x0F (all inputs) is allowed;
+         * turning ANY of GPIO1..4 into an output must trigger SIM_VIOL_GPIO_OUTPUT! */
+        sim_board_violation_clear(&sim);
+        fw_wreg1(&hal, 0u, SIM_REG_GPIO, 0x0Fu);
+        CHECK(sim_board_violation_count(&sim) == 0u);
+        static const uint8_t bad_gpio_out[] = { 0x0Eu, 0x0Du, 0x0Bu, 0x07u, 0x00u };
+        for (size_t i = 0u; i < sizeof(bad_gpio_out) / sizeof(bad_gpio_out[0]); i++) {
+            sim_board_violation_clear(&sim);
+            fw_wreg1(&hal, 0u, SIM_REG_GPIO, bad_gpio_out[i]);
+            CHECK(has_violation(&sim, SIM_VIOL_GPIO_OUTPUT));
+        }
+
         /* STANDBY command violation and WAKEUP settle violation. */
         sim_board_violation_clear(&sim);
         fw_send_cmd(&hal, 0u, SIM_CMD_STANDBY);
@@ -1418,6 +1451,219 @@ static void test_rule_checker_catches_all_violations(void) {
         fw_send_cmd(&hal, 0u, SIM_CMD_WAKEUP);
         fw_send_cmd(&hal, 0u, SIM_CMD_START); /* Within 31.25 us wakeup window! */
         CHECK(has_violation(&sim, SIM_VIOL_CMD_DECODE_VIOLATION));
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * T10: SPEC A6b GPIO2 (PG_LOCAL) and GPIO1 (MARK / U14) live dynamics,
+ *      broken-interlock fault, and common / single-board marker-low faults
+ * -------------------------------------------------------------------------- */
+static void test_a6b_gpio2_pg_local_and_gpio1_marker(void) {
+    /* 1. Live tracking of TP8 (PG_LOCAL) and MODULE_OK inside a running recording,
+     *    including a conversion finishing in the 1..5 us window before clock stop. */
+    {
+        sim_config_t cfg;
+        sim_config_default(&cfg);
+        cfg.clk_stop_delay_us = 3u;    /* Clock stops 3 us after TP8 drop (within 1..5 us; BENCH F1/F2) */
+        cfg.run_ok_fall_delay_us = 6u; /* RUN_OK falls 6 us after TP8 drop (within 10 us; BENCH F1/F2) */
+
+        sim_board_t sim;
+        neu_hal_t hal;
+        sim_board_init(&sim, &cfg);
+        sim_board_hal(&sim, &hal);
+
+        fw_clean_boot_to_sdatac(&sim, &hal);
+        for (uint8_t c = 0u; c < 2u; c++) {
+            CHECK(fw_wreg1(&hal, c, SIM_REG_CONFIG3, 0xE8u) == NEU_HAL_OK);
+            CHECK(fw_send_cmd(&hal, c, SIM_CMD_RDATAC) == NEU_HAL_OK);
+        }
+        hal.delay_us(hal.ctx, 200000u);
+        hal.pin_write(hal.ctx, NEU_PIN_START, true);
+
+        neu_edge_event_t e1, e2;
+        CHECK(hal.capture_wait(hal.ctx, &e1, 20000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        uint64_t next_drdy = e1.ticks + 320000ULL;
+
+        /* F2: Base TP8 drops 1 us BEFORE next DRDY -> conversion completes 1 us after TP8 drop
+         * (while clock is still running for 2 more us, before RUN_OK falls at +6 us). */
+        uint64_t t_f2 = next_drdy - 1u * NEU_TICKS_PER_US;
+        sim_fault_t f2 = {
+            .at_ticks = t_f2,
+            .duration_ticks = 2000u * NEU_TICKS_PER_US,
+            .kind = SIM_FAULT_SUPPLY_FAIL_BASE
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f2));
+
+        /* Advance to 2 us after F2 (after conversion, BEFORE 3 us clock stop and 6 us RUN_OK fall). */
+        sim_board_advance_to(&sim, t_f2 + 2u * NEU_TICKS_PER_US);
+        CHECK(sim_board_master_clk_running(&sim) == true);
+        CHECK(sim_board_pg_local(&sim, 0u) == false);
+        CHECK(sim_board_pg_local(&sim, 1u) == true);
+        CHECK(sim_board_module_ok(&sim, 0u) == false);
+        CHECK(sim_board_module_ok(&sim, 1u) == true);
+        /* Live GPIO registers reflect F2 immediately: base 0100 (0x4F), exp 1011 (0xBF). */
+        CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_GPIO) == 0x4Fu);
+        CHECK(sim_board_chip_reg(&sim, 1u, SIM_REG_GPIO) == 0xBFu);
+        /* Conversion that finished during the 1..3 us window latched those status bits inside U1! */
+        uint8_t lf0[SIM_FRAME_BYTES], lf1[SIM_FRAME_BYTES];
+        sim_board_chip_latest_frame(&sim, 0u, lf0);
+        sim_board_chip_latest_frame(&sim, 1u, lf1);
+        CHECK(lf0[0] == 0xC0u && lf0[1] == 0x00u && lf0[2] == 0x04u); /* Base: GPIO2=0, GPIO1=0 */
+        CHECK(lf1[0] == 0xC0u && lf1[1] == 0x00u && lf1[2] == 0x0Bu); /* Exp:  GPIO2=1, GPIO1=1 */
+
+        /* Advance past 3 us -> clock stopped; past 6 us -> RUN_OK fell and IF_EN dropped! */
+        sim_board_advance_to(&sim, t_f2 + 4u * NEU_TICKS_PER_US);
+        CHECK(sim_board_master_clk_running(&sim) == false);
+        sim_board_advance_to(&sim, t_f2 + 7u * NEU_TICKS_PER_US);
+        CHECK(hal.fault_latched(hal.ctx, NULL) == true);
+        CHECK(hal.pin_read(hal.ctx, NEU_PIN_IF_EN) == false);
+
+        /* Now test F1 (expansion TP8 drops 1 us before a DRDY):
+         * Base PG_LOCAL stays HIGH (GPIO2=1), base MODULE_OK drops (U14 off -> GPIO1=0) => 0110 (0x6F).
+         * Exp  PG_LOCAL drops (GPIO2=0), exp MODULE_OK drops (U14 off -> GPIO1=0) => 1000 (0x8F). */
+        hal.delay_us(hal.ctx, 30000u); /* Wait fault end + 20 ms release delay */
+        hal.fault_clear(hal.ctx);
+        fw_clean_boot_to_sdatac(&sim, &hal);
+        for (uint8_t c = 0u; c < 2u; c++) {
+            CHECK(fw_wreg1(&hal, c, SIM_REG_CONFIG3, 0xE8u) == NEU_HAL_OK);
+            CHECK(fw_send_cmd(&hal, c, SIM_CMD_RDATAC) == NEU_HAL_OK);
+        }
+        hal.delay_us(hal.ctx, 200000u);
+        hal.pin_write(hal.ctx, NEU_PIN_START, true);
+        CHECK(hal.capture_wait(hal.ctx, &e1, 20000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        next_drdy = e1.ticks + 320000ULL;
+
+        uint64_t t_f1 = next_drdy - 1u * NEU_TICKS_PER_US;
+        sim_fault_t f1 = {
+            .at_ticks = t_f1,
+            .duration_ticks = 2000u * NEU_TICKS_PER_US,
+            .kind = SIM_FAULT_SUPPLY_FAIL_EXP
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f1));
+        sim_board_advance_to(&sim, t_f1 + 2u * NEU_TICKS_PER_US);
+        CHECK(sim_board_chip_reg(&sim, 0u, SIM_REG_GPIO) == 0x6Fu); /* Base: slot 01, PG=1, MARK=0 */
+        CHECK(sim_board_chip_reg(&sim, 1u, SIM_REG_GPIO) == 0x8Fu); /* Exp:  slot 10, PG=0, MARK=0 */
+        sim_board_chip_latest_frame(&sim, 0u, lf0);
+        sim_board_chip_latest_frame(&sim, 1u, lf1);
+        CHECK(lf0[0] == 0xC0u && lf0[1] == 0x00u && lf0[2] == 0x06u);
+        CHECK(lf1[0] == 0xC0u && lf1[1] == 0x00u && lf1[2] == 0x08u);
+        sim_board_advance_to(&sim, t_f1 + 7u * NEU_TICKS_PER_US);
+        CHECK(hal.fault_latched(hal.ctx, NULL) == true);
+    }
+
+    /* 2. Fault: GPIO2 low on one board while RUN_OK stays high (broken interlock),
+     *    and Fault: marker line (GPIO1) pulled low on both boards or on one board. */
+    {
+        sim_config_t cfg;
+        sim_config_default(&cfg);
+        sim_board_t sim;
+        neu_hal_t hal;
+        sim_board_init(&sim, &cfg);
+        sim_board_hal(&sim, &hal);
+
+        fw_clean_boot_to_sdatac(&sim, &hal);
+        for (uint8_t c = 0u; c < 2u; c++) {
+            CHECK(fw_wreg1(&hal, c, SIM_REG_CONFIG3, 0xE8u) == NEU_HAL_OK);
+            CHECK(fw_send_cmd(&hal, c, SIM_CMD_RDATAC) == NEU_HAL_OK);
+        }
+        hal.delay_us(hal.ctx, 200000u);
+        hal.pin_write(hal.ctx, NEU_PIN_START, true);
+
+        neu_edge_event_t e1, e2;
+        uint8_t f0[SIM_FRAME_BYTES], f1[SIM_FRAME_BYTES];
+
+        /* Healthy sample first: 0xC00007 and 0xC0000B. */
+        CHECK(hal.capture_wait(hal.ctx, &e1, 20000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x07u && f1[2] == 0x0Bu);
+
+        /* Broken interlock: GPIO2 low on expansion (chip 1) for 5 ms while RUN_OK stays HIGH! */
+        sim_fault_t f_pg2 = {
+            .at_ticks = hal.now_ticks(hal.ctx) + 100u * NEU_TICKS_PER_US,
+            .duration_ticks = 5000u * NEU_TICKS_PER_US,
+            .kind = SIM_FAULT_GPIO2_PG_LOW,
+            .chip_mask = 0x02u
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f_pg2));
+        CHECK(hal.capture_wait(hal.ctx, &e1, 10000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        CHECK(hal.pin_read(hal.ctx, NEU_PIN_RUN_OK) == true);
+        CHECK(hal.fault_latched(hal.ctx, NULL) == false);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x07u); /* Base still 0111 */
+        CHECK(f1[2] == 0x09u); /* Exp GPIO2=0 -> 1001! */
+
+        /* Next sample (after 5 ms fault ends): expansion recovers to 0x0B. */
+        CHECK(hal.capture_wait(hal.ctx, &e1, 10000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x07u && f1[2] == 0x0Bu);
+
+        /* Marker line pulled low on BOTH boards (J18.12 common MARK) for 5 ms. */
+        sim_fault_t f_mk_both = {
+            .at_ticks = hal.now_ticks(hal.ctx) + 100u * NEU_TICKS_PER_US,
+            .duration_ticks = 5000u * NEU_TICKS_PER_US,
+            .kind = SIM_FAULT_MARKER_LOW,
+            .chip_mask = 0x03u
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f_mk_both));
+        CHECK(hal.capture_wait(hal.ctx, &e1, 10000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x06u && f1[2] == 0x0Au); /* Base 0110, Exp 1010! */
+
+        /* Recovers on next sample. */
+        CHECK(hal.capture_wait(hal.ctx, &e1, 10000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x07u && f1[2] == 0x0Bu);
+
+        /* Marker line pulled low on ONE board only (base only -> mismatch between boards!). */
+        sim_fault_t f_mk_one = {
+            .at_ticks = hal.now_ticks(hal.ctx) + 100u * NEU_TICKS_PER_US,
+            .duration_ticks = 5000u * NEU_TICKS_PER_US,
+            .kind = SIM_FAULT_MARKER_LOW,
+            .chip_mask = 0x01u
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f_mk_one));
+        CHECK(hal.capture_wait(hal.ctx, &e1, 10000u) == true);
+        CHECK(hal.capture_wait(hal.ctx, &e2, 100u) == true);
+        hal.delay_us(hal.ctx, 3u);
+        CHECK(fw_read_frame_rdatac(&hal, 0u, f0) == NEU_HAL_OK);
+        CHECK(fw_read_frame_rdatac(&hal, 1u, f1) == NEU_HAL_OK);
+        CHECK(f0[2] == 0x06u); /* Base GPIO1=0 (0110) */
+        CHECK(f1[2] == 0x0Bu); /* Exp  GPIO1=1 (1011) -> mismatch! */
+
+        /* Also verify GPIO2 low at start via RREG GPIO (SPEC A6b: GPIO2 low at start). */
+        hal.pin_write(hal.ctx, NEU_PIN_START, false);
+        hal.delay_us(hal.ctx, 5000u);
+        CHECK(fw_send_cmd(&hal, 0u, SIM_CMD_SDATAC) == NEU_HAL_OK);
+        CHECK(fw_send_cmd(&hal, 1u, SIM_CMD_SDATAC) == NEU_HAL_OK);
+        sim_fault_t f_pg0 = {
+            .at_ticks = hal.now_ticks(hal.ctx),
+            .kind = SIM_FAULT_GPIO2_PG_LOW,
+            .chip_mask = 0x01u
+        };
+        CHECK(sim_board_schedule_fault(&sim, &f_pg0));
+        uint8_t g0 = 0u, g1 = 0u;
+        CHECK(fw_rreg(&hal, 0u, SIM_REG_GPIO, &g0, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
+        CHECK(fw_rreg(&hal, 1u, SIM_REG_GPIO, &g1, 1u, NEU_SAMPLE_FALLING_EDGE) == NEU_HAL_OK);
+        CHECK(g0 == 0x5Fu); /* Base: 0101 + 1111 */
+        CHECK(g1 == 0xBFu); /* Exp:  1011 + 1111 */
+        CHECK(sim_board_violation_count(&sim) == 0u);
     }
 }
 
@@ -1431,6 +1677,7 @@ int main(void) {
     RUN_TEST(test_clock_ppm_and_tick_wrap);
     RUN_TEST(test_all_faults);
     RUN_TEST(test_rule_checker_catches_all_violations);
+    RUN_TEST(test_a6b_gpio2_pg_local_and_gpio1_marker);
 
     printf("SUMMARY: %d/%d tests passed (%d failed)\n",
            g_tests_run - g_tests_failed, g_tests_run, g_tests_failed);

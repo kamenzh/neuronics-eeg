@@ -112,10 +112,13 @@ enum {
 #define SIM_ADS1299_6_ID_MASK  0x1Fu
 #define SIM_ADS1299_6_ID_VALUE 0x1Du
 
-/* Slot codes in GPIO4:3 (bits 7:6 of GPIO reg, bits 3:2 of status word).
- * interface-a08.json; BENCH C3.5; SBAS499C Sec. 9.6.1.14, p. 58. */
-#define SIM_SLOT1_GPIO_PINS    0x04u /* GPIO4=0, GPIO3=1, GPIO2=0, GPIO1=0 -> slot 01 */
-#define SIM_SLOT2_GPIO_PINS    0x08u /* GPIO4=1, GPIO3=0, GPIO2=0, GPIO1=0 -> slot 10 */
+/* Healthy external GPIO[4:1] pin states (SPEC.md A6b, RC3.1 netlist):
+ *   GPIO4:3 = slot code (01 base, 10 expansion; R83/R84)
+ *   GPIO2   = PG_LOCAL of own board via R85 1k (1 = supplies good, 0 = TP8 low)
+ *   GPIO1   = MARK line via R76 1k from U14 + R37 36k pulldown (1 = U14 on & rest high)
+ * Healthy GPIO register reads 0x7F (base) and 0xBF (expansion). */
+#define SIM_SLOT1_GPIO_PINS    0x07u /* GPIO4..1 = 0111 -> GPIO reg 0x7F, status low nibble 0x7 */
+#define SIM_SLOT2_GPIO_PINS    0x0Bu /* GPIO4..1 = 1011 -> GPIO reg 0xBF, status low nibble 0xB */
 
 /* --------------------------------------------------------------------------
  * Rule checker violations
@@ -143,6 +146,7 @@ typedef enum {
     SIM_VIOL_BIAS_ON_EXPANSION,      /* BIAS enabled on expansion board (BENCH G, SPEC B1, interface-a08.json) */
     SIM_VIOL_LEAD_OFF_ENABLED,       /* Lead-off enabled on either chip (SPEC S4) */
     SIM_VIOL_CH78_ENABLED,           /* Channel 7 or 8 enabled on ADS1299-6 (SPEC S4, interface-a08.json) */
+    SIM_VIOL_GPIO_OUTPUT,            /* GPIO register configured any of GPIO1..4 as output (SPEC A6b) */
     SIM_VIOL_CMD_DECODE_VIOLATION,   /* Command sent within 4 tCLK tSDECODE or during STANDBY (SBAS499C 9.5.3) */
     SIM_VIOL_SPI_BEFORE_POWERUP      /* SPI sent while PWDN_N low or before VCAP1/tPOR ready */
 } sim_violation_kind_t;
@@ -201,7 +205,9 @@ typedef enum {
     SIM_FAULT_STUCK_MISO,         /* Force MISO byte to param_u8 (0x00 or 0xFF) for duration_ticks (0 = permanent) */
     SIM_FAULT_BIT_FLIP,           /* XOR byte param_u32 with (1u << (param_u8 & 7)) on next transfer for chip_mask */
     SIM_FAULT_LOST_CAPTURE,       /* Drop next param_u32 (default 1) hardware capture events of source=(neu_edge_t)param_u8 */
-    SIM_FAULT_SPI_ERROR           /* Next param_u32 (default 1) spi_transfer calls return (neu_hal_err_t)param_u8 */
+    SIM_FAULT_SPI_ERROR,          /* Next param_u32 (default 1) spi_transfer calls return (neu_hal_err_t)param_u8 */
+    SIM_FAULT_GPIO2_PG_LOW,       /* Force ADC GPIO2 (PG_LOCAL) low on chip_mask while RUN_OK stays high (broken interlock; SPEC A6b) */
+    SIM_FAULT_MARKER_LOW          /* Pull marker line (GPIO1, J18.12) low on chip_mask (0x03 = both boards, 0x01/0x02 = one board; SPEC A6b) */
 } sim_fault_kind_t;
 
 typedef struct {
@@ -235,7 +241,7 @@ typedef struct {
     double vref_v[SIM_MAX_CHIPS]; /* Internal reference VREF (nominal 4.5 V) */
     double temp_c[SIM_MAX_CHIPS]; /* Die temperature in deg C (nominal 25.0 C) */
     uint8_t chip_rev[SIM_MAX_CHIPS];  /* ID register REV_ID[2:0] (default 1 -> ID 0x3D) */
-    uint8_t gpio_pins[SIM_MAX_CHIPS]; /* External GPIO[4:1] levels (default 0x4 base, 0x8 exp) */
+    uint8_t gpio_pins[SIM_MAX_CHIPS]; /* Slot straps in bits 3:2 (default 0x7 base, 0xB exp; bits 1:0 driven live by PG_LOCAL/MARK) */
     uint32_t vcap1_charge_us;     /* VCAP1 charge time to 1.1 V (default 9,700,000 us; BENCH C3.3) */
     uint32_t ref_settle_us;       /* Internal VREF start-up time (default 150,000 us; SBAS499C p. 10) */
     uint32_t power_on_delay_us;   /* Initial board power-up delay before BOARD_RUN_OK rises (default 0) */
@@ -268,7 +274,11 @@ typedef struct {
     double vref_v;
     double temp_c;
     uint8_t rev_id;
-    uint8_t ext_gpio_pins; /* External pin levels for GPIO[4:1] */
+    uint8_t slot_pins;        /* Hardware slot strap bits [3:2] (GPIO4:3: 0x04 base, 0x08 exp) */
+    bool slot_override_en;
+    uint8_t slot_override_val;
+    bool gpio2_pg_low_fault;  /* Broken interlock: GPIO2 low while RUN_OK stays high */
+    bool marker_low_fault;    /* Marker line (GPIO1) pulled low on this board */
     bool id_override_en;
     uint8_t id_override_val;
 
@@ -503,6 +513,9 @@ bool sim_board_chip_converting(const sim_board_t *sim, uint8_t chip);
 bool sim_board_chip_vcap1_ready(const sim_board_t *sim, uint8_t chip);
 bool sim_board_master_clk_running(const sim_board_t *sim);
 bool sim_board_module_ok(const sim_board_t *sim, uint8_t chip);
+bool sim_board_pg_local(const sim_board_t *sim, uint8_t chip);
+void sim_board_chip_latest_frame(const sim_board_t *sim, uint8_t chip,
+                                 uint8_t out[SIM_FRAME_BYTES]);
 sim_board_bus_t sim_board_bus_state(const sim_board_t *sim);
 
 #ifdef __cplusplus

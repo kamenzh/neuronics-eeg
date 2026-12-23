@@ -60,6 +60,7 @@ const char *sim_violation_kind_name(sim_violation_kind_t kind) {
         case SIM_VIOL_BIAS_ON_EXPANSION:    return "BIAS_ON_EXPANSION";
         case SIM_VIOL_LEAD_OFF_ENABLED:     return "LEAD_OFF_ENABLED";
         case SIM_VIOL_CH78_ENABLED:         return "CH78_ENABLED";
+        case SIM_VIOL_GPIO_OUTPUT:          return "GPIO_OUTPUT";
         case SIM_VIOL_CMD_DECODE_VIOLATION: return "CMD_DECODE_VIOLATION";
         case SIM_VIOL_SPI_BEFORE_POWERUP:   return "SPI_BEFORE_POWERUP";
         default:                            return "UNKNOWN";
@@ -157,31 +158,47 @@ static void encode_i24_be(int32_t code, uint8_t out[3]) {
     out[2] = (uint8_t)(u & 0xFFu);
 }
 
+/* Live external GPIO[4:1] pin levels (RC3.1 netlist; SPEC.md A6b):
+ *   Bit 3..2 (GPIO4:3): hardware slot code straps R83/R84 (01 base, 10 expansion)
+ *   Bit 1    (GPIO2):   own board PG_LOCAL (TP8) via R85 1k, pull-up R87 (high = supplies good)
+ *   Bit 0    (GPIO1):   marker line (J18.12) via R76 1k from U14 + R37 36k pulldown;
+ *                       U14 is enabled only while own board MODULE_OK is high; J17 unfitted so
+ *                       line rests HIGH when healthy.
+ * Healthy base = 0111b (0x7, GPIO reg 0x7F); healthy expansion = 1011b (0xB, GPIO reg 0xBF). */
+static uint8_t chip_live_gpio_pins(const sim_board_t *sim, uint8_t chip_idx) {
+    const sim_chip_t *c = &sim->chips[chip_idx];
+    uint8_t slot_bits = (uint8_t)((c->slot_override_en ? c->slot_override_val : c->slot_pins) & 0x0Cu);
+    uint8_t gpio2 = (sim->pg_local[chip_idx] && !c->gpio2_pg_low_fault) ? 0x02u : 0x00u;
+    uint8_t gpio1 = (sim->module_ok[chip_idx] && !c->marker_low_fault) ? 0x01u : 0x00u;
+    return (uint8_t)(slot_bits | gpio2 | gpio1);
+}
+
 /* Effective GPIO register read value.
  * SBAS499C Sec. 9.3.2.3, p. 27 and Sec. 9.6.1.14 Table 25, p. 58:
  *   Bits [7:4] = GPIOD[4:1] (actual external pin levels when GPIOC bit = 1 input,
  *                or written latch when GPIOC bit = 0 output).
  *   Bits [3:0] = GPIOC[4:1] (1 = input, 0 = output; reset = 0Fh). */
-static uint8_t chip_effective_gpio_reg(const sim_chip_t *c) {
+static uint8_t chip_effective_gpio_reg(const sim_board_t *sim, uint8_t chip_idx) {
+    const sim_chip_t *c = &sim->chips[chip_idx];
     uint8_t gpioc = (uint8_t)(c->regs[SIM_REG_GPIO] & 0x0Fu);
     uint8_t gpiod_latch = (uint8_t)((c->regs[SIM_REG_GPIO] >> 4) & 0x0Fu);
-    uint8_t ext = (uint8_t)(c->ext_gpio_pins & 0x0Fu);
+    uint8_t ext = chip_live_gpio_pins(sim, chip_idx);
     uint8_t gpiod_actual = (uint8_t)((ext & gpioc) | (gpiod_latch & (uint8_t)(~gpioc & 0x0Fu)));
     return (uint8_t)((gpiod_actual << 4) | gpioc);
 }
 
 /* 24-bit status word format:
- * SBAS499C Sec. 9.4.4.2, p. 36:
+ * SBAS499C Sec. 9.4.4.2, p. 36; SPEC.md A6b:
  *   bits[23:20] = 1100 (0xC)
  *   bits[19:12] = LOFF_STATP[7:0]
  *   bits[11:4]  = LOFF_STATN[7:0]
- *   bits[3:0]   = GPIO[7:4] = GPIOD[4:1] (bit 3 = GPIO4, bit 2 = GPIO3 = slot code). */
+ *   bits[3:0]   = GPIO[7:4] = GPIOD[4:1] (bit 3:2 = slot, bit 1 = PG_LOCAL, bit 0 = MARK). */
 uint32_t sim_expected_status_word(const sim_board_t *sim, uint8_t chip) {
     if (chip >= SIM_MAX_CHIPS) {
         return 0u;
     }
     const sim_chip_t *c = &sim->chips[chip];
-    uint8_t gpiod = (uint8_t)((chip_effective_gpio_reg(c) >> 4) & 0x0Fu);
+    uint8_t gpiod = (uint8_t)((chip_effective_gpio_reg(sim, chip) >> 4) & 0x0Fu);
     uint32_t status = (0xCu << 20)
                     | ((uint32_t)c->regs[SIM_REG_LOFF_STATP] << 12)
                     | ((uint32_t)c->regs[SIM_REG_LOFF_STATN] << 4)
@@ -762,7 +779,13 @@ static void check_register_write_rules(sim_board_t *sim, uint8_t chip_idx,
             break;
 
         case SIM_REG_GPIO:
-            /* GPIO4:3 are hardware slot straps; writing GPIOC=0x0F is safe. */
+            /* RC3.1 netlist; SPEC.md A6b: GPIO4:3 = slot straps, GPIO2 = PG_LOCAL (R85),
+             * GPIO1 = MARK buffer U14 (R76). Turning any of GPIO1..4 into an output
+             * (GPIOC bit = 0) fights the external drivers/straps and is forbidden. */
+            if ((val & 0x0Fu) != 0x0Fu) {
+                record_violation(sim, chip_idx, SIM_VIOL_GPIO_OUTPUT, addr, val,
+                                 "GPIO write sets pin(s) as output; fights PG_LOCAL/MARK/slot straps (SPEC A6b)");
+            }
             break;
 
         case SIM_REG_MISC1:
@@ -854,7 +877,8 @@ static void chip_write_register(sim_board_t *sim, uint8_t chip_idx,
     c->regs[addr] = val;
 }
 
-static uint8_t chip_read_register(const sim_chip_t *c, uint8_t addr) {
+static uint8_t chip_read_register(const sim_board_t *sim, uint8_t chip_idx, uint8_t addr) {
+    const sim_chip_t *c = &sim->chips[chip_idx];
     if (addr >= SIM_NUM_REGS) {
         return 0x00u;
     }
@@ -862,7 +886,7 @@ static uint8_t chip_read_register(const sim_chip_t *c, uint8_t addr) {
         return c->id_override_val;
     }
     if (addr == SIM_REG_GPIO) {
-        return chip_effective_gpio_reg(c);
+        return chip_effective_gpio_reg(sim, chip_idx);
     }
     return c->regs[addr];
 }
@@ -879,7 +903,7 @@ static uint8_t chip_spi_prepare_dout(sim_board_t *sim, uint8_t chip_idx) {
     }
 
     if (c->spi_state == SIM_SPI_RREG_DATA) {
-        return chip_read_register(c, c->spi_reg_addr);
+        return chip_read_register(sim, chip_idx, c->spi_reg_addr);
     }
 
     if (c->spi_state == SIM_SPI_RDATA_STREAM || c->rdatac_mode) {
@@ -1462,7 +1486,8 @@ static void apply_fault_start(sim_board_t *sim, sim_fault_t *f) {
         case SIM_FAULT_WRONG_SLOT_CODE:
             for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
                 if ((f->chip_mask & (1u << i)) != 0u) {
-                    sim->chips[i].ext_gpio_pins = (uint8_t)(f->param_u8 & 0x0Fu);
+                    sim->chips[i].slot_override_en = true;
+                    sim->chips[i].slot_override_val = (uint8_t)(f->param_u8 & 0x0Cu);
                 }
             }
             f->done = true;
@@ -1507,6 +1532,22 @@ static void apply_fault_start(sim_board_t *sim, sim_fault_t *f) {
                                     ? NEU_HAL_ERR_TIMEOUT
                                     : NEU_HAL_ERR_SPI;
             f->done = true;
+            break;
+
+        case SIM_FAULT_GPIO2_PG_LOW:
+            for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
+                if ((f->chip_mask & (1u << i)) != 0u) {
+                    sim->chips[i].gpio2_pg_low_fault = true;
+                }
+            }
+            break;
+
+        case SIM_FAULT_MARKER_LOW:
+            for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
+                if ((f->chip_mask & (1u << i)) != 0u) {
+                    sim->chips[i].marker_low_fault = true;
+                }
+            }
             break;
 
         case SIM_FAULT_NONE:
@@ -1560,6 +1601,22 @@ static void apply_fault_end(sim_board_t *sim, sim_fault_t *f) {
 
         case SIM_FAULT_STUCK_MISO:
             sim->stuck_miso_active = false;
+            break;
+
+        case SIM_FAULT_GPIO2_PG_LOW:
+            for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
+                if ((f->chip_mask & (1u << i)) != 0u) {
+                    sim->chips[i].gpio2_pg_low_fault = false;
+                }
+            }
+            break;
+
+        case SIM_FAULT_MARKER_LOW:
+            for (uint8_t i = 0u; i < SIM_MAX_CHIPS; i++) {
+                if ((f->chip_mask & (1u << i)) != 0u) {
+                    sim->chips[i].marker_low_fault = false;
+                }
+            }
             break;
 
         default:
@@ -2268,7 +2325,10 @@ void sim_board_init(sim_board_t *sim, const sim_config_t *cfg) {
         c->vref_v = sim->cfg.vref_v[i];
         c->temp_c = sim->cfg.temp_c[i];
         c->rev_id = sim->cfg.chip_rev[i];
-        c->ext_gpio_pins = (uint8_t)(sim->cfg.gpio_pins[i] & 0x0Fu);
+        c->slot_pins = (uint8_t)(sim->cfg.gpio_pins[i] & 0x0Cu);
+        c->slot_override_en = false;
+        c->gpio2_pg_low_fault = false;
+        c->marker_low_fault = false;
         chip_reset_registers(c);
 
         for (uint8_t ch = 0u; ch < SIM_NUM_CHANNELS; ch++) {
@@ -2338,7 +2398,9 @@ void sim_board_clear_faults(sim_board_t *sim) {
         sim_chip_t *c = &sim->chips[i];
         c->missing_fault = false;
         c->id_override_en = false;
-        c->ext_gpio_pins = (uint8_t)(sim->cfg.gpio_pins[i] & 0x0Fu);
+        c->slot_override_en = false;
+        c->gpio2_pg_low_fault = false;
+        c->marker_low_fault = false;
         c->drdy_missing_rem = 0u;
         c->drdy_late_rem = 0u;
         c->drdy_delayed_pending = false;
@@ -2377,7 +2439,7 @@ uint8_t sim_board_chip_reg(const sim_board_t *sim, uint8_t chip, uint8_t addr) {
     if (chip >= SIM_MAX_CHIPS || addr >= SIM_NUM_REGS) {
         return 0u;
     }
-    return chip_read_register(&sim->chips[chip], addr);
+    return chip_read_register(sim, chip, addr);
 }
 
 bool sim_board_chip_in_rdatac(const sim_board_t *sim, uint8_t chip) {
@@ -2398,6 +2460,18 @@ bool sim_board_master_clk_running(const sim_board_t *sim) {
 
 bool sim_board_module_ok(const sim_board_t *sim, uint8_t chip) {
     return (chip < SIM_MAX_CHIPS) ? sim->module_ok[chip] : false;
+}
+
+bool sim_board_pg_local(const sim_board_t *sim, uint8_t chip) {
+    return (chip < SIM_MAX_CHIPS) ? sim->pg_local[chip] : false;
+}
+
+void sim_board_chip_latest_frame(const sim_board_t *sim, uint8_t chip,
+                                 uint8_t out[SIM_FRAME_BYTES]) {
+    if (chip >= SIM_MAX_CHIPS || out == NULL) {
+        return;
+    }
+    memcpy(out, sim->chips[chip].latest_frame, SIM_FRAME_BYTES);
 }
 
 sim_board_bus_t sim_board_bus_state(const sim_board_t *sim) {
