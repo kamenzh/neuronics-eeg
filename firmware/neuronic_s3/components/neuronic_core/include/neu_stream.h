@@ -15,7 +15,7 @@ extern "C" {
 
 #define NEU_NOTE_BODY_MAX 480u /* longest HELLO or LOG */
 #define NEU_NOTE_SLOTS 32u     /* a complete start makes about 20 packets */
-#define NEU_NOTE_RESERVED 8u   /* only for BEGIN, CONFIG, END and STATE */
+#define NEU_NOTE_RESERVED 12u  /* only for BEGIN, CONFIG and END: three recordings of two boards */
 
 typedef struct {
     uint32_t after; /* sent when this many samples have left the sample queue */
@@ -44,10 +44,12 @@ typedef struct {
 bool neu_stream_init(neu_stream_t *stream, neu_sample_t *storage, uint32_t size, uint32_t boot_id);
 
 /* ---- Writer: used by the core ---- */
+/* False if the queue is full. The new sample is lost then, never an old one (SPEC C4b). */
 bool neu_stream_put_sample(neu_stream_t *stream, const neu_sample_t *sample);
 bool neu_stream_put_note(neu_stream_t *stream, uint8_t type, uint8_t flags, uint32_t session, uint16_t epoch,
                          const void *body, size_t length);
-uint32_t neu_stream_depth(const neu_stream_t *stream);
+uint32_t neu_stream_depth(const neu_stream_t *stream); /* samples that wait */
+uint32_t neu_stream_notes(const neu_stream_t *stream); /* other packets that wait */
 
 /* ---- Reader: used by the sending task ---- */
 

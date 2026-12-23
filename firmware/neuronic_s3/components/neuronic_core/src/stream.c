@@ -22,6 +22,12 @@ uint32_t neu_stream_depth(const neu_stream_t *s)
            atomic_load_explicit(&s->sample_out, memory_order_acquire);
 }
 
+uint32_t neu_stream_notes(const neu_stream_t *s)
+{
+    return atomic_load_explicit(&s->note_in, memory_order_acquire) -
+           atomic_load_explicit(&s->note_out, memory_order_acquire);
+}
+
 bool neu_stream_put_sample(neu_stream_t *s, const neu_sample_t *sample)
 {
     const uint32_t in = atomic_load_explicit(&s->sample_in, memory_order_relaxed);
@@ -39,7 +45,7 @@ bool neu_stream_put_sample(neu_stream_t *s, const neu_sample_t *sample)
 
 static bool important(uint8_t type)
 {
-    return type == NEU_PKT_BEGIN || type == NEU_PKT_CONFIG || type == NEU_PKT_END || type == NEU_PKT_STATE;
+    return type == NEU_PKT_BEGIN || type == NEU_PKT_CONFIG || type == NEU_PKT_END;
 }
 
 bool neu_stream_put_note(neu_stream_t *s, uint8_t type, uint8_t flags, uint32_t session, uint16_t epoch,

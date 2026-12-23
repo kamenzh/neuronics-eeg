@@ -45,8 +45,8 @@ typedef struct {
 } neu_edge_event_t;
 
 typedef enum {
-    NEU_SAMPLE_FALLING_EDGE = 0, /* standard point of SPI mode 1 */
-    NEU_SAMPLE_HALF_CLOCK_LATER  /* BENCH C4.2 */
+    NEU_SAMPLE_FALLING_EDGE = 0, /* only for SPITEST ID (BENCH C4.2): RREG of one register, 3 bytes */
+    NEU_SAMPLE_HALF_CLOCK_LATER  /* all normal traffic: the ESP32-S3 always samples here (SPEC B2) */
 } neu_sample_point_t;
 
 typedef enum {

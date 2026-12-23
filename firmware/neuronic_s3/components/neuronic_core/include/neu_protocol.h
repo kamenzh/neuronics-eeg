@@ -111,7 +111,8 @@ typedef struct {
     uint32_t wrong_bits[2], wrong_rounds[2];
     uint32_t first_round;
     uint8_t first_register, first_expected, first_read;
-    uint32_t id_good[2], id_good_late[2];
+    uint32_t id_good[2];      /* at the falling edge */
+    uint32_t id_good_late[2]; /* half a clock later, the normal point */
 } neu_spitest_t;
 
 /* Body = payload without the common part. Each encoder returns the body length. */

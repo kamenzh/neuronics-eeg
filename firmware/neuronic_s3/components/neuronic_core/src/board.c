@@ -85,7 +85,7 @@ static bool transfer(neu_core_t *c, unsigned index, const uint8_t *tx, uint8_t *
 bool neu_send(neu_core_t *c, unsigned index, uint8_t opcode)
 {
     uint8_t rx;
-    return transfer(c, index, &opcode, &rx, 1, NEU_SAMPLE_FALLING_EDGE);
+    return transfer(c, index, &opcode, &rx, 1, NEU_SAMPLE_NORMAL);
 }
 
 /* At 1 MHz a byte takes 8 us. The chip needs 4 tCLK = 1.95 us per byte (DS 9.5.3.1), so no extra
@@ -119,13 +119,13 @@ bool neu_write_registers(neu_core_t *c, unsigned index, uint8_t start, const uin
         }
     }
     memcpy(tx + 2, values, n);
-    return transfer(c, index, tx, rx, 2u + n, NEU_SAMPLE_FALLING_EDGE);
+    return transfer(c, index, tx, rx, 2u + n, NEU_SAMPLE_NORMAL);
 }
 
 bool neu_read_frame(neu_core_t *c, unsigned index, uint8_t out[NEU_FRAME_BYTES])
 {
     static const uint8_t zeros[NEU_FRAME_BYTES] = {0}; /* DIN stays low, DS 9.4.4.2 */
-    return transfer(c, index, zeros, out, NEU_FRAME_BYTES, NEU_SAMPLE_FALLING_EDGE);
+    return transfer(c, index, zeros, out, NEU_FRAME_BYTES, NEU_SAMPLE_NORMAL);
 }
 
 bool neu_identify(neu_core_t *c)
@@ -139,8 +139,8 @@ bool neu_identify(neu_core_t *c)
             return false;
         }
         for (unsigned i = 0; i < 2u; ++i) {
-            if (!neu_read_registers(c, b, NEU_REG_ID, &id[i], 1, NEU_SAMPLE_FALLING_EDGE) ||
-                !neu_read_registers(c, b, NEU_REG_GPIO, &gpio[i], 1, NEU_SAMPLE_FALLING_EDGE)) {
+            if (!neu_read_registers(c, b, NEU_REG_ID, &id[i], 1, NEU_SAMPLE_NORMAL) ||
+                !neu_read_registers(c, b, NEU_REG_GPIO, &gpio[i], 1, NEU_SAMPLE_NORMAL)) {
                 return false;
             }
         }
@@ -181,7 +181,7 @@ bool neu_identify(neu_core_t *c)
 static bool verify_board(neu_core_t *c, unsigned index, const uint8_t image[NEU_REG_COUNT])
 {
     neu_board_t *board = &c->board[index];
-    if (!neu_read_registers(c, index, 0, board->registers, NEU_REG_COUNT, NEU_SAMPLE_FALLING_EDGE)) {
+    if (!neu_read_registers(c, index, 0, board->registers, NEU_REG_COUNT, NEU_SAMPLE_NORMAL)) {
         return false;
     }
     for (uint8_t a = 0; a < NEU_REG_COUNT; ++a) {

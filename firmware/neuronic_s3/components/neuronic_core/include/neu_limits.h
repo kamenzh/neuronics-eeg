@@ -23,7 +23,10 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 
 /* ---- SPI, BENCH E6 and DS 7.6 ---- */
 #define NEU_SPI_HZ 1000000u          /* BENCH C4: no other speed is released */
-#define NEU_CS_SETUP_US 1u           /* DS tCSSC 6 ns, plus up to 80 ns difference of the lines */
+/* SPEC B2: the SPI hardware of the ESP32-S3 always samples half a clock after the falling edge.
+ * So that is the point for all normal traffic. Only SPITEST ID also reads at the falling edge. */
+#define NEU_SAMPLE_NORMAL NEU_SAMPLE_HALF_CLOCK_LATER
+#define NEU_CS_SETUP_US 1u          /* DS tCSSC 6 ns, plus up to 80 ns difference of the lines */
 #define NEU_CS_HOLD_US 3u            /* E6: last clock edge to CS high. DS tSCCS 4 tCLK = 1.95 us */
 #define NEU_CS_HIGH_US 2u            /* E6: same chip again. Also covers 1 us between two chips */
 #define NEU_DRDY_QUIET_US 3u         /* E6: no clock edge this close to a DRDY edge */
@@ -91,5 +94,8 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 /* ---- Housekeeping ---- */
 #define NEU_WAIT_SLICE_US 1000u      /* one call of neu_core_step() waits this long at most in a pause */
 #define NEU_STATS_MS 1000u
+/* The counters only grow, so STATS can wait. With the radio off for a minute (SPEC C4b) STATS would
+ * otherwise take the place of BEGIN and CONFIG after a new start. */
+#define NEU_STATS_NOTES_MAX 4u
 _Static_assert(NEU_HOLD_US >= 16050u && NEU_DRAIN_US > NEU_HOLD_US, "BENCH rule 4");
 _Static_assert(NEU_HOLD_US / 4000u + 3u <= NEU_HOLD_SLOTS, "hold-back ring too small");

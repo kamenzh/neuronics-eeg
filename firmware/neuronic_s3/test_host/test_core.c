@@ -1,6 +1,7 @@
 /* State machine, sampling and faults, against the scripted board in fake.c. */
 #include "check.h"
 #include "fake.h"
+#include "../components/neuronic_core/src/internal.h" /* only for the guard */
 
 #include <stdlib.h>
 #include <string.h>
@@ -22,7 +23,7 @@ static uint8_t packet[NEU_PACKET_MAX];
 /* What the reader has seen. */
 static struct {
     uint32_t begins, ends, data_packets, samples, supplies, configs, tests, gaps;
-    uint32_t next_index, first_seq, next_seq, seq_jumps, order_errors, synthetic, unmarked;
+    uint32_t next_index, gap_at, next_seq, seq_jumps, order_errors, synthetic, unmarked;
     neu_begin_t begin;
     neu_end_t end;
     neu_common_t end_common;
@@ -52,6 +53,9 @@ static void see(void *user, uint8_t type, const neu_common_t *common, const uint
         seen.data_packets++;
         seen.order_errors += !seen.open;
         for (int i = 0; i < n; ++i) {
+            if (s[i].index != seen.next_index && seen.gaps == 0u) {
+                seen.gap_at = seen.next_index;
+            }
             seen.gaps += s[i].index - seen.next_index;
             seen.next_index = s[i].index + 1u;
             seen.last = s[i];
@@ -261,6 +265,66 @@ void test_identity(void)
         CHECK(pins_safe());
         unbroken(__LINE__);
     }
+    /* A read that is not the same twice. */
+    for (uint32_t n = 2; n <= 10u; ++n) {
+        if (n == 6u) {
+            continue; /* SDATAC of the second chip */
+        }
+        setup(2);
+        w.fake.flip_at = n;
+        command("WAKE");
+        CHECK(run_to(NEU_STATE_LOCKED, 13000));
+        EQUAL(w.core.last_fault, NEU_FAULT_ID_UNSTABLE);
+    }
+    /* Every register that is written, on each chip: a wrong bit stops the start. */
+    for (unsigned chip = 0; chip < 2u; ++chip) {
+        for (uint8_t a = 1; a < 0x18u; ++a) {
+            if (a == 0x0Bu || a == 0x0Cu || (a >= 0x12u && a <= 0x14u)) {
+                continue; /* never written */
+            }
+            setup(2);
+            w.fake.wrong_write_reg = a;
+            w.fake.wrong_write_chip = chip;
+            command("WAKE");
+            CHECK(run_to(NEU_STATE_LOCKED, 13000));
+            EQUAL(w.core.last_fault, NEU_FAULT_READBACK);
+            CHECK(pins_safe());
+        }
+    }
+    /* Something changed while the board was READY: START and REGDUMP find it. */
+    for (unsigned i = 0; i < 6u; ++i) {
+        ready(2);
+        w.fake.chip[1].reg[i < 2u ? 5 : 0x14] = i < 2u ? 0x05 : i < 4u ? 0x9F : 0xBD;
+        command(i % 2u == 0u ? "START" : "REGDUMP");
+        EQUAL(w.core.state, NEU_STATE_LOCKED);
+        EQUAL(w.core.last_fault, i / 2u == 1u ? NEU_FAULT_BOARD_POWER_START : NEU_FAULT_READBACK);
+        EQUAL(seen.begins, 0);
+    }
+    /* The guard stands between a mistake in the core and the chip. */
+    ready(2);
+    static const uint8_t bias_states[] = {NEU_BIAS_OFF, 0, 1, 2, 3, 6, 5};
+    uint32_t written = 0;
+    for (unsigned i = 0; i < 2u * 7u * 24u * 256u; ++i) {
+        const uint8_t value = (uint8_t)i, address = (uint8_t)(i / 256u % 24u);
+        const unsigned chip = i / 256u / 24u % 2u;
+        w.core.bias = bias_states[i / 256u / 48u];
+        const uint32_t transfers_before = w.fake.spi_count;
+        const bool done = neu_write_registers(&w.core, chip, address, &value, 1);
+        EQUAL(w.fake.spi_count - transfers_before, done ? 1 : 0);
+        EQUAL(w.core.fault.code, done ? NEU_FAULT_NONE : NEU_FAULT_WRITE_REFUSED);
+        w.core.fault = (neu_pending_fault_t){0};
+        written += done;
+    }
+    CHECK(written > 100u);
+    unbroken(__LINE__); /* fake.c has its own list of forbidden values */
+    /* The marker line moves all the time. */
+    setup(2);
+    w.fake.marker_moves = true;
+    command("WAKE");
+    CHECK(run_to(NEU_STATE_READY, 13000));
+    command("START");
+    run_ms(500);
+    EQUAL(w.core.state, NEU_STATE_RUNNING);
     /* The marker line may be low, and every revision of the chip is fine. */
     setup(2);
     w.fake.chip[0].reg[0x14] = 0x6F;
@@ -393,13 +457,13 @@ void test_recording(void)
         while (w.fake.t < end) {
             neu_core_step(&w.core);
         }
-        fake_advance(&w.fake, NEU_US(us % 3500u)); /* the command itself comes late */
+        fake_advance(&w.fake, NEU_US(us % 12000u)); /* the command itself comes late, up to 3 edges wait */
         command("STOP");
         CHECK(run_to(NEU_STATE_READY, 100));
         EQUAL(seen.end.cause, 0);
         EQUAL(seen.end.discarded, 0);
         EQUAL(seen.samples, seen.end.good);
-        CHECK(run_to(NEU_STATE_READY, 1));
+        EQUAL(w.fake.armed, 1u << NEU_EDGE_RUN_OK_FALL);
         unbroken(__LINE__);
     }
     /* SLEEP while recording ends the recording first. */
@@ -493,6 +557,17 @@ void test_disturbances(void)
     EQUAL(w.core.last_fault, NEU_FAULT_PERIOD);
     EQUAL(seen.samples, 0);
     EQUAL(seen.end.read, 2);
+
+    /* The first edge: 50 us of tolerance against START. */
+    for (int us = -75; us <= 75; us += 30) {
+        ready(2);
+        w.fake.bad_edge = 1;
+        w.fake.bad_chip = 2;
+        w.fake.bad_shift = us * 80;
+        command("START");
+        run_ms(100);
+        EQUAL(w.core.last_fault, us < -50 ? NEU_FAULT_EDGE_EXTRA : us > 50 ? NEU_FAULT_EDGE_MISSING : NEU_FAULT_NONE);
+    }
 
     /* Skew: 118 ticks are allowed, 119 are not. */
     for (int32_t skew = 116; skew <= 121; ++skew) {
@@ -596,7 +671,9 @@ void test_run_ok_everywhere(void)
         neu_core_step(&w.core);
         const uint64_t calls = w.fake.call - saved.fake.call;
         for (uint64_t n = 1; try_it && n <= calls; ++n) {
-            for (unsigned without = 0; without < 2u; ++without) {
+            /* 0: normal. 1: the interrupt misses it. 2: the task sleeps 15 ms from this moment on. */
+            for (unsigned kind = 0; kind < 3u; ++kind) {
+                const unsigned without = kind == 1u;
                 w = saved;
                 memset(&seen, 0, sizeof(seen));
                 seen.next_seq = w.stream.packet_seq;
@@ -604,8 +681,10 @@ void test_run_ok_everywhere(void)
                 const bool active = w.core.rec.active;
                 w.fake.fail_at_call = w.fake.call + n;
                 w.fake.fail_no_edge = without != 0u;
+                w.fake.fall_sleep_us = kind == 2u ? 15000u : 0u;
                 neu_core_step(&w.core);
                 const uint64_t fell = w.fake.fell_at;
+                const uint64_t sleep = kind == 2u ? NEU_MS(15) : 0u;
                 CHECK(fell != 0u);
                 /* It must be found within 2 ms, with IF_EN low. Before IF_EN is high RUN_OK is low
                  * anyway, and then the timeout finds it. */
@@ -618,7 +697,7 @@ void test_run_ok_everywhere(void)
                     EQUAL(w.core.state, NEU_STATE_REST);
                     /* With the edge: at once. Without it the core sees RUN_OK low after its next wait,
                      * and the longest wait is the one for the first conversion, 16 ms. */
-                    CHECK(w.fake.t - fell < (without == 0u ? NEU_MS(2) : NEU_US(16500)));
+                    CHECK(w.fake.t - fell - sleep < (without == 0u ? NEU_MS(2) : NEU_US(16500)));
                     EQUAL(w.core.last_fault, without != 0u ? NEU_FAULT_RUN_OK_LOW : NEU_FAULT_RUN_OK_FELL);
                     CHECK(pins_safe());
                 }
@@ -727,6 +806,65 @@ void test_restarts(void)
     CHECK(run_to(NEU_STATE_READY, 13000));
     EQUAL(w.core.restarts, 0);
     unbroken(__LINE__);
+
+    /* RUN_OK falls again during the new start, also at each call of its last step: the recording
+     * still comes back. */
+    recording(2, 100);
+    fake_run_ok_falls(&w.fake);
+    run_ms(5);
+    w.fake.supplies = true;
+    while (w.core.state != NEU_STATE_STARTING || w.core.step != NEU_STEP_FINAL_CONFIG) {
+        neu_core_step(&w.core);
+    }
+    saved = w;
+    neu_core_step(&w.core);
+    EQUAL(w.core.state, NEU_STATE_RUNNING);
+    const uint64_t calls = w.fake.call - saved.fake.call;
+    for (uint64_t n = 1; n <= calls; ++n) {
+        w = saved;
+        w.fake.fail_at_call = w.fake.call + n;
+        neu_core_step(&w.core);
+        neu_core_step(&w.core);
+        EQUAL(w.core.state, NEU_STATE_REST);
+        CHECK(w.core.record_when_ready);
+    }
+    w.fake.supplies = true;
+    read_all();
+    CHECK(run_to(NEU_STATE_RUNNING, 13000));
+    EQUAL(w.core.restarts, 2);
+
+    /* START after a new start of its own counts from 0 again. */
+    ready(1);
+    fake_run_ok_falls(&w.fake);
+    run_ms(5);
+    w.fake.supplies = true;
+    CHECK(run_to(NEU_STATE_READY, 13000));
+    EQUAL(w.core.restarts, 1);
+    command("START");
+    EQUAL(w.core.restarts, 0);
+
+    /* SLEEP, and RUN_OK falls before the recording has ended: stay off. */
+    recording(2, 100);
+    command("SLEEP");
+    EQUAL(w.core.state, NEU_STATE_STOPPING);
+    fake_run_ok_falls(&w.fake);
+    run_ms(1000);
+    EQUAL(w.core.state, NEU_STATE_OFF);
+    EQUAL(seen.end.cause, NEU_FAULT_RUN_OK_FELL);
+    EQUAL(w.fake.raised, 1);
+
+    /* Another fault and RUN_OK at the same moment: RUN_OK is the reason. */
+    recording(2, 100);
+    w.core.fault = (neu_pending_fault_t){NEU_FAULT_PERIOD, 1, w.fake.t, false};
+    fake_run_ok_falls(&w.fake);
+    neu_core_step(&w.core);
+    EQUAL(w.core.last_fault, NEU_FAULT_RUN_OK_FELL);
+    /* A fault that began before a sample that is already out: nothing can be trusted. */
+    recording(2, 100);
+    w.core.fault = (neu_pending_fault_t){NEU_FAULT_PERIOD, 1, w.core.rec.start, false};
+    neu_core_step(&w.core);
+    read_all();
+    EQUAL(seen.end.flags, NEU_END_ALL_INVALID);
 
     /* The expansion is gone after the fault: no new recording with fewer channels. */
     recording(2, 100);
@@ -863,10 +1001,11 @@ void test_bench(void)
     EQUAL(seen.test.id_good[0], 100);
     EQUAL(seen.test.id_good_late[0], 100);
     EQUAL(seen.test.id_good[1], 0);
-    w.fake.late_point_bad = true;
+    EQUAL(w.fake.falling_reads, 100); /* and never before, in the whole start and test */
+    w.fake.falling_point_bad = true;
     command("SPITEST ID");
-    EQUAL(seen.test.id_good[0], 100);
-    EQUAL(seen.test.id_good_late[0], 0);
+    EQUAL(seen.test.id_good[0], 0);
+    EQUAL(seen.test.id_good_late[0], 100);
     EQUAL(seen.test.wrong_bits[0], 100);
 
     static const struct { const char *line; uint8_t config2, channel; } modes[] = {
@@ -1043,15 +1182,21 @@ void test_commands(void)
 /* A8, A9, C2: nobody reads, counters near their end, a long recording. */
 void test_limits(void)
 {
-    /* Nobody reads for 6 s: the queue holds 4.1 s, the rest is a counted gap. */
+    /* SPEC C4b: the radio is off for 60 s. The queue holds 1024 samples, and these are exactly the
+     * first ones of the quiet time. The rest is one counted gap. */
     recording(2, 100);
-    const uint64_t end = w.fake.t + NEU_MS(6000);
+    CHECK(strstr(seen.hello, "\"queue_seconds\":4,") != NULL);
+    const uint32_t quiet_from = seen.next_index;
+    uint64_t end = w.fake.t + NEU_MS(60000);
     while (w.fake.t < end) {
         neu_core_step(&w.core);
     }
     EQUAL(w.core.state, NEU_STATE_RUNNING);
-    CHECK(w.core.stats.samples_lost > 400u);
+    CHECK(w.core.stats.samples_lost > 13900u);
+    EQUAL(w.core.stats.samples_unsent, 0);
     run_ms(500);
+    EQUAL(seen.gap_at, quiet_from + STORE);
+    EQUAL(w.stream.notes_lost, 0);
     EQUAL(seen.gaps, w.core.stats.samples_lost);
     command("STOP");
     run_ms(100);
@@ -1059,6 +1204,23 @@ void test_limits(void)
     EQUAL(seen.samples, seen.end.good - seen.end.lost);
     EQUAL(w.core.stats.samples_discarded, 0);
     EQUAL(w.core.stats.edges_lost, 0);
+
+    /* RUN_OK falls in the quiet time: END, BEGIN and CONFIG of the new recording are all there. */
+    recording(2, 100);
+    const uint32_t configs = seen.configs;
+    end = w.fake.t + NEU_MS(60000);
+    fake_run_ok_falls(&w.fake);
+    neu_core_step(&w.core);
+    w.fake.supplies = true;
+    while (w.fake.t < end) {
+        neu_core_step(&w.core);
+    }
+    run_ms(500);
+    EQUAL(seen.begins, 2);
+    EQUAL(seen.ends, 1);
+    EQUAL(seen.configs, configs + 2u);
+    EQUAL(w.stream.notes_lost, 0);
+    EQUAL(seen.order_errors, 0);
 
     /* Counters stop at their maximum, and the sample number never starts again at 0. */
     recording(1, 100);

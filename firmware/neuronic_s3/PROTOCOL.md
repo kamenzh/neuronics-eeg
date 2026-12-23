@@ -39,7 +39,7 @@ Reader rule: search for the sync. If version, length or CRC is wrong, skip **one
 | Type | Name | Payload length | When |
 | ---: | --- | ---: | --- |
 | `0x01` | DATA | 28 + frames | while recording |
-| `0x02` | STATS | 148 | once per second and on command |
+| `0x02` | STATS | 148 | once per second and on command. Left out while 4 or more other packets wait, the counters only grow |
 | `0x03` | CONFIG | 44 | one per board: at start, at each recording, on `REGDUMP` |
 | `0x04` | REPLY | 16 + text | answer to a command |
 | `0x05` | HELLO | 16 + JSON | at start and on command |
@@ -85,7 +85,7 @@ One frame:
 
 A frame is 33 bytes with one board and 62 with two.
 
-A jump in `index` is a gap: the sample was measured but the queue was full. It is counted in STATS and END. The device never fills a gap.
+A jump in `index` is a gap: the sample was measured but the queue was full. It is counted in STATS and END. The device never fills a gap. A full queue loses the **newest** samples and never one that already waits. So after a time without radio the samples from its beginning always arrive, without a gap, up to the size of the queue.
 
 **Raw frame, unchanged from the chip:** 3 status bytes, then 6 channels with 3 bytes each, high byte first, two's complement. Volts at the input = code x 4.5 / gain / 8388608. Channel k of the base is channel k, channel k of the expansion is channel 6 + k.
 
@@ -251,12 +251,32 @@ The counters count from the restart of the controller and stop at their maximum.
 | 65 | u8 | expected |
 | 66 | u8 | read |
 | 67 | u8 | reserved |
-| 68 | u32 x 2 | kind 2: good IDs with the normal sampling point |
-| 76 | u32 x 2 | kind 2: good IDs with the sampling point half a clock later |
+| 68 | u32 x 2 | kind 2: good IDs, MISO sampled at the falling edge of SCLK |
+| 76 | u32 x 2 | kind 2: good IDs, sampled half a clock later. **This is the normal point** |
+
+The ESP32-S3 always samples half a clock after the falling edge. All normal traffic (registers, samples, `SPITEST`) uses this point. Only `SPITEST ID` also reads at the falling edge.
 
 ### HELLO (`0x05`)
 
-JSON with these keys: `protocol` (4), `firmware`, `git`, `dirty`, `build` (`release` or `debug`), `reset_reason`, `boot_id`, `state`, `boards`, `sps` (250), `spi_hz` (1000000), `ticks_per_us` (80), `synthetic`, `hardware_tested` (false), `notice`. A reader must accept more keys.
+JSON with these keys: `protocol` (4), `firmware`, `git`, `dirty`, `build` (`release` or `debug`), `reset_reason`, `boot_id`, `state`, `boards`, `sps` (250), `spi_hz` (1000000), `ticks_per_us` (80), `queue_seconds` (how many seconds of samples fit into the queue, rounded down), `synthetic`, `hardware_tested` (false), `notice`. A reader must accept more keys.
+
+### APP (`0x0C`)
+
+JSON, written by the ESP32 part. One packet can have several keys, and a reader must accept more. No packet contains a password, except the answer to `WIFI SHOW` over USB.
+
+`wifi`: one packet for every change of the traffic pattern (Test G3).
+
+| Key inside `wifi` | Meaning |
+| --- | --- |
+| `mode` | `normal`, `off`, `idle`, `continuous` or `burst` |
+| `from_ticks` | when the pattern really began, in ticks of this boot. For `off`: after the radio stopped |
+| `to_ticks` | when it ended. **Only when the pattern has ended** |
+
+```json
+{"wifi":{"mode":"off","from_ticks":1234567890,"to_ticks":6034567890}}
+```
+
+With the radio off nothing can be sent. The recording goes on, the samples wait in the queue, and all packets come when the radio is back. Use only samples whose DRDY times lie fully between `from_ticks` and `to_ticks`. If the quiet time is longer than `queue_seconds`, its first part is there and the rest is a gap. Never join two such blocks into one signal.
 
 ### REPLY (`0x04`) and LOG (`0x0B`)
 

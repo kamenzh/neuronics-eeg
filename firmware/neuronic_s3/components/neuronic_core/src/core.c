@@ -157,12 +157,12 @@ static void put_hello(neu_core_t *c)
     (void)snprintf(c->text, sizeof(c->text),
                    "{\"protocol\":4,\"firmware\":\"%s\",\"git\":\"%s\",\"dirty\":%s,\"build\":\"%s\","
                    "\"reset_reason\":\"%s\",\"boot_id\":%lu,\"state\":\"%s\",\"boards\":%u,\"sps\":%u,"
-                   "\"spi_hz\":%lu,\"ticks_per_us\":%u,\"synthetic\":%s,\"hardware_tested\":false,"
+                   "\"spi_hz\":%lu,\"ticks_per_us\":%u,\"queue_seconds\":%lu,\"synthetic\":%s,\"hardware_tested\":false,"
                    "\"notice\":\"Bench only. Never connect electrodes to people or animals.\"}",
                    version, git, c->build.dirty ? "true" : "false", c->build.debug ? "debug" : "release",
                    reason, (unsigned long)c->stream->boot_id, neu_state_name(c->state), c->boards,
                    NEU_SAMPLE_RATE, (unsigned long)NEU_SPI_HZ, NEU_TICKS_PER_US,
-                   c->state == NEU_STATE_SIM ? "true" : "false");
+                   (unsigned long)(c->stream->size / NEU_SAMPLE_RATE), c->state == NEU_STATE_SIM ? "true" : "false");
     put_text(c, NEU_PKT_HELLO, c->text);
 }
 
@@ -654,7 +654,7 @@ static bool test_round(neu_core_t *c, unsigned b)
         expected[NEU_REG_CH1SET + i] = neu_test_pattern(c->test.rounds_done, i);
     }
     if (!neu_write_registers(c, b, NEU_REG_CH1SET, &expected[NEU_REG_CH1SET], 6) ||
-        !neu_read_registers(c, b, 0, read, NEU_REG_COUNT, NEU_SAMPLE_FALLING_EDGE)) {
+        !neu_read_registers(c, b, 0, read, NEU_REG_COUNT, NEU_SAMPLE_NORMAL)) {
         return false;
     }
     uint32_t wrong = 0;
@@ -678,7 +678,7 @@ static bool test_round(neu_core_t *c, unsigned b)
     }
     /* Read once more. If a register outside the channels is really changed, then BIAS or the
      * clock settings may be wrong: stop at once. Otherwise only the read was disturbed. */
-    if (!neu_read_registers(c, b, 0, read, NEU_REG_COUNT, NEU_SAMPLE_FALLING_EDGE)) {
+    if (!neu_read_registers(c, b, 0, read, NEU_REG_COUNT, NEU_SAMPLE_NORMAL)) {
         return false;
     }
     for (uint8_t a = 0; a < NEU_REG_COUNT; ++a) {
@@ -867,7 +867,9 @@ void neu_core_step(neu_core_t *c)
     handle_fault(c);
     if (now(c) >= c->next_stats) {
         c->next_stats = now(c) + NEU_MS(NEU_STATS_MS);
-        put_stats(c);
+        if (neu_stream_notes(c->stream) < NEU_STATS_NOTES_MAX) {
+            put_stats(c);
+        }
     }
 }
 

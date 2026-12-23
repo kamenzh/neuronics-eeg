@@ -2,7 +2,6 @@
 
 #include <string.h>
 
-
 static void rule(fake_t *f, bool good, const char *text)
 {
     if (!good) {
@@ -32,6 +31,7 @@ static void push(fake_t *f, neu_edge_t source, uint64_t ticks)
 
 static void reset_chips(fake_t *f)
 {
+    f->reference_since = 0;
     for (unsigned i = 0; i < 2u; ++i) {
         fake_chip_t *c = &f->chip[i];
         static const uint8_t defaults[24] = {0x3D, 0x96, 0xC0, 0x60, 0, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61};
@@ -126,13 +126,15 @@ void fake_advance(fake_t *f, uint64_t ticks)
     f->t = end;
 }
 
-/* Every HAL call takes 0.2 us and may be the one at which RUN_OK falls. */
+/* Every HAL call takes one tick, faster than any real one, so that a pause that is too short shows.
+ * And each may be the one at which RUN_OK falls. */
 static fake_t *enter(void *ctx)
 {
     fake_t *f = ctx;
-    fake_advance(f, 16);
+    fake_advance(f, 1);
     if (++f->call == f->fail_at_call) {
         fake_run_ok_falls(f);
+        fake_advance(f, NEU_US(f->fall_sleep_us));
     }
     return f;
 }
@@ -168,6 +170,7 @@ static void pin_write(void *ctx, neu_pin_t pin, bool level)
     }
     switch (pin) {
     case NEU_PIN_PWDN_N:
+        rule(f, f->t >= f->if_en_since + f->ready_after + NEU_MS(35), "PWDN high before RUN_OK was good for 35 ms");
         f->pwdn_since = f->t;
         break;
     case NEU_PIN_RESET_N:
@@ -182,11 +185,14 @@ static void pin_write(void *ctx, neu_pin_t pin, bool level)
         break;
     case NEU_PIN_START:
         if (level) {
-            rule(f, f->config_seen, "START before configuration");
+            rule(f, f->reference_since != 0u && f->t >= f->reference_since + NEU_MS(1000), "START less than 1 s after the reference");
             for (unsigned i = 0; i < 2u; ++i) {
                 f->chip[i].edges = 0;
                 f->chip[i].conversion = clock_runs(f) && f->chip[i].fitted
                                             ? f->t + NEU_SETTLE_TICKS + (uint64_t)((int64_t)i * f->skew) : 0u;
+                if (f->bad_edge == 1u && f->chip[i].conversion != 0u && (f->bad_chip == i || f->bad_chip == 2u)) {
+                    f->chip[i].conversion = (uint64_t)((int64_t)f->chip[i].conversion + f->bad_shift);
+                }
             }
         }
         break;
@@ -239,6 +245,7 @@ static void frame(fake_t *f, unsigned i, uint8_t *rx)
         int32_t v = (int32_t)(c->edges * 16u + k + 100u * i); /* tells which conversion it is */
         if ((c->reg[5u + k] & 7u) == 3u) {
             v = k == 2u || k == 3u ? 1537912 : 4660338; /* 3.3 V / 4 and 5.0 V / 2 */
+            v = c->edges < 4u ? v / 2 : v; /* the filter has not settled */
         }
         v += c->value[k];
         rx[3u + 3u * k] = (uint8_t)((uint32_t)v >> 16);
@@ -281,6 +288,13 @@ static neu_hal_err_t spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, siz
         return NEU_HAL_OK;
     }
     const uint8_t op = tx[0];
+    if (point != NEU_SAMPLE_HALF_CLOCK_LATER) {
+        f->falling_reads++;
+        rule(f, op == 0x20u && length == 3u, "falling edge used for something else than the ID");
+    }
+    if (f->marker_moves && op != 0x20u) { /* not with the ID, or two reads would look the same */
+        f->chip[0].reg[0x14] ^= 0x10u;
+    }
     if (op == 0x11u && length == 1u) {
         c->rdatac = false;
     } else if (op == 0x10u && length == 1u) {
@@ -291,7 +305,7 @@ static neu_hal_err_t spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, siz
     } else if ((op & 0xE0u) == 0x20u) {
         rule(f, length == 2u + tx[1] + 1u && (op & 0x1Fu) + tx[1] < 24u, "bad RREG");
         memcpy(rx + 2, &c->reg[op & 0x1Fu], length - 2u);
-        if (point == NEU_SAMPLE_HALF_CLOCK_LATER && f->late_point_bad) {
+        if (point == NEU_SAMPLE_FALLING_EDGE && f->falling_point_bad) {
             rx[2] ^= 1u;
         }
     } else if ((op & 0xE0u) == 0x40u) {
@@ -301,8 +315,13 @@ static neu_hal_err_t spi_transfer(void *ctx, const uint8_t *tx, uint8_t *rx, siz
             const uint8_t a = (uint8_t)((op & 0x1Fu) + k - 2u);
             rule(f, write_ok(i, a, tx[k]), "forbidden register value");
             c->reg[a] = tx[k];
+            if (a == f->wrong_write_reg && a != 0u && i == f->wrong_write_chip) {
+                c->reg[a] ^= 0x10u;
+            }
+            if (a == 3u && f->reference_since == 0u) {
+                f->reference_since = f->t;
+            }
         }
-        f->config_seen = true;
     } else {
         rule(f, false, "unknown command");
     }
