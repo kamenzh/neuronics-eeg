@@ -1,0 +1,75 @@
+/* wifi.h on the emulator: its network card takes the place of the radio, so that TCP, lwIP and the
+ * traffic patterns run for real. Nothing here says anything about Wi-Fi. */
+#include "wifi.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "esp_eth.h"
+#include "esp_event.h"
+#include "esp_netif.h"
+
+static esp_eth_handle_t s_card;
+static bool s_works, s_on;
+
+bool wifi_start(uint32_t now_ms)
+{
+    (void)now_ms;
+    const esp_netif_config_t netif_config = ESP_NETIF_DEFAULT_ETH();
+    eth_mac_config_t mac = ETH_MAC_DEFAULT_CONFIG();
+    eth_phy_config_t phy = ETH_PHY_DEFAULT_CONFIG();
+    phy.autonego_timeout_ms = 100;
+    phy.reset_gpio_num = -1;
+    if (esp_event_loop_create_default() != ESP_OK) {
+        return false;
+    }
+    esp_netif_t *const netif = esp_netif_new(&netif_config);
+    const esp_eth_config_t config = ETH_DEFAULT_CONFIG(esp_eth_mac_new_openeth(&mac), esp_eth_phy_new_dp83848(&phy));
+    s_works = netif != NULL && config.mac != NULL && esp_eth_driver_install(&config, &s_card) == ESP_OK &&
+              esp_netif_attach(netif, esp_eth_new_netif_glue(s_card)) == ESP_OK && esp_eth_start(s_card) == ESP_OK;
+    s_on = s_works;
+    return s_works;
+}
+
+bool wifi_works(void) { return s_works; }
+void wifi_poll(uint32_t now_ms) { (void)now_ms; }
+bool wifi_changed(void) { return false; }
+
+void wifi_radio_off(void)
+{
+    (void)esp_eth_stop(s_card);
+    s_on = false;
+}
+
+void wifi_radio_on(uint32_t now_ms)
+{
+    (void)now_ms;
+    s_on = esp_eth_start(s_card) == ESP_OK;
+}
+
+bool wifi_use_own(uint32_t now_ms)
+{
+    (void)now_ms;
+    return true;
+}
+
+bool wifi_use_network(const char *name, const char *password, uint32_t now_ms)
+{
+    (void)name;
+    (void)password;
+    (void)now_ms;
+    return true;
+}
+
+size_t wifi_status(const char *mode, bool with_name, char *out, size_t size)
+{
+    const int n = snprintf(out, size, "{\"mode\":\"%s\",\"network\":\"own\",\"state\":\"%s\",\"works\":%s%s}", mode,
+                           s_on ? "own" : "off", s_works ? "true" : "false", with_name ? ",\"name\":\"emulator\"" : "");
+    return n > 0 && (size_t)n < size ? (size_t)n : 0u;
+}
+
+size_t wifi_show(char *out, size_t size)
+{
+    const int n = snprintf(out, size, "\"emulator\" \"no radio\" 10.0.2.15");
+    return n > 0 && (size_t)n < size ? (size_t)n : 0u;
+}
