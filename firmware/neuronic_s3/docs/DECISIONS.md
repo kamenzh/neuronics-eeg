@@ -28,6 +28,8 @@
 | 15 | If two faults come together, `RUN_OK` is reported | It is the cause of the others |
 | 16 | An SPI error or a late read ends the recording. No second try | SPEC A3: never repeat a sample |
 | 17 | In SPITEST a wrong bit is counted and the test goes on. Only if a register other than CH1SET to CH6SET is wrong twice, the board goes off | The test must be able to count errors, but BIAS or clock settings must not stay wrong |
+| 28 | After any other fault the core waits 20 us for a fall of `RUN_OK` before it names the cause | Found by the run against the board model: a failing supply disturbs DRDY 2 us before `RUN_OK` falls, and the report said "extra edge" instead of "supply". BENCH C6 allows 10 us |
+| 29 | A wrong bit inside a channel value and a frame that the ADC repeats are **not** found | The ADS1299 sends no checksum. The register test C4.1 judges the SPI lines, and the PC program counts repeated frames |
 
 ## BIAS
 
@@ -66,6 +68,8 @@ Only comments. The HAL of the ESP32-S3 must do this, because the core relies on 
 6. `NEU_SAMPLE_FALLING_EDGE` is used for exactly one kind of transfer: RREG of the ID, 3 bytes.
 
 ## Test method
+
+`test_stack.c` runs the core against the independent model in `test_host/sim`: whole sessions, and 26 kinds of faults at random moments. 12 mistakes that the lead planted in the core were all found by it.
 
 82 deliberate errors were put into the core, one at a time. The tests noticed 75. The other 7 change nothing that can be seen:
 

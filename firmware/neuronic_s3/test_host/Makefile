@@ -21,7 +21,7 @@ TESTS = run_ok_everywhere commands limits recording identity disturbances slow_t
 FAST = $(TESTS:%=fast-%)
 CHECKED = $(TESTS:%=checked-%)
 
-test: $(FAST) $(CHECKED) golden
+test: $(FAST) $(CHECKED) stack golden
 	@echo ALL TESTS PASSED
 
 $(FAST): fast-%: build/fast.exe
@@ -29,6 +29,11 @@ $(FAST): fast-%: build/fast.exe
 
 $(CHECKED): checked-%: build/checked.exe
 	@./build/checked.exe $*
+
+# The core against the independent model of the board in sim/, and the tests of that model.
+stack: build/stack.exe build/sim.exe
+	@./build/stack.exe
+	@./build/sim.exe
 
 golden:
 ifneq (,$(findstring Python 3,$(shell python --version 2>&1)))
@@ -43,7 +48,13 @@ build/fast.exe: $(SOURCES) $(HEADERS) Makefile | build
 build/checked.exe: $(SOURCES) $(HEADERS) Makefile | build
 	$(CC) $(WARN) -O1 -g $(UB) -I$(CORE)/include $(SOURCES) -o $@ -pthread
 
+build/stack.exe: test_stack.c sim/sim_board.c sim/sim_board.h $(wildcard $(CORE)/src/*.c) $(HEADERS) Makefile | build
+	$(CC) -std=c11 -Wall -Wextra -Werror -O2 -I$(CORE)/include test_stack.c sim/sim_board.c $(wildcard $(CORE)/src/*.c) -o $@ -lm
+
+build/sim.exe: sim/test_sim.c sim/sim_board.c sim/sim_board.h $(CORE)/include/neuronic_hal.h Makefile | build
+	$(CC) -std=c11 -Wall -Wextra -Werror -O2 sim/test_sim.c sim/sim_board.c -o $@ -lm
+
 build:
 	mkdir build
 
-.PHONY: test golden $(FAST) $(CHECKED)
+.PHONY: test stack golden $(FAST) $(CHECKED)

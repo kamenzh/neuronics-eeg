@@ -305,8 +305,12 @@ static void handle_fault(neu_core_t *c)
     if (c->fault.code == NEU_FAULT_NONE) {
         return;
     }
-    /* If RUN_OK fell as well, that is the reason and not the consequence. */
+    /* If RUN_OK fell as well, that is the reason and not the consequence. A failing supply can
+     * disturb DRDY or the status word some microseconds before RUN_OK falls, so wait for it. */
     uint64_t ticks = 0;
+    if (c->acq.on && c->fault.code != NEU_FAULT_RUN_OK_FELL) {
+        pause_us(c, NEU_CAUSE_WAIT_US);
+    }
     if (c->hal->fault_latched(c->hal->ctx, &ticks)) {
         c->fault = (neu_pending_fault_t){NEU_FAULT_RUN_OK_FELL, 0, ticks, false};
     }

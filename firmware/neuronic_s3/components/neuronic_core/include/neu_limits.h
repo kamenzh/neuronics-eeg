@@ -83,6 +83,9 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 #define NEU_RESTARTS_MAX 3u          /* SPEC F2 */
 /* RUN_OK reads low but the interrupt has not reported yet: give it this long. */
 #define NEU_LATCH_GRACE_US 50u
+/* After another fault: wait this long for a fall of RUN_OK. BENCH C6: it falls within 10 us after
+ * the supply fault. The conversions of that recording are already lost, so waiting costs nothing. */
+#define NEU_CAUSE_WAIT_US 20u
 
 /* ---- Bench functions ---- */
 #define NEU_SPITEST_ROUNDS_DEFAULT 100000u /* BENCH C4.1 */
