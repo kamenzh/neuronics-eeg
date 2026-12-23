@@ -64,20 +64,20 @@
 
 | # | Decision | Reason |
 | ---: | --- | --- |
-| 32 | `RUN_OK` has its own interrupt of level 5 in assembly, 20 instructions in RAM | ESP-IDF and FreeRTOS block levels 1 to 3 in every critical section, for up to some 10 us. Level 5 is only blocked by our own two short sections (about 20 instructions). The capture interrupt (level 3) does the same again and adds the time stamp |
-| 33 | IF_EN and START high, and the start of each SPI transfer: last look at the latch with all interrupts off | Otherwise `RUN_OK` could fall between the look and the write, and the write would switch the board on again |
-| 34 | SPI registers are written by our code after ESP-IDF has set up the hardware | The driver cannot look at the latch right before the clock and has no time limit when it polls. SPEC B2 speaks of a second device handle: here the mode is one register bit, changed between the two parts |
-| 35 | The queue holds 2520 samples, 10.08 s | Test G3 needs 10 s without radio. More would take memory that Wi-Fi may need. The core therefore accepts any size, not only powers of two |
-| 36 | The connection has one client, the first one | A forgotten window must not end a recording. A dead one is dropped after 3 to 10 s |
-| 37 | A broken network leads to the own access point, which then stays | If the module went back and forth, nobody could work with it. The next restart tries the network again |
-| 38 | The name of a joined network is only shown over USB | Recordings keep every byte from TCP, and people share them |
-| 39 | Names and passwords pass unchanged, as UTF-8 | Phones and routers do the same. Refusing Cyrillic names would lock out real networks |
-| 40 | Every new connection gets the last pattern report again | The end of a radio pause can come when nobody is connected. Without it the block of Test G3 is lost |
-| 41 | Own password: 16 characters of 31, made at the first start while the radio runs | 79 bits. ESP-IDF says the generator is only truly random then |
-| 42 | WPA2 for the own access point | Every computer can use it, and with this password it is not the weak point |
-| 43 | Logs of ESP-IDF are switched off | They would get into the packets on USB. Problems are reported in packets |
-| 44 | The panic text does go to USB | The reader skips it, and it is the only trace of a crash |
-| 45 | No PSRAM, no code from outside ESP-IDF, no mDNS | One program for both versions of the module, fewer pins in use, less that can fail |
+| 40 | `RUN_OK` has its own interrupt of level 5 in assembly, 20 instructions in RAM | ESP-IDF and FreeRTOS block levels 1 to 3 in every critical section, for up to some 10 us. Level 5 is only blocked by our own two short sections (about 20 instructions). The capture interrupt (level 3) does the same again and adds the time stamp |
+| 41 | IF_EN and START high, and the start of each SPI transfer: last look at the latch with all interrupts off | Otherwise `RUN_OK` could fall between the look and the write, and the write would switch the board on again |
+| 42 | SPI registers are written by our code after ESP-IDF has set up the hardware | The driver cannot look at the latch right before the clock and has no time limit when it polls. SPEC B2 speaks of a second device handle: here the mode is one register bit, changed between the two parts |
+| 43 | The queue holds 2520 samples, 10.08 s | Test G3 needs 10 s without radio. More would take memory that Wi-Fi may need. The core therefore accepts any size, not only powers of two |
+| 44 | The connection has one client, the first one | A forgotten window must not end a recording. A dead one is dropped after 3 to 10 s |
+| 45 | A broken network leads to the own access point, which then stays | If the module went back and forth, nobody could work with it. The next restart tries the network again |
+| 46 | The name of a joined network is only shown over USB | Recordings keep every byte from TCP, and people share them |
+| 47 | Names and passwords pass unchanged, as UTF-8 | Phones and routers do the same. Refusing Cyrillic names would lock out real networks |
+| 48 | Every new connection gets the last pattern report again | The end of a radio pause can come when nobody is connected. Without it the block of Test G3 is lost |
+| 49 | Own password: 16 characters of 31, made at the first start while the radio runs | 79 bits. ESP-IDF says the generator is only truly random then |
+| 50 | WPA2 for the own access point | Every computer can use it, and with this password it is not the weak point |
+| 51 | Logs of ESP-IDF are switched off | They would get into the packets on USB. Problems are reported in packets |
+| 52 | The panic text does go to USB | The reader skips it, and it is the only trace of a crash |
+| 53 | No PSRAM, no code from outside ESP-IDF, no mDNS | One program for both versions of the module, fewer pins in use, less that can fail |
 
 ## Changes to `neuronic_hal.h`
 

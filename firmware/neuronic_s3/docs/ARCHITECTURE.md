@@ -106,7 +106,7 @@ No queue has a lock. The sampling task never waits for core 0, it only looks. If
 
 | What happens | What makes `IF_EN` low | What stays open |
 | --- | --- | --- |
-| `RUN_OK` falls | level 5 interrupt, then again the level 3 interrupt, then the core | nothing, see DECISIONS 32 |
+| `RUN_OK` falls | level 5 interrupt, then again the level 3 interrupt, then the core | nothing, see DECISIONS 40 |
 | exception, `abort`, assert, full stack | `xt_unhandled_exception`, wrapped | some microseconds until the exception comes. A stack that overflows is found by a watchpoint at its end, or at the next task switch |
 | interrupt watchdog, cache error | `panicHandler`, wrapped | up to 300 ms, the time of this watchdog |
 | a task hangs | task watchdog | up to 5 s. The `RUN_OK` interrupt still works in that time |

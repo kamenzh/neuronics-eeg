@@ -233,6 +233,9 @@ void test_lines(void)
                 }
                 continue;
             }
+            if (collected == NEU_LINE_MAX + 1u && plain[NEU_LINE_MAX] == '\r') {
+                --collected; /* CR LF after a line of the full length */
+            }
             if (collected <= NEU_LINE_MAX) {
                 wrong += splitter.length != collected || memcmp(splitter.text, plain, collected) != 0;
             } else {
