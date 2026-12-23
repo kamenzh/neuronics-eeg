@@ -1,0 +1,372 @@
+# Neuronic protocol, version 4
+
+For the A0.8 board (one or two modules, one ADS1299-6 each) with the ESP32-S3-Zero. **This firmware has not run on a board yet. Bench use with dummy sources only. Never connect electrodes to people or animals: the boards have no isolation.**
+
+The device sends packets. The computer sends text lines. Both go over the same byte stream: USB Serial/JTAG, or TCP port 5299 over Wi-Fi. All numbers are little-endian unless a line says otherwise. Every reserved byte is sent as 0 and must be ignored by the reader.
+
+Exact byte examples of every packet are in [test_host/golden](test_host/golden). They are written by a Python script from this page, and the C code must produce the same bytes.
+
+## 1. Frame around every packet
+
+| Offset | Size | Field |
+| ---: | ---: | --- |
+| 0 | 2 | Sync `A5 5A` |
+| 2 | 1 | Version, `4` |
+| 3 | 1 | Packet type |
+| 4 | 2 | Payload length N, 16 to 1024 |
+| 6 | N | Payload |
+| 6+N | 2 | CRC-16/CCITT-FALSE over bytes 2 to 5+N |
+
+CRC: polynomial `0x1021`, start value `0xFFFF`, no reflection, no final XOR. The text `123456789` gives `0x29B1`. The frame is the same as in versions 1 and 3, so one reader can find all three and then look at the version byte.
+
+Reader rule: search for the sync. If version, length or CRC is wrong, skip **one** byte and search again. Unknown packet types with a good CRC are skipped, not treated as an error.
+
+## 2. Common part, first 16 bytes of every payload
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | u32 | `packet_seq`. Goes up by 1 for each packet the device makes, starts at 0 after a restart. A jump means lost packets |
+| 4 | u32 | `boot_id`. Random number, new after every restart of the controller |
+| 8 | u8 | Flags. Bit 0 `SYNTHETIC`: made by the `SIM` source, **not a measurement**. Bit 1 `DEBUG_BUILD` |
+| 9 | u8 | reserved |
+| 10 | u16 | `epoch`. 0 for the first recording of a session, +1 for each automatic new start |
+| 12 | u32 | `session`. Goes up by 1 at each `START` or `SIM START`. 0 = no recording since the restart |
+
+**One recording is one combination of `boot_id`, `session` and `epoch`.** Two recordings must never be joined. An automatic new start after a fault makes a new recording.
+
+## 3. Packet types
+
+| Type | Name | Payload length | When |
+| ---: | --- | ---: | --- |
+| `0x01` | DATA | 28 + frames | while recording |
+| `0x02` | STATS | 148 | once per second and on command |
+| `0x03` | CONFIG | 44 | one per board: at start, at each recording, on `REGDUMP` |
+| `0x04` | REPLY | 16 + text | answer to a command |
+| `0x05` | HELLO | 16 + JSON | at start and on command |
+| `0x06` | SUPPLY | 80 | supply measurement at start and on command |
+| `0x07` | STATE | 40 | each change of state or start step |
+| `0x08` | BEGIN | 40 | a recording begins |
+| `0x09` | END | 60 | a recording ends |
+| `0x0A` | SPITEST | 84 | progress and result of the SPI tests |
+| `0x0B` | LOG | 16 + text | plain sentence for the user |
+| `0x0C` | APP | 16 + JSON | written by the ESP32 part: self-test, Wi-Fi state |
+
+**Order.** BEGIN and the CONFIG packets of a recording come before its first DATA. All its DATA come before its END. If the reader is too slow, packets are missing, but the order never changes.
+
+Time is counted in ticks of the capture clock: 80 ticks = 1 us, 64 bits, starts near 0 when the controller starts.
+
+### DATA (`0x01`)
+
+Every DATA packet can be decoded alone.
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u8 | `boards`: `1` = base only, `3` = base and expansion. Nothing else is valid |
+| 17 | u8 | bytes per chip, always 21 |
+| 18 | u8 | `frame_count`, 1 to 30 for one board, 1 to 16 for two |
+| 19 | u8 | ticks per us, 80 |
+| 20 | u16 | samples per second, 250 |
+| 22 | u8 | input mode (below) |
+| 23 | u8 | gain: 1, 2, 4, 6, 8, 12 or 24 |
+| 24 | u8 | BIAS: `255` = off, else the number of sense pairs 0, 1, 2, 3 or 6 |
+| 25 | 3 bytes | reserved |
+| 28 | ... | frames |
+
+One frame:
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | u32 | `index`: number of the sample in this recording, from 0 |
+| 4 | u64 | time of the DRDY edge of the base, ticks |
+| 12 | u64 | time of the DRDY edge of the expansion. **Only with two boards** |
+| 12 or 20 | 21 bytes | raw frame of the base |
+| 41 | 21 bytes | raw frame of the expansion. Only with two boards |
+
+A frame is 33 bytes with one board and 62 with two.
+
+A jump in `index` is a gap: the sample was measured but the queue was full. It is counted in STATS and END. The device never fills a gap.
+
+**Raw frame, unchanged from the chip:** 3 status bytes, then 6 channels with 3 bytes each, high byte first, two's complement. Volts at the input = code x 4.5 / gain / 8388608. Channel k of the base is channel k, channel k of the expansion is channel 6 + k.
+
+Status, 24 bits, highest first: `1100`, 8 bits lead-off P, 8 bits lead-off N (lead-off is never on, ignore them), then four bits:
+
+| Bit of status byte 3 | Signal | Healthy base | Healthy expansion |
+| ---: | --- | :---: | :---: |
+| 3 | GPIO4, slot code | 0 | 1 |
+| 2 | GPIO3, slot code | 1 | 0 |
+| 1 | GPIO2, supplies of this board good | 1 | 1 |
+| 0 | GPIO1, marker line, only reported | 1 | 1 |
+
+**Synthetic frames** have the status bytes `53 59 4E` ("SYN") for every board, in addition to the flag. A real frame can never start with 5. Their channel codes follow a formula, so the whole path can be checked bit by bit: channel c (1 to 12) at sample `index` has `p = (index * c) mod 250`, `v = p` if `p < 125`, else `250 - p`, and code = `(v - 62) * 18`. This is a triangle with c Hz and about 50 uV at gain 12.
+
+Input modes:
+
+| Value | Name | Channel registers |
+| ---: | --- | --- |
+| 0 | NORMAL | electrode inputs |
+| 1 | SHORT | inputs shorted inside the chip |
+| 2 | TEST | internal test signal, 1.875 mV, 0.98 Hz |
+| 3 | SUPPLY | channels 1, 2, 5, 6: half of the 5 V supply. Channels 3, 4: a quarter of the 3.3 V supply. Gain 1 |
+| 4 | TEMP | temperature: (uV - 145300) / 490 + 25 degrees C. Gain 1 |
+
+### STATS (`0x02`)
+
+The counters count from the restart of the controller and stop at their maximum. They are never reset.
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u64 | time now, ticks |
+| 24 | u8 | state (section 4) |
+| 25 | u8 | start step |
+| 26 | u8 | boards found: 0, 1 or 3 |
+| 27 | u8 | automatic new starts used, 0 to 3 |
+| 28 | u16 | last fault code, 0 = none since the last `WAKE` or `START` |
+| 30 | u16 | reserved |
+| 32 | u32 | `samples_read`: complete and accepted |
+| 36 | u32 | `samples_good`: held back for 20 ms without a fault |
+| 40 | u32 | `samples_discarded`: thrown away because of a fault |
+| 44 | u32 | `edges_lost`: DRDY edges lost **before** the read |
+| 48 | u32 | `samples_lost`: good samples lost **after** the read, queue full |
+| 52 | u32 | `samples_unsent`: samples in DATA packets that the connection did not take |
+| 56 | u32 | `control_lost`: other packets lost because their queue was full |
+| 60 | u32 | `reads_late` |
+| 64 | u32 | `edges_missing` |
+| 68 | u32 | `edges_extra` |
+| 72 | u32 | `skew_errors` |
+| 76 | u32 | `period_errors` |
+| 80 | u32 | `status_errors`: wrong prefix or slot code |
+| 84 | u32 | `power_faults`: GPIO2 low |
+| 88 | u32 | `run_ok_falls` |
+| 92 | u32 | `spi_errors` |
+| 96 | u32 | `faults`: all faults |
+| 100 | u32 | `recordings` |
+| 104 | u32 | `commands_refused` |
+| 108 | u32 | `marker_differs`: samples whose GPIO1 differs between the boards |
+| 112 | u32 | samples waiting in the queue |
+| 116 | u32 | size of the queue |
+| 120 | u32 | highest number that ever waited |
+| 124 | u32 x 2 | shortest DRDY period of base and expansion in this recording, ticks. 0 = none yet |
+| 132 | u32 x 2 | longest DRDY period, ticks |
+| 140 | u32 | largest distance between the two edges of a pair in this recording, ticks |
+| 144 | u32 | longest time from the first edge to the end of the read in this recording, ticks |
+
+`samples_unsent` is written by the ESP32 part. A gap in `packet_seq` shows the same loss to the computer.
+
+### CONFIG (`0x03`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u8 | slot: 1 base, 2 expansion |
+| 17 | u8 | number of registers, 24 |
+| 18 | u16 | reserved |
+| 20 | 24 bytes | registers `0x00` to `0x17`, **as read back from the chip** |
+
+### SUPPLY (`0x06`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u8 | reason: 0 start, 1 command |
+| 17 | u8 | boards: 1 or 3 |
+| 18 | u8 | samples averaged, 16 |
+| 19 | u8 | result per board: bit 0 base outside the limits, bit 1 expansion outside |
+| 20 | i32 x 6 | mean code of channels 1 to 6, base |
+| 44 | u16 | 5 V supply of the base, mV, from channels 1, 2, 5, 6 |
+| 46 | u16 | 3.3 V supply of the base, mV, from channels 3, 4 |
+| 48 | i32 x 6 | expansion, 0 if there is none |
+| 72 | u16 | 5 V supply of the expansion, mV |
+| 74 | u16 | 3.3 V supply of the expansion, mV |
+| 76 | u32 | reserved |
+
+### STATE (`0x07`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u64 | time, ticks |
+| 24 | u8 | state |
+| 25 | u8 | start step, 0 outside STARTING |
+| 26 | u16 | fault code that led here, 0 = none |
+| 28 | u8 | automatic new starts used |
+| 29 | u8 | 1 = a new start follows by itself |
+| 30 | u8 | boards found |
+| 31 | u8 | reserved |
+| 32 | u32 | detail of the fault (section 5) |
+| 36 | u32 | time this step normally needs, ms. 0 = no fixed time |
+
+### BEGIN (`0x08`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u64 | time of START, ticks |
+| 24 | u8 | boards |
+| 25 | u8 | input mode |
+| 26 | u8 | gain |
+| 27 | u8 | BIAS as in DATA |
+| 28 | u16 | samples per second |
+| 30 | u16 | reserved |
+| 32 | u32 | hold-back time, us (20000) |
+| 36 | u16 | fault that ended the recording before, only if this is an automatic new start |
+| 38 | u16 | reserved |
+
+### END (`0x09`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u16 | cause: 0 = stopped by command, else the fault code |
+| 18 | u8 | bit 0 `ALL_INVALID`: the start of the fault is not known. **Throw away the whole recording** |
+| 19 | u8 | reserved |
+| 20 | u64 | time of START, ticks |
+| 28 | u64 | time of the end: START low, or the start of the fault, ticks |
+| 36 | u32 | `samples_read` of this recording |
+| 40 | u32 | `samples_good` of this recording |
+| 44 | u32 | `samples_discarded` of this recording |
+| 48 | u32 | `samples_lost` of this recording, queue full |
+| 52 | u32 | index of the last good sample, `0xFFFFFFFF` = none |
+| 56 | u32 | detail of the fault |
+
+`samples_read = samples_good + samples_discarded`. DATA carries `samples_good - samples_lost` samples. A recording without an END packet is incomplete.
+
+### SPITEST (`0x0A`)
+
+| Offset | Type | Field |
+| ---: | --- | --- |
+| 0 | 16 bytes | common part |
+| 16 | u8 | kind: 1 register test (C4.1), 2 ID test with both sampling points (C4.2) |
+| 17 | u8 | boards |
+| 18 | u8 | progress: 0 running, 1 finished, 2 stopped by command, 3 ended by a fault |
+| 19 | u8 | slot of the first error, 0 = none |
+| 20 | u32 | rounds done |
+| 24 | u32 | rounds wanted |
+| 28 | u64 x 2 | bits compared, base and expansion |
+| 44 | u32 x 2 | wrong bits |
+| 52 | u32 x 2 | rounds with an error |
+| 60 | u32 | round of the first error |
+| 64 | u8 | register of the first error |
+| 65 | u8 | expected |
+| 66 | u8 | read |
+| 67 | u8 | reserved |
+| 68 | u32 x 2 | kind 2: good IDs with the normal sampling point |
+| 76 | u32 x 2 | kind 2: good IDs with the sampling point half a clock later |
+
+### HELLO (`0x05`)
+
+JSON with these keys: `protocol` (4), `firmware`, `git`, `dirty`, `build` (`release` or `debug`), `reset_reason`, `boot_id`, `state`, `boards`, `sps` (250), `spi_hz` (1000000), `ticks_per_us` (80), `synthetic`, `hardware_tested` (false), `notice`. A reader must accept more keys.
+
+### REPLY (`0x04`) and LOG (`0x0B`)
+
+UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <details>` or `ERR <COMMAND> <REASON>`. An unknown line gets `ERR ? UNKNOWN`. Packets that belong to a reply (HELLO, STATS, CONFIG) come before the REPLY. A LOG is only for reading.
+
+## 4. States
+
+| Value | State | Meaning |
+| ---: | --- | --- |
+| 0 | OFF | safe, `IF_EN` low |
+| 1 | STARTING | start sequence of BENCH C3 |
+| 2 | READY | chips checked and configured, START low |
+| 3 | RUNNING | recording |
+| 4 | STOPPING | START low, waits 20 ms so that the last samples can become good |
+| 5 | TESTING | SPI test |
+| 6 | MEASURING | supply measurement by command |
+| 7 | REST | after a fault, at least 250 ms, then a new start |
+| 8 | LOCKED | after a fault, stays off until `WAKE` or `SLEEP` |
+| 9 | SIM | synthetic recording, `IF_EN` low |
+
+| Step | In STARTING | Normal time |
+| ---: | --- | ---: |
+| 1 | pins safe, rest since the last switch-off | up to 250 ms |
+| 2 | wait for `RUN_OK` | up to 1 s |
+| 3 | `RUN_OK` must stay high | 35 ms |
+| 4 | chips on, VCAP1 charges | 10 s |
+| 5 | reset, ID and slot code | |
+| 6 | configuration and read-back | |
+| 7 | reference settles | 1 s |
+| 8 | supply measurement | about 120 ms |
+| 9 | chosen input mode and read-back | |
+
+## 5. Fault codes
+
+"New start" means: the device tries again by itself, at most three times since the last `WAKE`, `START`. The others need a person first.
+
+| Code | Name | New start | Meaning | Detail |
+| ---: | --- | :---: | --- | --- |
+| 1 | RUN_OK_FELL | yes | A supply or the clock on the board failed, or a wire came off | |
+| 2 | RUN_OK_LOW | yes | `RUN_OK` is low but no edge was seen. The start of the fault is not known | |
+| 3 | RUN_OK_TIMEOUT | yes | The board did not report ready within 1 s. EEG supply off, wire `RUN_OK` missing, or in single use the wire in `J18` missing | |
+| 4 | RUN_OK_STUCK | no | `RUN_OK` is high while `IF_EN` is low | |
+| 5 | BOARD_POWER | yes | GPIO2 low in a sample: supplies of one board out of range | slot |
+| 6 | BOARD_POWER_START | no | The same while starting | slot |
+| 10 | NO_ANSWER | no | The base does not answer | byte read |
+| 11 | WRONG_ID | no | Not an ADS1299-6 | slot x 256 + ID |
+| 12 | ID_UNSTABLE | no | Two reads differ | slot |
+| 13 | WRONG_SLOT | no | Slot code does not fit the chip select | slot x 256 + GPIO |
+| 14 | BOARD_COUNT | no | Other number of boards than asked for or than before the fault | boards found |
+| 15 | GPIO_NOT_INPUT | no | A GPIO of the chip is an output | slot x 256 + GPIO |
+| 20 | READBACK | no | A register reads back wrong | slot x 65536 + register x 256 + value read |
+| 21 | WRITE_REFUSED | no | The register guard refused a value. Error in the firmware | slot x 65536 + register x 256 + value |
+| 22 | SUPPLY_RANGE | no | Supply measurement outside the limits | boards outside, as in SUPPLY |
+| 30 | SPI_ERROR | yes | The SPI driver reported an error | driver code |
+| 31 | READ_LATE | yes | The read did not fit before the next conversion | |
+| 40 | EDGE_MISSING | yes | No DRDY edge in time | |
+| 41 | EDGE_SECOND_MISSING | yes | Only one chip had an edge | slot that is missing |
+| 42 | EDGE_EXTRA | yes | One edge too many | slot |
+| 43 | SKEW | yes | Edges of a pair too far apart | ticks |
+| 44 | PERIOD | yes | Period wrong, for example a lost or added master clock | slot x 2^24 + ticks |
+| 45 | EDGE_LOST | yes | The capture queue lost edges | number |
+| 46 | EDGE_AFTER_STOP | yes | Conversions go on although START is low | slot |
+| 50 | STATUS_PREFIX | yes | Status does not start with `1100` | slot x 256 + byte |
+| 51 | STATUS_SLOT | yes | Slot code in the status changed | slot x 256 + byte |
+| 60 | INDEX_LIMIT | no | The sample number reached its end, after 198 days | |
+| 61 | INTERNAL | no | Impossible state in the firmware | |
+
+After every fault `IF_EN` is low and BIAS is off.
+
+## 6. Commands
+
+One line of printable text, at most 255 bytes, ended by LF or CR LF. Capital letters as shown, one or more blanks between words. A longer line, a control character or a zero makes the whole line invalid. The device answers every line that is not empty with exactly one REPLY.
+
+Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possible now), `BIAS` (switch BIAS off first), `CODE` (second step of BIAS wrong or too late), `FAULT <code>`, `LINK` (not over this connection).
+
+| Command | Allowed in | Effect |
+| --- | --- | --- |
+| `HELLO` | always | HELLO |
+| `STATS` | always | STATS |
+| `WAKE` | OFF, LOCKED | Start sequence up to READY. `WAKE 1` or `WAKE 2` demands that number of boards, `WAKE` takes what it finds. The answer only says that it began. STATE tells the rest, after about 11.5 s |
+| `SLEEP` | always | Ends a recording properly, then OFF. Also ends LOCKED and SIM |
+| `MODE <mode> [gain]` | OFF, READY, LOCKED | `NORMAL`, `SHORT`, `TEST` with gain 1, 2, 4, 6, 8, 12, 24 (12 if left out). `SUPPLY`, `TEMP` only with gain 1. In READY it is written and read back at once, otherwise at the next start. After a restart: `NORMAL 12` |
+| `START` | READY | New session, new recording |
+| `STOP` | always | RUNNING: ends the recording. REST: no new start, OFF. STARTING: goes on to READY but does not record. TESTING: ends the test. SIM: ends it. Otherwise no effect |
+| `REGDUMP` | READY | Reads all registers, CONFIG per board |
+| `SUPPLY` | READY, BIAS off | Supply measurement, SUPPLY packet, back to READY |
+| `SPITEST [rounds]` | READY, BIAS off | C4.1: 1 to 1000000 rounds, 100000 if left out. SPITEST packet every 1000 rounds and at the end. `STOP` ends it. The configuration is written again afterwards |
+| `SPITEST ID` | READY, BIAS off | C4.2: 100 reads of the ID per board and sampling point |
+| `BIAS ARM <pairs>` | READY | First step: 0, 1, 2, 3 or 6 pairs. Reply `OK BIAS ARM <pairs> CODE <n>` |
+| `BIAS ON <pairs> <n>` | READY | Second step, within 30 s, with the same pairs and the number of the reply. Any other command in between except `HELLO` and `STATS` cancels it. Only the base drives BIAS |
+| `BIAS OFF` | READY | BIAS off |
+| `SIM START [boards]` | OFF | Synthetic recording with 1 or 2 boards (2 if left out). `IF_EN` stays low |
+| `SIM STOP` | SIM | Same as `STOP` |
+| `SELFTEST` | OFF | ESP32 part: test of the bare module. APP packet |
+| `REBOOT` | OFF, LOCKED | ESP32 part: restart |
+| `WIFI STATUS` | always | ESP32 part: APP packet, never with a password |
+| `WIFI SHOW` | always, USB only | ESP32 part: name and password of the access point |
+| `WIFI AP` | OFF, USB only | Own access point from now on |
+| `WIFI JOIN "<name>" "<password>"` | OFF, USB only | Join a network from now on. Name 1 to 32 bytes, password 8 to 63. Inside the quotes write `\"` for a quote and `\\` for a backslash |
+| `WIFI MODE OFF <s>` | always | Bench G3: radio off for 10 to 3600 s, then back by itself |
+| `WIFI MODE IDLE <s>`, `CONTINUOUS <s>`, `BURST <s>` | always | Bench G3: traffic pattern for 10 to 3600 s, then normal |
+
+`MODE` keeps BIAS as it is, so that G9 can compare. Every start sequence and every fault switches BIAS off.
+
+There is no command for the sample rate, the SPI clock, lead-off or a single register.
+
+## 7. What the reader must do
+
+1. Save every received byte before decoding.
+2. Open a new recording for each new `boot_id`, `session` and `epoch`. Never join two.
+3. Treat a missing `packet_seq` and a jump in `index` as gaps and show them.
+4. If END says `ALL_INVALID`, mark the whole recording as bad.
+5. Never show or store a packet with `SYNTHETIC` as a measurement. If the flag and the status bytes disagree, reject the packet.
