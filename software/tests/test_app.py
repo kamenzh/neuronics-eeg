@@ -1,0 +1,103 @@
+"""The command line, the README and what must not be in the repository."""
+
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+import pytest
+
+from neuronic_recorder import app
+from neuronic_recorder.limits import LIMITS
+from neuronic_recorder.session import REPO_ROOT
+from neuronic_recorder.sim4 import Simulator
+
+SOFTWARE = Path(__file__).resolve().parents[1]
+
+
+def test_help_names_every_command_and_the_rule(capsys):
+    with pytest.raises(SystemExit):
+        app.main(["--help"])
+    text = capsys.readouterr().out
+    for command in ("record", "live", "replay", "bench", "doctor", "wifi", "send", "simulator"):
+        assert re.search(rf"^    {command} +\S", text, re.M), command
+    assert "No electrodes on people or animals" in text and "first steps, without any board" in text
+
+
+@pytest.mark.parametrize("words, message", [
+    (["bench", "C9", "--board", "x"], "no step C9"), (["bench", "C3"], "Give the board a name"),
+    (["bench", "G1", "--board", "x"], "--setup"), (["bench", "C3", "--board", "x", "--setup", "stack"], "for the base"),
+    (["bench", "C3", "E3", "--board", "x"], "one after another"), (["send", "HELLO", "--tcp", "a:b"], "not an address"),
+    (["bench", "C3", "--board", "x", "--out", str(REPO_ROOT / "docs")], "stay out of Git"),
+    (["simulator", "--fault", "nonsense"], "unknown fault"), (["replay", "nowhere"], "no raw.bin")])
+def test_mistakes_get_a_plain_sentence(capsys, words, message):
+    assert app.main(words) == 2 and message in capsys.readouterr().err
+
+
+def test_list_of_steps(capsys):
+    assert app.main(["bench"]) == 0
+    text = capsys.readouterr().out
+    assert all(f"  {name}" in text for name in ("C3", "C5.1", "E8", "F6", "G10")) and str(len(LIMITS)) in text
+
+
+@pytest.mark.parametrize("board, folder", [
+    ("base 1", "board_base 1"), ('a/b\\c:d*e?"<>|', "board_a_b_c_d_e"), ("CON", "board_CON"), ("...", "board__"),
+    ("..\\..\\x", "board__.._x"), ("Платка 1.", "board_Платка 1")])
+def test_board_names_become_safe_folders(board, folder):
+    assert app._folder_name(board).startswith(folder) and not re.search(r'[<>:"/\\|?*]|[. ]$', app._folder_name(board))
+
+
+def test_bench_from_the_command_line_can_never_pass(tmp_path, monkeypatch, capsys):
+    from test_bench4 import Person
+
+    with Simulator(boards=1, speed=300) as sim:  # exactly what `simulator` starts, only faster
+        person = Person(sim, [("Current of", "45")])
+        monkeypatch.setattr("builtins.input", person.ask)
+        assert app.main(["bench", "C3", "--board", "my base", "--tcp", f"127.0.0.1:{sim.port}", "--out", str(tmp_path)]) == 1
+    assert "C3: SIMULATED" in capsys.readouterr().out
+    report = (tmp_path / "board_my base" / "report.md").read_text(encoding="utf-8")
+    assert "| C3 | SIMULATED |" in report and "| PASS |" not in report
+    assert "pretend_real" not in Path(app.__file__).read_text(encoding="utf-8")
+
+
+def test_simulator_and_record_as_two_real_programs(tmp_path):
+    device = subprocess.Popen([sys.executable, "-m", "neuronic_recorder", "simulator", "--listen", "0", "--speed", "30"],
+                              cwd=SOFTWARE, stdout=subprocess.PIPE, text=True)
+    try:
+        port = next(re.search(r"127\.0\.0\.1:(\d+)", line)[1] for line in device.stdout if "Pretended" in line)
+        result = subprocess.run([sys.executable, "-m", "neuronic_recorder", "record", "--tcp", f"127.0.0.1:{port}",
+                                 "--duration", "3", "--out", str(tmp_path)], cwd=SOFTWARE, capture_output=True, text=True, timeout=60)
+    finally:
+        device.kill()
+        device.wait()
+        device.stdout.close()
+    assert result.returncode == 0, result.stdout + result.stderr
+    folder, = tmp_path.iterdir()
+    assert json.loads((folder / "summary.json").read_text())["recordings"][0]["samples_missing"] == 0
+    assert app.main(["replay", str(folder)]) == 0
+
+
+def own_files():
+    names = [*(SOFTWARE / "neuronic_recorder").glob("*.py"), *(SOFTWARE / "tests").rglob("*.py"),
+             *(SOFTWARE / "tests" / "contract").glob("*"), *SOFTWARE.glob("*.md"), *SOFTWARE.glob("*.py")]
+    return {path: path.read_text(encoding="utf-8") for path in names}
+
+
+def test_nothing_private_in_the_repository():
+    # The patterns are split so that this file does not find itself.
+    patterns = [r"[A-Za-z]:[\\/]+" + "Users", r"/home" + r"/\w", r"[\w.]+@" + r"[\w-]+\.\w+", "One" + "Drive", r"\d+[.,]\d\d ?(EUR|USD|BGN|€)"]
+    for path, text in own_files().items():
+        for pattern in patterns:
+            assert not re.search(pattern, text), f"{path.name}: {re.search(pattern, text)[0]}"
+
+
+def test_readme_shows_only_commands_that_exist():
+    text = (SOFTWARE / "README.md").read_text(encoding="utf-8")
+    lines = re.findall(r"(?m)^ *python -m neuronic_recorder (.+)$", text)  # the lines of the code blocks
+    assert len(lines) > 10
+    parser = app.build_parser()
+    for line in lines:
+        words = [a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', line.split("#")[0])]
+        parser.parse_args(words)  # exits if a command or option is wrong
+    assert "has never been built" in text and "No electrodes on people or animals" in text

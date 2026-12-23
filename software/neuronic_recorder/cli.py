@@ -190,11 +190,11 @@ def main(argv: list[str] | None = None) -> int:
         commands = {
             "hello": ("HELLO", TYPE_HELLO),
             "wake": ("WAKE", TYPE_TEXT),
-            "mode": (f"MODE {args.mode}", TYPE_TEXT),
+            "mode": (f"MODE {getattr(args, 'mode', '')}", TYPE_TEXT),
             "regdump": ("REGDUMP", TYPE_REGDUMP),
             "stats": ("STATS", TYPE_STATS),
             "sleep": ("SLEEP", TYPE_TEXT),
-            "sclk": (f"SCLK {args.hz}", TYPE_TEXT),
+            "sclk": (f"SCLK {getattr(args, 'hz', '')}", TYPE_TEXT),
         }
         command, _ = commands[args.action]
         packet = control_command(transport, command)
