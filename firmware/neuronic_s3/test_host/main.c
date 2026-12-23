@@ -14,6 +14,8 @@ int main(int argc, char **argv)
         {"recording", test_recording}, {"disturbances", test_disturbances}, {"slow_task", test_slow_task},
         {"run_ok_everywhere", test_run_ok_everywhere}, {"restarts", test_restarts}, {"bias", test_bias},
         {"bench", test_bench}, {"sim", test_sim}, {"commands", test_commands}, {"limits", test_limits},
+        {"edges", test_edges}, {"time", test_time}, {"lines", test_lines}, {"client", test_client},
+        {"pattern", test_pattern}, {"net", test_net}, {"texts", test_texts},
     };
     const unsigned count = sizeof(tests) / sizeof(tests[0]);
     int found = 0;

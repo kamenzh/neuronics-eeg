@@ -28,3 +28,11 @@ void test_bench(void);
 void test_sim(void);
 void test_commands(void);
 void test_limits(void);
+/* test_app.c */
+void test_edges(void);
+void test_time(void);
+void test_lines(void);
+void test_client(void);
+void test_pattern(void);
+void test_net(void);
+void test_texts(void);
