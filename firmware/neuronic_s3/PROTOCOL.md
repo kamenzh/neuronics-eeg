@@ -245,8 +245,8 @@ The counters count from the restart of the controller and stop at their maximum.
 | 24 | u32 | rounds wanted |
 | 28 | u64 x 2 | bits compared, base and expansion |
 | 44 | u32 x 2 | wrong bits |
-| 52 | u32 x 2 | rounds with an error |
-| 60 | u32 | round of the first error |
+| 52 | u32 x 2 | rounds with an error, at most one per round and board |
+| 60 | u32 | round of the first error, the first round is 0 |
 | 64 | u8 | register of the first error |
 | 65 | u8 | expected |
 | 66 | u8 | read |

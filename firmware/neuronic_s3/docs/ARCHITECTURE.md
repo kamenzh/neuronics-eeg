@@ -27,7 +27,7 @@ neu_core_line()  neu_core_step()                      neu_stream_read() -> Wi-Fi
   other packets ----> note queue ------------------------------+
 ```
 
-The sampling task never waits for the sending task. Each queue has one writer and one reader and no lock. A note knows after which sample it belongs, so BEGIN comes before its samples and END after them. The last 12 places of the note queue are kept for BEGIN, CONFIG and END.
+The sampling task never waits for the sending task. Each queue has one writer and one reader and no lock. A note knows after which sample it belongs, so BEGIN comes before its samples and END after them. The last 14 places of the note queue are kept for BEGIN, CONFIG and END.
 
 ## States
 

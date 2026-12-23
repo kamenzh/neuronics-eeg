@@ -14,8 +14,10 @@ extern "C" {
 #endif
 
 #define NEU_NOTE_BODY_MAX 480u /* longest HELLO or LOG */
-#define NEU_NOTE_SLOTS 32u     /* a complete start makes about 20 packets */
-#define NEU_NOTE_RESERVED 12u  /* only for BEGIN, CONFIG and END: three recordings of two boards */
+#define NEU_NOTE_SLOTS 32u     /* power of two. A complete start makes about 20 packets */
+/* Only for BEGIN, CONFIG and END. The most without a reader: END of the running recording, then
+ * three new starts of two boards with 4 each = 13, and 1 spare. */
+#define NEU_NOTE_RESERVED 14u
 
 typedef struct {
     uint32_t after; /* sent when this many samples have left the sample queue */

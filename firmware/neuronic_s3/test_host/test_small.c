@@ -367,6 +367,23 @@ void test_command(void)
     EQUAL(neu_command_parse(line.text, line.length, &c), NEU_PARSE_UNKNOWN);
     CHECK(!neu_line_feed(&line, 'S'));
     EQUAL(line.length, 1);
+    /* 255 bytes are allowed with LF and with CR LF, but nothing else after them. */
+    static const struct { const char *end; bool good; } ends[] = {
+        {"\n", true}, {"\r\n", true}, {"\r\r\n", false}, {"\rX\n", false}, {"X\n", false}, {"X\r\n", false},
+    };
+    for (size_t i = 0; i < sizeof(ends) / sizeof(ends[0]); ++i) {
+        neu_line_init(&line);
+        for (unsigned k = 0; k < NEU_LINE_MAX; ++k) {
+            CHECK(!neu_line_feed(&line, 'A'));
+        }
+        bool complete = false;
+        for (const char *p = ends[i].end; *p != '\0'; ++p) {
+            complete = neu_line_feed(&line, (uint8_t)*p);
+        }
+        CHECK(complete);
+        EQUAL(line.length, ends[i].good ? NEU_LINE_MAX : 1u);
+    }
+    neu_line_init(&line);
     srand(99);
     for (unsigned i = 0; i < 2000000u; ++i) {
         const uint8_t byte = rand() % 30 == 0 ? '\n' : (uint8_t)rand();

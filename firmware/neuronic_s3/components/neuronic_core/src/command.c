@@ -275,7 +275,8 @@ bool neu_line_feed(neu_line_t *line, uint8_t byte)
         return true;
     }
     if (line->length == NEU_LINE_MAX) {
-        line->too_long = true;
+        line->too_long = line->too_long || line->cr || byte != '\r';
+        line->cr = true;
     } else {
         line->text[line->length++] = (char)byte;
     }

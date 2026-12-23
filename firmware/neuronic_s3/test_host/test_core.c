@@ -306,6 +306,26 @@ void test_identity(void)
         CHECK(run_to(NEU_STATE_LOCKED, 13000));
         EQUAL(w.core.last_fault, n > 6u && n % 2u == 1u ? NEU_FAULT_READBACK : NEU_FAULT_ID_UNSTABLE);
     }
+    /* A wrong bit because a supply failed just then: RUN_OK falls up to 10 us later (BENCH C6).
+     * That is no reason for a person to come: the board starts again by itself. */
+    for (uint32_t n = 1; n <= 14u; ++n) {
+        setup(2);
+        w.fake.flip_at = n;
+        command("WAKE");
+        if (!run_to(NEU_STATE_LOCKED, 13000)) {
+            CHECK(n == 1u || n == 6u); /* SDATAC gives no answer */
+            continue;
+        }
+        const uint64_t last_bit = w.fake.last_clock;
+        for (uint32_t us = 1; us <= 10u; ++us) {
+            setup(2);
+            w.fake.flip_at = n;
+            w.fake.fail_at_time = last_bit + NEU_US(us);
+            command("WAKE");
+            CHECK(!run_to(NEU_STATE_LOCKED, 10800));
+            EQUAL(w.core.last_fault, NEU_FAULT_RUN_OK_FELL);
+        }
+    }
     /* Every register that is written, on each chip: a wrong bit stops the start. */
     for (unsigned chip = 0; chip < 2u; ++chip) {
         for (uint8_t a = 1; a < 0x18u; ++a) {
@@ -369,8 +389,8 @@ void test_identity(void)
 
     /* Supplies outside the limits, just outside and just inside. 1 mV at AVDD is 932 codes. */
     static const struct { int32_t channel, change; bool good; } supply[] = {
-        {0, 190000, true}, {5, 200000, false}, {1, -190000, true}, {4, -196000, false},
-        {2, 64000, true}, {3, 70000, false}, {3, -62000, true}, {2, -69000, false},
+        {0, 336000, true}, {5, 343000, false}, {1, -326000, true}, {4, -333000, false},
+        {2, 112000, true}, {3, 117000, false}, {3, -108000, true}, {2, -113000, false},
     };
     for (size_t i = 0; i < sizeof(supply) / sizeof(supply[0]); ++i) {
         setup(2);
@@ -556,6 +576,7 @@ void test_recording(void)
 typedef void (*script_t)(fake_t *f);
 static void s_missing(fake_t *f) { f->bad_missing = true; }
 static void s_missing_both(fake_t *f) { f->bad_missing = true; f->bad_chip = 2; }
+static void s_lost(fake_t *f) { f->bad_lost = true; }
 static void s_double(fake_t *f) { f->bad_double = true; }
 static void s_lost_clock(fake_t *f) { f->bad_shift = -39; f->bad_chip = 2; }
 static void s_added_clock(fake_t *f) { f->bad_shift = 39; f->bad_chip = 2; }
@@ -574,6 +595,7 @@ void test_disturbances(void)
     static const struct { const char *name; script_t script; neu_fault_t one, two; } cases[] = {
         {"missing", s_missing, NEU_FAULT_EDGE_MISSING, NEU_FAULT_EDGE_SECOND_MISSING},
         {"missing both", s_missing_both, NEU_FAULT_EDGE_MISSING, NEU_FAULT_EDGE_MISSING},
+        {"lost in the capture", s_lost, NEU_FAULT_EDGE_LOST, NEU_FAULT_EDGE_LOST},
         {"double", s_double, NEU_FAULT_EDGE_EXTRA, NEU_FAULT_EDGE_EXTRA},
         {"lost clock", s_lost_clock, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
         {"added clock", s_added_clock, NEU_FAULT_PERIOD, NEU_FAULT_PERIOD},
@@ -756,6 +778,16 @@ void test_slow_task(void)
         EQUAL(w.fake.broken, 0);
     }
     CHECK(w.fake.call < calls + 400u); /* the loop went over the whole stop */
+
+    /* One edge lost in the capture while the task slept, so the next one is there already. */
+    recording(1, 100);
+    w.fake.bad_edge = w.fake.chip[0].edges + 1u;
+    w.fake.bad_lost = true;
+    fake_advance(&w.fake, NEU_MS(9));
+    CHECK(run_to(NEU_STATE_REST, 10));
+    EQUAL(w.core.last_fault, NEU_FAULT_EDGE_LOST);
+    EQUAL(w.core.stats.edges_lost, 1);
+    EQUAL(w.core.stats.edges_missing, 0);
 
     /* Asleep so long that the edge queue runs over. */
     recording(2, 100);
@@ -1072,6 +1104,10 @@ void test_bias(void)
     (void)snprintf(line, sizeof(line), "BIAS ON 3 %s", code + 5);
     REPLIES("nonsense", "ERR ? UNKNOWN");
     REPLIES(line, "ERR BIAS ON CODE"); /* a wrong line cancels, too */
+    code = strstr(command("BIAS ARM 3"), "CODE ");
+    (void)snprintf(line, sizeof(line), "BIAS ON 3 %s", code + 5);
+    REPLIES("HELLO extra", "ERR HELLO RANGE");
+    REPLIES(line, "ERR BIAS ON CODE");
     EQUAL(w.fake.chip[0].reg[3], 0xE8);
     bias("6", "OK BIAS ON");
     REPLIES("BIAS OFF", "OK BIAS OFF");
@@ -1135,6 +1171,17 @@ void test_bench(void)
     EQUAL(seen.test.id_good[0], 0);
     EQUAL(seen.test.id_good_late[0], 100);
     EQUAL(seen.test.wrong_bits[0], 100);
+    EQUAL(seen.test.wrong_rounds[0], 100);
+    w.fake.chip[0].reg[0] ^= 0x02u; /* wrong at both points: one bad round, not two */
+    command("SPITEST ID");
+    EQUAL(seen.test.wrong_bits[0], 300);
+    EQUAL(seen.test.wrong_rounds[0], 100);
+    ready(1);
+    w.fake.fail_at_call = w.fake.call + 500u;
+    command("SPITEST ID");
+    EQUAL(seen.test.progress, NEU_TEST_FAULT);
+    CHECK(run_to(NEU_STATE_REST, 5));
+    EQUAL(w.core.last_fault, NEU_FAULT_RUN_OK_FELL);
 
     static const struct { const char *line; uint8_t config2, channel; } modes[] = {
         {"MODE SHORT 1", 0xC0, 0x01}, {"MODE TEST 24", 0xD0, 0x65}, {"MODE SUPPLY", 0xC0, 0x03},
@@ -1147,7 +1194,7 @@ void test_bench(void)
             EQUAL(w.fake.chip[b].reg[2], modes[i].config2);
             EQUAL(w.fake.chip[b].reg[5], modes[i].channel);
             EQUAL(w.fake.chip[b].reg[10], modes[i].channel);
-            EQUAL(w.fake.chip[b].reg[11], 0);
+            EQUAL(w.fake.chip[b].reg[11], b == 1u ? 0x61 : 0); /* never written */
         }
     }
     REPLIES("SUPPLY", "OK SUPPLY");
@@ -1349,6 +1396,44 @@ void test_limits(void)
     EQUAL(seen.configs, configs + 2u);
     EQUAL(w.stream.notes_lost, 0);
     EQUAL(seen.order_errors, 0);
+
+    /* The most that can happen while nobody reads: many small packets, and four faults. */
+    recording(2, 100);
+    const uint32_t configs_before = seen.configs;
+    for (unsigned i = 0; i < 2u * NEU_NOTE_SLOTS; ++i) {
+        neu_command_t app;
+        (void)neu_core_line(&w.core, "HELLO", 5, true, &app);
+    }
+    for (unsigned round = 0; round < 4u; ++round) {
+        fake_run_ok_falls(&w.fake);
+        neu_core_step(&w.core);
+        w.fake.supplies = true;
+        for (unsigned i = 0; i < 100000u && w.core.state != NEU_STATE_RUNNING && w.core.state != NEU_STATE_LOCKED; ++i) {
+            neu_core_step(&w.core);
+        }
+        end = w.fake.t + NEU_MS(100);
+        while (w.fake.t < end) {
+            neu_core_step(&w.core);
+        }
+    }
+    EQUAL(w.core.state, NEU_STATE_LOCKED);
+    CHECK(w.stream.notes_lost != 0u);
+    run_ms(100);
+    EQUAL(seen.begins, 4);
+    EQUAL(seen.ends, 4);
+    EQUAL(seen.configs, configs_before + 6u);
+    EQUAL(seen.order_errors, 0);
+
+    /* A late report: the supply failed so early that the last released sample is disturbed. */
+    for (unsigned late = 0; late < 2u; ++late) {
+        recording(2, 200);
+        fake_run_ok_falls(&w.fake);
+        w.fake.latch_ticks = w.core.rec.last_good_edge + NEU_US(NEU_DISTURBED_US) - late;
+        run_ms(5);
+        EQUAL(seen.ends, 1);
+        EQUAL(seen.end.cause, NEU_FAULT_RUN_OK_FELL);
+        EQUAL(seen.end.flags, late != 0u ? NEU_END_ALL_INVALID : 0);
+    }
 
     /* Counters stop at their maximum, and the sample number never starts again at 0. */
     recording(1, 100);
