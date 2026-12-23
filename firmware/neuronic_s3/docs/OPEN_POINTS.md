@@ -2,15 +2,14 @@
 
 **Nothing here has run on a board yet.**
 
-## For the ESP32-S3 part, the next step
+## In the ESP32-S3 part
 
-1. **F1, worst case from the fall of `RUN_OK` to `IF_EN` low.** It happens in the interrupt of the HAL, so no number exists yet. If the interrupt never comes, the core notices the low level itself: after at most 4.1 ms in a recording, 16.1 ms while it waits for the first conversion.
-2. **Before the radio goes off, the sending task must stop calling `neu_stream_read()`.** A packet that was taken out and not sent is lost (counted in `samples_unsent`), and it would be the oldest one. SPEC C4b wants to keep exactly these.
-3. **Size of the sample queue.** A power of two, 80 bytes per sample. 1024 samples are 4 s and 80 KB. `queue_seconds` in HELLO follows the size.
-4. **Flash writes.** `sampling.c`, `board.c`, `stream.c` and `regs.c` must be in RAM, with their constant tables, if a flash write can happen during a recording. `core.c` calls `snprintf` for replies and HELLO, and that function lies in flash. Safest: no flash write while the state is not OFF or LOCKED.
-5. **Falling edge for `SPITEST ID`.** SPEC B2 describes the way with a second device handle in mode 0.
-6. **P2, P3, P5, B4, C1, C2, C4 and the watchdog of F3** are not in the core. See `TRACE.md`.
-7. The component has no `CMakeLists.txt` yet. It could not be tried without ESP-IDF.
+1. **`hal.c` and `wifi.c` have never been executed.** No emulator has this hardware. They were written from the source of ESP-IDF 5.5.7. The first SELFTEST is their first run.
+2. **The time from the fall of `RUN_OK` to `IF_EN` low is calculated, not measured.** How to measure it: `HARDWARE_ONLY.md`.
+3. **The memory with Wi-Fi under load is estimated.** The numbers are in `ARCHITECTURE.md`. If `heap_lowest` in `WIFI STATUS` falls below about 15 KB, make `SAMPLE_QUEUE` in `main/sampler.h` smaller. Every 100 samples give 8 KB and cost 0.4 s.
+4. **Whether the falling edge is really sampled there in `SPITEST ID`** (BENCH C4.2).
+5. **A crash of core 0 also ends the recording.** Wi-Fi of ESP-IDF is closed code. If it crashes, the module restarts and the board is off. Nothing starts again by itself after that.
+6. **The Wi-Fi password lies unencrypted in the flash.** Whoever has the module in the hand can read it. Encrypting the flash cannot be undone and makes repairs hard, so it is off.
 
 ## Conflicts between the sources
 

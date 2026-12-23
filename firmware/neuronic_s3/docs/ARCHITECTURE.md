@@ -1,6 +1,6 @@
-# How the firmware core works
+# How the firmware works
 
-**Nothing here has run on a board yet.** The core is tested on a PC with a scripted board. Bench use only, never connect electrodes to people or animals.
+**Nothing here has run on a board yet.** The core is tested on a PC with a scripted board, the whole firmware in an emulator with a model of the board. Bench use only, never connect electrodes to people or animals.
 
 ## Parts
 
@@ -72,6 +72,64 @@ READY, STOPPING, TESTING and MEASURING go to REST or LOCKED in the same way. `SL
 - `neu_core_t` 2.0 KB, `neu_stream_t` 16 KB, each sample in the queue 80 bytes. Nothing is allocated after the start.
 - Largest stack frame: 2.6 KB in `neu_stream_read()` (sending task). In the sampling task no function needs more than 0.4 KB. Measured with gcc for a PC, so measure again on the ESP32-S3.
 
+## The ESP32-S3 around the core
+
+| Part | Job |
+| --- | --- |
+| `bootloader_components/safe_pins`, `main/safe_pins.h` | the safe state of all pins, first thing in the boot loader and again in `app_main` |
+| `main/emergency.c` | `IF_EN` and START low before every restart |
+| `main/fast_off.S` | the interrupt that switches off when `RUN_OK` falls |
+| `main/hal.c` | the HAL: time, edges, SPI, pins |
+| `main/sampler.c` | the sampling task, the only one on core 1 |
+| `main/connection.c`, `usb.c`, `wifi.c` | everything with the computer, on core 0 |
+| `main/store.c` | settings, and the gate in front of the flash |
+| `main/self_test.c` | SELFTEST |
+| `components/neuronic_app` | queues, one client, traffic patterns, Wi-Fi decisions, texts. Plain C, tested on the PC |
+| `main/qemu_board.c`, `qemu_net.c` | only for the emulator: the board model and its network card |
+
+```text
+core 1                                              core 0
+level 5: RUN_OK fell -> START low, IF_EN low        Wi-Fi, lwIP, USB, timers of ESP-IDF
+level 3: capture -> edge queue                      connection task, priority 5
+sampling task, priority 23                            lines ---> line queue ---> sampling task
+  core step by step, SPI, pins                        requests <- one mailbox <- sampling task
+  samples, notes ---> the two queues of the core ---> packets to USB or TCP
+```
+
+No queue has a lock. The sampling task never waits for core 0, it only looks. If a line is waiting, it is taken between two steps of the core.
+
+**Time.** The capture timer counts 80 MHz and has 32 bits, so it starts again after 53.7 s. The system timer has 52 bits and counts exactly 16 MHz. Both come from the same crystal. At the start a software capture finds the distance between them. After that each stamp gets its upper bits from the system timer. That is right for an interrupt that comes up to 26 s late.
+
+**Waiting.** `capture_wait` sleeps while more than 2 ms are left, and an edge wakes the task by its interrupt. The last 2 ms it waits with the processor, so short limits are exact. In a recording this leaves some 2 ms of every 4 ms for the idle task. In SPITEST nothing sleeps, so the task pauses for 2 ms every 200 ms. The task watchdog looks at the sampling task, the connection task and both idle tasks. After 5 s without a sign it switches off and restarts.
+
+## What switches off when the software breaks
+
+| What happens | What makes `IF_EN` low | What stays open |
+| --- | --- | --- |
+| `RUN_OK` falls | level 5 interrupt, then again the level 3 interrupt, then the core | nothing, see DECISIONS 32 |
+| exception, `abort`, assert, full stack | `xt_unhandled_exception`, wrapped | some microseconds until the exception comes. A stack that overflows is found by a watchpoint at its end, or at the next task switch |
+| interrupt watchdog, cache error | `panicHandler`, wrapped | up to 300 ms, the time of this watchdog |
+| a task hangs | task watchdog | up to 5 s. The `RUN_OK` interrupt still works in that time |
+| `REBOOT`, `esp_restart` | `esp_restart`, wrapped | nothing |
+| supply of the module sags | brown-out interrupt, if it still gets time | the chip resets anyway |
+| RTC watchdog, EN pin, power loss, USB reset | no code runs. The reset makes the pins inputs, `R49` pulls `IF_EN` low | nothing: this is done by the hardware |
+| software restart | does **not** reset the pins. They keep the low level from the line above until the boot loader sets everything again | the time of the ROM code, some 10 ms: `IF_EN` is held low, not floating |
+
+The panic code of ESP-IDF takes its time to print. Our part runs before it.
+
+## Flash
+
+While the chip writes to its flash, no code from the flash can run. Two safeguards:
+
+1. Nothing writes while a board is on. Every write of ESP-IDF goes through three functions of `esp_partition`. The linker puts a gate in front of them (`store.c`). It is open at the start and while a command that saves something is carried out, and the core allows these commands only in OFF. A refused write is counted and shown.
+2. The code of the sampling path, the interrupts, the pins and all switch-off ways is in RAM. `tools/check_ram.py` looks at the finished program in every build, also at the functions they call, and stops the build if one is in the flash.
+
+## While nobody listens
+
+No packet leaves its queue without a connected computer. So the oldest samples of a recording stay, and the first computer gets them. If the queue is full the newest are lost and counted. A packet that was cut by a broken connection is counted in `samples_unsent`.
+
 ## Tests
 
-In `test_host`, with `C:\msys64\ucrt64\bin` first in `PATH`: `mingw32-make`. About ten seconds with compiling.
+On the PC: in `test_host`, with `C:\msys64\ucrt64\bin` first in `PATH`: `mingw32-make`. About ten seconds with compiling.
+
+`python tools/qemu_session.py --build build/qemu` runs the real program with both cores and FreeRTOS in the emulator: a session over USB, one over TCP with the radio off, and six ways to crash. The emulator has no capture hardware, SPI, pins or radio. `hal.c` and `wifi.c` were never executed anywhere.
