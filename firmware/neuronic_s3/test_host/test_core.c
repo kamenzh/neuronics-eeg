@@ -148,13 +148,21 @@ static const char *command(const char *line)
 #define REPLIES(line, text) do { const char *r_ = command(line); ++checks; if (strcmp(r_, text) != 0) { ++failures; \
     printf("FAILED %s:%d  %s -> %s, expected %s\n", __FILE__, __LINE__, line, r_, text); } } while (0)
 
+/* One step, which must come back in time for a watchdog (neu_core.h: 17 ms). */
+static void step(void)
+{
+    const uint64_t begin = w.fake.t;
+    neu_core_step(&w.core);
+    CHECK(w.fake.t - begin < NEU_MS(17) + NEU_US(w.fake.stall_us));
+    read_all();
+}
+
 /* Until the state is reached, or the time is over. */
 static bool run_to(neu_state_t state, uint32_t ms)
 {
     const uint64_t end = w.fake.t + NEU_MS(ms);
     while (w.core.state != state && w.fake.t < end) {
-        neu_core_step(&w.core);
-        read_all();
+        step();
     }
     return w.core.state == state;
 }
@@ -163,8 +171,7 @@ static void run_ms(uint32_t ms)
 {
     const uint64_t end = w.fake.t + NEU_MS(ms);
     while (w.fake.t < end) {
-        neu_core_step(&w.core);
-        read_all();
+        step();
     }
 }
 
@@ -236,6 +243,25 @@ void test_start(void)
         EQUAL(w.core.state, NEU_STATE_OFF);
         unbroken(__LINE__);
     }
+    /* Before a planned restart: safe at once, in every state of a normal life. */
+    static const neu_state_t states[] = {NEU_STATE_OFF, NEU_STATE_STARTING, NEU_STATE_READY, NEU_STATE_RUNNING};
+    for (unsigned i = 0; i < 4u; ++i) {
+        setup(2);
+        command(i == 0u ? "HELLO" : "WAKE");
+        CHECK(run_to(states[i] == NEU_STATE_RUNNING ? NEU_STATE_READY : states[i], 13000));
+        run_ms(500);
+        if (states[i] == NEU_STATE_RUNNING) {
+            command("START");
+            run_ms(100);
+        }
+        EQUAL(w.core.state, states[i]);
+        neu_core_emergency_off(&w.core);
+        CHECK(pins_safe());
+        run_ms(200); /* and it stays so if the restart takes a moment */
+        CHECK(pins_safe());
+        unbroken(__LINE__);
+    }
+
     setup(1);
     REPLIES("WAKE 2", "OK WAKE");
     CHECK(run_to(NEU_STATE_LOCKED, 13000));
@@ -989,6 +1015,11 @@ void test_bench(void)
     EQUAL(w.core.last_fault, NEU_FAULT_READBACK);
     EQUAL(seen.test.progress, NEU_TEST_FAULT);
     CHECK(pins_safe());
+
+    ready(2);
+    const uint64_t begin = w.fake.t;
+    command("SPITEST ID"); /* the longest command */
+    CHECK(w.fake.t - begin < NEU_MS(20));
 
     ready(1);
     command("SPITEST 1000000");
