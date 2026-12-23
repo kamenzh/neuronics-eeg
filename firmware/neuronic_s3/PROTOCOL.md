@@ -336,7 +336,7 @@ UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <detai
 | 41 | EDGE_SECOND_MISSING | yes | Only one chip had an edge | slot that is missing |
 | 42 | EDGE_EXTRA | yes | One edge too many | slot |
 | 43 | SKEW | yes | Edges of a pair too far apart | ticks |
-| 44 | PERIOD | yes | Period wrong, for example a lost or added master clock | slot x 2^24 + ticks |
+| 44 | PERIOD | yes | Period wrong, for example a lost or added master clock | slot x 2^24 + ticks. If the first periods of a start differ too much: the longest of them, which can also be the right one |
 | 45 | EDGE_LOST | yes | The capture queue lost edges | number |
 | 46 | EDGE_AFTER_STOP | yes | Conversions go on although START is low | slot |
 | 50 | STATUS_PREFIX | yes | Status does not start with `1100` | slot x 256 + byte |

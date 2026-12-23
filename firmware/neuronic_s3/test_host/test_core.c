@@ -1023,6 +1023,14 @@ void test_restarts(void)
     fake_run_ok_falls(&w.fake);
     neu_core_step(&w.core);
     EQUAL(w.core.last_fault, NEU_FAULT_RUN_OK_FELL);
+    /* RUN_OK low without an edge, then the loose wire makes one: the beginning stays unknown. */
+    recording(2, 100);
+    w.core.fault = (neu_pending_fault_t){NEU_FAULT_RUN_OK_LOW, 0, w.fake.t, true};
+    fake_run_ok_falls(&w.fake);
+    neu_core_step(&w.core);
+    read_all();
+    EQUAL(w.core.last_fault, NEU_FAULT_RUN_OK_LOW);
+    EQUAL(seen.end.flags, NEU_END_ALL_INVALID);
     /* A fault that began before a sample that is already out: nothing can be trusted. */
     recording(2, 100);
     w.core.fault = (neu_pending_fault_t){NEU_FAULT_PERIOD, 1, w.core.rec.start, false};
