@@ -383,7 +383,7 @@ static bool compute_host_drdy(const sim_board_t *sim, uint8_t chip) {
         /* Expansion absent: R112 10k pulls DRDY2 buffer input low; wiring_table.csv */
         return false;
     }
-    if (!sim->module_ok[chip]) {
+    if (!sim->module_ok[chip] || !c->powered_up) {
         return false;
     }
     return c->drdy_level;
