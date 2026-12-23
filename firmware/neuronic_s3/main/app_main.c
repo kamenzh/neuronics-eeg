@@ -48,7 +48,7 @@ void app_main(void)
     neu_pins_all_safe();
 #endif
     const bool safe = emergency_start();
-    (void)usb_start(); /* TCP works without it */
+    (void)neu_usb_start(); /* TCP works without it */
     const bool sampling = safe && sampler_start();
     if (!safe) {
         neu_hal_problem = "the emergency switch-off cannot be set up";

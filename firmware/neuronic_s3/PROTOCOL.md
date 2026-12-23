@@ -306,8 +306,10 @@ The last report waits in the module without a time limit, and **every new connec
 | Pattern | What the radio does |
 | --- | --- |
 | `IDLE` | data only in the first 50 ms of every 2 s |
-| `BURST` | data only in the first 100 ms of every 500 ms |
-| `CONTINUOUS` | data at once, and packets with the key `filler` in between. Ignore them |
+| `BURST` | sends without a pause in the first 100 ms of every 500 ms, then nothing |
+| `CONTINUOUS` | sends without a pause |
+
+"Without a pause": when no data waits, the module sends APP packets with the key `filler`. Ignore them.
 
 A pattern other than `OFF` ends early if the connection breaks.
 

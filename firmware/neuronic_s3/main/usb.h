@@ -5,9 +5,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-bool usb_start(void);
-size_t usb_read(uint8_t *out, size_t size);
+bool neu_usb_start(void);
+size_t neu_usb_read(uint8_t *out, size_t size);
 /* All or nothing. False: no room, try again later. */
-bool usb_write(const uint8_t *data, size_t length);
-bool usb_connected(void); /* a computer is at the other end of the cable */
-bool usb_all_sent(void);  /* the computer has taken everything */
+bool neu_usb_write(const uint8_t *data, size_t length);
+bool neu_usb_connected(void); /* a computer is at the other end of the cable */
+bool neu_usb_all_sent(void);  /* the computer has taken everything */

@@ -1,6 +1,10 @@
-"""Stops the build if code that must run without the flash is not in RAM.
+"""Stops the build if code that must run without the flash is not in RAM, or if a function of the
+firmware was silently replaced by one of the chip's ROM.
 
-    python tools/check_ram.py --nm <xtensa nm> <elf>
+    python tools/check_ram.py --nm <xtensa nm> <elf> [<library> ...]
+
+The linker scripts of ESP-IDF give fixed addresses to thousands of ROM functions, and such a name
+wins against our own function without a word. It happened with usb_read and usb_write.
 
 While the chip writes to its flash, only code and tables in RAM can run. The interrupts, the pins,
 SPI, the sampling path and every way that switches off in an emergency must be there. The firmware
@@ -10,6 +14,7 @@ import re
 import subprocess
 import sys
 
+ROM = (0x40000000, 0x40060000)
 FLASH = (0x42000000, 0x44000000)
 IRAM = (0x40374000, 0x403E0000)
 DRAM = (0x3FC88000, 0x3FCF0000)
@@ -57,6 +62,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--nm", required=True)
     a.add_argument("elf")
+    a.add_argument("libraries", nargs="*")
     a = a.parse_args()
     symbols = {}
     for line in subprocess.run([a.nm, a.elf], capture_output=True, text=True, check=True).stdout.splitlines():
@@ -77,6 +83,12 @@ def main():
 
     look(EVERYWHERE + (CHIP if chip else ""), IRAM, "RAM for code")
     look(TABLES + (" " + TABLES_CHIP if chip else ""), DRAM, "RAM for data")
+    for library in a.libraries:
+        for line in subprocess.run([a.nm, library], capture_output=True, text=True, check=True).stdout.splitlines():
+            m = re.match(r"[0-9a-f]{8} [TDBRW] (\S+)$", line)
+            if m and any(ROM[0] <= address < ROM[1] for address in symbols.get(m[1], [])):
+                bad.append(f"{m[1]} is ours, but the program uses a ROM function of the same name")
+
     refers = calls(a.nm.replace("nm.exe", "objdump.exe") if a.nm.endswith(".exe") else a.nm[:-2] + "objdump", a.elf)
     todo = [(r, r) for r in ROOTS.split() if r in refers]
     if chip and len(todo) < len(ROOTS.split()) - 1:

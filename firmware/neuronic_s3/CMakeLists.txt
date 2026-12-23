@@ -13,8 +13,10 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 set(PROJECT_VER "0.1.0")
 project(neuronic_s3)
 
-# Fails the build if code that must run while the flash is busy is not in RAM.
+# Fails the build if code that must run while the flash is busy is not in RAM, or if a ROM function
+# took the place of one of ours.
 idf_build_get_property(python PYTHON)
 add_custom_target(check_ram ALL
     COMMAND ${python} ${CMAKE_SOURCE_DIR}/tools/check_ram.py --nm ${CMAKE_NM} $<TARGET_FILE:neuronic_s3.elf>
+            $<TARGET_FILE:__idf_main> $<TARGET_FILE:__idf_neuronic_core> $<TARGET_FILE:__idf_neuronic_app>
     DEPENDS neuronic_s3.elf ${CMAKE_SOURCE_DIR}/tools/check_ram.py VERBATIM)

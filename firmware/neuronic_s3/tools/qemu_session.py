@@ -9,12 +9,13 @@ Three emulators run side by side, each starts the firmware from the beginning:
   tcp    client, second client, traffic patterns, radio off and back after a minute
   crash  every way to crash: was the emergency switch-off called before the restart?
 
-With --log <file> it judges the output of a run without input: 8 s after the start the firmware
+With --log <file> it judges the output of a run without input: 20 s after the start the firmware
 plays the usb session by itself. Exit code 0 = everything as expected."""
 import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import socket
 import struct
@@ -79,10 +80,15 @@ def need(condition, text):
         raise Problem(text)
 
 
+LINES = []
+
+
 class Line:
     """One connection. Reads in the background, so that nothing ever stands still."""
 
-    def __init__(self, port, seconds=20):
+    def __init__(self, port, name="line", seconds=20):
+        self.name = name
+        self.session = threading.current_thread().name
         end = time.time() + seconds
         while True:
             try:
@@ -92,17 +98,20 @@ class Line:
                 need(time.time() < end, f"no connection to port {port}")
                 time.sleep(0.1)
         self.socket.settimeout(None)
-        self.packets, self.at, self.open = [], 0, True
+        self.packets, self.at, self.open, self.raw = [], 0, True, b""
+        LINES.append(self)
         threading.Thread(target=self.read, daemon=True).start()
 
     def read(self):
         reader = Reader()
         try:
             while data := self.socket.recv(65536):
+                self.raw += data
                 self.packets += reader.feed(data)
         except OSError:
             pass
         self.open = False
+        self.socket.close()
 
     def send(self, text):
         self.socket.sendall(text.encode() + b"\n")
@@ -116,13 +125,19 @@ class Line:
                 if good(*packet):
                     return packet[1]
             time.sleep(0.01)
-        raise Problem(f"waited {seconds} s for: {what}")
+        raise Problem(f"{self.name}: waited {seconds} s for: {what}. Last texts: {self.last_texts()}")
+
+    def last_texts(self):
+        return [(t, p[16:90]) for t, p in self.packets if t in (REPLY, APP, LOG) and not p[16:].startswith(b'{"filler')][-6:]
 
     def ask(self, text, answer=None, seconds=20):
+        """Sends a command and returns its reply. What came with it can still be waited for."""
+        self.at = start = len(self.packets)
         self.send(text)
         reply = self.wait(f"reply to {text}", lambda t, p: t == REPLY and p[16:].split()[1:2] in (
             [text.split()[0].encode()], [b"?"]), seconds)[16:].decode()
         need(reply.startswith(answer or "OK"), f"{text}: {reply}")
+        self.at = start
         return reply
 
     def app(self, key, good=lambda v: True, seconds=20):
@@ -181,8 +196,7 @@ def judge_usb(packets, needed_good=200):
 
 def usb(serial, _):
     line = Line(serial)
-    time.sleep(1.5)
-    hello = {}
+    time.sleep(2)
     line.send("HELLO")
     hello = json.loads(line.wait("HELLO", lambda t, p: t == HELLO)[16:])
     need(hello["hardware_tested"] is False and hello["protocol"] == 4, f"HELLO: {hello}")
@@ -224,35 +238,42 @@ def usb(serial, _):
 
 
 def tcp(_, port):
-    # The forwarded port is open before the firmware listens: ask until somebody answers.
-    for _ in range(30):
-        line = Line(port)
-        line.send("HELLO")
-        try:
-            line.wait("HELLO", lambda t, p: t == HELLO, 1)
-            break
-        except Problem:
-            line.socket.close()
-    else:
-        raise Problem("nobody answers over TCP")
-    second = Line(port)
+    def connect(name):
+        # The emulator takes the connection even when the firmware cannot. So ask until somebody
+        # answers, as the PC program does.
+        for _ in range(12):
+            line = Line(port, name)
+            line.send("HELLO")
+            try:
+                line.wait("HELLO", lambda t, p: t == HELLO, 3)
+                line.at = 0
+                return line
+            except (Problem, OSError):
+                line.socket.close()
+        raise Problem(f"{name}: nobody answers over TCP")
+
+    line = connect("line")
+    second = Line(port, "second")
     second.wait("BUSY", lambda t, p: t == REPLY and p[16:] == b"ERR ? BUSY")
     line.ask("WIFI SHOW", "ERR WIFI")
     line.send("WIFI STATUS")
     need("name" not in line.app("wifi"), "the name of the network went over TCP")
     line.ask("SIM START")
-    for mode in "BURST", "IDLE", "CONTINUOUS":
+    for mode in "IDLE", "BURST", "CONTINUOUS":
         line.ask(f"WIFI MODE {mode} 10")
         v = line.app("wifi", lambda v: "to_ticks" in v and v["mode"] == mode.lower())
         need(abs(v["to_ticks"] - v["from_ticks"] - 800e6) < 80e6, f"{mode}: {v}")
-        need(any(p[16:26] == b'{"filler":' for t, p in line.packets) == (mode == "CONTINUOUS"), "filler packets")
+        filled = any(p[16:26] == b'{"filler":' for t, p in line.packets)
+        need(filled == (mode != "IDLE"), f"{mode}: filler packets {filled}")
     line.ask("WIFI MODE OFF 10")
     end = time.time() + 10
     while line.open and time.time() < end:
         time.sleep(0.05)
     need(not line.open, "the connection did not close before the radio went off")
-    time.sleep(15)  # a minute of the model
-    again = Line(port)
+    # About a minute of the model. One attempt only: the emulator would take samples for a connection
+    # that this script has already given up.
+    time.sleep(25)
+    again = Line(port, "again")
     again.send("HELLO")
     v = again.app("wifi", lambda v: v["mode"] == "off" and "to_ticks" in v)
     need(abs(v["to_ticks"] - v["from_ticks"] - 800e6) < 80e6, f"OFF: {v}")
@@ -266,8 +287,7 @@ def tcp(_, port):
     need(len(quiet) >= 2400, f"only {len(quiet)} samples from the time without radio")
     judge_packets(line.packets)
     again.socket.close()
-    third = Line(port)
-    third.send("HELLO")
+    third = connect("third")
     third.app("wifi", lambda v: v["mode"] == "off" and "to_ticks" in v)
     return f"radio off for 10 s: {len(quiet)} samples of that time came after a minute, without a gap. BUSY, patterns good"
 
@@ -275,24 +295,31 @@ def tcp(_, port):
 def crash(serial, _):
     line = Line(serial)
     out = []
-    time.sleep(1.5)
-    for command, expected in (("QEMU ABORT", "exception"), ("QEMU ADDRESS", "exception"), ("QEMU STACK", "exception"),
-                              ("QEMU HANG", "watchdog"), ("QEMU NO INTERRUPTS", "panic"), ("REBOOT", "restart")):
+
+    def started(after, number):
+        """Waits for start number n. Bytes that come while the ROM still runs make ESP-IDF crash in
+        this emulator (its watchdog interrupt comes before its data exists), so wait 3 s more."""
+        end = time.time() + 25
+        while line.raw.count(b"ESP-ROM:") < number:
+            need(time.time() < end, f"no new start after {after}, good before: {out}, last: {line.raw[-150:]}, {line.last_texts()}")
+            time.sleep(0.05)
+        time.sleep(3)
+        need(line.raw.count(b"ESP-ROM:") == number, f"more than one start after {after}")
+        line.send("WIFI STATUS")
+        return json.loads(line.wait("HELLO after " + after, lambda t, p: t == HELLO)[16:])["reset_reason"]
+
+    started("power on", 1)
+    for number, (command, expected) in enumerate((("REBOOT", "restart"), ("QEMU ABORT", "exception"), ("QEMU ADDRESS", "exception"),
+                                                   ("QEMU STACK", "exception"), ("QEMU WATCHDOG", "watchdog"),
+                                                   ("REBOOT", "restart"), ("QEMU BREAK", "panic")), 2):
+        line.app("health")
         line.send(command)
-        # The firmware sends nothing before a computer has sent a line: ask until HELLO comes.
-        for _ in range(25):
-            time.sleep(1)
-            line.send("WIFI STATUS")
-            try:
-                reason = line.wait("start", lambda t, p: t == HELLO, 0.5)
-                break
-            except Problem:
-                pass
-        else:
-            raise Problem(f"no new start after {command}")
+        reason = started(command, number)
+        at = line.at
         ways = line.app("health")["switched_off_by"].split()
-        need(expected in ways, f"{command}: switched off by {ways}")
-        out.append(f"{command}: {' + '.join(ways)} ({json.loads(reason[16:])['reset_reason']})")
+        line.at = at
+        need(expected in ways, f"{command}: switched off by {ways}, good before: {out}")
+        out.append(f"{command}: {' + '.join(ways)} ({reason})")
     return "\n  ".join(out)
 
 
@@ -321,7 +348,7 @@ def find_qemu():
     return found
 
 
-def session(name, job, a, results):
+def run_once(name, job, a, results):
     serial, port = free_port(), free_port()
     image = os.path.join(a.build, f"flash_{name}.bin")
     with open(image, "wb") as f:
@@ -329,9 +356,12 @@ def session(name, job, a, results):
     process = subprocess.Popen(
         [a.qemu, "-machine", "esp32s3", "-nographic", "-monitor", "none",
          "-drive", f"file={image},if=mtd,format=raw", "-serial", f"tcp:127.0.0.1:{serial},server=on,wait=on",
-         "-nic", f"user,model=open_eth,hostfwd=tcp:127.0.0.1:{port}-:5299"],
+         # This emulator sometimes crashes at a restart with its network card on.
+         "-nic", "none" if name == "crash" else f"user,model=open_eth,hostfwd=tcp:127.0.0.1:{port}-:5299"],
         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     keep = Line(serial) if name == "tcp" else None  # somebody must take the serial output
+    if keep:  # an empty line controls nothing, but it stops the session that plays by itself
+        threading.Thread(target=lambda: [time.sleep(1.5) or keep.send("") for _ in range(4)], daemon=True).start()
     try:
         results[name] = True, job(serial, port)
     except Problem as problem:
@@ -339,12 +369,28 @@ def session(name, job, a, results):
     except Exception as error:
         results[name] = False, repr(error)
     finally:
+        code = process.poll()
         process.kill()
         errors = process.stderr.read().decode(errors="replace").strip()
         if errors and not results[name][0]:
-            results[name] = False, results[name][1] + "\n  emulator: " + errors[-600:]
+            results[name] = False, results[name][1] + f"\n  emulator (ended by itself: {code}): " + errors[-600:]
+        if not results[name][0]:
+            for line in [x for x in LINES if x.session == name]:
+                for m in re.findall(rb"(?:Guru|abort\(\)|assert)[ -~]+|Backtrace: [ -~]+", line.raw):
+                    results[name] = False, results[name][1] + f"\n  {name}: " + m.decode()
         if keep:
             keep.socket.close()
+    return code
+
+
+def session(name, job, a, results):
+    """The emulator program itself sometimes crashes when the chip restarts (Windows code 0xC0000005,
+    elsewhere a signal). That says nothing about the firmware, so then the session is repeated."""
+    for _ in range(3):
+        code = run_once(name, job, a, results)
+        if results[name][0] or not (code == 0xC0000005 or (code or 0) < 0):
+            break
+        print(f"{name}: the emulator program crashed, once more", flush=True)
 
 
 def main():
@@ -361,7 +407,7 @@ def main():
     results, threads = {}, []
     for name, job in (("usb", usb), ("tcp", tcp), ("crash", crash)):
         if a.only in (None, name):
-            threads.append(threading.Thread(target=session, args=(name, job, a, results)))
+            threads.append(threading.Thread(target=session, name=name, args=(name, job, a, results)))
             threads[-1].start()
     for thread in threads:
         thread.join()

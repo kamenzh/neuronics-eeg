@@ -32,7 +32,9 @@
 #define PRIORITY 5
 #define PACKETS_PER_TURN 24u /* then the other tasks of core 0 get a turn */
 #define FILL_PER_TURN 2u     /* one turn per ms at most: enough to keep the radio busy */
-#define DRAIN_LIMIT_MS 1500u
+/* Before the radio goes off. Meanwhile the samples already fill their queue, so this must be short. */
+#define DRAIN_LIMIT_MS 1500u /* until the network code has taken the reply */
+#define CLOSE_LIMIT_MS 250u  /* then until the computer closes its side, too. Most do that at once */
 #define TEXTS 4u
 
 /* ---- State, all owned by the connection task ---- */
@@ -65,6 +67,7 @@ static neu_pattern_t s_pattern;
 static bool s_pattern_news;     /* the pattern began or ended and nobody was told yet */
 static enum { RADIO_NORMAL, RADIO_DRAINING, RADIO_OFF } s_radio;
 static uint32_t s_drain_until, s_off_seconds;
+static bool s_closing;
 static uint64_t s_last_sent;    /* time of the last byte that went to the client */
 static uint32_t s_run_ok_seen;
 static bool s_reboot;
@@ -232,7 +235,7 @@ static void take_input(input_t *in, neu_link_t link, uint32_t now)
         if (in->at == in->length) {
             in->at = in->length = 0;
             if (link == NEU_LINK_USB) {
-                in->length = usb_read(in->bytes, sizeof(in->bytes));
+                in->length = neu_usb_read(in->bytes, sizeof(in->bytes));
             } else if (s_socket >= 0) {
                 const int n = recv(s_socket, in->bytes, sizeof(in->bytes), MSG_DONTWAIT);
                 if (n == 0 || (n < 0 && errno != EWOULDBLOCK)) {
@@ -258,7 +261,7 @@ static void take_input(input_t *in, neu_link_t link, uint32_t now)
                 (void)neu_lines_put(&sampler_lines, in->line.text, length, link == NEU_LINK_USB);
             } else {
                 uint8_t packet[64];
-                (void)usb_write(packet, busy_packet(packet, sizeof(packet)));
+                (void)neu_usb_write(packet, busy_packet(packet, sizeof(packet)));
             }
         }
         neu_wipe(&in->line, sizeof(in->line));
@@ -307,7 +310,7 @@ static bool next_packet(neu_send_t turn, uint32_t *fill)
 static bool push_packet(bool *moved)
 {
     if (s_client.owner == NEU_LINK_USB) {
-        if (!usb_write(s_packet, s_packet_length)) {
+        if (!neu_usb_write(s_packet, s_packet_length)) {
             return false;
         }
     } else {
@@ -348,8 +351,8 @@ static bool send_some(uint32_t now)
      * bytes when nobody does. */
     const neu_link_t link = s_client.owner;
     const bool usb = link == NEU_LINK_USB;
-    if (neu_client_check(&s_client, usb ? usb_connected() : s_socket >= 0,
-                         usb ? !usb_all_sent() : s_packet_length != 0u, moved, now)) {
+    if (neu_client_check(&s_client, usb ? neu_usb_connected() : s_socket >= 0,
+                         usb ? !neu_usb_all_sent() : s_packet_length != 0u, moved, now)) {
         client_gone(link);
     }
     return any;
@@ -383,7 +386,11 @@ static void run_pattern(uint32_t now)
          * nothing is lost inside the network code. */
         bool ready = s_client.owner != NEU_LINK_TCP;
         if (!ready && s_packet_length == 0u && s_text_in == s_text_out) {
-            (void)shutdown(s_socket, SHUT_WR); /* again and again does no harm */
+            if (!s_closing) {
+                (void)shutdown(s_socket, SHUT_WR);
+                s_closing = true;
+                s_drain_until = now + CLOSE_LIMIT_MS;
+            }
             uint8_t waste[64];
             const int n = recv(s_socket, waste, sizeof(waste), MSG_DONTWAIT);
             ready = n == 0 || (n < 0 && errno != EWOULDBLOCK);
@@ -419,6 +426,7 @@ static const char *start_pattern(const neu_command_t *c, uint32_t now)
     tell_pattern();
     if (c->wifi == NEU_WIFI_OFF) {
         s_radio = RADIO_DRAINING;
+        s_closing = false;
         s_off_seconds = c->number;
         s_drain_until = now + DRAIN_LIMIT_MS;
     } else {
@@ -516,11 +524,11 @@ static void run(void *argument)
         const uint32_t now = now_ms();
         (void)esp_task_wdt_reset();
         wifi_poll(now);
-        accept_client(now);
         take_input(&s_usb, NEU_LINK_USB, now);
         if (s_socket >= 0 && s_radio == RADIO_NORMAL) {
             take_input(&s_tcp, NEU_LINK_TCP, now);
         }
+        accept_client(now); /* after reading: a program that closed and comes back at once is not BUSY */
         sampler_request_t *request = sampler_request();
         if (request != NULL && s_text_in == s_text_out) { /* room for all its packets */
             act(request, now);
@@ -539,7 +547,7 @@ static void run(void *argument)
             }
         }
         const bool sent = send_some(now);
-        if (s_reboot && ((s_text_in == s_text_out && s_packet_length == 0u && (usb_all_sent() || s_client.owner != NEU_LINK_USB)) ||
+        if (s_reboot && ((s_text_in == s_text_out && s_packet_length == 0u && (neu_usb_all_sent() || s_client.owner != NEU_LINK_USB)) ||
                          (int32_t)(now - s_drain_until) >= 0)) {
             if (s_socket >= 0) {
                 (void)shutdown(s_socket, SHUT_WR);

@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "esp_intr_alloc.h"
+#include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -152,12 +153,20 @@ hal_report_t neu_hal_report(void) { return (hal_report_t){0}; }
 
 /* ---- Lines of the test script ---- */
 
-static int use_stack(int n) /* on purpose without an end */
+/* Goes a little over the end of the stack. The emulator has no watchpoint, so the check at the next
+ * task switch must find it. The chip has both. */
+static int use_stack(int n)
 {
-    volatile char big[256];
+    volatile char big[128];
     big[0] = (char)n;
-    return use_stack(n + 1) + big[0];
+    if ((uint8_t *)big > pxTaskGetStackStart(NULL)) {
+        return use_stack(n + 1) + big[0];
+    }
+    vTaskDelay(1);
+    return big[0];
 }
+
+static volatile uint32_t s_bad_address = 4;
 
 bool neu_hal_line(const char *line, size_t length)
 {
@@ -177,14 +186,13 @@ bool neu_hal_line(const char *line, size_t length)
     } else if (strcmp(text, "STACK") == 0) {
         (void)use_stack(0);
     } else if (strcmp(text, "ADDRESS") == 0) {
-        *(volatile int *)4 = 1;
-    } else if (strcmp(text, "HANG") == 0) { /* the task watchdog must end it */
-        for (;;) {
-        }
-    } else if (strcmp(text, "NO INTERRUPTS") == 0) { /* the interrupt watchdog must end it */
-        portDISABLE_INTERRUPTS();
-        for (;;) {
-        }
+        *(volatile int *)s_bad_address = 1;
+    } else if (strcmp(text, "WATCHDOG") == 0) {
+        /* The emulator does not run the watchdogs. This takes the way of task_wdt_isr(). */
+        esp_task_wdt_isr_user_handler();
+        abort();
+    } else if (strcmp(text, "BREAK") == 0) { /* a debug exception goes to panicHandler, as the interrupt watchdog does */
+        __asm__ volatile("break 1, 15");
     }
     return true;
 }

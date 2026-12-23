@@ -9,6 +9,9 @@
 #include "esp_event.h"
 #include "esp_netif.h"
 
+#define CARD_MODE_REGISTER (*(volatile uint32_t *)0x600CD000) /* OPENETH_BASE in esp_eth/src/openeth */
+#define CARD_MODE_AFTER_RESET 0xA000u
+
 static esp_eth_handle_t s_card;
 static bool s_works, s_on;
 
@@ -20,7 +23,8 @@ bool wifi_start(uint32_t now_ms)
     eth_phy_config_t phy = ETH_PHY_DEFAULT_CONFIG();
     phy.autonego_timeout_ms = 100;
     phy.reset_gpio_num = -1;
-    if (esp_event_loop_create_default() != ESP_OK) {
+    /* Without the card (qemu -nic none) the driver would abort instead of returning an error. */
+    if (CARD_MODE_REGISTER != CARD_MODE_AFTER_RESET || esp_event_loop_create_default() != ESP_OK) {
         return false;
     }
     esp_netif_t *const netif = esp_netif_new(&netif_config);
