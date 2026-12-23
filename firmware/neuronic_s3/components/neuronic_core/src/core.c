@@ -254,8 +254,9 @@ static void end_recording(neu_core_t *c, neu_fault_t cause, uint32_t detail, uin
     c->rec.hold_count = 0;
     /* Released samples are 20 ms old and were checked then. If a fault still began before one
      * of them, or if nobody knows when it began, nothing of the recording can be trusted. */
+    const uint64_t disturbed = cause == NEU_FAULT_RUN_OK_FELL ? NEU_US(NEU_DISTURBED_US) : 0u;
     const bool invalid = start_unknown || (cause != NEU_FAULT_NONE && c->rec.good != 0u &&
-                                           end < c->rec.last_good_edge);
+                                           end < c->rec.last_good_edge + disturbed);
     const neu_end_t packet = {
         .cause = (uint16_t)cause, .flags = invalid ? NEU_END_ALL_INVALID : 0u, .start = c->rec.start,
         .end = end, .read = c->rec.next_index, .good = c->rec.good, .discarded = c->rec.discarded,
@@ -308,7 +309,7 @@ static void handle_fault(neu_core_t *c)
     /* If RUN_OK fell as well, that is the reason and not the consequence. A failing supply can
      * disturb DRDY or the status word some microseconds before RUN_OK falls, so wait for it. */
     uint64_t ticks = 0;
-    if (c->acq.on && c->fault.code != NEU_FAULT_RUN_OK_FELL) {
+    if (c->fault.code != NEU_FAULT_RUN_OK_FELL) {
         pause_us(c, NEU_CAUSE_WAIT_US);
     }
     if (c->hal->fault_latched(c->hal->ctx, &ticks)) {
@@ -754,10 +755,12 @@ static bool test_id(neu_core_t *c)
     start_test(c, 2, NEU_IDTEST_READS);
     for (; c->test.rounds_done < NEU_IDTEST_READS; c->test.rounds_done++) {
         for (unsigned b = 0; b < SLOTS; ++b) {
+            const uint32_t wrong_before = c->test.wrong_bits[b];
             for (unsigned late = 0; fitted(c, b) && late < 2u; ++late) {
                 uint8_t id = 0;
                 if (!neu_read_registers(c, b, NEU_REG_ID, &id, 1,
                                         late != 0u ? NEU_SAMPLE_HALF_CLOCK_LATER : NEU_SAMPLE_FALLING_EDGE)) {
+                    put_test(c, NEU_TEST_FAULT);
                     return false;
                 }
                 const uint8_t difference = id ^ c->board[b].id;
@@ -767,9 +770,9 @@ static bool test_id(neu_core_t *c)
                 } else {
                     note_wrong(c, b, NEU_REG_ID, c->board[b].id, id);
                     count(&c->test.wrong_bits[b], (unsigned)__builtin_popcount(difference));
-                    count(&c->test.wrong_rounds[b], 1);
                 }
             }
+            count(&c->test.wrong_rounds[b], c->test.wrong_bits[b] != wrong_before ? 1u : 0u);
         }
     }
     put_test(c, NEU_TEST_FINISHED);
@@ -1012,7 +1015,7 @@ bool neu_core_line(neu_core_t *c, const char *line, size_t length, bool from_usb
     }
     /* Anything but these two between the steps cancels BIAS ARM, also a line with an error. */
     const uint8_t armed = c->bias_armed;
-    if (cmd.kind != NEU_CMD_HELLO && cmd.kind != NEU_CMD_STATS) {
+    if (parsed != NEU_PARSE_OK || (cmd.kind != NEU_CMD_HELLO && cmd.kind != NEU_CMD_STATS)) {
         c->bias_armed = NEU_BIAS_OFF;
     }
     if (parsed != NEU_PARSE_OK) {

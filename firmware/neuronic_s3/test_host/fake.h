@@ -41,10 +41,12 @@ typedef struct {
     int32_t bad_shift;       /* this edge and all later ones move, in ticks */
     bool bad_missing;        /* this edge does not come */
     bool bad_double;         /* this edge comes twice */
+    bool bad_lost;           /* this edge comes, but the capture has no room for it */
     uint8_t status_xor[3];   /* changes the status word from bad_edge on */
     uint64_t call;           /* number of HAL calls so far */
     uint64_t fail_at_call;   /* RUN_OK falls just before this call */
     bool fail_no_edge;       /* ... and the interrupt misses it */
+    uint64_t fail_at_time;   /* RUN_OK falls at the first call after this time, 0 = never */
     uint64_t fell_at;
     uint32_t fall_sleep_us;  /* ... and the task sleeps from this moment on */
     uint32_t spi_count, spi_error_at, flip_at; /* transfer number for an error or a wrong bit */

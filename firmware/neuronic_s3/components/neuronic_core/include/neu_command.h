@@ -48,6 +48,7 @@ static inline bool neu_command_is_for_app(neu_command_kind_t kind) { return kind
 typedef struct {
     char text[NEU_LINE_MAX];
     size_t length;
+    bool cr;       /* the CR of a line with the full length came */
     bool too_long;
     bool done; /* the line was given to the caller, the next byte starts a new one */
 } neu_line_t;

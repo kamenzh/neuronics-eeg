@@ -119,20 +119,23 @@ static bool run(uint32_t ms, int state)
     return state < 0;
 }
 
-static uint32_t miso_decay_us = 100;
+static sim_config_t config;
 
-static void setup(unsigned count, int host_ppm, int board_ppm)
+static void defaults(void)
+{
+    sim_config_default(&config);
+}
+
+/* Everything up to the command that starts the board. */
+static void power_on(unsigned count, int host_ppm, int board_ppm)
 {
     static const neu_build_t build = {"0", "test", "power on", false, false};
-    sim_config_t config;
     boards = count;
     memset(&seen, 0, sizeof(seen));
     neu_decoder_init(&decoder);
-    sim_config_default(&config);
     config.has_expansion = count == 2u;
     config.host_clk_ppm = host_ppm;
     config.board_clk_ppm = board_ppm;
-    config.miso_decay_us = miso_decay_us;
     sim_board_init(&board, &config);
     sim_board_hal(&board, &hal);
     for (unsigned b = 0; b < count; ++b) {
@@ -144,6 +147,11 @@ static void setup(unsigned count, int host_ppm, int board_ppm)
     }
     EXPECT(neu_stream_init(&stream, store, STORE, 7), "stream");
     EXPECT(neu_core_init(&core, &hal, &stream, &build), "core");
+}
+
+static void setup(unsigned count, int host_ppm, int board_ppm)
+{
+    power_on(count, host_ppm, board_ppm);
     command("WAKE");
     EXPECT(run(15000, NEU_STATE_READY), "%u boards: state %s, fault %d", count, neu_state_name(core.state),
            (int)core.last_fault);
@@ -220,14 +228,57 @@ static void floating_miso(void)
 {
     static const uint32_t decay[] = {0, 5, 10, 20, 35, 50, 75, 100, 150, 200, 300, 500, 1000, 5000, UINT32_MAX};
     for (size_t i = 0; i < sizeof(decay) / sizeof(decay[0]); ++i) {
-        miso_decay_us = decay[i];
+        config.miso_decay_us = decay[i];
         setup(1, 0, 0);
         EXPECT(core.boards == 1u, "decay %u us: boards %u", (unsigned)decay[i], core.boards);
         setup(2, 0, 0);
         EXPECT(core.boards == 3u, "decay %u us: boards %u", (unsigned)decay[i], core.boards);
         no_violation("floating MISO");
     }
-    miso_decay_us = 100;
+    defaults();
+}
+
+/* The worst board that BENCH section 2 still allows, in both directions: supplies, reference (C3.7)
+ * and 2 % error of the chip's own reading, which the model gets through a wrong reference. */
+static void limits_of_the_supplies(void)
+{
+    static const struct { double avdd, dvdd, vref; } worst[] = {
+        {4.890, 3.224, 4.545 * 1.02}, {5.110, 3.376, 4.455 * 0.98}, {4.890, 3.376, 4.500}, {5.110, 3.224, 4.500},
+    };
+    for (size_t i = 0; i < sizeof(worst) / sizeof(worst[0]); ++i) {
+        config.avdd_v[0] = config.avdd_v[1] = worst[i].avdd;
+        config.dvdd_v[0] = config.dvdd_v[1] = worst[i].dvdd;
+        config.vref_v[0] = config.vref_v[1] = worst[i].vref;
+        setup(2, 0, 0);
+    }
+    defaults();
+}
+
+/* A supply that fails for a moment during the start looks like a wrong ID, register or status word
+ * for up to 10 us (BENCH C6). The board must start again by itself, not lock. */
+static void supply_fails_during_the_start(unsigned moments)
+{
+    config.run_ok_fall_delay_us = 10;
+    config.clk_stop_delay_us = 5;
+    for (int step = NEU_STEP_RESET; step <= NEU_STEP_FINAL_CONFIG; ++step) {
+        for (unsigned n = 0; n < moments; ++n) {
+            power_on(2, 0, 0);
+            command("WAKE");
+            while (core.state == NEU_STATE_STARTING && (int)core.step < step) {
+                neu_core_step(&core);
+                drain();
+            }
+            const sim_fault_t fault = {.kind = n % 2u ? SIM_FAULT_SUPPLY_FAIL_EXP : SIM_FAULT_SUPPLY_FAIL_BASE,
+                                       .duration_ticks = 100 * MS,
+                                       .at_ticks = board.now_ticks + (uint32_t)rand() % (4u * MS)};
+            EXPECT(sim_board_schedule_fault(&board, &fault), "schedule");
+            (void)run(5, -1);
+            EXPECT(core.last_fault == NEU_FAULT_RUN_OK_FELL && core.state != NEU_STATE_LOCKED,
+                   "supply fails in step %d: fault %d, state %s", step, (int)core.last_fault, neu_state_name(core.state));
+            EXPECT(run(16000, NEU_STATE_READY), "no new start after a supply fault in step %d", step);
+        }
+    }
+    defaults();
 }
 
 /* A false master clock in every period, always at the same place, as a disturbance from the SPI
@@ -282,8 +333,8 @@ static const fault_case_t cases[] = {
     {.name = "MISO low", .fault = {.kind = SIM_FAULT_STUCK_MISO, .param_u8 = 0x00, .duration_ticks = 10 * MS}, .causes = {50, 51}},
     {.name = "MISO high", .fault = {.kind = SIM_FAULT_STUCK_MISO, .param_u8 = 0xFF, .duration_ticks = 10 * MS}, .causes = {50, 51}},
     {.name = "wrong bit in the status", .fault = {.kind = SIM_FAULT_BIT_FLIP, .chip_mask = 1, .param_u32 = 0, .param_u8 = 6}, .causes = {50}},
-    {.name = "capture of the base lost", .fault = {.kind = SIM_FAULT_LOST_CAPTURE, .param_u8 = NEU_EDGE_DRDY1_FALL}, .causes = {41, 45}},
-    {.name = "capture of the expansion lost", .fault = {.kind = SIM_FAULT_LOST_CAPTURE, .param_u8 = NEU_EDGE_DRDY2_FALL}, .causes = {41, 45}},
+    {.name = "capture of the base lost", .fault = {.kind = SIM_FAULT_LOST_CAPTURE, .param_u8 = NEU_EDGE_DRDY1_FALL}, .causes = {45}},
+    {.name = "capture of the expansion lost", .fault = {.kind = SIM_FAULT_LOST_CAPTURE, .param_u8 = NEU_EDGE_DRDY2_FALL}, .causes = {45}},
     {.name = "SPI driver error", .fault = {.kind = SIM_FAULT_SPI_ERROR, .param_u8 = NEU_HAL_ERR_SPI}, .causes = {30}},
     {.name = "power bit of the expansion", .fault = {.kind = SIM_FAULT_GPIO2_PG_LOW, .chip_mask = 2, .duration_ticks = 100 * MS}, .causes = {5}},
     {.name = "marker line low", .fault = {.kind = SIM_FAULT_MARKER_LOW, .chip_mask = 3, .duration_ticks = 100 * MS}},
@@ -308,6 +359,8 @@ static void one_fault(const fault_case_t *k)
         EXPECT(run(16000, NEU_STATE_RUNNING) == !k->stays_off, "%s: %s afterwards", k->name, neu_state_name(core.state));
         EXPECT(k->stays_off || seen.begins == 2u, "%s: %u recordings", k->name, seen.begins);
     }
+    EXPECT((core.stats.edges_lost != 0u) == (k->causes[0] == NEU_FAULT_EDGE_LOST), "%s: %u edges lost counted", k->name,
+           (unsigned)core.stats.edges_lost);
     EXPECT((seen.wrong != 0u) == k->wrong_data, "%s: %u wrong values got out", k->name, seen.wrong);
     if (!k->clock_dies) {
         no_violation(k->name);
@@ -320,11 +373,14 @@ int main(int argc, char **argv)
     const unsigned seed = argc > 2 ? (unsigned)atoi(argv[2]) : 1u;
     static const int ppm[][2] = {{40, -50}, {-40, 50}, {0, 50}, {40, 50}};
     srand(seed);
+    defaults();
     for (unsigned count = 1; count <= 2u; ++count) {
         clean_session(count, 0, 0, 60);
         bench_functions(count);
     }
     floating_miso();
+    limits_of_the_supplies();
+    supply_fails_during_the_start(moments);
     false_clock_in_every_period();
     for (size_t i = 0; i < sizeof(ppm) / sizeof(ppm[0]); ++i) {
         clean_session(2, ppm[i][0], ppm[i][1], 20);

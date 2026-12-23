@@ -10,7 +10,7 @@
 | 2 | A clock lost between START and the first edge is not found | The time of START is only known to some microseconds. The values are not affected, all edges only come 0.49 us later. If one chip of a pair loses it, the skew grows by 39 ticks and stays below its limit |
 | 3 | Skew limit 118 ticks, not 120 | BENCH E5 says 1.5 us **including** the error of the time stamps, SPEC A3 says only 1.5 us. BENCH is stricter |
 | 4 | Module crystal assumed as +/-40 ppm. **Check** | No value is published for the ESP32-S3-Zero. If a real module is worse, good recordings stop with PERIOD. They are never silently wrong |
-| 5 | Supply limits 4792 to 5212 mV and 3160 to 3444 mV | BENCH limits, widened by the 2 % error of the chip's own reading. The meter at TP5 and TP6 decides, this only finds gross errors |
+| 5 | Supply limits 4646 to 5365 mV and 3063 to 3545 mV | BENCH limits, widened by 5 %. The chip reads its supplies with 2 % error, but that is only a typical value, and its reference adds 1 %. With 2 % alone a good board could be locked out (found by the council). The meter at TP5 and TP6 decides, this only finds gross errors |
 | 6 | The first edge may be 50 us away from its calculated time | START has only a software time |
 | 7 | Two more edges after START low are normal, three are a fault | The data sheet lets the running conversion finish, and one more if START falls just before an edge |
 
@@ -27,10 +27,10 @@
 | 31 | With one board, `DRDY2` is not captured any more after the start | Nobody drives this line, so a disturbance on it must not end a recording |
 | 13 | `RUN_OK` low without an edge from the interrupt: wait 50 us for it, then RUN_OK_LOW, and the **whole** recording is marked invalid | BENCH rule 4: the start of the fault is not known |
 | 14 | GPIO2 low at start needs a person, GPIO2 low in a sample may start again | SPEC A6b |
-| 15 | If two faults come together, `RUN_OK` is reported | It is the cause of the others |
+| 15 | If two faults come together, `RUN_OK` is reported. If an edge is missing and the capture counted a lost one, EDGE_LOST is reported | It is the cause of the others |
 | 16 | An SPI error or a late read ends the recording. No second try | SPEC A3: never repeat a sample |
 | 17 | In SPITEST a wrong bit is counted and the test goes on. Only if a register other than CH1SET to CH6SET is wrong twice, the board goes off | The test must be able to count errors, but BIAS or clock settings must not stay wrong |
-| 28 | After any other fault the core waits 20 us for a fall of `RUN_OK` before it names the cause | Found by the run against the board model: a failing supply disturbs DRDY 2 us before `RUN_OK` falls, and the report said "extra edge" instead of "supply". BENCH C6 allows 10 us |
+| 28 | After any other fault the core waits 20 us for a fall of `RUN_OK` before it names the cause | Found by the run against the board model: a failing supply disturbs DRDY 2 us before `RUN_OK` falls, and the report said "extra edge" instead of "supply". BENCH C6 allows 10 us. Also during the start: there a supply that fails for a moment looks like a wrong ID, which would lock the board |
 | 29 | A wrong bit inside a channel value and a frame that the ADC repeats are **not** found | The ADS1299 sends no checksum. The register test C4.1 judges the SPI lines, and the PC program counts repeated frames |
 
 ## BIAS
@@ -47,6 +47,8 @@
 | ---: | --- | --- |
 | 21 | Synthetic data is marked twice: a flag in every packet, and `SYN` instead of the status bytes | One lost mark is not enough to take it for a measurement |
 | 22 | A full sample queue loses the newest samples | SPEC C4b. A test drops 60 s of radio time and compares the first and last sample that were kept |
+| 32 | 14 places of the note queue only for BEGIN, CONFIG and END | The most that can come while the radio is off: the running recording ends, and three new starts begin and end = 13 packets |
+| 33 | After a fall of `RUN_OK` the whole recording is marked invalid if a released sample lies less than 16.05 ms before it | BENCH rule 4. It can only happen if the interrupt reports late, because the pin is checked before each release |
 | 23 | STATS is left out while 4 or more other packets wait | The counters only grow. In a minute without radio they would take the places of BEGIN and CONFIG after a new start |
 | 24 | Counters stop at their maximum. A recording ends before its sample number overflows, after 198 days | Nothing ever starts again at 0 |
 | 25 | GPIO1 differences are counted for recorded samples only | So `marker_differs` can be compared with `samples_read` |
@@ -71,7 +73,7 @@ Only comments. The HAL of the ESP32-S3 must do this, because the core relies on 
 
 ## Test method
 
-`test_stack.c` runs the core against the independent model in `test_host/sim`: whole sessions, and 26 kinds of faults at random moments. 12 mistakes that the lead planted in the core were all found by it, and later 14 of 15 more in the repairs after the first council round (decisions 1, 12, 30, 31 and the end of a recording). The one that was not found changes nothing: the second look at `RUN_OK` in `stopping()` is covered by the one before SDATAC.
+`test_stack.c` runs the core against the independent model in `test_host/sim`: whole sessions, and 26 kinds of faults at random moments. 12 mistakes that the lead planted in the core were all found by it, and later 14 of 15 more in the repairs after the first council round (decisions 1, 12, 30, 31 and the end of a recording). The one that was not found changes nothing: the second look at `RUN_OK` in `stopping()` is covered by the one before SDATAC. For the repairs after the second verdict (decisions 5, 15, 28, 32, 33, long lines, `BIAS ARM`, `SPITEST ID`) 15 mistakes were planted. Three were missed at first, so three tests were added, and now all are found.
 
 `test_stack.c` also tries 15 decay times of `SPI_MISO` from 0 to "for ever", and one false clock in every period with five pairs of crystal errors.
 

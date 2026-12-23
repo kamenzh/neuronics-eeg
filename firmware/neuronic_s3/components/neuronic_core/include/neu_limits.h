@@ -61,6 +61,7 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 
 /* ---- Hold-back, BENCH "rules for the recorder" 4 ---- */
 #define NEU_HOLD_US 20000u           /* at least 16.05 ms, use 20 ms */
+#define NEU_DISTURBED_US 16050u      /* a supply fault may have disturbed the samples of this time before it */
 #define NEU_HOLD_SLOTS 8u            /* 20 ms / 4 ms = 5, +1 for the clocks, +1 being read, +1 spare */
 /* After START low the running conversion ends: at most 16.0 ms if it was the first one
  * (DS 9.4.5, table 7), else 4 ms. 20.1 ms also completes the hold-back of the last sample. */
@@ -73,13 +74,14 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
  * the three quiet periods. */
 #define NEU_SUPPLY_SKIP 4u
 #define NEU_SUPPLY_AVERAGE 16u
-/* BENCH section 2: 4.890 to 5.110 V and 3.224 to 3.376 V. The chip reads its supplies within 2 %
- * (DS 7.5). So a board inside the BENCH limits is never refused:
- * 4.890 x 0.98 = 4.792, 5.110 x 1.02 = 5.212, 3.224 x 0.98 = 3.160, 3.376 x 1.02 = 3.444. */
-#define NEU_AVDD_MIN_MV 4792u
-#define NEU_AVDD_MAX_MV 5212u
-#define NEU_DVDD_MIN_MV 3160u
-#define NEU_DVDD_MAX_MV 3444u
+/* BENCH section 2: 4.890 to 5.110 V and 3.224 to 3.376 V, widened by 5 %. The 2 % of the chip's
+ * own reading (DS 7.5) is only a typical value, and its reference may be 1 % off (BENCH C3.7).
+ * This limit locks the board, so it must never refuse a good one. It finds only gross errors:
+ * the meter at TP5 and TP6 decides (BENCH E3), and the board watches its supplies itself. */
+#define NEU_AVDD_MIN_MV 4646u
+#define NEU_AVDD_MAX_MV 5365u
+#define NEU_DVDD_MIN_MV 3063u
+#define NEU_DVDD_MAX_MV 3545u
 
 /* ---- Faults ---- */
 #define NEU_REST_MS 250u             /* SPEC F2, BENCH F: at least 250 ms */
@@ -87,7 +89,8 @@ _Static_assert(NEU_RESET_LOW_US >= 10u && NEU_RESET_WAIT_US >= 50u, "BENCH C3.4"
 /* RUN_OK reads low but the interrupt has not reported yet: give it this long. */
 #define NEU_LATCH_GRACE_US 50u
 /* After another fault: wait this long for a fall of RUN_OK. BENCH C6: it falls within 10 us after
- * the supply fault. The conversions of that recording are already lost, so waiting costs nothing. */
+ * the supply fault. The recording has already ended, so waiting costs nothing. Also in the start
+ * sequence: a wrong ID there needs a person, a supply that failed for a moment does not. */
 #define NEU_CAUSE_WAIT_US 20u
 
 /* ---- Bench functions ---- */

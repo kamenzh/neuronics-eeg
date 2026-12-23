@@ -89,7 +89,7 @@ def test_7_2_new_folder_for_each_boot_session_and_epoch(tmp_path):
                           "boot00000001_session2_epoch0", "boot00000002_session1_epoch0"]
     for name in folders(c):
         assert [row["index"] for row in read(c, name, "samples.csv")] == ["0", "1"]
-        assert read(c, name)["verdict"] == "COMPLETE"
+        assert read(c, name)["verdict"].startswith("COMPLETE")
 
 
 def test_7_2_a_recording_that_was_left_is_never_continued(tmp_path):
@@ -176,6 +176,7 @@ def test_status_errors_and_repeated_frames_are_counted(tmp_path):
     # samples 2 and 3 repeat over the edge of a packet, sample 5 repeats the zeros of sample 4 on both boards
     assert info["repeated_frames"] == {"base": 3, "expansion": 1}
     assert info["samples_with_status_errors"] == 2
+    assert "2 samples have a wrong status word" in info["verdict"] and "4 repeated frames" in info["verdict"]
     assert json.loads((c.folder / "summary.json").read_text())["recordings"][0]["repeated_frames"]["base"] == 3
 
 

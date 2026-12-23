@@ -41,6 +41,7 @@ static void reset_chips(fake_t *f)
         memcpy(c->reg, defaults, sizeof(c->reg));
         c->reg[0] = id;
         c->reg[0x14] = gpio;
+        c->reg[0x0B] = c->reg[0x0C] = i == 1u ? 0x61 : 0; /* CH7SET, CH8SET: nobody knows what they give */
         c->rdatac = true;
         c->conversion = 0;
     }
@@ -91,7 +92,9 @@ static void edge(fake_t *f, unsigned i)
     const uint64_t ticks = c->conversion;
     c->edges++;
     const bool mine = f->bad_edge == c->edges && (f->bad_chip == i || f->bad_chip == 2u);
-    if (!(mine && f->bad_missing)) {
+    if (mine && f->bad_lost) {
+        f->lost[i]++;
+    } else if (!(mine && f->bad_missing)) {
         push(f, i == 0u ? NEU_EDGE_DRDY1_FALL : NEU_EDGE_DRDY2_FALL, ticks);
         if (mine && f->bad_double) {
             push(f, i == 0u ? NEU_EDGE_DRDY1_FALL : NEU_EDGE_DRDY2_FALL, ticks);
@@ -136,6 +139,10 @@ static fake_t *enter(void *ctx)
     fake_advance(f, 1);
     if (++f->call == f->sleep_at_call) {
         fake_advance(f, NEU_US(f->stall_us));
+    }
+    if (f->fail_at_time != 0u && f->t >= f->fail_at_time) {
+        f->fail_at_time = 0;
+        fake_run_ok_falls(f);
     }
     if (f->call == f->fail_at_call) {
         fake_run_ok_falls(f);

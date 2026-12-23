@@ -156,6 +156,11 @@ class Recording:
             text = "WITH GAPS: see gaps.csv"
         else:
             text = "COMPLETE"
+        repeated = sum(self.repeated.values())
+        if self.status_errors:
+            text += f". {self.status_errors} samples have a wrong status word, do not use this recording"
+        if repeated:
+            text += f". {repeated} repeated frames, see recording.json"
         if self.end and self.end["cause"]:
             text += f". Ended by fault {self.end['cause']} {FAULTS.get(self.end['cause'], ('unknown',))[0]}"
         return ("SYNTHETIC, not a measurement. " if self.synthetic else "") + text

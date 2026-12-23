@@ -97,6 +97,21 @@ static bool next_event(neu_core_t *c, neu_edge_event_t *event, uint64_t until)
     return false;
 }
 
+/* The capture lost edges: this is the reason if one is missing here. */
+static bool edges_lost(neu_core_t *c, uint64_t ticks)
+{
+    uint32_t lost = 0;
+    for (unsigned b = 0; b < SLOTS; ++b) {
+        lost += fitted(c, b) ? c->hal->capture_lost(c->hal->ctx, (neu_edge_t)b) : 0u;
+    }
+    if (lost == 0u) {
+        return false;
+    }
+    count(&c->stats.edges_lost, lost);
+    neu_fail(c, NEU_FAULT_EDGE_LOST, lost, ticks);
+    return true;
+}
+
 /* Checks one DRDY edge against START or against the edge before it. */
 static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
 {
@@ -119,6 +134,9 @@ static bool check_edge(neu_core_t *c, unsigned b, uint64_t ticks)
     }
     const uint64_t period = ticks - last;
     if (period > NEU_PERIOD_TICKS + NEU_EDGE_TIMEOUT_TICKS) {
+        if (edges_lost(c, last + NEU_PERIOD_TICKS)) {
+            return false;
+        }
         count(&c->stats.edges_missing, 1);
         return neu_fail(c, NEU_FAULT_EDGE_MISSING, slot, last + NEU_PERIOD_TICKS);
     }
@@ -152,6 +170,9 @@ bool neu_take_edges(neu_core_t *c, uint64_t edge[2])
         if (!neu_run_ok(c)) {
             return false; /* the real reason */
         }
+        if (edges_lost(c, expected)) {
+            return false;
+        }
         count(&c->stats.edges_missing, 1);
         return neu_fail(c, NEU_FAULT_EDGE_MISSING, pair ? 0u : 1u, expected);
     }
@@ -180,16 +201,15 @@ bool neu_take_edges(neu_core_t *c, uint64_t edge[2])
             return false;
         }
         if (!got || (event.source != NEU_EDGE_RUN_OK_FALL && event.ticks > until)) {
+            if (edges_lost(c, first)) {
+                return false;
+            }
             count(&c->stats.edges_missing, 1);
             return neu_fail(c, NEU_FAULT_EDGE_SECOND_MISSING, 2u - b, first);
         }
     }
-    for (unsigned b = 0; b < SLOTS; ++b) {
-        const uint32_t lost = fitted(c, b) ? c->hal->capture_lost(c->hal->ctx, (neu_edge_t)b) : 0u;
-        if (lost != 0u) {
-            count(&c->stats.edges_lost, lost);
-            return neu_fail(c, NEU_FAULT_EDGE_LOST, lost, edge[0]);
-        }
+    if (edges_lost(c, edge[0])) {
+        return false;
     }
     if (pair) {
         const uint64_t skew = edge[0] > edge[1] ? edge[0] - edge[1] : edge[1] - edge[0];
