@@ -213,6 +213,10 @@ static bool hold(neu_core_t *c, neu_sample_t *sample)
     c->rec.hold_count++;
     c->rec.next_index++;
     count(&c->stats.samples_read, 1);
+    /* GPIO1, the marker line, SPEC A6b: only reported. */
+    if (c->boards == 3u && ((sample->raw[0][2] ^ sample->raw[1][2]) & 1u) != 0u) {
+        count(&c->stats.marker_differs, 1);
+    }
     return true;
 }
 

@@ -1,0 +1,62 @@
+/* A simple scripted board for the unit tests of the core. NOT the full simulator: that one is
+ * written by someone else. It contains only what these tests need, and it counts every broken
+ * rule in `broken`. The whole state is in one struct, so a test can copy it and go back. */
+#pragma once
+
+#include "neu_core.h"
+
+#define FAKE_EVENTS 256u
+
+typedef struct {
+    bool fitted, rdatac, reset_done;
+    uint8_t reg[24];
+    uint64_t conversion;     /* time of the next DRDY edge, 0 = none */
+    uint32_t edges;          /* edges since START */
+    uint64_t last_edge;
+    uint64_t cs_high_at;
+    int32_t value[6];
+} fake_chip_t;
+
+typedef struct {
+    uint64_t t;
+    bool pin[NEU_PIN_COUNT];
+    bool supplies;           /* the board could say RUN_OK */
+    uint64_t ready_after;    /* RUN_OK rises this long after IF_EN, ticks */
+    uint64_t if_en_since;
+    bool latch;
+    uint64_t latch_ticks;
+    uint32_t armed;
+    neu_edge_event_t event[FAKE_EVENTS];
+    uint32_t event_in, event_out;
+    uint32_t lost[NEU_EDGE_COUNT];
+    fake_chip_t chip[2];
+    uint64_t pwdn_since, reset_low_since, reset_high_since, last_clock, last_cs_high;
+    bool config_seen;
+
+    /* script */
+    int32_t ppm;             /* error of the board clock against the capture clock */
+    int32_t skew;            /* the expansion is later by this */
+    uint32_t bad_edge;       /* number of the edge that gets the change, 0 = none */
+    uint32_t bad_chip;       /* 0 or 1, 2 = both */
+    int32_t bad_shift;       /* this edge and all later ones move */
+    bool bad_missing;        /* this edge does not come */
+    bool bad_double;         /* this edge comes twice */
+    uint8_t status_xor[3];   /* changes the status word from bad_edge on */
+    uint64_t call;           /* number of HAL calls so far */
+    uint64_t fail_at_call;   /* RUN_OK falls just before this call */
+    bool fail_no_edge;       /* ... and the interrupt misses it */
+    uint64_t fell_at;
+    uint32_t spi_count, spi_error_at, flip_at; /* transfer number for an error or a wrong bit */
+    uint32_t stall_at;       /* before this transfer the task sleeps */
+    uint32_t stall_us;
+    bool run_ok_stuck, start_stuck, late_point_bad;
+
+    uint32_t broken;         /* rules broken */
+    const char *broken_text;
+    uint32_t raised;         /* how often IF_EN went high */
+} fake_t;
+
+void fake_init(fake_t *f, unsigned boards);
+neu_hal_t fake_hal(fake_t *f);
+void fake_run_ok_falls(fake_t *f);
+void fake_advance(fake_t *f, uint64_t ticks);

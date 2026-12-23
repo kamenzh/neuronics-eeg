@@ -143,7 +143,7 @@ The counters count from the restart of the controller and stop at their maximum.
 | 96 | u32 | `faults`: all faults |
 | 100 | u32 | `recordings` |
 | 104 | u32 | `commands_refused` |
-| 108 | u32 | `marker_differs`: samples whose GPIO1 differs between the boards |
+| 108 | u32 | `marker_differs`: samples in `samples_read` whose GPIO1 differs between the boards |
 | 112 | u32 | samples waiting in the queue |
 | 116 | u32 | size of the queue |
 | 120 | u32 | highest number that ever waited |

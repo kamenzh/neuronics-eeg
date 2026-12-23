@@ -279,8 +279,5 @@ bool neu_take_sample(neu_core_t *c, neu_sample_t *sample)
             return false;
         }
     }
-    if (pair && ((sample->raw[0][2] ^ sample->raw[1][2]) & 1u) != 0u) {
-        count(&c->stats.marker_differs, 1);
-    }
     return true;
 }
