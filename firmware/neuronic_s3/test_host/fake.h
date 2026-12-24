@@ -53,6 +53,8 @@ typedef struct {
     uint32_t stall_at;       /* before this transfer the task sleeps */
     uint32_t stall_us;
     uint64_t sleep_at_call;  /* before this HAL call the task sleeps for stall_us */
+    bool start_when_asleep;  /* level of START then */
+    uint32_t edges_at_stop;  /* of chip 0, when START went low */
     uint8_t open_miso;       /* what a read gives if no chip drives the line */
     bool run_ok_stuck, start_stuck, falling_point_bad;
     bool marker_moves;       /* GPIO1 of the base changes with every read */

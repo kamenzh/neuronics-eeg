@@ -108,7 +108,7 @@ typedef struct {
         bool have_edge;
         uint64_t start_before, start_after; /* around the write that set START high */
         uint64_t last[2];
-        uint64_t stopped;     /* START went low */
+        uint64_t stopped;     /* just before START went low */
         uint32_t drain_edges[2];
     } acq;
 

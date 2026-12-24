@@ -524,7 +524,7 @@ void test_recording(void)
             EQUAL(seen.end.flags, 0);
             EQUAL(seen.end.discarded, 0);
             EQUAL(seen.end.good, seen.samples);
-            CHECK(seen.samples >= 2494u && seen.samples <= 2498u);
+            CHECK(seen.samples >= 2495u && seen.samples <= 2499u);
             EQUAL(seen.gaps, 0);
             EQUAL(seen.synthetic, 0);
             /* Raw bytes unchanged: the board writes the number of the conversion into channel 1. */
@@ -546,7 +546,8 @@ void test_recording(void)
             unbroken(__LINE__);
         }
     }
-    /* STOP at every moment of the first 50 ms: always clean, never a wrong count. */
+    /* STOP at every moment of the first 50 ms, also late: a clean end only if every conversion was
+     * read, and never a wrong count. */
     for (uint32_t us = 0; us < 50000u; us += 333u) {
         ready(2);
         command("START");
@@ -554,13 +555,28 @@ void test_recording(void)
         while (w.fake.t < end) {
             neu_core_step(&w.core);
         }
-        fake_advance(&w.fake, NEU_US(us % 12000u)); /* the command itself comes late, up to 3 edges wait */
+        const uint32_t slept = us * 7u % 12000u;
+        const bool sampling = w.fake.chip[0].edges != 0u;
+        fake_advance(&w.fake, NEU_US(slept));
         command("STOP");
-        CHECK(run_to(NEU_STATE_READY, 100));
-        EQUAL(seen.end.cause, 0);
-        EQUAL(seen.end.discarded, 0);
+        const uint64_t limit = w.fake.t + NEU_MS(45);
+        while (seen.ends == 0u && w.fake.t < limit) {
+            neu_core_step(&w.core);
+            read_all();
+        }
+        EQUAL(seen.ends, 1);
+        if (slept < 3000u) {
+            EQUAL(seen.end.cause, 0);
+        } else if (sampling && slept > 8000u) {
+            EQUAL(seen.end.cause, NEU_FAULT_READ_LATE);
+        }
         EQUAL(seen.samples, seen.end.good);
-        EQUAL(w.fake.armed, 1u << NEU_EDGE_RUN_OK_FALL);
+        if (seen.end.cause == 0u) {
+            EQUAL(seen.end.discarded, 0);
+            EQUAL(seen.end.read, w.fake.edges_at_stop);
+            CHECK(seen.end.end >= seen.last.edge[0] && seen.end.end - seen.last.edge[0] < NEU_PERIOD_TICKS);
+            EQUAL(w.fake.armed, 1u << NEU_EDGE_RUN_OK_FALL);
+        }
         unbroken(__LINE__);
     }
     /* SLEEP while recording ends the recording first. */
@@ -761,9 +777,11 @@ void test_slow_task(void)
         }
         EQUAL(w.fake.broken, 0);
     }
-    /* Asleep at any place after STOP: no good sample is thrown away. */
+    /* Asleep at any place after STOP: before START is low, samples get lost, and END says so. After
+     * that no good sample is thrown away. */
     recording(2, 100);
     const uint64_t calls = w.fake.call;
+    unsigned clean = 0;
     saved = w;
     for (uint64_t n = 1; n < 400u; ++n) {
         w = saved;
@@ -772,11 +790,21 @@ void test_slow_task(void)
         w.fake.sleep_at_call = calls + n;
         w.fake.stall_us = 16000;
         command("STOP");
-        CHECK(run_to(NEU_STATE_READY, 100));
-        EQUAL(seen.end.cause, NEU_FAULT_NONE);
-        EQUAL(seen.end.discarded, 0);
+        const uint64_t limit = w.fake.t + NEU_MS(60);
+        while (seen.ends == 0u && w.fake.t < limit) {
+            neu_core_step(&w.core);
+            read_all();
+        }
+        EQUAL(seen.ends, 1);
+        EQUAL(seen.end.cause != 0u, w.fake.start_when_asleep);
+        if (seen.end.cause == 0u) {
+            EQUAL(seen.end.discarded, 0);
+            EQUAL(seen.end.read, w.fake.edges_at_stop);
+            ++clean;
+        }
         EQUAL(w.fake.broken, 0);
     }
+    CHECK(clean > 20u);
     CHECK(w.fake.call < calls + 400u); /* the loop went over the whole stop */
 
     /* One edge lost in the capture while the task slept, so the next one is there already. */

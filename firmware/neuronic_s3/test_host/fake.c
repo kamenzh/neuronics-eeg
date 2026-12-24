@@ -138,6 +138,7 @@ static fake_t *enter(void *ctx)
     fake_t *f = ctx;
     fake_advance(f, 1);
     if (++f->call == f->sleep_at_call) {
+        f->start_when_asleep = f->pin[NEU_PIN_START];
         fake_advance(f, NEU_US(f->stall_us));
     }
     if (f->fail_at_time != 0u && f->t >= f->fail_at_time) {
@@ -206,6 +207,8 @@ static void pin_write(void *ctx, neu_pin_t pin, bool level)
                     f->chip[i].conversion = (uint64_t)((int64_t)f->chip[i].conversion + f->bad_shift);
                 }
             }
+        } else {
+            f->edges_at_stop = f->chip[0].edges;
         }
         break;
     case NEU_PIN_CS1_N:

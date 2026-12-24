@@ -609,31 +609,39 @@ static void starting(neu_core_t *c)
 
 /* ---- Running ---- */
 
-static void running(neu_core_t *c)
+/* Reads and checks the next sample, and lets those out that are old enough. */
+static bool record_one(neu_core_t *c)
 {
     neu_sample_t sample;
     if (!neu_take_sample(c, &sample) || !hold(c, &sample)) {
-        return;
+        return false;
     }
     const uint64_t time = now(c);
     if (!neu_run_ok(c)) {
-        return;
+        return false;
     }
     release(c, time);
-    if (c->rec.next_index == NEU_INDEX_NONE) {
-        (void)neu_fail(c, NEU_FAULT_INDEX_LIMIT, 0, time);
+    return true;
+}
+
+static void running(neu_core_t *c)
+{
+    if (record_one(c) && c->rec.next_index == NEU_INDEX_NONE) {
+        (void)neu_fail(c, NEU_FAULT_INDEX_LIMIT, 0, now(c));
     }
 }
 
-static void stop_recording(neu_core_t *c)
-{
-    neu_conversions_stop(c);
-    c->rec.end = now(c);
-    go(c, NEU_STATE_STOPPING, NEU_STEP_NONE);
-}
-
+/* One more sample is read before START goes low. Its checks find everything that went wrong while
+ * the command was waiting: a dead clock, lost edges, samples that were overwritten. */
 static void stopping(neu_core_t *c)
 {
+    if (!c->acq.draining) {
+        if (record_one(c)) {
+            neu_conversions_stop(c);
+            c->rec.end = now(c);
+        }
+        return;
+    }
     if (!neu_conversions_ended(c)) {
         return;
     }
@@ -962,7 +970,7 @@ static void stop(neu_core_t *c)
 {
     switch (c->state) {
     case NEU_STATE_RUNNING:
-        stop_recording(c);
+        go(c, NEU_STATE_STOPPING, NEU_STEP_NONE);
         break;
     case NEU_STATE_REST:
         turn_off(c);
@@ -986,7 +994,7 @@ static void sleep_now(neu_core_t *c)
     if (c->state == NEU_STATE_RUNNING || c->state == NEU_STATE_STOPPING) {
         c->off_after_stop = true;
         if (c->state == NEU_STATE_RUNNING) {
-            stop_recording(c);
+            go(c, NEU_STATE_STOPPING, NEU_STEP_NONE);
         }
     } else if (c->state == NEU_STATE_SIM) {
         stop_sim(c);

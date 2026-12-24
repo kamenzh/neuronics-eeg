@@ -36,10 +36,16 @@ bool neu_conversions_start(neu_core_t *c)
 
 void neu_conversions_stop(neu_core_t *c)
 {
-    pin(c, NEU_PIN_START, false);
     c->acq.draining = true;
-    c->acq.stopped = now(c);
-    c->deadline = c->acq.stopped + NEU_US(NEU_DRAIN_US);
+    c->acq.stopped = now(c); /* before the write: the chip may still finish one conversion after it */
+    pin(c, NEU_PIN_START, false);
+    c->deadline = now(c) + NEU_US(NEU_DRAIN_US);
+}
+
+static bool late(neu_core_t *c, uint64_t ticks)
+{
+    count(&c->stats.reads_late, 1);
+    return neu_fail(c, NEU_FAULT_READ_LATE, 0, ticks);
 }
 
 static uint32_t edge_slot(neu_edge_t source) { return source == NEU_EDGE_DRDY1_FALL ? 1u : 2u; }
@@ -51,9 +57,11 @@ bool neu_conversions_ended(neu_core_t *c)
         if (event.source == NEU_EDGE_RUN_OK_FALL) {
             return neu_fail(c, NEU_FAULT_RUN_OK_FELL, 0, event.ticks);
         }
-        /* An edge that was already waiting in the queue says nothing about the stop. */
-        if (event.ticks > c->acq.stopped &&
-            ++c->acq.drain_edges[edge_slot(event.source) - 1u] > NEU_DRAIN_EDGES_MAX) {
+        /* The last sample was read just before the stop, so this one was overwritten unread. */
+        if (event.ticks <= c->acq.stopped) {
+            return late(c, event.ticks);
+        }
+        if (++c->acq.drain_edges[edge_slot(event.source) - 1u] > NEU_DRAIN_EDGES_MAX) {
             return neu_fail(c, NEU_FAULT_EDGE_AFTER_STOP, edge_slot(event.source), event.ticks);
         }
     }
@@ -87,7 +95,7 @@ static bool next_event(neu_core_t *c, neu_edge_event_t *event, uint64_t until)
         }
         const uint64_t time = now(c);
         if (time >= until) {
-            return false;
+            return c->hal->capture_pop(c->hal->ctx, event); /* it can have come since the first look */
         }
         const uint32_t us = (uint32_t)((until - time) / NEU_TICKS_PER_US) + 1u;
         if (c->hal->capture_wait(c->hal->ctx, event, us)) {
@@ -229,12 +237,6 @@ bool neu_take_edges(neu_core_t *c, uint64_t edge[2])
     }
     c->acq.have_edge = true;
     return true;
-}
-
-static bool late(neu_core_t *c, uint64_t ticks)
-{
-    count(&c->stats.reads_late, 1);
-    return neu_fail(c, NEU_FAULT_READ_LATE, 0, ticks);
 }
 
 /* Status word, SPEC A6 and A6b. The bytes themselves are never changed. */
