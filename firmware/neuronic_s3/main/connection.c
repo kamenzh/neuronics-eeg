@@ -530,9 +530,11 @@ static void run(void *argument)
         }
         accept_client(now); /* after reading: a program that closed and comes back at once is not BUSY */
         sampler_request_t *request = sampler_request();
-        if (request != NULL && s_text_in == s_text_out) { /* room for all its packets */
+        if (request != NULL && !s_reboot && s_text_in == s_text_out) { /* room for all its packets */
             act(request, now);
-            sampler_request_done();
+            if (!s_reboot) { /* after REBOOT the core must take no more commands, above all no WAKE */
+                sampler_request_done();
+            }
         }
         run_pattern(now);
         tell_news();

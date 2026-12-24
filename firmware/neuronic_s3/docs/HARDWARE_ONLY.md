@@ -34,7 +34,7 @@
 
 By calculation below 1 us, and the firmware was written to stay below 2 us. Nobody has measured it.
 
-1. Scope: channel 1 at the module pin GPIO8 (`RUN_OK`), channel 2 at GPIO12 (`IF_EN`), both with 10:1 probes and the ground clip at the module. Trigger on the fall of channel 1, 1.65 V, single shot, 500 ns per division.
+1. Scope: channel 1 at the module pin GPIO1 (`RUN_OK`), channel 2 at GPIO12 (`IF_EN`), both with 10:1 probes and the ground clip at the module. Trigger on the fall of channel 1, 1.65 V, single shot, 500 ns per division.
 2. Start a recording with Wi-Fi `CONTINUOUS`. Then open the `RUN_OK` wire, as in BENCH F5, or cause a supply fault as in C6.
 3. Read the time from 0.8 V on channel 1 to 0.8 V on channel 2. Do it at least 20 times, with one and with two boards, also while SPITEST runs. The longest one counts.
 4. Compare with the number that the chip measured itself: `run_ok_off_ns` in the answer to `WIFI STATUS`, also sent as a LOG line after each fall. It does not contain the way through the pins.

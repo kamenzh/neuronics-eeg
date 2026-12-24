@@ -58,7 +58,9 @@ static volatile bool s_fault;
 static volatile uint64_t s_fault_ticks;
 static neu_edges_t s_edges;
 static uint32_t s_capture_offset;    /* capture counter minus low half of neu_hal_now() */
-static systimer_hal_context_t s_timer;
+/* Ready from the first instruction: sending needs the time even if neu_hal_boot() was never reached. esp_timer
+ * has opened the clock gate of this timer before app_main. */
+static systimer_hal_context_t s_timer = {.dev = &SYSTIMER};
 static TaskHandle_t s_task;
 static volatile bool s_sleeping;     /* the task waits for an edge */
 static TickType_t s_slept;           /* last time when the idle task could run */
@@ -523,7 +525,6 @@ bool neu_hal_boot(neu_hal_t *hal)
 {
     neu_pins_all_safe();
     s_task = xTaskGetCurrentTaskHandle();
-    systimer_hal_init(&s_timer); /* only sets the address and the clock gate that is open already */
     if (xPortGetCoreID() != 1) {
         neu_hal_problem = "sampling task is not on core 1";
         return false;

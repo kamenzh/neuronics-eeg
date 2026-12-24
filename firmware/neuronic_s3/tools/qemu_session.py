@@ -392,6 +392,9 @@ def run_once(name, job, a, results):
     return code
 
 
+REPEATS = []
+
+
 def session(name, job, a, results):
     """The emulator program itself sometimes crashes when the chip restarts (Windows code 0xC0000005,
     elsewhere a signal). That says nothing about the firmware, so then the session is repeated."""
@@ -399,6 +402,7 @@ def session(name, job, a, results):
         code = run_once(name, job, a, results)
         if results[name][0] or not (code == 0xC0000005 or (code or 0) < 0):
             break
+        REPEATS.append(name)
         print(f"{name}: the emulator program crashed, once more", flush=True)
 
 
@@ -428,7 +432,8 @@ def main():
     good = all(r[0] for r in results.values())
     if not good:
         print("A computer that is busy with a build can also cause this: the times here are real times.")
-    print("QEMU SESSION PASSED" if good else "QEMU SESSION FAILED")
+    again = f", {len(REPEATS)} repeated because the emulator program itself crashed: {', '.join(REPEATS)}" if REPEATS else ""
+    print(("QEMU SESSION PASSED" if good else "QEMU SESSION FAILED") + again)
     return 0 if good else 1
 
 
