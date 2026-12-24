@@ -38,6 +38,7 @@ CORE_DIR = HOST_DIR.parent / "components" / "neuronic_core"
 CORE_SRC_DIR = CORE_DIR / "src"
 CORE_INC_DIR = CORE_DIR / "include"
 SIM_DIR = HOST_DIR / "sim"
+APP_DIR = HOST_DIR.parent / "components" / "neuronic_app"
 
 EXE = ".exe" if os.name == "nt" else ""
 
@@ -283,16 +284,16 @@ def precompile_objects(work: Path, env: dict[str, str]) -> dict[str, Path]:
         objs[f"core_ub:{cfile.name}"] = o_ub
 
     # Existing unit test harnesses (O2 and UBSan)
-    for name in ("main.c", "test_small.c", "test_core.c", "fake.c"):
-        src = HOST_DIR / name
+    for src in (*(c for c in sorted(HOST_DIR.glob("*.c")) if c.name != "test_stack.c"), *sorted(APP_DIR.glob("src/*.c"))):
+        name = src.name
         o_f = obj_dir / f"host_{src.stem}.o"
-        rc, out = _run([*common_flags, f"-I{HOST_DIR}", "-c", str(src), "-o", str(o_f)], work, env, 30)
+        rc, out = _run([*common_flags, f"-I{HOST_DIR}", f"-I{APP_DIR / 'include'}", "-c", str(src), "-o", str(o_f)], work, env, 30)
         if rc != 0:
             raise RuntimeError(f"Precompile failed for {src}: {out}")
         objs[f"host:{name}"] = o_f
 
         o_u = obj_dir / f"host_ub_{src.stem}.o"
-        rc, out = _run([*ub_flags, f"-I{HOST_DIR}", "-c", str(src), "-o", str(o_u)], work, env, 30)
+        rc, out = _run([*ub_flags, f"-I{HOST_DIR}", f"-I{APP_DIR / 'include'}", "-c", str(src), "-o", str(o_u)], work, env, 30)
         if rc != 0:
             raise RuntimeError(f"UBSan precompile failed for {src}: {out}")
         objs[f"host_ub:{name}"] = o_u
@@ -344,6 +345,26 @@ FAST_FIRST = {
 }
 
 
+def _link(cmd: list[str], cwd: Path, env: dict[str, str]) -> None:
+    """What compiles must also link. If not, this tool misses a file, and that must never look like a result."""
+    rc, out = _run(cmd, cwd, env, 60)
+    if rc != 0:
+        raise RuntimeError(f"Link failed: {out[-1500:]}")
+
+
+def check_unchanged(work: Path, objs: dict[str, Path], env: dict[str, str], timeout_s: float, jobs: int) -> None:
+    """The unchanged core must pass every stage. Otherwise every mistake would count as found."""
+    same = []
+    for number, cfile in enumerate(sorted(CORE_SRC_DIR.glob("*.c"))):
+        line = cfile.read_text(encoding="utf-8").splitlines()[0]
+        same.append(Mutant(-1 - number, cfile.name, 1, "unchanged", line, line))
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for result in pool.map(lambda m: eval_mutant(m, work, objs, env, timeout_s), same):
+            if result["status"] != "survived":
+                raise RuntimeError(f"The unchanged {result['mutant'].rel_file} does not pass: {result}")
+    print(f"mutate: the unchanged core passes every stage ({len(same)} files)", flush=True)
+
+
 def eval_mutant(mutant: Mutant, work: Path, objs: dict[str, Path], env: dict[str, str], timeout_s: float) -> dict:
     """Compile and test one mutant in an isolated subdirectory."""
     mdir = work / f"m_{mutant.mid}"
@@ -370,11 +391,9 @@ def eval_mutant(mutant: Mutant, work: Path, objs: dict[str, Path], env: dict[str
 
         # Stage 1a: Targeted fast unit tests for this file (kills ~80% in <0.2s)
         fast_exe = mdir / f"fast{EXE}"
-        host_objs = [objs[f"host:{n}"] for n in ("main.c", "test_small.c", "test_core.c", "fake.c")]
-        rc, _ = _run(["gcc", "-O2", *[str(p) for p in core_objs], *[str(p) for p in host_objs],
-                      "-o", str(fast_exe), "-pthread"], mdir, env, 20)
-        if rc != 0:
-            return {"mutant": mutant, "status": "no_compile", "killed_by": "link_fast"}
+        host_objs = [path for name, path in objs.items() if name.startswith("host:")]
+        _link(["gcc", "-O2", *[str(p) for p in core_objs], *[str(p) for p in host_objs],
+                      "-o", str(fast_exe), "-pthread"], mdir, env)
         first_tests = FAST_FIRST.get(mutant.rel_file, [])
         if first_tests:
             rc, _ = _run([str(fast_exe), *first_tests], HOST_DIR, env, timeout_s)
@@ -391,10 +410,8 @@ def eval_mutant(mutant: Mutant, work: Path, objs: dict[str, Path], env: dict[str
         # Stage 2: Our targeted adversary tests (very fast, ~0.1s)
         if "adversary_tests" in objs:
             adv_exe = mdir / f"adv{EXE}"
-            rc, _ = _run(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["adversary_tests"]),
-                          "-o", str(adv_exe), "-lm"], mdir, env, 20)
-            if rc != 0:
-                return {"mutant": mutant, "status": "no_compile", "killed_by": "link_adv"}
+            _link(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["adversary_tests"]),
+                          "-o", str(adv_exe), "-lm"], mdir, env)
             rc, _ = _run([str(adv_exe)], ADV_DIR, env, timeout_s)
             if rc != 0:
                 return {"mutant": mutant, "status": "killed", "killed_by": "timeout:adv" if rc == -999 else "adv"}
@@ -406,20 +423,16 @@ def eval_mutant(mutant: Mutant, work: Path, objs: dict[str, Path], env: dict[str
 
         # Stage 3: Existing stack test against independent board model (20 moments/fault)
         stack_exe = mdir / f"stack{EXE}"
-        rc, _ = _run(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["stack"]),
-                      "-o", str(stack_exe), "-lm"], mdir, env, 20)
-        if rc != 0:
-            return {"mutant": mutant, "status": "no_compile", "killed_by": "link_stack"}
+        _link(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["stack"]),
+                      "-o", str(stack_exe), "-lm"], mdir, env)
         rc, _ = _run([str(stack_exe), "20", "1"], HOST_DIR, env, timeout_s)
         if rc != 0:
             return {"mutant": mutant, "status": "killed", "killed_by": "timeout:stack" if rc == -999 else "stack"}
 
         # Stage 4: Our random_life adversary
         rl_exe = mdir / f"rl{EXE}"
-        rc, _ = _run(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["random_life"]),
-                      "-o", str(rl_exe), "-lm"], mdir, env, 20)
-        if rc != 0:
-            return {"mutant": mutant, "status": "no_compile", "killed_by": "link_rl"}
+        _link(["gcc", "-O2", *[str(p) for p in core_objs], str(objs["sim"]), str(objs["random_life"]),
+                      "-o", str(rl_exe), "-lm"], mdir, env)
         rc, _ = _run([str(rl_exe), "--seed", "20261224", "--runs", "6", "--steps", "1500"], ADV_DIR, env, timeout_s)
         if rc != 0:
             return {"mutant": mutant, "status": "killed", "killed_by": "timeout:rl" if rc == -999 else "random_life"}
@@ -435,15 +448,14 @@ def eval_mutant(mutant: Mutant, work: Path, objs: dict[str, Path], env: dict[str
         if rc == 0:
             ub_core = [mut_ub_o if name == f"core_ub:{mutant.rel_file}" else path
                        for name, path in objs.items() if name.startswith("core_ub:")]
-            ub_host = [objs[f"host_ub:{n}"] for n in ("main.c", "test_small.c", "test_core.c", "fake.c")]
+            ub_host = [path for name, path in objs.items() if name.startswith("host_ub:")]
             ub_exe = mdir / f"checked{EXE}"
-            rc, _ = _run(["gcc", "-O1", "-fsanitize=undefined", "-fsanitize-undefined-trap-on-error",
+            _link(["gcc", "-O1", "-fsanitize=undefined", "-fsanitize-undefined-trap-on-error",
                           *[str(p) for p in ub_core], *[str(p) for p in ub_host],
-                          "-o", str(ub_exe), "-pthread"], mdir, env, 20)
-            if rc == 0:
-                rc, _ = _run([str(ub_exe)], HOST_DIR, env, timeout_s * 2.0)
-                if rc != 0:
-                    return {"mutant": mutant, "status": "killed", "killed_by": "timeout:ubsan" if rc == -999 else "ubsan"}
+                          "-o", str(ub_exe), "-pthread"], mdir, env)
+            rc, _ = _run([str(ub_exe)], HOST_DIR, env, timeout_s * 2.0)
+            if rc != 0:
+                return {"mutant": mutant, "status": "killed", "killed_by": "timeout:ubsan" if rc == -999 else "ubsan"}
 
         return {"mutant": mutant, "status": "survived", "killed_by": ""}
     finally:
@@ -479,6 +491,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="neu_mutate_") as tmp:
         work = Path(tmp)
         objs = precompile_objects(work, env)
+        check_unchanged(work, objs, env, args.timeout, jobs)
         results: list[dict] = []
         with ThreadPoolExecutor(max_workers=jobs) as pool:
             futs = [pool.submit(eval_mutant, m, work, objs, env, args.timeout) for m in mutants]
@@ -557,7 +570,11 @@ def main() -> int:
         }
         args.json_out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
+    if compiled * 2 < len(results) or not results:
+        print("FAILED: fewer than half of the mistakes could be tested")
+        return 1
     if args.max_survivors >= 0 and len(survived) > args.max_survivors:
+        print(f"FAILED: more than {args.max_survivors} survivors")
         return 1
     return 0
 

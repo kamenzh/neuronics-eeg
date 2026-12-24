@@ -14,9 +14,9 @@
 #include "neu_core.h"
 #include "../sim/sim_board.h"
 
-#define MS_TICKS      80000ULL
-#define US_TICKS      80ULL
-#define DISTURBED_TKS (16050ULL * US_TICKS)
+#define MS_TICKS      UINT64_C(80000)
+#define US_TICKS      UINT64_C(80)
+#define DISTURBED_TKS (UINT64_C(16050) * US_TICKS)
 
 static unsigned g_pass, g_fail;
 
@@ -141,7 +141,7 @@ static void env_step_ms(uint32_t ms, bool do_drain) {
         uint64_t b = E.board.now_ticks;
         neu_core_step(&E.core);
         if (E.board.now_ticks == b) {
-            sim_board_advance_to(&E.board, b + 500ULL * US_TICKS);
+            sim_board_advance_to(&E.board, b + UINT64_C(500) * US_TICKS);
         }
         if (do_drain) {
             env_drain();
@@ -158,7 +158,7 @@ static bool env_wait_state(neu_state_t want, uint32_t max_ms, bool do_drain) {
         uint64_t b = E.board.now_ticks;
         neu_core_step(&E.core);
         if (E.board.now_ticks == b) {
-            sim_board_advance_to(&E.board, b + 500ULL * US_TICKS);
+            sim_board_advance_to(&E.board, b + UINT64_C(500) * US_TICKS);
         }
         if (do_drain) {
             env_drain();
@@ -209,9 +209,9 @@ static bool test_sim_clear_faults_leaves_supply_and_clock_dead(char *why, size_t
     sim_board_init(&b, &cfg);
 
     /* Inject permanent base supply failure, let it activate */
-    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = b.now_ticks + 100ULL};
+    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = b.now_ticks + UINT64_C(100)};
     (void)sim_board_schedule_fault(&b, &f);
-    sim_board_advance_to(&b, b.now_ticks + 5ULL * MS_TICKS);
+    sim_board_advance_to(&b, b.now_ticks + UINT64_C(5) * MS_TICKS);
     if (sim_board_pg_local(&b, 0u) || sim_board_master_clk_running(&b)) {
         (void)snprintf(why, cap, "setup failed: fault did not drop pg_local/clock");
         return false;
@@ -219,7 +219,7 @@ static bool test_sim_clear_faults_leaves_supply_and_clock_dead(char *why, size_t
 
     /* Now clear all faults and allow U10 release delay (30 ms) */
     sim_board_clear_faults(&b);
-    sim_board_advance_to(&b, b.now_ticks + 35ULL * MS_TICKS);
+    sim_board_advance_to(&b, b.now_ticks + UINT64_C(35) * MS_TICKS);
     if (!sim_board_pg_local(&b, 0u) || !sim_board_module_ok(&b, 0u) || !sim_board_master_clk_running(&b)) {
         (void)snprintf(why, cap, "after sim_board_clear_faults(): pg_local=%u module_ok=%u clk=%u board_run_ok=%u",
                        (unsigned)sim_board_pg_local(&b, 0u), (unsigned)sim_board_module_ok(&b, 0u),
@@ -244,10 +244,10 @@ static bool test_core_stop_after_clk_stop_and_stall_silent_clean_end(char *why, 
     env_step_ms(60u, true); /* ~11 samples */
 
     /* Stop master clock for 150 ms, then stall task 17 ms (~4 missed conversions), then STOP */
-    uint64_t t_fault = E.board.now_ticks + 1000ULL * US_TICKS;
-    sim_fault_t f = {.kind = SIM_FAULT_CLK_STOP, .at_ticks = t_fault, .duration_ticks = 150ULL * MS_TICKS};
+    uint64_t t_fault = E.board.now_ticks + UINT64_C(1000) * US_TICKS;
+    sim_fault_t f = {.kind = SIM_FAULT_CLK_STOP, .at_ticks = t_fault, .duration_ticks = UINT64_C(150) * MS_TICKS};
     (void)sim_board_schedule_fault(&E.board, &f);
-    sim_board_advance_to(&E.board, E.board.now_ticks + 17ULL * MS_TICKS);
+    sim_board_advance_to(&E.board, E.board.now_ticks + UINT64_C(17) * MS_TICKS);
 
     (void)env_cmd("STOP", true, NULL);
     (void)env_wait_state(NEU_STATE_READY, 200u, true);
@@ -284,7 +284,7 @@ static bool test_core_stop_after_healthy_25ms_stall_drops_samples_silently(char 
     env_step_ms(60u, true);
 
     /* Stall task 25 ms on healthy board -> ~6 unread DRDY pairs sit in capture FIFO */
-    sim_board_advance_to(&E.board, E.board.now_ticks + 25ULL * MS_TICKS);
+    sim_board_advance_to(&E.board, E.board.now_ticks + UINT64_C(25) * MS_TICKS);
     (void)env_cmd("STOP", true, NULL);
     (void)env_wait_state(NEU_STATE_READY, 200u, true);
     env_drain();
@@ -467,8 +467,8 @@ static bool test_stopping_supply_fault_discards_held_samples(char *why, size_t c
     env_step_ms(120u, true);
     (void)env_cmd("STOP", true, NULL);
     /* 4 ms into STOPPING, fail base supply */
-    uint64_t t_fault = E.board.now_ticks + 4ULL * MS_TICKS;
-    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = t_fault, .duration_ticks = 100ULL * MS_TICKS};
+    uint64_t t_fault = E.board.now_ticks + UINT64_C(4) * MS_TICKS;
+    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = t_fault, .duration_ticks = UINT64_C(100) * MS_TICKS};
     (void)sim_board_schedule_fault(&E.board, &f);
     env_step_ms(40u, true);
 
@@ -500,10 +500,10 @@ static bool test_task_stall_across_run_ok_fault_no_leak(char *why, size_t cap) {
     env_step_ms(120u, true);
 
     /* Schedule RUN_OK fall at +2 ms, then hold sampling task up for 45 ms! */
-    uint64_t t_fault = E.board.now_ticks + 2ULL * MS_TICKS;
-    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = t_fault, .duration_ticks = 100ULL * MS_TICKS};
+    uint64_t t_fault = E.board.now_ticks + UINT64_C(2) * MS_TICKS;
+    sim_fault_t f = {.kind = SIM_FAULT_SUPPLY_FAIL_BASE, .at_ticks = t_fault, .duration_ticks = UINT64_C(100) * MS_TICKS};
     (void)sim_board_schedule_fault(&E.board, &f);
-    sim_board_advance_to(&E.board, E.board.now_ticks + 45ULL * MS_TICKS);
+    sim_board_advance_to(&E.board, E.board.now_ticks + UINT64_C(45) * MS_TICKS);
 
     env_step_ms(20u, true);
     if (E.ends != 1u || E.last_end.cause != NEU_FAULT_RUN_OK_FELL) {
@@ -537,8 +537,8 @@ static bool test_note_queue_reserved_three_restarts_radio_off(char *why, size_t 
             (void)snprintf(why, cap, "restart %d did not reach RUNNING (state=%s)", k, neu_state_name(E.core.state));
             return false;
         }
-        sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + 200ULL,
-                         .duration_ticks = 60ULL * MS_TICKS};
+        sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + UINT64_C(200),
+                         .duration_ticks = UINT64_C(60) * MS_TICKS};
         (void)sim_board_schedule_fault(&E.board, &f);
         env_step_ms(100u, false);
     }
@@ -690,8 +690,8 @@ static bool test_stop_in_rest_and_starting(char *why, size_t cap) {
     (void)env_cmd("START", true, NULL);
     env_step_ms(40u, true);
     /* Trigger fault -> REST -> send STOP -> must go to OFF and stay OFF */
-    sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + 100ULL,
-                     .duration_ticks = 50ULL * MS_TICKS};
+    sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + UINT64_C(100),
+                     .duration_ticks = UINT64_C(50) * MS_TICKS};
     (void)sim_board_schedule_fault(&E.board, &f);
     if (!env_wait_state(NEU_STATE_REST, 100u, true)) {
         (void)snprintf(why, cap, "did not enter REST");
@@ -713,8 +713,8 @@ static bool test_stop_in_rest_and_starting(char *why, size_t cap) {
     }
     (void)env_cmd("START", true, NULL);
     env_step_ms(40u, true);
-    sim_fault_t f2 = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + 100ULL,
-                      .duration_ticks = 50ULL * MS_TICKS};
+    sim_fault_t f2 = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks + UINT64_C(100),
+                      .duration_ticks = UINT64_C(50) * MS_TICKS};
     (void)sim_board_schedule_fault(&E.board, &f2);
     if (!env_wait_state(NEU_STATE_STARTING, 1000u, true)) {
         (void)snprintf(why, cap, "did not enter auto-restart STARTING");
@@ -754,7 +754,7 @@ static bool test_board_count_enforcement(char *why, size_t cap) {
     }
     (void)env_cmd("START", true, NULL);
     env_step_ms(40u, true);
-    sim_fault_t f = {.kind = SIM_FAULT_MISSING_CHIP, .at_ticks = E.board.now_ticks + 100ULL, .chip_mask = 2u};
+    sim_fault_t f = {.kind = SIM_FAULT_MISSING_CHIP, .at_ticks = E.board.now_ticks + UINT64_C(100), .chip_mask = 2u};
     (void)sim_board_schedule_fault(&E.board, &f);
     if (!env_wait_state(NEU_STATE_LOCKED, 20000u, true) || E.core.last_fault != NEU_FAULT_BOARD_COUNT) {
         (void)snprintf(why, cap, "missing expansion on restart: state=%s fault=%d",
@@ -972,8 +972,8 @@ static bool test_stream_and_protocol_boundaries(char *why, size_t cap) {
         return false;
     }
     /* protocol.c:427: neu_extend32 exact 0x80000000 boundary wraps backward, not forward */
-    uint64_t ext = neu_extend32(0x100000000ULL, 0x80000000u);
-    if (ext != 0x080000000ULL) {
+    uint64_t ext = neu_extend32(UINT64_C(0x100000000), 0x80000000u);
+    if (ext != UINT64_C(0x080000000)) {
         (void)snprintf(why, cap, "neu_extend32(0x100000000, 0x80000000) = 0x%" PRIx64 " (want 0x80000000)", ext);
         return false;
     }
@@ -985,7 +985,7 @@ static bool test_stream_and_protocol_boundaries(char *why, size_t cap) {
 static bool test_spitest_writes_patterns_and_metadata_details(char *why, size_t cap) {
     /* 1. RUN_OK timeout -> STATE.detail must be 0 */
     env_init(1u, 512u);
-    sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks, .duration_ticks = 0ULL};
+    sim_fault_t f = {.kind = SIM_FAULT_RUN_OK_WIRE_OPEN, .at_ticks = E.board.now_ticks, .duration_ticks = UINT64_C(0)};
     (void)sim_board_schedule_fault(&E.board, &f);
     (void)env_cmd("WAKE", true, NULL);
     if (!env_wait_state(NEU_STATE_REST, 2000u, true)) {
@@ -1079,7 +1079,7 @@ static bool test_stats_counters_and_max_tracking(char *why, size_t cap) {
     (void)env_cmd("START", true, NULL);
     env_step_ms(25u, true);
     /* Advance to 3.9 ms AFTER the next DRDY edge -> exceeds silent - READ_BUDGET_US -> READ_LATE */
-    sim_board_advance_to(&E.board, E.core.acq.last[0] + NEU_PERIOD_TICKS + 3900ULL * US_TICKS);
+    sim_board_advance_to(&E.board, E.core.acq.last[0] + NEU_PERIOD_TICKS + UINT64_C(3900) * US_TICKS);
     env_step_ms(10u, true);
     if (E.core.stats.reads_late == 0u) {
         (void)snprintf(why, cap, "reads_late did not increment on late read (last_fault=%d)", (int)E.core.last_fault);
@@ -1090,8 +1090,8 @@ static bool test_stats_counters_and_max_tracking(char *why, size_t cap) {
     if (!env_wake(2u, 512u)) { (void)snprintf(why, cap, "wake3"); return false; }
     (void)env_cmd("START", true, NULL);
     /* One sample with 15 ticks skew on chip 2 (<= 19 period step and <= 118 skew limit), then 0 skew */
-    sim_fault_t fsk = {.kind = SIM_FAULT_DRDY_SKEW, .at_ticks = E.board.now_ticks + 100ULL,
-                       .chip_mask = 2u, .param_u32 = 1u, .param_ticks = 15ULL};
+    sim_fault_t fsk = {.kind = SIM_FAULT_DRDY_SKEW, .at_ticks = E.board.now_ticks + UINT64_C(100),
+                       .chip_mask = 2u, .param_u32 = 1u, .param_ticks = UINT64_C(15)};
     (void)sim_board_schedule_fault(&E.board, &fsk);
     env_step_ms(50u, true);
     if (E.core.state != NEU_STATE_RUNNING || E.core.stats.skew_max != 15u) {
@@ -1102,7 +1102,7 @@ static bool test_stats_counters_and_max_tracking(char *why, size_t cap) {
 
     /* 4. read_end_max stays at maximum when an earlier sample is read slower (~1.5 ms after DRDY)
      * followed by a fast normal read (~0.35 ms) */
-    sim_board_advance_to(&E.board, E.core.acq.last[0] + NEU_PERIOD_TICKS + 1500ULL * US_TICKS);
+    sim_board_advance_to(&E.board, E.core.acq.last[0] + NEU_PERIOD_TICKS + UINT64_C(1500) * US_TICKS);
     env_step_ms(4u, true); /* read one slow sample (~1.85 ms after DRDY, still < 3.8 ms budget) */
     uint32_t slow_max = E.core.stats.read_end_max;
     env_step_ms(20u, true); /* several fast samples (~0.35 ms) */
@@ -1325,7 +1325,7 @@ static bool test_hal_spy_cs_and_run_ok_edge_cases(char *why, size_t cap) {
     S.force_run_ok_low = true;
     S.delayed_latch_en = true;
     S.delayed_latch_ts = E.board.now_ticks;
-    S.delayed_latch_at = E.board.now_ticks + 35ULL * US_TICKS;
+    S.delayed_latch_at = E.board.now_ticks + UINT64_C(35) * US_TICKS;
     env_step_ms(5u, true);
     if (E.core.last_fault != NEU_FAULT_RUN_OK_FELL) {
         (void)snprintf(why, cap, "delayed latch (35 us) not caught during 50 us grace wait: fault=%d", (int)E.core.last_fault);
@@ -1445,7 +1445,7 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
     spy_init_env(1u);
     (void)env_cmd("WAKE", true, NULL);
     /* Wait until NEU_STEP_SUPPLY starts */
-    uint64_t deadline = E.board.now_ticks + 15000ULL * MS_TICKS;
+    uint64_t deadline = E.board.now_ticks + UINT64_C(15000) * MS_TICKS;
     while (E.board.now_ticks < deadline && !(E.core.state == NEU_STATE_STARTING && E.core.step == NEU_STEP_SUPPLY)) {
         neu_core_step(&E.core);
         env_drain();
@@ -1457,9 +1457,9 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
     S.inject_period_override = true;
     S.override_idx = 0u;
     S.override_count = 3u;
-    S.override_periods[0] = q0 + 319991ULL;
-    S.override_periods[1] = S.override_periods[0] + 320000ULL;
-    S.override_periods[2] = S.override_periods[1] + 320010ULL;
+    S.override_periods[0] = q0 + UINT64_C(319991);
+    S.override_periods[1] = S.override_periods[0] + UINT64_C(320000);
+    S.override_periods[2] = S.override_periods[1] + UINT64_C(320010);
     for (int i = 0; i < 3; ++i) {
         neu_core_step(&E.core);
     }
@@ -1472,7 +1472,7 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
     /* Now test spread == 20 ticks -> MUST fail with PERIOD and detail >> 24 == 1 (slot 1) */
     spy_init_env(1u);
     (void)env_cmd("WAKE", true, NULL);
-    deadline = E.board.now_ticks + 15000ULL * MS_TICKS;
+    deadline = E.board.now_ticks + UINT64_C(15000) * MS_TICKS;
     while (E.board.now_ticks < deadline && !(E.core.state == NEU_STATE_STARTING && E.core.step == NEU_STEP_SUPPLY)) {
         neu_core_step(&E.core);
         env_drain();
@@ -1482,9 +1482,9 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
     S.inject_period_override = true;
     S.override_idx = 0u;
     S.override_count = 3u;
-    S.override_periods[0] = q0 + 319990ULL;
-    S.override_periods[1] = S.override_periods[0] + 320000ULL;
-    S.override_periods[2] = S.override_periods[1] + 320010ULL; /* max-min = 20 > 19 */
+    S.override_periods[0] = q0 + UINT64_C(319990);
+    S.override_periods[1] = S.override_periods[0] + UINT64_C(320000);
+    S.override_periods[2] = S.override_periods[1] + UINT64_C(320010); /* max-min = 20 > 19 */
     for (int i = 0; i < 3; ++i) {
         neu_core_step(&E.core);
         env_drain();

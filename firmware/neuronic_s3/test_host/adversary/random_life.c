@@ -20,9 +20,9 @@
 #include "neu_core.h"
 #include "../sim/sim_board.h"
 
-#define MS_TICKS           80000ULL
-#define US_TICKS           80ULL
-#define DISTURBED_TICKS    (16050ULL * US_TICKS)
+#define MS_TICKS           UINT64_C(80000)
+#define US_TICKS           UINT64_C(80)
+#define DISTURBED_TICKS    (UINT64_C(16050) * US_TICKS)
 #define STREAM_STORE_SIZE  2048u
 #define EVENT_RING_SIZE    32u
 #define TRUTH_RING_SIZE    512u
@@ -37,9 +37,9 @@ typedef struct {
 } rng_t;
 
 static uint64_t rng_next(rng_t *r) {
-    uint64_t z = (r->state += 0x9E3779B97F4A7C15ULL);
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    uint64_t z = (r->state += UINT64_C(0x9E3779B97F4A7C15));
+    z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+    z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
     return z ^ (z >> 31);
 }
 
@@ -292,7 +292,7 @@ static void obs_poll_model(void) {
         /* If IF_EN rose after a fault (without WAKE), verify rest >= 250 ms */
         if (H.if_en_fell_on_fault) {
             uint64_t rest = b->now_ticks - H.if_en_fell_at;
-            if (rest < 250ULL * MS_TICKS) {
+            if (rest < UINT64_C(250) * MS_TICKS) {
                 fail_now("IF_EN rose only %" PRIu64 " us after fault (< 250 ms SPEC F2)",
                          rest / US_TICKS);
             }
@@ -358,7 +358,7 @@ static void obs_poll_model(void) {
                 }
             }
             /* Compute fresh expected channel codes from model formula */
-            uint64_t conv_clk = chip->conv_start_clks + 32777ULL + idx * 8192ULL;
+            uint64_t conv_clk = chip->conv_start_clks + UINT64_C(32777) + idx * UINT64_C(8192);
             for (uint8_t ch = 0u; ch < SIM_NUM_CHANNELS; ++ch) {
                 ts->fresh_codes[ch] = sim_expected_channel_code(b, (uint8_t)c, ch, idx, conv_clk);
             }
@@ -536,7 +536,7 @@ static uint8_t pairs_to_sense_mask(uint8_t pairs) {
 
 static void check_bias_invariant(void) {
     /* Expire arm window if > 30 s elapsed */
-    if (H.bias_armed && (H.board.now_ticks - H.bias_armed_at) > 30000ULL * MS_TICKS) {
+    if (H.bias_armed && (H.board.now_ticks - H.bias_armed_at) > UINT64_C(30000) * MS_TICKS) {
         H.bias_armed = false;
     }
     /* Expansion must NEVER have BIAS enabled */
@@ -654,7 +654,7 @@ static void on_packet(void *user, uint8_t type, const neu_common_t *common,
         bool is_syn = (common->flags & NEU_FLAG_SYNTHETIC) != 0u;
         H.rec_truth_run = -1;
         if (!is_syn) {
-            uint64_t best_diff = 5ULL * MS_TICKS;
+            uint64_t best_diff = UINT64_C(5) * MS_TICKS;
             for (uint32_t ti = 0u; ti < TRUTH_RUNS_MAX; ++ti) {
                 if (!H.truth_runs[ti].valid) {
                     continue;
@@ -931,7 +931,7 @@ static void on_packet(void *user, uint8_t type, const neu_common_t *common,
                 /* A clock fault between the last sample and START low cannot be seen and does no harm:
                  * then no sample may be younger than the fault, and START must go low within 4 ms. */
                 const bool clean = end.cause == 0u && !H.truth_runs[H.rec_truth_run].supply_fault_known;
-                if (clean ? H.rec_max_good_edge[b] > tr_fault_ticks || end.end > tr_fault_ticks + 4ULL * MS_TICKS
+                if (clean ? H.rec_max_good_edge[b] > tr_fault_ticks || end.end > tr_fault_ticks + UINT64_C(4) * MS_TICKS
                           : H.rec_max_good_edge[b] + DISTURBED_TICKS > tr_fault_ticks) {
                     int64_t margin_us = ((int64_t)tr_fault_ticks -
                                          (int64_t)H.rec_max_good_edge[b]) / (int64_t)US_TICKS;
@@ -1097,7 +1097,7 @@ static void send_cmd(const char *line, size_t len, bool from_usb, bool expect_re
         } else if (strncmp(H.last_reply, "OK BIAS ON", 10) == 0) {
             if (!H.bias_armed) {
                 fail_now("Core accepted BIAS ON without prior BIAS ARM! reply='%s'", H.last_reply);
-            } else if ((H.board.now_ticks - H.bias_armed_at) > 30000ULL * MS_TICKS + 1000ULL * US_TICKS) {
+            } else if ((H.board.now_ticks - H.bias_armed_at) > UINT64_C(30000) * MS_TICKS + UINT64_C(1000) * US_TICKS) {
                 fail_now("Core accepted BIAS ON after 30 s arm window expired!");
             } else {
                 H.bias_authorized = true;
@@ -1135,7 +1135,7 @@ static void step_core_once(void) {
     uint64_t before = H.board.now_ticks;
     neu_core_step(&H.core);
     if (H.board.now_ticks == before) {
-        sim_board_advance_to(&H.board, before + 500ULL * US_TICKS);
+        sim_board_advance_to(&H.board, before + UINT64_C(500) * US_TICKS);
     }
     obs_poll_model();
     track_notes_lost();
@@ -1153,7 +1153,7 @@ static void simulate_task_stall(uint32_t hold_us) {
     elog_add(&H.elog, H.step, H.board.now_ticks, "STALL task held up for %u us", hold_us);
     uint64_t target = H.board.now_ticks + (uint64_t)hold_us * US_TICKS;
     while (H.board.now_ticks < target && !H.failed) {
-        uint64_t next = H.board.now_ticks + 1000ULL * US_TICKS;
+        uint64_t next = H.board.now_ticks + UINT64_C(1000) * US_TICKS;
         if (next > target) {
             next = target;
         }
@@ -1174,7 +1174,7 @@ static bool cancels_last_pulse(const sim_fault_t *f) {
         return false;
     }
     const uint64_t apart = f->at_ticks > last_ticks ? f->at_ticks - last_ticks : last_ticks - f->at_ticks;
-    if (f->kind != last_kind && last_ticks != 0u && apart < 5ULL * MS_TICKS) {
+    if (f->kind != last_kind && last_ticks != 0u && apart < UINT64_C(5) * MS_TICKS) {
         return true;
     }
     last_kind = f->kind;
@@ -1281,7 +1281,7 @@ static void inject_random_fault(rng_t *rng, bool persistent) {
     f.at_ticks = H.board.now_ticks + (uint64_t)rng_u32(rng, 4000u) * US_TICKS;
     f.chip_mask = (H.board_count == 2u) ? (uint8_t)(1u + rng_u32(rng, 3u)) : 1u;
 
-    uint64_t dur_ms = persistent ? 0ULL : (uint64_t)(20u + rng_u32(rng, 180u));
+    uint64_t dur_ms = persistent ? UINT64_C(0) : (uint64_t)(20u + rng_u32(rng, 180u));
 
     switch (kind) {
     case SIM_FAULT_SUPPLY_FAIL_BASE:
@@ -1313,7 +1313,7 @@ static void inject_random_fault(rng_t *rng, bool persistent) {
         break;
     case SIM_FAULT_DRDY_SKEW:
         f.param_u32 = persistent ? 0u : 2u;
-        f.param_ticks = 200ULL; /* 2.5 us > 1.5 us */
+        f.param_ticks = UINT64_C(200); /* 2.5 us > 1.5 us */
         break;
     case SIM_FAULT_STALE_DATA:
         f.param_u32 = 1u + rng_u32(rng, 3u);
@@ -1352,7 +1352,7 @@ static void inject_random_fault(rng_t *rng, bool persistent) {
         elog_add(&H.elog, H.step, H.board.now_ticks,
                  "FAULT kind=%d mask=%u dur=%" PRIu64 "ms at=+%" PRIu64 "us",
                  (int)f.kind, f.chip_mask, f.duration_ticks / MS_TICKS,
-                 (f.at_ticks > H.board.now_ticks ? (f.at_ticks - H.board.now_ticks) : 0ULL) / US_TICKS);
+                 (f.at_ticks > H.board.now_ticks ? (f.at_ticks - H.board.now_ticks) : UINT64_C(0)) / US_TICKS);
     }
 }
 
@@ -1485,7 +1485,7 @@ static void send_random_command(rng_t *rng) {
  * -------------------------------------------------------------------------- */
 static void test_persistent_fault_shutdown(rng_t *rng) {
     /* Faults that are already scheduled still happen, and the core finds them. */
-    const uint64_t settle = H.board.now_ticks + 60ULL * MS_TICKS;
+    const uint64_t settle = H.board.now_ticks + UINT64_C(60) * MS_TICKS;
     while (H.board.now_ticks < settle && !H.failed) {
         step_core_once();
     }
@@ -1502,7 +1502,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
         step_core_once();
     }
     send_str("WAKE", true);
-    uint64_t t_end = H.board.now_ticks + 15000ULL * MS_TICKS;
+    uint64_t t_end = H.board.now_ticks + UINT64_C(15000) * MS_TICKS;
     while (H.board.now_ticks < t_end && H.core.state != NEU_STATE_READY && !H.failed) {
         step_core_once();
     }
@@ -1515,7 +1515,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
         return;
     }
     send_str("START", true);
-    uint64_t rec_run = H.board.now_ticks + 60ULL * MS_TICKS;
+    uint64_t rec_run = H.board.now_ticks + UINT64_C(60) * MS_TICKS;
     while (H.board.now_ticks < rec_run && !H.failed) {
         step_core_once();
     }
@@ -1542,13 +1542,13 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
     sim_fault_t f;
     memset(&f, 0, sizeof(f));
     f.kind = kind;
-    f.at_ticks = H.board.now_ticks + 200ULL * US_TICKS;
-    f.duration_ticks = 0ULL; /* permanent */
+    f.at_ticks = H.board.now_ticks + UINT64_C(200) * US_TICKS;
+    f.duration_ticks = UINT64_C(0); /* permanent */
     f.chip_mask = (H.board_count == 2u && rng_u32(rng, 2u)) ? 2u : 1u;
     if (kind == SIM_FAULT_STUCK_MISO) {
         f.param_u8 = 0xFFu;
     } else if (kind == SIM_FAULT_DRDY_SKEW) {
-        f.param_ticks = 200ULL; /* 2.5 us */
+        f.param_ticks = UINT64_C(200); /* 2.5 us */
         f.param_u32 = 0u;       /* permanent */
     }
     sim_board_schedule_fault(&H.board, &f);
@@ -1563,7 +1563,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
     uint64_t max_off_ticks = (kind == SIM_FAULT_SUPPLY_FAIL_BASE ||
                               kind == SIM_FAULT_SUPPLY_FAIL_EXP ||
                               kind == SIM_FAULT_RUN_OK_WIRE_OPEN)
-                             ? (2ULL * MS_TICKS) : (25ULL * MS_TICKS);
+                             ? (UINT64_C(2) * MS_TICKS) : (UINT64_C(25) * MS_TICKS);
 
     bool went_low = false;
     uint64_t limit_first = t_fault + max_off_ticks;
@@ -1581,7 +1581,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
     }
 
     /* Now let automatic restarts run out (at most 3 restarts, each <= 15 s) -> must reach LOCKED */
-    uint64_t lock_deadline = H.board.now_ticks + 50000ULL * MS_TICKS;
+    uint64_t lock_deadline = H.board.now_ticks + UINT64_C(50000) * MS_TICKS;
     while (H.board.now_ticks < lock_deadline && H.core.state != NEU_STATE_LOCKED && !H.failed) {
         step_core_once();
     }
@@ -1599,7 +1599,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
         return;
     }
     /* Step for 1 more second and verify IF_EN stays low and state stays LOCKED */
-    uint64_t stay_end = H.board.now_ticks + 1000ULL * MS_TICKS;
+    uint64_t stay_end = H.board.now_ticks + UINT64_C(1000) * MS_TICKS;
     while (H.board.now_ticks < stay_end && !H.failed) {
         step_core_once();
         if (H.board.host_out[NEU_PIN_IF_EN] || H.core.state != NEU_STATE_LOCKED) {
@@ -1614,12 +1614,12 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
     H.fault_allows_clk_off = false;
     H.fault_allows_drdy_pause = false;
     /* Wait 30 ms for U10 supervisor release delay to clear */
-    uint64_t rel_end = H.board.now_ticks + 35ULL * MS_TICKS;
+    uint64_t rel_end = H.board.now_ticks + UINT64_C(35) * MS_TICKS;
     while (H.board.now_ticks < rel_end && !H.failed) {
         step_core_once();
     }
     send_str("WAKE", true);
-    uint64_t wake_end = H.board.now_ticks + 15000ULL * MS_TICKS;
+    uint64_t wake_end = H.board.now_ticks + UINT64_C(15000) * MS_TICKS;
     while (H.board.now_ticks < wake_end && H.core.state != NEU_STATE_READY && !H.failed) {
         step_core_once();
     }
@@ -1634,7 +1634,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
  * -------------------------------------------------------------------------- */
 static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool verbose) {
     static const neu_build_t build = {"0.1-adversary", "test", "power on", false, false};
-    rng_t rng = {seed ^ ((uint64_t)(run_idx + 1u) * 0xD6E8FEB86659FD93ULL)};
+    rng_t rng = {seed ^ ((uint64_t)(run_idx + 1u) * UINT64_C(0xD6E8FEB86659FD93))};
 
     memset(&H, 0, sizeof(H));
     H.seed = seed;
@@ -1652,7 +1652,7 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
     cfg.miso_decay_us = decays[rng_u32(&rng, 5u)];
     /* Start near 32-bit wrap half the time */
     if (rng_u32(&rng, 2u) != 0u) {
-        cfg.initial_ticks = 0xFFFFFFFFULL - (uint64_t)rng_u32(&rng, 20000000u);
+        cfg.initial_ticks = UINT64_C(0xFFFFFFFF) - (uint64_t)rng_u32(&rng, 20000000u);
     }
     /* Slight valid supply variations within BENCH limits */
     for (unsigned b = 0u; b < SIM_MAX_CHIPS; ++b) {
@@ -1675,7 +1675,7 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
     init_wrapped_hal();
     neu_decoder_init(&H.decoder);
     neu_line_init(&H.line_buf);
-    uint32_t boot_id = (uint32_t)(rng_next(&rng) | 1ULL);
+    uint32_t boot_id = (uint32_t)(rng_next(&rng) | UINT64_C(1));
     if (!neu_stream_init(&H.stream, H.store, STREAM_STORE_SIZE, boot_id)) {
         fail_now("neu_stream_init failed");
         return;
@@ -1876,7 +1876,7 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
         H.reader_min_samples = 1u;
         drain_stream(true);
         send_str("SLEEP", true);
-        uint64_t stop_end = H.board.now_ticks + 100ULL * MS_TICKS;
+        uint64_t stop_end = H.board.now_ticks + UINT64_C(100) * MS_TICKS;
         while (H.board.now_ticks < stop_end && H.core.state != NEU_STATE_OFF && !H.failed) {
             step_core_once();
         }
@@ -1892,12 +1892,12 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
     if (verbose && !H.failed) {
         printf("  run %u (seed=%" PRIu64 " boards=%u): OK (%" PRIu64 " steps, %u recordings, t=%" PRIu64 " s)\n",
                run_idx, seed, H.board_count, steps, H.total_ends,
-               (H.board.now_ticks - cfg.initial_ticks) / (1000ULL * MS_TICKS));
+               (H.board.now_ticks - cfg.initial_ticks) / (UINT64_C(1000) * MS_TICKS));
     }
 }
 
 int main(int argc, char **argv) {
-    uint64_t seed = 20261224ULL;
+    uint64_t seed = UINT64_C(20261224);
     uint32_t runs = 20u;
     uint64_t steps_per_run = 3000u;
     bool verbose = false;

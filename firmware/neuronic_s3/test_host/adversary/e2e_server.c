@@ -20,6 +20,7 @@ typedef SOCKET sock_t;
 #define INVALID_SOCK INVALID_SOCKET
 #define close_sock(s) closesocket(s)
 #else
+#define _GNU_SOURCE /* the clock and TCP names, with -std=c11 */
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -44,8 +45,8 @@ typedef int sock_t;
 #include "neu_core.h"
 #include "../sim/sim_board.h"
 
-#define MS_TICKS      80000ULL
-#define SEC_TICKS     80000000ULL
+#define MS_TICKS      UINT64_C(80000)
+#define SEC_TICKS     UINT64_C(80000000)
 #define STREAM_STORE  2048u
 
 static double wall_seconds(void) {
@@ -170,7 +171,7 @@ static void log_packet_cb(void *user, uint8_t type, const neu_common_t *common,
                         : 0u;
                     fprintf(lc->truth_fp, "SAMPLE %u %u %u %" PRIu64 " %" PRIu64 " %06X %06X %u",
                             common->session, (unsigned)common->epoch, s->index,
-                            s->edge[0], nb == 2u ? s->edge[1] : 0ULL,
+                            s->edge[0], nb == 2u ? s->edge[1] : UINT64_C(0),
                             st0, st1, lc->cur_sent ? 1u : 0u);
                     for (unsigned b = 0u; b < nb; ++b) {
                         for (unsigned ch = 0u; ch < 6u; ++ch) {
@@ -390,7 +391,7 @@ int main(int argc, char **argv) {
             uint64_t before = board.now_ticks;
             neu_core_step(&core);
             if (board.now_ticks == before) {
-                sim_board_advance_to(&board, before + 1000ULL * 80ULL);
+                sim_board_advance_to(&board, before + UINT64_C(1000) * UINT64_C(80));
             }
         }
 
@@ -400,8 +401,8 @@ int main(int argc, char **argv) {
             sim_fault_t f;
             memset(&f, 0, sizeof(f));
             f.kind = SIM_FAULT_SUPPLY_FAIL_BASE;
-            f.at_ticks = board.now_ticks + 500ULL * 80ULL;
-            f.duration_ticks = 80ULL * MS_TICKS;
+            f.at_ticks = board.now_ticks + UINT64_C(500) * UINT64_C(80);
+            f.duration_ticks = UINT64_C(80) * MS_TICKS;
             (void)sim_board_schedule_fault(&board, &f);
             fault_done = true;
             if (lctx.truth_fp) {

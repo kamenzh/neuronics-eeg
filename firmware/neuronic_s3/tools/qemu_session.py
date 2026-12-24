@@ -403,19 +403,22 @@ def session(name, job, a, results):
 
 
 def main():
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("--build")
-    a.add_argument("--qemu", default=find_qemu())
-    a.add_argument("--only", choices=("usb", "tcp", "crash"))
-    a.add_argument("--log")
-    a = a.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--build")
+    p.add_argument("--qemu", default=find_qemu())
+    p.add_argument("--only", choices=("usb", "tcp", "crash"))
+    p.add_argument("--log")
+    a = p.parse_args()
     if a.log:
         with open(a.log, "rb") as f:
             print("log: OK,", judge_usb(Reader().feed(f.read())))
         return 0
+    if not a.build or not a.qemu:
+        p.error("--build is missing" if not a.build else "qemu-system-xtensa was not found. Give it with --qemu")
     results, threads = {}, []
     for name, job in (("usb", usb), ("tcp", tcp), ("crash", crash)):
         if a.only in (None, name):
+            results[name] = False, "did not run to its end"
             threads.append(threading.Thread(target=session, name=name, args=(name, job, a, results)))
             threads[-1].start()
     for thread in threads:

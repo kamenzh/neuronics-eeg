@@ -21,8 +21,8 @@
 #include "neu_core.h"
 #include "../sim/sim_board.h"
 
-#define MS_TICKS      80000ULL
-#define SEC_TICKS     80000000ULL
+#define MS_TICKS      UINT64_C(80000)
+#define SEC_TICKS     UINT64_C(80000000)
 #define STREAM_STORE  1024u
 
 static sim_board_t board;
@@ -43,28 +43,28 @@ typedef struct {
 static const slice_cfg_t SLICES[4] = {
     {
         .name = "32-bit tick wrap, +40/-30..-50 ppm (-90 ppm edge)",
-        .initial_ticks = 0xFFFFFFFFULL - 15ULL * SEC_TICKS,
+        .initial_ticks = UINT64_C(0xFFFFFFFF) - UINT64_C(15) * SEC_TICKS,
         .host_ppm = 40,
         .board_ppm_start = -30,
         .board_ppm_end = -50,
     },
     {
         .name = "31-bit signed tick wrap, -40/+30..+50 ppm (+90 ppm edge)",
-        .initial_ticks = 0x7FFFFFFFULL - 15ULL * SEC_TICKS,
+        .initial_ticks = UINT64_C(0x7FFFFFFF) - UINT64_C(15) * SEC_TICKS,
         .host_ppm = -40,
         .board_ppm_start = 30,
         .board_ppm_end = 50,
     },
     {
         .name = "32-bit us wrap (2^32 us), +40/-50..-30 ppm (-90 ppm edge)",
-        .initial_ticks = (1ULL << 32) * 80ULL - 120ULL * SEC_TICKS,
+        .initial_ticks = (UINT64_C(1) << 32) * UINT64_C(80) - UINT64_C(120) * SEC_TICKS,
         .host_ppm = 40,
         .board_ppm_start = -50,
         .board_ppm_end = -30,
     },
     {
         .name = "32-bit ms wrap (2^32 ms), -40/+50..+30 ppm (+90 ppm edge)",
-        .initial_ticks = (1ULL << 32) * 80000ULL - 120ULL * SEC_TICKS,
+        .initial_ticks = (UINT64_C(1) << 32) * UINT64_C(80000) - UINT64_C(120) * SEC_TICKS,
         .host_ppm = -40,
         .board_ppm_start = 50,
         .board_ppm_end = 30,
@@ -331,7 +331,7 @@ int main(int argc, char **argv) {
 
     /* Wake up to READY */
     cmd("WAKE 2");
-    uint64_t wake_end = board.now_ticks + 15000ULL * MS_TICKS;
+    uint64_t wake_end = board.now_ticks + UINT64_C(15000) * MS_TICKS;
     while (board.now_ticks < wake_end && core.state != NEU_STATE_READY && !O.failed) {
         neu_core_step(&core);
         drain(1u);
@@ -346,11 +346,11 @@ int main(int argc, char **argv) {
     cmd("START");
     uint64_t rec_start = board.now_ticks;
     uint64_t rec_end = rec_start + (uint64_t)seconds * SEC_TICKS;
-    uint64_t drift_window = 3600ULL * SEC_TICKS; /* 1 hour */
+    uint64_t drift_window = UINT64_C(3600) * SEC_TICKS; /* 1 hour */
     int32_t last_applied_ppm = sc->board_ppm_start;
 
-    uint64_t start_us32 = rec_start / 80ULL;
-    uint64_t start_ms32 = rec_start / 80000ULL;
+    uint64_t start_us32 = rec_start / UINT64_C(80);
+    uint64_t start_ms32 = rec_start / UINT64_C(80000);
     uint32_t tick32_wraps = 0u, us32_wraps = 0u, ms32_wraps = 0u;
     uint32_t prev_t32 = (uint32_t)rec_start;
     uint32_t prev_us32 = (uint32_t)start_us32;
@@ -379,19 +379,19 @@ int main(int argc, char **argv) {
             int64_t delta = (int64_t)(sc->board_ppm_end - sc->board_ppm_start);
             int32_t cur_ppm = sc->board_ppm_start + (int32_t)((delta * (int64_t)elapsed) / (int64_t)drift_window);
             if (cur_ppm != last_applied_ppm) {
-                board.clk_num = 16ULL * (uint64_t)(1000000LL + (int64_t)cur_ppm);
+                board.clk_num = UINT64_C(16) * (uint64_t)(1000000LL + (int64_t)cur_ppm);
                 last_applied_ppm = cur_ppm;
             }
         } else if (last_applied_ppm != sc->board_ppm_end) {
-            board.clk_num = 16ULL * (uint64_t)(1000000LL + (int64_t)sc->board_ppm_end);
+            board.clk_num = UINT64_C(16) * (uint64_t)(1000000LL + (int64_t)sc->board_ppm_end);
             last_applied_ppm = sc->board_ppm_end;
         }
 
         /* Count 32-bit counter wraps passed */
         if ((step_cnt & 255u) == 0u) {
             uint32_t t32 = (uint32_t)board.now_ticks;
-            uint32_t u32 = (uint32_t)(board.now_ticks / 80ULL);
-            uint32_t m32 = (uint32_t)(board.now_ticks / 80000ULL);
+            uint32_t u32 = (uint32_t)(board.now_ticks / UINT64_C(80));
+            uint32_t m32 = (uint32_t)(board.now_ticks / UINT64_C(80000));
             if (t32 < prev_t32) tick32_wraps++;
             if (u32 < prev_us32) us32_wraps++;
             if (m32 < prev_ms32) ms32_wraps++;
@@ -403,7 +403,7 @@ int main(int argc, char **argv) {
 
     if (!O.failed) {
         cmd("STOP");
-        uint64_t stop_end = board.now_ticks + 100ULL * MS_TICKS;
+        uint64_t stop_end = board.now_ticks + UINT64_C(100) * MS_TICKS;
         while (board.now_ticks < stop_end && core.state != NEU_STATE_READY && !O.failed) {
             neu_core_step(&core);
             drain(1u);
@@ -432,8 +432,8 @@ int main(int argc, char **argv) {
         return 1;
     }
     /* Account for up to +/-100 ppm clock tolerance over the slice duration */
-    uint64_t nom = (uint64_t)seconds * 250ULL;
-    uint64_t tol = nom / 5000ULL + 10ULL; /* +/- 200 ppm + 10 samples */
+    uint64_t nom = (uint64_t)seconds * UINT64_C(250);
+    uint64_t tol = nom / UINT64_C(5000) + UINT64_C(10); /* +/- 200 ppm + 10 samples */
     if (O.samples + tol < nom || O.samples > nom + tol) {
         fprintf(stderr, "FAIL slice %d: unexpected sample count %" PRIu64 " (nom %" PRIu64 " +/- %" PRIu64 ")\n",
                 slice_id, O.samples, nom, tol);

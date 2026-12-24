@@ -710,6 +710,8 @@ void test_disturbances(void)
         command("START");
         run_ms(100);
         EQUAL(w.core.last_fault, us < -50 ? NEU_FAULT_EDGE_EXTRA : us > 50 ? NEU_FAULT_EDGE_MISSING : NEU_FAULT_NONE);
+        EQUAL(w.core.stats.edges_extra, us < -50);
+        EQUAL(w.core.stats.edges_missing, us > 50);
     }
 
     /* Skew: 118 ticks are allowed, 119 are not. */

@@ -43,7 +43,7 @@ def _start_server(args: list[str]) -> tuple[subprocess.Popen, int]:
 
 
 def _run_recorder(cli_args: list[str], stdin_text: str | None = None, timeout: float = 90.0) -> subprocess.CompletedProcess:
-    env = {**os.environ, "PYTHONPATH": str(SOFTWARE_DIR), "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(filter(None, (str(SOFTWARE_DIR), os.environ.get("PYTHONPATH")))), "PYTHONIOENCODING": "utf-8"}
     return subprocess.run(
         [sys.executable, "-m", "neuronic_recorder", *cli_args],
         input=stdin_text,
