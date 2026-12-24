@@ -54,6 +54,9 @@ class Simulator:
         self.sent = bytearray()  # everything that left the device
         self.password = "sim-only-password"
         self.wifi_joined = ""
+        self.wifi_problem = ""  # why joining failed, for example "wrong password"
+        self.wifi_extra: dict = {}
+        self._refused: socket.socket | None = None
         self._server = socket.create_server((host, port))
         self.port = self._server.getsockname()[1]
         self._client: socket.socket | None = None
@@ -167,6 +170,11 @@ class Simulator:
         except OSError:
             self._disconnect()
             return
+        if select.select([self._server], [], [], 0)[0]:  # a second computer
+            other = self._server.accept()[0]
+            other.sendall(p.encode(p.REPLY, 0, (self.boot_id, 0, 0), b"ERR ? BUSY"))
+            other.shutdown(socket.SHUT_WR)  # closing at once would throw the answer away
+            self._refused = other
         *lines, self._input = self._input.split(b"\n")
         for line in lines:
             if line.strip():
@@ -526,7 +534,13 @@ class Simulator:
             self._at(20, lambda: self._radio(mode.lower(), seconds))
             return f"OK WIFI MODE {mode}"
         if what == "STATUS":
-            self._send(p.APP, json.dumps({"wifi": {"mode": "normal", "network": self.wifi_joined or "own"}}).encode())
+            own = not self.wifi_joined or bool(self.wifi_problem)
+            state = {"mode": "normal", "network": "own" if own else "other", "state": "own" if own else "joined",
+                     "own_name": "Neuronic-SIM", "address": "192.168.4.1" if own else "10.0.0.5", "port": p.TCP_PORT,
+                     "works": True, "back_to_own": bool(self.wifi_problem), "problem": self.wifi_problem or "none"}
+            if self.usb and self.wifi_joined:
+                state["name"] = self.wifi_joined
+            self._send(p.APP, json.dumps({"wifi": {**state, **self.wifi_extra}, "health": {"flash_writes_refused": 0}}).encode())
             return "OK WIFI STATUS"
         if not self.usb:
             return "ERR WIFI LINK"
@@ -535,7 +549,7 @@ class Simulator:
         if self.state != p.OFF:
             return "ERR WIFI STATE"
         if what == "AP":
-            self.wifi_joined = ""
+            self.wifi_joined = self.wifi_problem = ""
             return "OK WIFI AP"
         found = re.fullmatch(r'WIFI JOIN "((?:[^"\\]|\\.)+)" "((?:[^"\\]|\\.)+)"', line)
         if what != "JOIN" or not found:

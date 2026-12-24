@@ -21,6 +21,8 @@ SILENCE_S = 5.0  # STATS come once per second, so this is a lost connection
 RETRY_S = 1.0
 START_TIMEOUT_S = 40.0  # a start takes about 11.5 s, with three new starts longer
 ANSWER_S = 5.0
+BUSY = "ERR ? BUSY"
+BUSY_S = 12.0  # the module needs up to 10 s to notice that the computer before is gone
 REPEATABLE = ("HELLO", "STATS", "STOP", "SLEEP", "MODE", "REGDUMP")  # doing it twice does no harm
 LATE_S = 10.0  # by the clock of the computer a recording may take this much longer
 KEEP = 20000  # packets other than DATA that stay in memory
@@ -32,6 +34,7 @@ ERROR_WORDS = {
     "BIAS": "switch BIAS off first",
     "CODE": "the second step of BIAS was wrong or came too late",
     "LINK": "not possible over this connection. Wi-Fi settings need USB",
+    "STORE": "the module could not save the setting. Run `send SELFTEST` and look at settings_memory",
 }
 
 
@@ -40,6 +43,15 @@ class DeviceError(Exception):
 
 
 class NoAnswer(DeviceError):
+    pass
+
+
+class Busy(NoAnswer):
+    def __init__(self) -> None:
+        super().__init__("Another computer or another window controls the module.")
+
+
+class NotSent(NoAnswer):
     pass
 
 
@@ -247,14 +259,22 @@ class Device:
         return self.wait_until(look, timeout)
 
     def command(self, command: str) -> str:
-        """Sends one line and returns the text after "OK ". If the answer is lost, harmless commands are repeated."""
-        for _ in range(3 if command.split()[0] in REPEATABLE else 1):
+        """Sends one line and returns the text after "OK ". If the answer is lost, harmless commands are repeated.
+        A busy module has not taken the command, and a command that could not be sent never reached it, so then every
+        command is repeated for a while."""
+        left, busy_until = 3 if command.split()[0] in REPEATABLE else 1, time.monotonic() + BUSY_S
+        while True:
             try:
                 return self._command(command)
-            except NoAnswer as error:
-                problem = error
-                self.wait_until(lambda: self.connected, 3 * RETRY_S)
-        raise problem
+            except (Busy, NotSent):
+                if time.monotonic() > busy_until:
+                    raise
+                time.sleep(RETRY_S)  # the reading thread needs a moment to notice a closed connection
+            except NoAnswer:
+                left -= 1
+                if not left:
+                    raise
+            self.wait_until(lambda: self.connected, 3 * RETRY_S)
 
     def _command(self, command: str) -> str:
         if self.capture and command.upper().split()[:2] in (["WIFI", "JOIN"], ["WIFI", "SHOW"]):
@@ -269,13 +289,18 @@ class Device:
                 raise ConnectionError("not connected")
             transport.send(command.encode("utf-8") + b"\n")
         except OSError as error:
-            raise NoAnswer(f"{shown(command)} could not be sent: {error}") from None
+            replies = self.since(0, p.REPLY)
+            if replies and replies[-1][1]["text"] == BUSY:
+                raise Busy() from None  # it said so before this command, and then closed the connection
+            raise NotSent(f"{shown(command)} could not be sent: {error}") from None
         found = self.wait(p.REPLY, ANSWER_S, mark,
                           lambda _, c: (c["text"].split() + ["", ""])[1] in (first, "?"))
         if not found:
             raise NoAnswer(f"The device did not answer {shown(command)} within {ANSWER_S:.0f} s. "
                            "Run `doctor` to find out why.")
         text = found[1]["text"]
+        if text == BUSY:
+            raise Busy()
         if not text.startswith("OK "):
             raise Refused(shown(command), text)
         return text[3:]

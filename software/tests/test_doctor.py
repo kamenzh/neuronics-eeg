@@ -152,11 +152,36 @@ def test_board_not_answering():
         assert not fine and "RUN_OK_TIMEOUT" in text
 
 
-def test_wrong_password_reported_by_the_module(monkeypatch):
-    monkeypatch.setattr(wifi, "status", lambda device: {"wifi": {"state": "wrong password"}})
+@pytest.mark.parametrize("problem, name, words", [("wrong password", "WRONG PASSWORD", "wifi show"),
+                                                  ("network not found", "NETWORK NOT FOUND", "2.4 GHz")])
+def test_the_module_cannot_join_its_network(problem, name, words):
     with Simulator(speed=100) as sim:
+        sim.wifi_joined, sim.wifi_problem = "school", problem
         fine, text = examine(tcp(sim.port))
-    assert not fine and "PROBLEM: WRONG PASSWORD." in text and "wifi show" in text
+    assert not fine and f"PROBLEM: {name}." in text and words in text and "own access point Neuronic-SIM" in text
+
+
+def test_radio_does_not_start():
+    with Simulator(speed=100, usb=True) as sim:
+        sim.wifi_extra = {"works": False}
+        fine, text = examine(tcp(sim.port))
+    assert not fine and "PROBLEM: RADIO DOES NOT START." in text
+
+
+def test_another_computer_has_the_module(monkeypatch):
+    monkeypatch.setattr(device_module, "BUSY_S", 0.5)
+    monkeypatch.setattr(device_module, "RETRY_S", 0.1)
+    with Simulator(speed=100) as sim:
+        first = Device(tcp(sim.port), say=lambda text: None)
+        first.command("HELLO")
+        fine, text = examine(tcp(sim.port))
+        assert not fine and "PROBLEM: MODULE BUSY." in text
+        assert first.command("STATS") == "STATS"  # the first one was not disturbed
+        # it leaves while the second one waits: then the second one gets the module by itself
+        monkeypatch.setattr(device_module, "BUSY_S", 10)
+        threading.Timer(0.5, first.close).start()
+        fine, text = examine(tcp(sim.port))
+        assert fine and "own access point Neuronic-SIM" in text
 
 
 def test_every_problem_has_a_cure_and_a_test():
@@ -172,6 +197,14 @@ def test_port_list_and_fault_from_the_command_line(capsys):
 
 
 # ---- Wi-Fi ----
+
+@pytest.mark.parametrize("state, text", [
+    ({"state": "joined", "address": "10.0.0.5", "port": 5299}, "that was set over USB. Its address is 10.0.0.5, port 5299"),
+    ({"state": "joining", "problem": "none"}, "joining a network."), ({"state": "off"}, "radio is off"), ({}, "says nothing"),
+    ({"state": "joining", "problem": "network not found"}, "last problem: network not found"), ({"works": False}, "did not start")])
+def test_state_of_the_wifi_in_words(state, text):
+    assert text in wifi.words(state)
+
 
 def test_join_command_escapes_quotes():
     assert wifi.join_command('my "net"', "back\\slash1") == 'WIFI JOIN "my \\"net\\"" "back\\\\slash1"'
@@ -198,7 +231,7 @@ def test_wifi_setup_through_usb(monkeypatch, capsys, tmp_path):
         assert app.main(["wifi", "join", "--port", "COM4"]) == 0
         assert (sim.wifi_joined, sim.password) == ("Мрежа 1", secret)
         out = capsys.readouterr()
-        assert secret not in out.out + out.err and "Мрежа 1" in out.out
+        assert secret not in out.out + out.err and "Мрежа 1" in out.out and "--tcp 10.0.0.5" in out.out
         assert app.main(["wifi", "status", "--port", "COM4"]) == 0 and app.main(["wifi", "ap", "--port", "COM4"]) == 0
         assert app.main(["send", f'WIFI JOIN "x" "{secret}"', "--port", "COM4"]) == 2  # would stay in the history of the console
         out = capsys.readouterr()

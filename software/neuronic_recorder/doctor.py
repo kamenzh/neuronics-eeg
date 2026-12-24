@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from binascii import crc_hqx
-import json
 import re
 import socket
 import time
 
 from . import proto4 as p, wifi
-from .device import BoardFault, Device, DeviceError
+from .device import BoardFault, Busy, Device, DeviceError
 from .faults import FAULTS, explain
 
 LISTEN_S = 5.0
@@ -37,6 +36,12 @@ PROBLEMS = {
                        "For the network of the module: undock it, connect USB and run `wifi show`. It prints the right password. "
                        "In Windows choose \"Forget\" for this network, then join again. For your own network: run `wifi join` "
                        "again and mind capital letters."),
+    "NETWORK NOT FOUND": ("The module does not find the network that it should join.",
+                          "The module only knows 2.4 GHz networks. Is the router near, and is the name right, with capital "
+                          "letters? Set it again over USB with `wifi join`, or use the module's own network: `wifi ap`."),
+    "RADIO DOES NOT START": ("The Wi-Fi of the module does not work.",
+                             "Switch the module off and on. If it stays like this, run `send SELFTEST` over USB and look at "
+                             "`wifi` and `memory`. Recording is not possible without Wi-Fi, because USB is blocked when docked."),
     "FIREWALL": ("This computer is in the right network, but the connection is blocked or nobody answers.",
                  "First check the address. Then allow Python in the Windows firewall for private networks, and switch a VPN off. "
                  "In a school network ask if devices may talk to each other (\"client isolation\"), or use the module's own "
@@ -46,8 +51,10 @@ PROBLEMS = {
                        "The port is 5299."),
     "ADDRESS UNKNOWN": ("This name or address does not exist.",
                         "Type the address in numbers, for example --tcp 192.168.4.1"),
+    "MODULE BUSY": ("Another computer or another window controls the module.",
+                    "Only one can do that. Close this program everywhere else, then wait 15 s and try again."),
     "NO DATA": ("The connection is open, but nothing comes.",
-                "Only one computer can control the module: close this program on other computers. Over USB: is the "
+                "Over USB: is the "
                 "A0.8 firmware on the module? Then switch the module off and on. If it stays silent, flash it again."),
     "BOARD NOT ANSWERING": ("The module works, but the EEG board does not.",
                             "Read the fault below and look at the places it names."),
@@ -160,6 +167,9 @@ def run(connect, port: str | None, host: str | None, wake: bool = False, say=pri
         return False
     try:
         return _device(device, wake, say)
+    except Busy:
+        tell("MODULE BUSY", say)
+        return False
     except DeviceError as error:
         tell("NO DATA", say, str(error))
         return False
@@ -175,10 +185,21 @@ def _device(device: Device, wake: bool, say) -> bool:
         say("Note: this firmware was built with changes that are not in Git. Bench reports will say so.")
     if hello.get("synthetic"):
         say("Note: this is the SYNTHETIC source. Nothing it sends is a measurement.")
-    wifi_text = json.dumps(wifi.status(device)).lower()
-    if re.search(r"wrong.?password|auth.?(fail|expire)|handshake", wifi_text):
-        tell("WRONG PASSWORD", say, f"The module says: {wifi_text}")
+    status = wifi.status(device)
+    state, health = status.get("wifi", {}), status.get("health", {})
+    if state.get("works") is False:
+        tell("RADIO DOES NOT START", say)
         return False
+    trouble = {"wrong password": "WRONG PASSWORD", "network not found": "NETWORK NOT FOUND"}.get(state.get("problem"))
+    if trouble and state.get("state") != "joined":
+        tell(trouble, say, wifi.words(state))
+        return False
+    say(f"{'OK: ' if state else ''}{wifi.words(state)}")
+    if health.get("switched_off_by"):
+        say(f"Note: before its last restart the module switched the boards off because of: {health['switched_off_by'].strip()}. "
+            f"Reason of the restart: {hello.get('reset_reason')}.")
+    if health.get("flash_writes_refused"):
+        say(f"Note: something tried to write to the flash {health['flash_writes_refused']} times while a board was on. Report this.")
     device.command("STATS")
     if device.stats["last_fault"]:
         tell("BOARD NOT ANSWERING", say)

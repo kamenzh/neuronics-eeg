@@ -336,3 +336,9 @@ def test_two_captures_in_the_same_second_get_two_folders(tmp_path):
 def test_windows_paths(tmp_path, name):
     c = capture(tmp_path / name, begin(0), data([0], seq=1), end(2, good=1))
     assert read(c, NAME)["samples_stored"] == 1 and replay(c.folder, say=lambda text: None)[1] == []
+
+
+def test_busy_reply_is_not_part_of_the_row(tmp_path):
+    busy = p.encode(p.REPLY, 0, K, b"ERR ? BUSY")
+    c = capture(tmp_path, busy, p.encode(p.REPLY, 500, K, b"OK HELLO"), busy, p.encode(p.REPLY, 501, K, b"OK STATS"))
+    assert not events(c, "PACKETS_LOST") and not events(c, "SEQ_BACK")

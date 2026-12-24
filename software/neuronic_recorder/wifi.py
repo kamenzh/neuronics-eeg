@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 from . import proto4 as p
 from .device import Device, DeviceError
@@ -23,11 +24,34 @@ def join_command(name: str, password: str) -> str:
     return f"WIFI JOIN {quoted(name)} {quoted(password)}"
 
 
+JOIN_S = 40.0  # the module gives up after 30 s
+
+
 def status(device: Device) -> dict:
+    """The keys `wifi` and `health` of PROTOCOL.md. A report of a traffic pattern has `from_ticks` and is no status."""
     mark = device.mark()
     device.command("WIFI STATUS")
-    found = device.wait(p.APP, 1, mark)
+    found = device.wait(p.APP, 1, mark,
+                        lambda _, c: isinstance(c.get("wifi"), dict) and "from_ticks" not in c["wifi"])
     return found[1] if found else {}
+
+
+def words(state: dict) -> str:
+    """The key `wifi` as one sentence."""
+    if state.get("works") is False:
+        return "The radio of the module did not start."
+    where, address = state.get("state"), f"{state.get('address')}, port {state.get('port')}"
+    if where == "joined":
+        return f"The module is in the network {state.get('name') or 'that was set over USB'}. Its address is {address}."
+    if where == "own":
+        text = f"The module has its own access point {state.get('own_name')}. Its address is {address}."
+        if state.get("back_to_own"):
+            text += f" It could not join the network that is set: {state.get('problem')}."
+        return text
+    if where == "joining":
+        problem = state.get("problem", "none")
+        return "The module is joining a network" + (f", last problem: {problem}." if problem != "none" else ".")
+    return "The radio is off." if where == "off" else "The module says nothing about its Wi-Fi."
 
 
 def run(device: Device, action: str, ask, ask_secret, say=print) -> None:
@@ -41,9 +65,16 @@ def run(device: Device, action: str, ask, ask_secret, say=print) -> None:
         name = ask("Name of the network: ")
         command = join_command(name, ask_secret("Password (it stays invisible while you type): "))
         device.command(command)
-        say(f"The module now tries to join {name!r}. Its state is:")
-        say(json.dumps(status(device), indent=2, ensure_ascii=False))
+        say(f"The module now tries to join {name!r}. This can take {JOIN_S:.0f} s.")
+        deadline = time.monotonic() + JOIN_S
+        while (state := status(device).get("wifi", {})).get("state") == "joining" and time.monotonic() < deadline:
+            time.sleep(1)
+        say(words(state))
+        if state.get("state") == "joined":
+            say(f"From now on use: --tcp {state.get('address')}")
     elif action == "status":
-        say(json.dumps(status(device), indent=2, ensure_ascii=False))
+        state = status(device)
+        say(words(state.get("wifi", {})))
+        say(json.dumps(state, indent=2, ensure_ascii=False))
     else:
         raise DeviceError(f"unknown action {action}")

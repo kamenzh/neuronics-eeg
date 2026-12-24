@@ -289,7 +289,8 @@ class Decoder:
         self.count["packets"] += 1
         if packet.skipped:
             self._event(packet, "BAD_BYTES", {"count": packet.skipped, "where": "before this packet"})
-        lost = self._sequence(packet)
+        # "Another computer has the module" always has number 0 and is not part of the row.
+        lost = 0 if packet.kind == p.REPLY and packet.body == b"ERR ? BUSY" else self._sequence(packet)
         name = p.NAMES.get(packet.kind)
         if name is None:
             self.count["unknown_type"] += 1

@@ -621,12 +621,16 @@ class Bench:
         self.say(f"  Wi-Fi {mode.lower()} for {seconds} s ...")
         found = self.device.wait(
             p.APP, seconds + 60, mark,
-            lambda _, c: isinstance(c.get("wifi"), dict) and c["wifi"].get("mode") == mode.lower() and "to_ticks" in c["wifi"])
+            lambda _, c: isinstance(c.get("wifi"), dict) and c["wifi"].get("mode") == mode.lower()
+            and "to_ticks" in c["wifi"] and c["wifi"]["from_ticks"] != self.last_window)
         if mode == "OFF":
             self.device.expect_silence(0)
         if not found:
             raise Unusable("the device did not report when the Wi-Fi pattern began and ended")
-        return int(found[1]["wifi"]["from_ticks"]), int(found[1]["wifi"]["to_ticks"])
+        self.last_window = found[1]["wifi"]["from_ticks"]  # a new connection gets the last report once more
+        return int(self.last_window), int(found[1]["wifi"]["to_ticks"])
+
+    last_window: int | None = None
 
     def quiet_blocks(self, mode: str) -> list[np.ndarray]:
         """SPEC C4b: only samples fully inside the pattern, short blocks until 60 s are there, never joined."""
