@@ -10,6 +10,7 @@
 #define PL_NS_PER_TICK 25u
 #define PL_MIN_NS 20000u            /* 20 us */
 #define PL_MAX_NS 100000000u        /* 100 ms */
+#define PL_SCOPE_NS 1000u           /* 1 us, the shortest pulse. Only SCOPE: into a scope, not the interrupter */
 #define PL_T0_MIN_NS 70000u         /* a sweep reaches t0 - 50 us, which must be 20 us or more */
 #define PL_T0_MAX_NS 99900000u      /* a sweep reaches t0 + 100 us */
 #define PL_MAX_HALF 32767u          /* longest duration in one half of an RMT symbol */

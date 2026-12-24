@@ -29,8 +29,9 @@ FAULTS = {
     13: ("WRONG_SLOT", "The slot code does not fit the chip select line.",
          "Is the base below and the expansion on J18? Are CS1 and CS2 exchanged on the carrier?"),
     14: ("BOARD_COUNT", "Another number of boards than asked for, or than before the fault.",
-         "The base alone was found: is the expansion fully on J18 and J19 (only with both supplies off)? Is its supply "
-         "good? Both were found: you asked for the base alone. Take the expansion off, or ask for the stack."),
+         "The base alone was found: is the expansion fully on J18 and J19, and is its supply good? Both were found: you "
+         "asked for the base alone. Ask for the stack, or take the expansion off. Join and separate the boards only "
+         "with both supplies off."),
     15: ("GPIO_NOT_INPUT", "A GPIO of the chip is an output. It must be an input.",
          "Switch both supplies off and on again. If it comes back: " + _PROGRAM),
     20: ("READBACK", "A register reads back another value than was written.",

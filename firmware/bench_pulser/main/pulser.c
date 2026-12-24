@@ -40,7 +40,7 @@ static const sweep_t SWEEPS[] = {
 
 static const char HELP[] =
     "OK HELP, STATUS, PULSE <us>, REPEAT <us> <shots>, T0 <us>, HOLD, FINE UP, FINE DOWN, "
-    "WIDE, SLOW, COARSE, CONTACT, NEXT, PAUSE, STOP. Off time 20 to 100000 us.";
+    "WIDE, SLOW, COARSE, CONTACT, SCOPE <1 or 100>, NEXT, PAUSE, STOP. Off time 20 to 100000 us.";
 
 void pl_init(pl_t *p)
 {
@@ -56,7 +56,7 @@ uint32_t pl_ticks_from_ns(uint32_t ns)
 
 size_t pl_split(uint32_t ticks, uint16_t halves[PL_MAX_HALVES])
 {
-    if (ticks < PL_MIN_NS / PL_NS_PER_TICK || ticks > PL_MAX_NS / PL_NS_PER_TICK) {
+    if (ticks < PL_SCOPE_NS / PL_NS_PER_TICK || ticks > PL_MAX_NS / PL_NS_PER_TICK) {
         return 0;
     }
     size_t n = (ticks + PL_MAX_HALF - 1) / PL_MAX_HALF;
@@ -174,8 +174,9 @@ static void new_job(pl_t *p, char *word[], int n, char *a)
     bool pulse = strcmp(word[0], "PULSE") == 0 && n == 2;
     bool repeat = strcmp(word[0], "REPEAT") == 0 && n == 3;
     bool t0 = strcmp(word[0], "T0") == 0 && n == 2;
+    bool scope = strcmp(word[0], "SCOPE") == 0 && n == 2;
 
-    if (sweep < 0 && !pulse && !repeat && !t0) {
+    if (sweep < 0 && !pulse && !repeat && !t0 && !scope) {
         snprintf(a, PL_MSG, "ERR unknown command, try HELP");
     } else if (p->fault) {
         snprintf(a, PL_MSG, "ERR output fault: press RESET");
@@ -190,6 +191,13 @@ static void new_job(pl_t *p, char *word[], int n, char *a)
             snprintf(a, PL_MSG, "OK %s: %u shots, one per second. %s.", s->name,
                      (unsigned)p->total, s->start);
         }
+    } else if (scope && strcmp(word[1], "1") != 0 && strcmp(word[1], "100") != 0) {
+        snprintf(a, PL_MSG, "ERR SCOPE 1 or SCOPE 100");
+    } else if (scope) {
+        p->custom = pl_ticks_from_ns(word[1][1] ? 100 * PL_SCOPE_NS : PL_SCOPE_NS);
+        start_job(p, -1, "SCOPE", PL_REPEAT_MAX);
+        snprintf(a, PL_MSG, "OK SCOPE: %s us once per second, STOP ends it. Only for the scope, "
+                 "with the interrupter NOT connected.", us_text(p->custom, us));
     } else if (!parse_us(word[1], &ns)) {
         snprintf(a, PL_MSG, "ERR not a number (digits, at most 3 decimals)");
     } else if (t0) {

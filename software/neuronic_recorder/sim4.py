@@ -305,7 +305,7 @@ class Simulator:
             if number == 6:
                 self.found = self.boards
                 if self.wanted and self.wanted != (1 if self.boards == 1 else 2):
-                    self._break(14, 1 if self.boards == 1 else 2)
+                    self._break(14, self.boards)
                     return
             if number == 8:
                 self._supply(0)
