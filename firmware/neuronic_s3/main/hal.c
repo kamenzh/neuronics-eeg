@@ -26,6 +26,7 @@
 #include "hal/systimer_hal.h"
 #include "soc/gpio_sig_map.h"
 #include "soc/interrupts.h"
+#include "soc/systimer_struct.h"
 
 #include "fast_off.h"
 #include "neu_limits.h"
