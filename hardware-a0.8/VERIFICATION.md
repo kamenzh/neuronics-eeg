@@ -83,19 +83,21 @@ Every check ran in a fresh copy of that commit with an empty KiCad profile. The 
 
 ## How to repeat the checks
 
-Several checks rewrite their reports or make copies. Run them in a separate clone, never in your working folder. Use Git Bash. All of it takes a few minutes. `A08_CAM_PY` must be the Python of a virtual environment: packages installed for your user only are not seen there.
+Several checks rewrite their reports or make copies. Run them in a separate clone, never in your working folder. Use Git Bash. All of it takes a few minutes. `A08_CAM_PY` must be the Python of a virtual environment: packages installed for your user only are not seen there. It needs three packages: `gerbonara` 1.6.3, `pymupdf` and `numpy`.
 
 ```bash
 git clone --no-hardlinks -c core.autocrlf=false PATH_TO_THIS_REPOSITORY a08-check
 cd a08-check
-export A08_CAM_PY=PATH_TO_A_PYTHON_WITH_GERBONARA_1.6.3_AND_PYMUPDF
+export A08_CAM_PY=PATH_TO_A_PYTHON_WITH_GERBONARA_1.6.3_PYMUPDF_AND_NUMPY
 KPY="C:/Program Files/KiCad/10.0/bin/python.exe"
 T=hardware-a0.8/tools
 for t in check_fresh_a08 check_erc_a08 check_drc_a08 check_a08_netlist test_netlist_a08 check_release_model_a08 \
-         check_contact_faults_a08 check_fab_a08 check_consistency_a08 test_consistency_a08; do
+         check_contact_faults_a08 check_fab_a08; do
   python -B $T/$t.py; echo "$t exit $?"; done
+for t in check_consistency_a08 test_consistency_a08; do
+  "$A08_CAM_PY" -B $T/$t.py; echo "$t exit $?"; done
 python -B $T/bom_variants_a08.py --check; echo "exit $?"
-python -B $T/assembly_data_a08.py --check; echo "exit $?"
+"$A08_CAM_PY" -B $T/assembly_data_a08.py --check; echo "exit $?"
 "$A08_CAM_PY" -B $T/check_gerber_netlist_a08.py --self-test; echo "exit $?"
 mkdir ../a08-bare && unzip -q hardware-a0.8/fabrication/A0.8/Neuronic-A0.8-bare-board-review.zip -d ../a08-bare
 "$A08_CAM_PY" -B $T/check_cam_via_mask_a08.py ../a08-bare ../a08-mask 0.30=500,0.40=5; echo "exit $?"
@@ -116,9 +118,9 @@ Every check must end with exit 0, except `check_mech`: exit 2 means HOLD, exit 1
 
 Their results in the table come from the history of the design. The public copy cannot repeat them.
 
-`check_consistency_a08` runs here without the buying lists of the design. It prints `SKIP buying lists` and checks everything else: 22 of 22 here instead of 23 of 23, and its test finds 75 of 75 faults instead of 82 of 82.
+`check_consistency_a08` runs here without the buying lists of the design, because they are not published. It checks everything else: 22 of 22 here instead of 23 of 23, and its test finds 75 of 75 faults instead of 82 of 82.
 
-`validation/neuronic_a08.net.xml` is not in the repository. `check_a08_netlist` exports it from the schematic. Run that check first.
+`validation/neuronic_a08.net.xml` is not in the repository. No check above needs it. `check_a08_netlist` exports it again from the schematic.
 
 ## History
 

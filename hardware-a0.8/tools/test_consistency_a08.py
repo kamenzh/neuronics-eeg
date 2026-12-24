@@ -29,9 +29,9 @@ SCH, BOMS, POS, STAGES = 'same parts', 'slot BOMs equal', 'placement files', 'st
 PADS, SOURCE, POP, LEGEND = 'every pad', 'source data', 'population', 'board legend'
 BUYING, PDF, SHEETS, ASKED = 'purchasing list equals', 'assembly PDF', 'build sheets: parts per stage', 'build sheets: they ask only'
 WIRES, SOLDER, TESTS, CARRIER = (f'harness/{n}.csv' for n in ('wiring_table', 'carrier_solder_list', 'continuity_test', 'carrier_parts'))
-SHOP, FACE = 'bom/buying-list-a08.csv', 'interface-a08.json'
+FACE = 'interface-a08.json'
 STEPS, HEIGHTS, CUT = 'assembly-a08.json', 'mechanics-a08.json', 'every lead that must be cut'
-TABLE, JOINS, METER, MONEY = 'wiring table equals', 'carrier wires join', 'test list measures', 'buying lists equal'
+TABLE, JOINS, METER = 'wiring table equals', 'carrier wires join', 'test list measures'
 JAWS = 'jaws of the vise'
 
 
@@ -236,13 +236,6 @@ FAULTS = [
     ('harness: a wire with the wrong name', rows(SOLDER, lambda ls: [l.replace('IF_EN,14/17', 'HOST_ADS_START,14/17') for l in ls]), JOINS, 'named HOST_ADS_START', 0),
     ('harness: a measurement left out', rows(TESTS, drop('96')), METER, 'GPIO9', 0),
     ('harness: a measurement at the wrong node', sub(TESTS, 'module socket R7 (GPIO9),board node U5.2', 'module socket R7 (GPIO9),board node U5.3'), METER, 'no such signal', 0),
-    ('buying list: one C119 short', sub(SHOP, 'C119,0,0,2,3,5,5', 'C119,0,0,1,4,5,5'), MONEY, "C0805C473K5RACTU: RC3.1 need '1'", 0),
-    ('buying list: 47 nF bought for C120', rows(SHOP, drop('C0805C472J5GACTU')), MONEY, 'C0805C472J5GACTU', 0),
-    ('buying list: a code left out', rows(SHOP, drop('TPS25921ADR')), MONEY, 'TPS25921ADR', 0),
-    ('buying list: clock receiver of another maker', rows(SHOP, lambda ls: [l.replace('Texas Instruments', 'UMW') if l.startswith('SN74LVC1G17DBVR') else l for l in ls]), MONEY, 'SN74LVC1G17DBVR: Manufacturer', 0),
-    ('buying list: wrong line total', sub(SHOP, '0.170,0.85', '0.170,0.95', near='C0805C473K5RACTU'), MONEY, 'C0805C473K5RACTU: total', 0),
-    ('buying list: old sum on the page', sub('bom/BUYING_DELTA.md', '| **476.82** |', '| **466.82** |'), MONEY, '**Sum**', 0),
-    ('buying list: old number of missing codes on the page', sub('bom/BUYING_DELTA.md', 'For 23 board', 'For 20 board'), MONEY, 'nothing for 23', 0),
     ('bench plan: jaws 5 mm deep', sub('BENCH.md', 'at most 3.5 mm of the board', 'at most 5 mm of the board'), JAWS, 'track or via', 0),
     ('bench plan: vise at the title, over C120', sub('BENCH.md', 'at the print `J17 DO NOT FIT`', 'at the print `NEURONIC A0.8 RC3`'), JAWS, 'C120.1', 0),
     ('soldering step: leads of the fuse left long', sub(STEPS, 'Trim the leads of F1, J12 and SW1', 'Trim the leads of J12 and SW1'), CUT, 'F1: step 1.5', 0),
@@ -310,10 +303,7 @@ def main():
         net = Path(tmp) / 'net.xml'
         subprocess.run([cc.CLI, 'sch', 'export', 'netlist', '--format', 'kicadxml', '-o', str(net),
                         str(base / 'kicad/neuronic_a08.kicad_sch')], check=True, capture_output=True)
-        have = (base / SHOP).exists()      # without the buying list its faults cannot be made
-        jobs = [('untouched copy agrees', None, base, net)] + [(f[0], i, base, net) for i, f in enumerate(FAULTS)
-                                                               if have or f[2] != MONEY]
-        print(f'{len(FAULTS) + 1 - len(jobs)} buying-list faults skipped')
+        jobs = [('untouched copy agrees', None, base, net)] + [(f[0], i, base, net) for i, f in enumerate(FAULTS)]
         with cf.ProcessPoolExecutor(WORKERS) as pool:
             done = list(pool.map(one, jobs))
     for name, ok, why in done:

@@ -71,10 +71,10 @@ JST asks for 1.00 mm with 0.05 mm tolerance. The pin is 0.64 mm square, 0.905 mm
 
 | Item | Value |
 | --- | --- |
-| Tracks on F, In1, In2, B | 1477, 0, 533, 1004 |
+| Tracks on F, In1, In2, B | 1479, 0, 533, 1004 |
 | Vias | 505: 500 with 0.30 mm, 5 with 0.40 mm |
 | Smallest ring around a via | 0.100 mm, on 23 vias |
-| Via drills closer than 0.35 mm to a mask opening | 106. That is why plugging is forbidden |
+| Via drills closer than 0.35 mm to a mask opening | 106. That is why plugging ALL vias is forbidden. If the order form only offers "Plugged", these vias must stay tented (sections 2 and 5) |
 | Via pads closer than 0.35 mm to a mask opening | 250 |
 | Smallest drill to mask distance | 0.170 mm at `R106` pad 2 and `R115` pad 1 |
 | Smallest mask bridge | 0.20 mm at `U1` and `U13` |

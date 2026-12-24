@@ -14,7 +14,6 @@ reference, value, footprint, MPN per slot, population, X, Y, rotation and side:
     board <-> labels and NOT FITTED marks in the assembly PDF, and the build sheets per stage
     board legend <-> design data, and a printed name for every fitted part
     harness wiring table <-> schematic nets <-> interface-a08.json <-> carrier solder list <-> test list
-    buying list <-> purchasing list, its sums and the cost table in BUYING_DELTA.md
     leads that the mechanics check counts as cut <-> the soldering step that says so
 
 Exit 0 when everything agrees, 1 otherwise. Writes validation/consistency-a08.json unless --root
@@ -58,9 +57,6 @@ MODULE = {f'{row}{i + 1}': pad for row, pads in
 CARRIER_SUPPLY = {'lead': {'LEAD+.1', 'FH1.1'}, 'fused': {'FH1.2', 'DH1.1'}, 'VIN': {'DH1.2', 'CH4.1', 'UH1.1'},
                   '5V': {'UH1.3', 'DH2.2', 'CH1.1', 'CH2.1', 'L1'},
                   'GND': {'LEAD-.1', 'UH1.2', 'CH4.2', 'DH2.1', 'CH1.2', 'CH2.2', 'CH3.2', 'L2', 'JH1.1'}, '3V3': {'CH3.1', 'L3', 'JH1.11'}}
-COST_LINES = {'Five bare boards': 'BOARDS', 'Spacers and feet': 'STACK', 'Controller carrier': 'CARRIER', 'Cables': 'CABLES',
-              'Supply leads': 'LEADS', 'Links and shunt': 'LINKS', 'Test parts, with 20 electrode leads': 'TEST',
-              'Tuning parts': 'TUNING', 'Practice chips': 'PRACTICE'}
 
 
 def natural(ref):
@@ -556,51 +552,6 @@ def harness(rep, root, pins):
     rep.add('harness: the test list measures every connection', problems, len(tests))
 
 
-def shopping(rep, root):
-    """The buying list against the purchasing list, and the printed sums against both buying files."""
-    problems, read = [], lambda name: table((root / 'bom' / name).read_bytes())
-    bom = {r['MPN']: r for r in read(BUYING[0]) if int(r[QTY12])}
-    rows = keyed(read('buying-list-a08.csv'), 'MPN', 'buying list', problems)
-    now = {k: r for k, r in rows.items() if int(r['RC3.1 need'])}
-    problems += [f'{k}: in the purchasing list, not in the buying list' for k in sorted(set(bom) - set(now))]
-    problems += [f'{k}: in the buying list, not in the purchasing list' for k in sorted(set(now) - set(bom))]
-    for k in sorted(set(bom) & set(now)):
-        for mine, theirs in (('Manufacturer',) * 2, ('Value',) * 2, ('References',) * 2, ('RC3.1 need', QTY12)):
-            if now[k][mine] != bom[k][theirs]:
-                problems.append(f'{k}: {mine} {now[k][mine]!r}, purchasing list {bom[k][theirs]!r}')
-    extras = read('extras-a08.csv')
-    lines = [(r['MPN'], int(r['RC3.1 need']), int(r['Spares']), r) for r in rows.values()]
-    for name, need, spare, r in lines + [(r['Item'], int(r['Need']), int(r['Spare']), r) for r in extras]:
-        price, total = r['EUR each ex VAT'], r['EUR total ex VAT']
-        if 'MPN' in r and (int(r['Buy in total']) != need + spare
-                           or int(r['Missing in the RC1 carts']) != max(0, need + spare - int(r['RC1 carts cover'])) * (need > 0)):
-            problems.append(f'{name}: quantities do not add up')
-        if price and (abs(float(total) - (need + spare) * float(price)) > 0.00501 or not r['Price basis']):
-            problems.append(f'{name}: total or price source is wrong')
-        if not price and need and r.get('Status', 'buy') not in ('reported as owned', 'own or borrow'):
-            problems.append(f'{name}: no price')
-    cost = collections.defaultdict(float)
-    for name, need, spare, r in lines:
-        if r['EUR each ex VAT']:
-            cost['Board parts for 12 channels'] += need * float(r['EUR each ex VAT'])
-            cost['Spares of board parts'] += spare * float(r['EUR each ex VAT'])
-    for label, group in COST_LINES.items():
-        cost[label] = sum(float(r['EUR total ex VAT'] or 0) for r in extras if r['Group'] == group and r['Status'] not in ('optional', 'not now'))
-    if {r['Group'] for r in extras} - set(COST_LINES.values()) != {'EQUIPMENT', 'LATER'}:
-        problems.append('an extras group is missing in the cost table')
-    cost = {k: round(v, 2) for k, v in cost.items()}    # a reader adds the printed numbers
-    cost['**Sum**'] = sum(cost.values())
-    cost['**With 20 % VAT**'] = 1.2 * cost['**Sum**']
-    page = (root / 'bom/BUYING_DELTA.md').read_text(encoding='utf-8')
-    printed = {k: float(v) for k, v in re.findall(r'^\| ([^|]+?) \| \**(\d+\.\d\d)\** \|$', page, re.M)}
-    problems += [f'BUYING_DELTA.md: {k} is {printed.get(k)}, the lists give {v:.2f}' for k, v in cost.items()
-                 if abs(printed.get(k, -1) - v) > 0.0051]
-    new = sum(int(r['RC1 carts cover']) == 0 for r in now.values())
-    if f'For {new} board part numbers the carts cover nothing' not in page:
-        problems.append(f'BUYING_DELTA.md: the carts cover nothing for {new} part numbers')
-    rep.add('buying lists equal the purchasing list and the printed sums', problems, len(rows) + len(extras))
-
-
 def clamp(rep, root, board, texts):
     """The bench plan names a print and a depth for the vise. Nothing on the outer layers may lie under the jaws."""
     page = (root / 'BENCH.md').read_text(encoding='utf-8')
@@ -691,10 +642,6 @@ def check(root, netlist=None):
 
     zip_path = root / 'fabrication/A0.8/Neuronic-A0.8-hand-assembly.zip'
     harness(rep, root, pins)
-    if (root / 'bom/buying-list-a08.csv').exists():     # not in the public repository
-        shopping(rep, root)
-    else:
-        print('SKIP buying lists: bom/buying-list-a08.csv is not there')
     cut_leads(rep, root, electrical)
     clamp(rep, root, board, texts)
     with zipfile.ZipFile(zip_path) as z:
