@@ -61,6 +61,32 @@ def test_bench_from_the_command_line_can_never_pass(tmp_path, monkeypatch, capsy
     assert "pretend_real" not in Path(app.__file__).read_text(encoding="utf-8")
 
 
+def test_the_first_session_of_the_readme_works_as_it_stands(tmp_path, monkeypatch, capsys):
+    """Every command line in its order. Only the port, the speed and the folder are different."""
+    from test_bench4 import Person
+
+    section = (SOFTWARE / "README.md").read_text(encoding="utf-8").split("## First session, without any board")[1].split("\n## ")[0]
+    lines = [[a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', line)]
+             for line in re.findall(r"(?m)^ *python -m neuronic_recorder (.+)$", section)]
+    assert [words[0] for words in lines] == ["simulator", "live", "record", "simulator", "bench"]
+    sim = None
+    try:
+        for words in lines:
+            if words[0] == "simulator":
+                if sim:
+                    sim.__exit__()
+                options = app.build_parser().parse_args(words)
+                sim = Simulator(boards=options.boards, speed=300).__enter__()
+                monkeypatch.setattr("builtins.input", Person(sim, [("Current of", "45")]).ask)
+            elif words[0] != "live":  # it needs a screen, see test_live.py
+                words = [f"127.0.0.1:{sim.port}" if word == "127.0.0.1" else word for word in words]
+                code = app.main([*words, "--out", str(tmp_path / words[0])])
+                text = capsys.readouterr().out
+                assert "SYNTHETIC" in text and code == 0 if words[0] == "record" else "C3: SIMULATED" in text, text
+    finally:
+        sim.__exit__()
+
+
 def test_simulator_and_record_as_two_real_programs(tmp_path):
     device = subprocess.Popen([sys.executable, "-m", "neuronic_recorder", "simulator", "--listen", "0", "--speed", "30"],
                               cwd=SOFTWARE, stdout=subprocess.PIPE, text=True)

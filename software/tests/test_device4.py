@@ -3,6 +3,7 @@
 import json
 import re
 import socket
+import sys
 import threading
 import time
 
@@ -57,7 +58,8 @@ def test_synthetic_source_needs_no_board(tmp_path):
 
 
 @pytest.mark.parametrize("fault", ["drop", "crc", "gap", "flood", "mix", "cut"])
-def test_faults_of_the_line_never_change_a_value(tmp_path, fault):
+def test_faults_of_the_line_never_change_a_value(tmp_path, monkeypatch, fault):
+    monkeypatch.setattr(device_module, "RETRY_S", 0.05)
     with Simulator(speed=40, faults=[fault]) as sim:
         code, folder, recordings = record(tmp_path, sim, "--synthetic", duration="8")
     recording, = recordings
@@ -96,6 +98,8 @@ def test_silence_ends_with_a_message(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(device_module, "SILENCE_S", 0.4)
     monkeypatch.setattr(device_module, "ANSWER_S", 0.3)
     monkeypatch.setattr(device_module, "LATE_S", 0.0)
+    monkeypatch.setattr(device_module, "BUSY_S", 1.0)
+    monkeypatch.setattr(device_module, "RETRY_S", 0.2)
     with Simulator(speed=40, faults=["silence"]) as sim:
         code, folder, recordings = record(tmp_path, sim, "--synthetic", duration="3")
     out = capsys.readouterr()
@@ -119,6 +123,28 @@ def test_reconnect_goes_on_in_the_same_recording(tmp_path):
     assert any("CONNECTION LOST" in text for text in said) and any("CONNECTED AGAIN" in text for text in said)
     notes = (device.capture.folder / "host.jsonl").read_text()
     assert "connection lost" in notes and "connected again" in notes
+
+
+def test_a_second_window_waits_quietly(monkeypatch):
+    """It must not hammer the module, and it must not say "connected again" when it was only sent away."""
+    monkeypatch.setattr(device_module, "RETRY_S", 0.2)
+    said = []
+    with Simulator(speed=20) as sim:
+        first = Device(connect(sim.port), say=lambda text: None)
+        first.command("HELLO")
+        tries = []
+        second = Device(lambda: tries.append(1) or connect(sim.port)(), say=said.append)
+        time.sleep(1.5)
+        assert 3 <= len(tries) <= 9 and not second.connected
+        assert len(said) == 1 and "Another computer or another window" in said[0]
+        first.close()
+        assert second.wait_until(lambda: second.connected, 5) and second.command("STATS") == "STATS"
+        assert len(said) == 2 and "CONNECTED AGAIN" in said[1]
+        second.close()
+
+
+def test_windows_does_not_fall_asleep_while_measuring():
+    assert device_module.stay_awake() != 0 or sys.platform != "win32"  # 0 means that Windows has refused
 
 
 def test_restart_of_the_controller_is_a_new_recording(tmp_path):

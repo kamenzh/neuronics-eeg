@@ -21,6 +21,7 @@ from .limits import BENCH_SHA256, LIMITS, SAFETY, SAFETY_INTRO
 
 PASS, FAIL, NOT_DONE, INVALID, SIMULATED = "PASS", "FAIL", "NOT DONE", "INVALID", "SIMULATED"
 PERSON_S = 300  # how long the program waits for something a person does
+BACK_S = 30  # after a Wi-Fi pattern Windows gets this long before the program asks for help
 ERROR_COUNTERS = ("edges_lost", "reads_late", "edges_missing", "edges_extra", "skew_errors", "period_errors",
                   "status_errors", "power_faults", "run_ok_falls", "spi_errors", "faults")
 # Tolerances where the plan gives a number but none for this case. They are decisions of this program.
@@ -88,6 +89,7 @@ class Bench:
             self.state = {"notice": p.BENCH_ONLY, "board": board, "bench_plan_sha256": BENCH_SHA256,
                           "conditions": {}, "steps": {}}
         self.device: Device | None = None
+        self.hello: dict = {}
         self.checks: list[dict] = []
         self.data: dict = {}
 
@@ -112,6 +114,9 @@ class Bench:
                 return None
             value = read_number(text, unit)
             if value is not None:
+                if unit in ("us", "ms", "mA") and value <= 0 or unit == "%" and value < 0:
+                    self.say(f"    {value:g} {unit} cannot be right. Measure again, or press Enter alone.")
+                    continue
                 self.say(f"    read as {value:g} {unit}")
                 return value
             self.say(f"    This is not a number. Example: 4,50 or 4.50. The unit is {unit}.")
@@ -132,6 +137,8 @@ class Bench:
                quote: str = "", note: str = "") -> None:
         if isinstance(value, float):
             value = float(f"{value:.6g}")
+        if verdict == PASS and self.hello and self.is_synthetic():
+            verdict = SIMULATED
         self.checks.append({"what": what, "verdict": verdict, "value": value, "unit": unit, "limit": limit,
                             "source": source, "quote": quote, "note": note})
         self.say(f"    {verdict:8} {what}: {'no reading' if value is None else value} {unit}"
@@ -190,9 +197,9 @@ class Bench:
 
     def make_safe(self) -> None:
         """BIAS off, START low, IF_EN low."""
-        if self.device and self.device.connected:
+        if self.device:
             try:
-                self.device.command("SLEEP")
+                self.device.command("SLEEP")  # without a connection this waits for a new one for some seconds
             except DeviceError as error:
                 self.say(f"  SLEEP was not confirmed: {error}\n  Switch the EEG supply off now.")
 
@@ -207,8 +214,8 @@ class Bench:
         self.device.command("STATS")
         return dict(self.device.stats)
 
-    def record(self, seconds: float, during=None) -> Samples:
-        """One recording that must end by command. A fault raises BoardFault."""
+    def record(self, seconds: float, during=None, complete: bool = True) -> Samples:
+        """One recording that must end by command. A fault raises BoardFault. `complete`: every sample is needed."""
         key = self.device.start()
         if during:
             during(key)
@@ -219,7 +226,16 @@ class Bench:
         samples = self.device.samples(key)
         if samples.data is None:
             raise Unusable("not one sample arrived")
+        lost = self.missing(samples)
+        if lost and complete:
+            raise Unusable(f"{lost} samples did not arrive. Go nearer to the board or use a free Wi-Fi channel, then repeat")
         return samples
+
+    def mention_missing(self, samples: Samples) -> None:
+        """For steps that do not need every sample: the report must say it all the same."""
+        if lost := self.missing(samples):
+            self._check("samples that did not arrive", PASS, lost, "samples", "none, only noted",
+                        note="this step does not need them")
 
     def configs(self, mark: int) -> dict[int, bytes]:
         return {c["slot"]: bytes.fromhex(c["registers"]) for _, c in self.device.since(mark, p.CONFIG)}
@@ -265,7 +281,8 @@ class Bench:
         def current(_):
             self.reading(key, "The board is recording now. Current of the EEG supply")
 
-        samples = self.record(5, current)
+        samples = self.record(5, current, complete=False)
+        self.mention_missing(samples)
         if samples.data.index[0] == 0 and samples.begin:
             first = (int(samples.data.t1[0]) - samples.begin["ticks"]) / 80_000
             limit = float(LIMITS["first_drdy"].low)
@@ -322,12 +339,17 @@ class Bench:
 
     # ---- C4 and E4 ----
 
-    def set_voltage(self, key: str) -> None:
+    def set_voltage(self, key: str) -> bool:
+        """Asks until the voltage is right. False if it was not measured, then the test does not begin."""
         target = float(LIMITS[key].low)
-        value = self.ask_number(f"Set the EEG supply to {target} V, not below 8.0 V. Voltage at the supply", "V")
-        self.judge(key, f"EEG supply for this part ({target} V)", value,
-                   value is not None and abs(value - target) <= VOLTAGE_V and LIMITS["eeg_voltage"].holds(value),
-                   f"the program allows {VOLTAGE_V} V, but never less than 8.0 or more than 9.0 V")
+        while True:
+            value = self.ask_number(f"Set the EEG supply to {target} V, not below 8.0 V. Voltage at the supply", "V")
+            right = value is not None and abs(value - target) <= VOLTAGE_V and LIMITS["eeg_voltage"].holds(value)
+            if right or value is None:
+                self.judge(key, f"EEG supply for this part ({target} V)", value, right,
+                           f"the program allows {VOLTAGE_V} V, but never less than 8.0 or more than 9.0 V")
+                return right
+            self.say(f"    Not right yet. It must be {max(8.0, target - VOLTAGE_V):.1f} to {min(9.0, target + VOLTAGE_V):.1f} V.")
 
     def _spitest(self, command: str, kind: int) -> dict:
         mark, seen = self.device.mark(), 0
@@ -376,11 +398,7 @@ class Bench:
         self.wake()
         before = self.counters()
         self.say("  Recording for 10 minutes ...")
-        samples = self.record(float(LIMITS["record_c4"].low) * 60)
-        lost = self.missing(samples)
-        if lost:
-            raise Unusable(f"{lost} samples did not arrive, so not every status word can be judged. "
-                           "Go nearer to the board or use a free Wi-Fi channel, then repeat")
+        samples = self.record(float(LIMITS["record_c4"].low) * 60 + 1)  # 1 s more, because the two clocks differ a little
         self.judge("record_c4", "length of the recording", len(samples.data.index) / 250 / 60)
         self.check_status(samples)
         self.check_repeated(samples)
@@ -416,14 +434,19 @@ class Bench:
         self._check("temperature", PASS, "10 and 40 degrees C" if answer else "room temperature only", "",
                     "none, only noted", limit.source, limit.quote)
 
-    def reverse_voltages(self) -> None:
-        self.wake()
-        self.enter("Two probes with both clips on ground, subtract. The program has started the board. "
-                   "Trigger on the switch-off, then switch the EEG supply off.")
-        self.reading("reverse_tp5", "Largest value of TP5 minus C20 pad 1, base")
-        self.reading("reverse_tp6", "Largest value of TP6 minus C22 pad 1, base")
-        self.reading("reverse", "Largest value of C42 pad 1 minus TP5, base")
-        self.enter("EEG supply on again.")
+    def supply_off(self, first: str, second: str, key: str, end_key: str) -> None:
+        """One switch-off while the ADC runs, for one pair of points: a scope has only two probes."""
+        self.make_safe()
+        self.enter(f"EEG supply off, wait until TP5 is below 0.1 V. Probe 1 on {first}, probe 2 on {second}, both on the "
+                   f"base, both clips on the same ground pin. Scope: one single picture, trigger on the fall of {first}. "
+                   "Then EEG supply on again.")
+        self.wait_for_stop("arm the scope, then switch the EEG supply off. Host supply stays on.", (1,), end_key)
+        self.reading(key, f"Largest value of {first} minus {second}")
+        self.device.command("SLEEP")
+
+    def start_after_supply_off(self) -> None:
+        self.enter("EEG supply off, wait until TP5 is below 0.1 V. Take the probes off. Then EEG supply on again.")
+        self.clean_start("clean_start")
 
     # ---- C6, F1 to F5: the recording must stop ----
 
@@ -444,9 +467,10 @@ class Bench:
         samples = self.device.samples(recording)
         if end["flags"] & 1:
             self.judge(key, "what is kept", "nothing, the whole recording is marked as bad", holds=True)
-        elif samples.data is None:
-            raise Unusable("not one sample arrived")
+        elif samples.data is None or samples.data.index[-1] != end["last_good"]:
+            raise Unusable("the last samples before the fault did not arrive")
         else:
+            self.mention_missing(samples)
             kept = (end["end_ticks"] - int(samples.data.t1[-1])) / 80_000
             self.judge("hold_back", "time between the last kept sample and the fault", kept)
         return recording
@@ -468,36 +492,19 @@ class Bench:
         self.judge("retries", "automatic new starts", max((c["restarts"] for c in states()), default=None))
         self.device.command("SLEEP")
 
-    def stop_test(self, at: str, clock: str, keys: dict[str, str], tp9: list[tuple[str, str]]) -> None:
-        recording = self.wait_for_stop(f"connect TP8 of the {at} to TP1 of the {at} through 100 ohm, and hold it.",
-                                       (1,), keys["mark"])
+    def stop_test(self, at: str, signal: str, mark: str, key: str, tp9: tuple[tuple[str, str], ...] = ()) -> None:
+        """One stop with one signal: "One probe on TP8, the other on the signal", BENCH.md line 314."""
+        self.make_safe()
+        self.enter(f"Probe 1 on TP8 of the {at}, probe 2 on {signal} of the base, both clips on the same ground pin. "
+                   "Scope: one single picture, trigger on the fall of TP8.")
+        recording = self.wait_for_stop(f"arm the scope, then connect TP8 of the {at} to TP1 of the {at} through 100 ohm. "
+                                       "Leave the resistor connected.", (1,), mark)
         self.check_rest(recording)
-        self.reading(keys["clock"], f"Scope: time from the fall of TP8 to the last clock edge at {clock}")
-        self.reading(keys["run_ok"], "Scope: time from the fall of TP8 to the fall of RUN_OK at TP10")
-        for key, question in tp9:
-            self.seen(key, question)
+        self.reading(key, f"Scope: time from the fall of TP8 to the "
+                          f"{'fall of RUN_OK at TP10' if signal == 'TP10' else f'last clock edge at {signal}'}")
+        for limit, question in tp9:
+            self.seen(limit, question)
         self.enter("Take the 100 ohm resistor away.")
-        self.clean_start("clean_start", recording)
-
-    def stop_c6(self) -> None:
-        self.stop_test("base", "TP18", {"mark": "mark", "clock": "clock_stop", "run_ok": "run_ok_fall"},
-                       [("tp9_low", "Was TP9 low while the resistor was connected?")])
-
-    def stop_f1(self) -> None:
-        self.stop_test("expansion", "TP2", {"mark": "f1_mark", "clock": "f1_clock", "run_ok": "f1_run_ok"},
-                       [("f1_tp9", "Was TP9 low on both boards while the resistor was connected?")])
-
-    def stop_f2(self) -> None:
-        self.stop_test("base", "TP2", {"mark": "f1_mark", "clock": "f1_clock", "run_ok": "f1_run_ok"},
-                       [("f2_tp9", "Was TP9 of the base low?"), ("f2_tp9", "Did TP9 of the expansion stay high?")])
-
-    def stop_f3(self) -> None:
-        recording = self.wait_for_stop("switch the EEG supply off. Host supply stays on.", (1,), "f3_end")
-        self.reading("f3_reverse", "Largest value of TP5 minus C20 pad 1, base")
-        self.reading("f3_reverse", "Largest value of TP6 minus C22 pad 1, base")
-        self.reading("f3_reverse", "Largest value of C42 pad 1 minus TP5, base")
-        self.device.command("SLEEP")
-        self.enter("EEG supply on again.")
         self.clean_start("clean_start", recording)
 
     def stop_f4(self) -> None:
@@ -575,7 +582,7 @@ class Bench:
             self.reading("pause_two_chips", "Shortest time between CS1 high and CS2 low")
             self.reading("pause_drdy", "Shortest time without a clock edge before or after a DRDY edge")
 
-        self.record(2, read)
+        self.mention_missing(self.record(2, read, complete=False))
 
     def ten_minutes_wifi(self, mode: str) -> None:
         minutes = float(LIMITS["record_e7"].low.lower().replace("ten", "10"))
@@ -586,7 +593,8 @@ class Bench:
         def during(_):
             window.append(self.wifi_window(mode, int(minutes * 60)))
 
-        samples = self.record(minutes * 60, during)
+        breaks = self.device.times_lost
+        samples = self.record(minutes * 60, during, complete=False)
         length = (window[0][1] - window[0][0]) / p.TICKS_PER_S / 60
         self.judge("record_e7", f"time with Wi-Fi {mode.lower()}", length)
         self.check_status(samples, "wrong_status")
@@ -603,6 +611,8 @@ class Bench:
                    expected - end["samples_read"], abs(expected - end["samples_read"]) <= 1,
                    "calculated from the length and the period, 1 is allowed for rounding")
         lost = self.missing(samples)
+        if lost and mode != "OFF" and self.device.times_lost != breaks:
+            raise Unusable(f"the connection was lost, so {lost} samples did not arrive. That says nothing about the board. Repeat")
         if mode == "OFF":
             self.say(f"    {lost} samples did not fit into the queue while the radio was off. That is expected, "
                      "the device has counted every fault itself.")
@@ -614,17 +624,25 @@ class Bench:
 
     def wifi_window(self, mode: str, seconds: int) -> tuple[int, int]:
         """Switches a traffic pattern on and waits until it is over. Returns its real start and end in ticks."""
+        def over(_, content: dict) -> bool:
+            wifi = content.get("wifi")
+            return (isinstance(wifi, dict) and wifi.get("mode") == mode.lower() and "to_ticks" in wifi
+                    and wifi["from_ticks"] != self.last_window)
+
         mark = self.device.mark()
         if mode == "OFF":
-            self.device.expect_silence(seconds + 30)
+            self.device.expect_silence(seconds + BACK_S)
         self.device.command(f"WIFI MODE {mode} {seconds}")
-        self.say(f"  Wi-Fi {mode.lower()} for {seconds} s ...")
-        found = self.device.wait(
-            p.APP, seconds + 60, mark,
-            lambda _, c: isinstance(c.get("wifi"), dict) and c["wifi"].get("mode") == mode.lower()
-            and "to_ticks" in c["wifi"] and c["wifi"]["from_ticks"] != self.last_window)
+        self.say(f"  Wi-Fi {mode.lower()} for {seconds} s ..." + (
+            " The Wi-Fi of the board disappears and comes back. If Windows does not join it again, do it by hand."
+            if mode == "OFF" else ""))
+        found = self.device.wait(p.APP, seconds + BACK_S, mark, over)
         if mode == "OFF":
             self.device.expect_silence(0)
+        if not found:  # the report waits in the module, so nothing is lost yet
+            self.say("  The board has not reported back. JOIN ITS WI-FI AGAIN NOW. The program waits up to 5 minutes, and "
+                     "nothing is lost.")
+            found = self.device.wait(p.APP, PERSON_S, mark, over)
         if not found:
             raise Unusable("the device did not report when the Wi-Fi pattern began and ended")
         self.last_window = found[1]["wifi"]["from_ticks"]  # a new connection gets the last report once more
@@ -646,7 +664,7 @@ class Bench:
                 self.device.run(key, noise.START_CUT_S)
                 window.append(self.wifi_window(mode, seconds))
 
-            samples = self.record(noise.START_CUT_S, during)
+            samples = self.record(noise.START_CUT_S, during, complete=False)
             # a sample is made from the 16.05 ms before its edge, all of it must lie inside
             low, high = window[0][0] + float(LIMITS["hold_back"].low) * 80_000, window[0][1]
             times = samples.data.t1.astype(np.int64)
@@ -678,7 +696,7 @@ class Bench:
     def record_60(self) -> np.ndarray:
         """60 s without a gap in uV. The first 2 s are cut off."""
         seconds = float(LIMITS["record_g"].low)
-        samples = self.record(seconds + noise.START_CUT_S + 0.1)
+        samples = self.record(seconds + noise.START_CUT_S + 0.1, complete=False)
         cut = noise.START_CUT_S * 250
         length = int(seconds * 250)
         index = samples.data.index
@@ -754,10 +772,10 @@ class Bench:
         base = registers.get(1)
         config3 = None if base is None else base[3] & 0xFE
         self.judge("bias_config3", f"CONFIG3 of the base with {pairs} pairs", config3, shown=base and f"0x{base[3]:02X}")
-        if pairs and base:
+        if base:
             both = base[0x0D] if base[0x0D] == base[0x0E] else -1
-            self.judge(f"sense_{pairs}", f"sense registers with {pairs} pairs", both,
-                       shown=f"0x{base[0x0D]:02X} and 0x{base[0x0E]:02X}")
+            self.judge(f"sense_{pairs}" if pairs else "bias_config3", f"sense registers with {pairs} pairs", both,
+                       None if pairs else both == 0, shown=f"0x{base[0x0D]:02X} and 0x{base[0x0E]:02X}")
         if 2 in registers:
             self.judge("config3", "CONFIG3 of the expansion: BIAS stays off", registers[2][3] & 0xFE,
                        shown=f"0x{registers[2][3]:02X}")
@@ -1008,9 +1026,8 @@ def _spi_parts(voltages=("",)) -> tuple:
 
         def with_voltage(function, key=key):
             def run(bench):
-                if key:
-                    bench.set_voltage(key)
-                function(bench)
+                if not key or bench.set_voltage(key):
+                    function(bench)
             return run
 
         parts += [("C4.1 registers" + name, with_voltage(Bench.spi_registers)),
@@ -1019,6 +1036,18 @@ def _spi_parts(voltages=("",)) -> tuple:
     return tuple(parts)
 
 
+def _supply_off_parts(end: str, *limits: str) -> tuple:
+    pairs = (("TP5", "C20 pad 1"), ("TP6", "C22 pad 1"), ("C42 pad 1", "TP5"))
+    return (*((f"{first} minus {second}", _part(Bench.supply_off, first, second, limit, end))
+              for (first, second), limit in zip(pairs, limits, strict=True)), ("clean start", Bench.start_after_supply_off))
+
+
+def _stop_parts(at: str, clock: str, mark: str, clock_limit: str, run_ok_limit: str, *tp9: tuple[str, str]) -> tuple:
+    return (("clock", _part(Bench.stop_test, at, clock, mark, clock_limit)),
+            ("RUN_OK", _part(Bench.stop_test, at, "TP10", mark, run_ok_limit, tp9)))
+
+
+_REVERSE = _supply_off_parts("adc_running", "reverse_tp5", "reverse_tp6", "reverse")
 _STARTS = tuple((f"start {n}", _part(Bench.one_start, n)) for n in range(1, 21))
 _BOTH = ("base", "stack")
 
@@ -1033,11 +1062,15 @@ STEPS = (
     Step("C5.1", "20 starts of the base", ("base",), _BASE_WIRING, "Voltmeter at TP5 and TP6.",
          "starts the board 20 times and checks each start. You switch the EEG supply off and on each time.",
          _ONE, _STARTS + (("temperature", Bench.temperature),)),
+    Step("C5.2", "Reverse voltages at switch-off, base", ("base",), _BASE_WIRING,
+         "Two scope probes on the base: TP5 and C20 pad 1, then TP6 and C22 pad 1, then C42 pad 1 (the left pad) and TP5.",
+         "records while you switch the EEG supply off, once for each pair of points.", _ONE + (48,), _REVERSE),
     Step("C6", "Stop while recording, base", ("base",),
          _BASE_WIRING + ("100 ohm resistor with a clip on TP1, ready for TP8.",),
-         "Scope: channel 1 at TP8, channel 2 at TP18, then again at TP10. An ordinary probe at TP18 is allowed here.",
-         "records, looks for the end mark, checks what was kept, the rest time and a clean new start.",
-         _ONE + (57,), (("stop", Bench.stop_c6),)),
+         "Scope: TP8 and TP18, then in a second stop TP8 and TP10. Voltmeter at TP9. An ordinary probe at TP18 is allowed here.",
+         "records, looks for the end mark, checks what was kept, the rest time and a clean new start. Twice.",
+         _ONE + (57,), _stop_parts("base", "TP18", "mark", "clock_stop", "run_ok_fall",
+                                   ("tp9_low", "Is TP9 low now, with the resistor connected?"))),
     Step("E3", "Start of the stack", ("stack",), _STACK_WIRING,
          "Voltmeter at C24 pad 1, C42 pad 1 of the base and TP5 of both boards. Ammeter of the EEG supply.",
          "starts both chips, checks slot codes 01 and 10, lets each chip measure its own 5 V supply.",
@@ -1057,21 +1090,28 @@ STEPS = (
          _STACK + (55,), (("Wi-Fi off", _part(Bench.ten_minutes_wifi, "OFF")),
                           ("Wi-Fi sending", _part(Bench.ten_minutes_wifi, "CONTINUOUS")))),
     Step("E8", "20 starts of the stack", ("stack",), _STACK_WIRING,
-         "Voltmeter at TP5, TP6, TP8 and TP9 of both boards. At the end two scope probes on the base.",
-         "starts the stack 20 times and checks each start. You switch the EEG supply off and on each time.",
-         _STACK + (48,), _STARTS + (("reverse voltages", Bench.reverse_voltages),)),
+         "Voltmeter at TP5, TP6, TP8 and TP9 of both boards. At the end two scope probes on the base, as in C5.2.",
+         "starts the stack 20 times and checks each start. You switch the EEG supply off and on each time. Then it records "
+         "while you switch off, once for each pair of points.",
+         _STACK + (48,), _STARTS + _REVERSE),
     Step("F1", "Common stop from the expansion", ("stack",),
          _STACK_WIRING + ("100 ohm resistor with a clip on TP1 of the expansion, ready for TP8 of the expansion.",),
-         "Scope: TP8 of the expansion, then TP2 and TP10 of the base. Voltmeter at both TP9.",
-         "records, looks for the end mark, checks what was kept, the rest time and a clean new start.",
-         _STACK + (57,), (("stop", Bench.stop_f1),)),
+         "Scope: TP8 of the expansion and TP2 of the base, then in a second stop TP8 of the expansion and TP10 of the base. "
+         "Voltmeter at both TP9.",
+         "records, looks for the end mark, checks what was kept, the rest time and a clean new start. Twice.",
+         _STACK + (57,), _stop_parts("expansion", "TP2", "f1_mark", "f1_clock", "f1_run_ok",
+                                     ("f1_tp9", "Is TP9 low on both boards now, with the resistor connected?"))),
     Step("F2", "Common stop from the base", ("stack",),
          _STACK_WIRING + ("100 ohm resistor with a clip on TP1 of the base, ready for TP8 of the base.",),
-         "Scope: TP8 of the base, then TP2 and TP10. Voltmeter at both TP9.",
-         "the same as F1.", _STACK + (57,), (("stop", Bench.stop_f2),)),
+         "Scope: TP8 and TP2 of the base, then in a second stop TP8 and TP10. Voltmeter at both TP9.",
+         "the same as F1.", _STACK + (57,),
+         _stop_parts("base", "TP2", "f1_mark", "f1_clock", "f1_run_ok",
+                     ("f2_tp9", "Is TP9 of the base low now, with the resistor connected?"),
+                     ("f2_tp9", "Is TP9 of the expansion still high now?"))),
     Step("F3", "EEG supply off while recording", ("stack",), _STACK_WIRING,
-         "Two scope probes on the base: TP5 and C20 pad 1, then TP6 and C22 pad 1, then C42 pad 1 and TP5.",
-         "records and looks for the end mark.", _STACK + (48,), (("supply off", Bench.stop_f3),)),
+         "Two scope probes on the base: TP5 and C20 pad 1, then TP6 and C22 pad 1, then C42 pad 1 (the left pad) and TP5.",
+         "records while you switch off, once for each pair of points, and looks for the end mark.", _STACK + (48,),
+         _supply_off_parts("f3_end", "f3_reverse", "f3_reverse", "f3_reverse")),
     Step("F4", "Host supply off while recording", ("stack",), _STACK_WIRING,
          "Voltmeter at the outputs of the buffers U4, U5 and U7 of the base.",
          "notices the lost connection, waits for the controller and checks a clean start.",

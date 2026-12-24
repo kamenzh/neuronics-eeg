@@ -45,11 +45,19 @@ If Windows does not allow the last line, write `.\.venv\Scripts\python.exe` inst
 
    The last lines tell the folder and the verdict.
 
-4. Try a bench step. Everything it says is SIMULATED, so it is only practice:
+4. Try a bench step. The first steps are for the base alone, so stop the pretended device with Ctrl+C and start it with one board:
+
+   ```powershell
+   python -m neuronic_recorder simulator --boards 1
+   ```
+
+   Then, in the second window:
 
    ```powershell
    python -m neuronic_recorder bench C3 --board "practice" --tcp 127.0.0.1
    ```
+
+   Type any readings. Nothing can become PASS here: every line and the report say SIMULATED.
 
 ## First session with the bare module on USB
 
@@ -87,7 +95,11 @@ python -m neuronic_recorder bench C3 --board "base 1"
 python -m neuronic_recorder bench
 ```
 
-The last line lists all steps in their order. Afterwards: EEG supply off, host supply off, wait until TP5 and TP6 are below 0.1 V.
+The last line lists all steps in their order. If `doctor` shows a fault, repair it and run the same line again: it starts the board anew.
+
+Before long measurements put the laptop on its charger and leave the lid open. The program keeps Windows awake, but it cannot stop the lid or an empty battery.
+
+Afterwards: EEG supply off, host supply off, wait until TP5 and TP6 are below 0.1 V.
 
 ## Commands
 
@@ -143,6 +155,8 @@ Each step says what to connect, where to put the probe, what the program does, a
 | INVALID | The measurement cannot be judged, for example samples are missing or the firmware changed in the middle |
 | SIMULATED | The data did not come from a board |
 
+A scope shows two points at a time. So C5.2, C6, E8 and F1 to F3 make one fault for each pair of points. Each pair is saved on its own.
+
 Type `stop` at any question. The same command goes on later where you stopped. The report is in `data/bench/board_<name>`, as `report.md` and `report.json`. Steps G1 to G10 are done twice: `--setup base` and `--setup stack`.
 
 All limits are in `neuronic_recorder/limits.py`, each with its line in BENCH.md. A test compares every one with a copy of the plan in `tests/contract`. If BENCH.md changes, replace the copy, and the tests show which lines to correct.
@@ -158,6 +172,8 @@ There is no filter that has to settle. Known signals prove it in `tests/test_noi
 
 **G3 with the radio off.** The board cannot send then, and its memory holds only a few seconds. So the program switches the radio off for 10 s again and again. It uses only samples that lie fully inside the quiet time, until 60 s are together. It averages the noise power of the blocks and never joins them.
 
+Then Windows looks for another network and may stay there. Before E7 and G3, switch off "Connect automatically" for the other networks nearby. If the program asks, join the Wi-Fi of the board again by hand. It waits up to 5 minutes, and no sample of the quiet time is lost, because the board keeps them. With `wifi join` (the board in your own network) the computer does not lose its network at all.
+
 **G9.** The power within 1 Hz of 50 Hz on channel 1 with 0 pairs, divided by the same with 6 pairs, in dB.
 
 ## Decisions
@@ -169,6 +185,8 @@ There is no filter that has to settle. Known signals prove it in `tests/test_noi
 | tkinter for the live view | It comes with Python, and lines are all it draws. The window is its own process with a short queue that is never waited for |
 | No new packages | The CRC, TCP and JSON are in the standard library |
 | Bench steps only over Wi-Fi | While the module is docked, USB is blocked |
+| One switch-off or one stop for each pair of probes | BENCH line 314 says "one probe on `TP8`, the other on the signal", and a scope with two probes cannot see more |
+| Missing samples make a step INVALID. Only C3, C6, E6 and F1 to F3 go on and note the number, E7 has its own limit | A step may only judge what it has seen |
 | Each of the 20 starts in C5.1 and E8 includes switching the EEG supply off and on | It is the stricter reading of "20 starts" |
 | "About 0.5 uV" in G1 means 0.25 to 1.0 uV | BENCH gives no tolerance. The report says that this one is ours |
 | E4 allows 0.1 V around 8.0 and 9.0 V, never outside 8.0 to 9.0 V | BENCH gives no tolerance |

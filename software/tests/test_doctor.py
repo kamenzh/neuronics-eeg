@@ -149,7 +149,18 @@ def test_board_not_answering():
         fine, text = examine(tcp(sim.port), wake=True)
         assert not fine and "PROBLEM: BOARD NOT ANSWERING." in text and "Is the EEG supply on?" in text
         fine, text = examine(tcp(sim.port))  # the stored fault is explained as well
-        assert not fine and "RUN_OK_TIMEOUT" in text
+        assert not fine and "RUN_OK_TIMEOUT" in text and "run doctor with --wake" in text
+
+
+def test_a_repaired_board_is_good_at_once():
+    """The fault stays stored until the next start. That must not keep `doctor --wake` from starting."""
+    with Simulator(speed=100, boards=1) as sim:
+        sim.start_fault = 3
+        assert not examine(tcp(sim.port), wake=True)[0]
+        sim.repair()  # the person switches the EEG supply on
+        fine, text = examine(tcp(sim.port), wake=True)
+        assert fine and "PROBLEM" not in text and "fault 3 is stored from before" in text and "the base alone" in text
+        assert examine(tcp(sim.port))[0]
 
 
 @pytest.mark.parametrize("problem, name, words", [("wrong password", "WRONG PASSWORD", "wifi show"),

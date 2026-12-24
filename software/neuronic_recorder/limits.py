@@ -81,6 +81,7 @@ LIMITS = {
     "record_c4": Limit(303, "Record 10 minutes", "10", "", "minutes"),
     # C5, C6
     "starts": Limit(309, "20 starts, all complete, all values inside the limits", "20", "", "starts"),
+    "adc_running": Limit(310, "Reverse voltage at switch-off with the ADC running"),
     "reverse": Limit(310, "Limit +0.25 V, including measuring error", "", "+0.25", "V"),
     "reverse_tp5": Limit(239, "| `TP5` minus `C20` pad 1 | +0.25 V |", "", "+0.25", "V"),
     "reverse_tp6": Limit(240, "| `TP6` minus `C22` pad 1 | +0.25 V |", "", "+0.25", "V"),

@@ -7,7 +7,9 @@ while a person reads a meter, and nothing that waits here can hold it up.
 from __future__ import annotations
 
 from collections import defaultdict
+import ctypes
 from dataclasses import dataclass
+import sys
 import threading
 import time
 
@@ -88,6 +90,13 @@ def shown(command: str) -> str:
     return "WIFI JOIN ..." if command.upper().startswith("WIFI JOIN") else command
 
 
+def stay_awake() -> int:
+    """Windows must not go to sleep during a long measurement. This ends by itself when the calling thread ends."""
+    if sys.platform != "win32":
+        return 0
+    return ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+
+
 class Device:
     def __init__(self, connect, folder=None, say=print, keep_data: bool = False, listener=None) -> None:
         """`connect` makes a new Transport. With `folder` everything is saved there."""
@@ -108,6 +117,8 @@ class Device:
         self.boot_id: int | None = None
         self.failure: Exception | None = None
         self.connected = True
+        self.times_lost = 0
+        self._busy = False  # the module has said that another computer controls it
         self.quiet_until = 0.0
         self._closing = threading.Event()
         self._reader = p.Reader()
@@ -119,13 +130,13 @@ class Device:
     # ---- the reading thread ----
 
     def _run(self) -> None:
+        stay_awake()
         heard = time.monotonic()
         try:
             while not self._closing.is_set():
-                if self._transport is None and not self._reconnect():
+                if self._transport is None and (self._closing.wait(RETRY_S) or not self._reconnect()):
                     if self.capture:
                         self.capture.save()
-                    self._closing.wait(RETRY_S)
                     continue
                 try:
                     chunk = self._transport.receive(0.2)
@@ -157,11 +168,15 @@ class Device:
     def _lost(self, why: str) -> None:
         if self._closing.is_set():
             return
-        self.connected = False
         transport, self._transport = self._transport, None
         transport.close()
+        if not self.connected:
+            return  # a new connection that did not bring one packet
+        self.connected = False
+        self.times_lost += 1
         self._lost_at = time.monotonic()
-        self._say(f"CONNECTION LOST: {why}. If the board has power, it goes on recording. Trying again every second.")
+        if not self._busy and time.monotonic() > self.quiet_until:
+            self._say(f"CONNECTION LOST: {why}. If the board has power, it goes on recording. Trying again every second.")
         if self.capture:
             self.capture.note("connection lost", why=why)
         with self._changed:
@@ -179,17 +194,26 @@ class Device:
             return False
         self._transport = transport
         self._connected_at = time.monotonic()
-        gone = self._connected_at - self._lost_at
-        self._say(f"CONNECTED AGAIN after {gone:.0f} s. What the device sent in between is missing "
-                  "and is marked as a gap.")
+        return True
+
+    def _first_packets(self, busy: bool) -> None:
+        """The first packet of a new connection tells whether the module takes this computer or sends it away."""
+        if busy and not self._busy:
+            self._say("Another computer or another window controls the module. Trying again every second.")
+        self._busy = busy
+        if busy or self.connected:
+            return
+        gone = time.monotonic() - self._lost_at
+        self._say(f"CONNECTED AGAIN after {gone:.0f} s. The module keeps a few seconds of samples and sends them now. "
+                  "If some did not fit, they are marked as a gap.")
         if self.capture:
             self.capture.note("connected again", seconds=round(gone, 1))
         with self._changed:
             self.connected = True
             self._changed.notify_all()
-        return True
 
     def _store(self, packet: p.Packet, content) -> None:
+        self._first_packets(packet.kind == p.REPLY and content["text"] == BUSY)
         if self._listener:
             self._listener(packet, content)
         with self._changed:

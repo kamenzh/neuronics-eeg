@@ -201,14 +201,19 @@ def _device(device: Device, wake: bool, say) -> bool:
     if health.get("flash_writes_refused"):
         say(f"Note: something tried to write to the flash {health['flash_writes_refused']} times while a board was on. Report this.")
     device.command("STATS")
-    if device.stats["last_fault"]:
+    old = device.stats["last_fault"]
+    if old and not wake:
         tell("BOARD NOT ANSWERING", say)
-        say(explain(device.stats["last_fault"]))
+        say(explain(old))
+        say("This fault is stored until the next start. If you have repaired it already, run doctor with --wake.")
         return False
     if not wake:
         say("OK: no fault is stored. To test the EEG board too, dock the module and run doctor with --wake.")
         return True
+    if old:
+        say(f"Note: fault {old} is stored from before. The new start now shows whether it is still there.")
     say("Starting the EEG board:")
+    mark = device.mark()
     try:
         device.wake(retry=True)
     except BoardFault as fault:
@@ -220,7 +225,9 @@ def _device(device: Device, wake: bool, say) -> bool:
             device.command("SLEEP")
         except DeviceError:
             pass
-    say("OK: the EEG board answers and has passed its start.")
+    found = max((state["boards"] for _, state in device.since(mark, p.STATE)), default=0)
+    say("OK: the EEG board answers and has passed its start. Found: "
+        + ("base and expansion." if found == 3 else "the base alone. If an expansion is fitted, its ADC does not answer."))
     return True
 
 

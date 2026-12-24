@@ -104,7 +104,8 @@ class Simulator:
                                     "run_ok_falls", "faults", "recordings", "commands_refused"), 0)
         self._agenda: list[tuple[int, object]] = []  # (ticks, function)
         self._queue: list[int] = []
-        self._pending: list = []  # packets that wait while the radio is off
+        self._pending: deque = deque()  # packets that wait for a connection
+        self._report = b""  # the last finished Wi-Fi pattern, every new connection gets it again
         self._radio_off = False
         self._next_stats = 0
         self._packets = self._blocks = 0
@@ -113,6 +114,11 @@ class Simulator:
     @property
     def synthetic(self) -> bool:
         return self.state == p.SIM or not self.real
+
+    @property
+    def _alone(self) -> bool:
+        """Nobody can hear the device, so packets and samples wait. The oldest are kept."""
+        return self._radio_off or self._client is None
 
     def _at(self, ms: float, action) -> None:
         self._agenda.append((self.now + int(ms * MS), action))
@@ -153,13 +159,23 @@ class Simulator:
         self._disconnect()
 
     def _connection(self) -> None:
+        if self._radio_off:  # the network of the module does not exist now
+            if self._server.fileno() >= 0 and select.select([self._server], [], [], 0)[0]:
+                self._server.accept()[0].close()
+            return
         if self._client is None:
+            if self._server.fileno() < 0:
+                return
             if not select.select([self._server], [], [], 0)[0]:
                 return
             self._client = self._server.accept()[0]
             self._client.settimeout(5)
             self._input = b""
             self._hello()
+            while self._pending and self._client:
+                self._transmit(*self._pending.popleft())
+            if self._report:
+                self._send(p.APP, self._report)
         try:
             while self._client and select.select([self._client], [], [], 0)[0]:
                 data = self._client.recv(4096)
@@ -170,7 +186,7 @@ class Simulator:
         except OSError:
             self._disconnect()
             return
-        if select.select([self._server], [], [], 0)[0]:  # a second computer
+        if self._server.fileno() >= 0 and select.select([self._server], [], [], 0)[0]:  # a second computer
             other = self._server.accept()[0]
             other.sendall(p.encode(p.REPLY, 0, (self.boot_id, 0, 0), b"ERR ? BUSY"))
             other.shutdown(socket.SHUT_WR)  # closing at once would throw the answer away
@@ -197,14 +213,15 @@ class Simulator:
         flags = p.SYNTHETIC if self.synthetic else 0
         if "mix" in self.faults and kind == p.DATA and self._blocks % 6 == 0:
             flags ^= p.SYNTHETIC
-        packet = p.encode(kind, self.seq, (self.boot_id, self.session, self.epoch), body, flags)
-        self.seq = (self.seq + 1) & p.NONE32
-        if self._radio_off:
+        packet = kind, (self.boot_id, self.session, self.epoch), body, flags
+        if not self._alone:
+            self._transmit(*packet)
+        elif kind not in (p.STATS, p.LOG) and len(self._pending) < 500:
             self._pending.append(packet)
-        else:
-            self._transmit(packet)
 
-    def _transmit(self, packet: bytes) -> None:
+    def _transmit(self, kind: int, key: tuple[int, int, int], body: bytes, flags: int) -> None:
+        packet = p.encode(kind, self.seq, key, body, flags)
+        self.seq = (self.seq + 1) & p.NONE32
         self._packets += 1
         n = self._packets
         if "silence" in self.faults and n > 40 or "drop" in self.faults and self._chance.random() < 1 / 7:
@@ -340,7 +357,7 @@ class Simulator:
             keep = [] if "gap" in self.faults and self._blocks % 5 == 0 else new[:room]
             self._mine["lost"] += len(new) - len(keep)
             self._queue += keep
-        if not self._radio_off:
+        if not self._alone:
             self._send_samples()
         if {"restart", "invalid"} & self.faults and self.epoch == 0 and self._mine["good"] > 500:
             self._break(2 if "invalid" in self.faults else 1)
@@ -560,15 +577,17 @@ class Simulator:
     def _radio(self, mode: str, seconds: int) -> None:
         """BENCH G3: a traffic pattern for some time. "off" really holds everything back."""
         start = self.now
-        self._send(p.APP, json.dumps({"wifi": {"mode": mode, "from_ticks": start}}).encode())
-        self._radio_off = mode == "off"
+        if mode == "off":
+            self._disconnect()
+            self._radio_off = True
+        else:
+            self._send(p.APP, json.dumps({"wifi": {"mode": mode, "from_ticks": start}}).encode())
 
         def end():
             self._radio_off = False
-            pending, self._pending = self._pending, []
-            for packet in pending:
-                self._transmit(packet)
-            self._send(p.APP, json.dumps({"wifi": {"mode": mode, "from_ticks": start, "to_ticks": self.now}}).encode())
+            self._report = json.dumps({"wifi": {"mode": mode, "from_ticks": start, "to_ticks": self.now}}).encode()
+            if not self._alone:
+                self._send(p.APP, self._report)
 
         end.radio = True  # type: ignore[attr-defined]
         self._at(seconds * 1000, end)

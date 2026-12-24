@@ -4,14 +4,16 @@ The simulator is told here to look like a real board (`pretend_real`), because P
 From the command line that is impossible, and test_app.py checks it.
 """
 
+import dataclasses
 import json
 import re
+import threading
 
 import numpy as np
 import pytest
 
-from neuronic_recorder import device as device_module, noise
-from neuronic_recorder.bench import (FAIL, INVALID, NOT_DONE, PASS, SIMULATED, STEPS, Bench, overall, read_number,
+from neuronic_recorder import bench as bench_module, device as device_module, noise
+from neuronic_recorder.bench import (FAIL, INVALID, NOT_DONE, PASS, SIMULATED, STEPS, Bench, StopStep, overall, read_number,
                                      step_verdict, yes_no)
 from neuronic_recorder.limits import LIMITS, SAFETY
 from neuronic_recorder.sim4 import Simulator
@@ -33,13 +35,33 @@ GOOD = [  # question -> reading, first match counts
 
 
 class Person:
-    """Answers questions and makes the faults that the program asks for."""
+    """Answers questions and makes the faults that the program asks for.
+
+    This person has a scope with two probes, as the steps say. So a picture shows two points and one event, and only
+    while the board was recording. A question about anything else cannot be answered honestly and ends the test."""
 
     def __init__(self, sim, answers=()):
         self.sim, self.answers, self.asked, self.said = sim, [*answers, *GOOD], [], []
+        self.probes, self.pictures = None, []
+        self.make_fault = lambda: sim.fault(1, stuck=True)
+
+    def look_at_the_scope(self, question):
+        if placed := re.search(r"Probe 1 on (.+?), probe 2 on (.+?)(?: of the base)?,", question):
+            assert self.sim.state == 0, "the board must sleep while the probes move"
+            self.probes, self.pictures = placed.groups(), []
+        wanted = None
+        if pair := re.search("Largest value of (.+) minus (.+), in V", question):
+            wanted = pair.groups()
+            assert self.probes == wanted, question
+        elif signal := re.search("time from the fall of TP8 to the .+ at (TP[0-9]+)", question):
+            wanted = signal[1]
+            assert self.probes[0].startswith("TP8 of the ") and self.probes[1] == wanted, question
+        if wanted:
+            assert self.pictures == ["recording"], f"{question}: {self.pictures}"
 
     def ask(self, question):
         self.asked.append(question)
+        self.look_at_the_scope(question)
         if re.search("Take the 100 ohm|EEG supply on again|wire back", question):
             self.sim.repair()
         if "EEG supply off as well" in question:
@@ -52,10 +74,11 @@ class Person:
     def say(self, text):
         self.said.append(text)
         if "NOW:" in text:
+            self.pictures.append("recording" if self.sim._recording else "not recording")
             if "host supply off" in text:
                 self.sim._requests.append(self.sim._disconnect)
             else:
-                self.sim.fault(1, stuck=True)
+                self.make_fault()
 
 
 def board_signal(sim):
@@ -137,7 +160,7 @@ def test_noise_steps_that_need_g1(world, setup):
 
 # ---- never a PASS without a reading ----
 
-@pytest.mark.parametrize("step, setup", [c for c in CASES if c[0] in ("C3", "E3", "E6", "F2", "F4", "G5", "G6", "G7", "G8")])
+@pytest.mark.parametrize("step, setup", [c for c in CASES if c[0] in ("C3", "C5.2", "E3", "E6", "F2", "F3", "F4", "G5", "G6", "G7", "G8")])
 def test_missing_readings_are_never_pass(world, step, setup):
     bench, person, sim = world(setup, [(r"is every safety line", "yes"), (r"Enter = not", "")])
     assert bench.run(STEP[step]) == NOT_DONE
@@ -155,6 +178,27 @@ def test_the_program_asks_again_after_rubbish(world):
     assert checks(bench, "C3")[0]["value"] == 1.18
 
 
+@pytest.mark.parametrize("step, question, answers", [
+    ("C6", "last clock edge", ["-3", "0", "3"]), ("C6", "fall of RUN_OK", ["-6 us", "6"]), ("C3", "Current of", ["0", "-45", "45"]),
+    ("G6", "Overshoot", ["-1", "0"])])
+def test_readings_that_cannot_be_right_are_asked_again(world, step, question, answers):
+    left = list(answers)
+    bench, person, sim = world(answers=[(question, lambda: left.pop(0) if len(left) > 1 else left[0])])
+    assert bench.run(STEP[step]) == PASS
+    assert sum("cannot be right" in text for text in person.said) == len(answers) - 1
+
+
+def test_e4_begins_only_with_the_right_voltage(world):
+    left = ["7.9", "8.3", "8,05"]
+    bench, person, sim = world("stack", [(r"supply to 8.0 V", lambda: left.pop(0) if len(left) > 1 else left[0]),
+                                         (r"supply to 9.0 V", "")])
+    assert bench.run(STEP["E4"]) == NOT_DONE
+    parts = bench.state["steps"]["E4"]["parts"]
+    assert [part["verdict"] for part in parts.values()] == [PASS] * 3 + [NOT_DONE] * 3
+    assert sum("Not right yet. It must be 8.0 to 8.1 V" in text for text in person.said) == 2
+    assert len(parts["C4.1 registers at 9.0 V"]["checks"]) == 1  # no test at an unknown voltage
+
+
 def test_no_at_the_safety_question_switches_nothing_on(world):
     bench, person, sim = world(answers=[(r"is every safety line", "no")])
     assert bench.run(STEP["C3"]) == NOT_DONE
@@ -168,6 +212,7 @@ def test_synthetic_is_never_pass(world):
             sim.hello_extra = {"firmware": "neuronic-simulator"}  # already the name alone is enough
         assert bench.run(STEP["C3"]) == SIMULATED
         assert not any(c["verdict"] == PASS for c in checks(bench, "C3"))
+        assert not any(re.match(r" *PASS", text) for text in person.said)  # not on the screen either
         assert "proves nothing about hardware" in (bench.folder / "report.md").read_text(encoding="utf-8")
 
 
@@ -175,10 +220,11 @@ def test_synthetic_is_never_pass(world):
 
 @pytest.mark.parametrize("step, setup, question, answer", [
     ("C3", "base", "C24 pad 1", "1,1"), ("C3", "base", "C42 pad 1", "4.454"), ("C3", "base", "Current of", "53.1"),
-    ("C6", "base", "last clock edge", "5.1"), ("C6", "base", "fall of RUN_OK", "11"), ("C6", "base", "Was TP9", "no"),
+    ("C6", "base", "last clock edge", "5.1"), ("C6", "base", "fall of RUN_OK", "11"), ("C6", "base", "Is TP9", "no"),
+    ("C5.2", "base", "TP5 minus", "0.26"), ("C5.2", "base", "TP6 minus", "0,251"), ("E8", "stack", "minus TP5", "0.3"),
     ("E3", "stack", "Current of", "78"), ("E3", "stack", "TP5 of the exp", "4.891"),
     ("E6", "stack", "edge to CS high", "2,9"), ("E6", "stack", "same chip", "1.9"), ("E6", "stack", "CS1 high", "0.9"),
-    ("E6", "stack", "DRDY edge", "2.9"), ("F1", "stack", "on both boards", "no"), ("F2", "stack", "stay high", "no"),
+    ("E6", "stack", "DRDY edge", "2.9"), ("F1", "stack", "on both boards", "no"), ("F2", "stack", "still high", "no"),
     ("F3", "stack", "C20 pad 1", "0.26"), ("F4", "stack", "chip selects", "no"), ("F6", "stack", "below their", "no"),
     ("G5", "base", "R20 pad 1", "2.61"), ("G6", "stack", "height of the step", "0.185"), ("G6", "base", "Overshoot", "10.1"),
     ("G6", "base", "quiet with", "5.1"), ("G7", "base", "Overshoot", "26"), ("G8", "base", "to ground", "3.1"),
@@ -256,6 +302,84 @@ def test_missing_samples_with_wifi_sending_fail(world):
     assert [c["what"] for c in checks(bench, "E7") if c["verdict"] == FAIL] == ["samples that did not arrive"]
 
 
+@pytest.mark.parametrize("step, setup, verdict", [("C5.1", "base", INVALID), ("E5", "stack", INVALID), ("C4", "base", INVALID),
+                                                  ("C3", "base", PASS), ("E6", "stack", PASS)])
+def test_missing_samples_are_never_silent(world, step, setup, verdict):
+    """INVALID where every sample counts. The other steps still pass, but the report says how many are missing."""
+    bench, person, sim = world(setup, faults=["gap"])
+    if step == "E6":  # the person needs a while, so that some blocks are lost
+        person.answers.insert(0, ("clock edge to CS high", lambda: bench.device.wait_until(lambda: sim.count["samples_lost"]
+                                                                                           or sim._mine["lost"], 5) and "3.4"))
+    assert bench.run(STEP[step]) == verdict
+    text = (bench.folder / "report.md").read_text(encoding="utf-8")
+    assert re.search(r"[1-9][0-9]* samples did not arrive|samples that did not arrive \| [1-9]", text)
+
+
+def test_a_lost_connection_is_no_fault_of_the_board(world):
+    """E7 with Wi-Fi sending: FAIL would also throw away the good part with Wi-Fi off."""
+    bench, person, sim = world("stack", queue_seconds=1)
+    away = threading.Event()
+    real = bench._connect
+
+    def connect():
+        if away.is_set():
+            raise OSError("no network")
+        return real()
+
+    def say(text):
+        person.said.append(text)
+        if "Wi-Fi continuous for" in text:
+            away.set()
+            sim._requests.append(sim._disconnect)
+            threading.Timer(0.3, away.clear).start()
+
+    bench._connect, bench.say = connect, say
+    assert bench.run(STEP["E7"]) == INVALID
+    parts = bench.state["steps"]["E7"]["parts"]
+    assert [part["verdict"] for part in parts.values()] == [PASS, INVALID]
+    assert "the connection was lost" in checks(bench, "E7")[-1]["note"]
+
+
+def test_whoever_joins_the_wifi_late_loses_nothing(world, monkeypatch):
+    """After WIFI MODE OFF Windows may stay in another network until a person joins again."""
+    monkeypatch.setattr(bench_module, "BACK_S", -9.5)
+    bench, person, sim = world("stack")
+    assert bench.run(STEP["G1"]) == PASS
+    joined, real = threading.Event(), bench._connect
+
+    def connect():
+        if not joined.is_set():
+            raise OSError("no network")
+        return real()
+
+    bench.device._connect = connect
+    answered = bench.say
+
+    def say(text):
+        answered(text)
+        if "JOIN ITS WI-FI AGAIN NOW" in text:
+            joined.set()
+
+    bench.say = say
+    assert bench.run(dataclasses.replace(STEP["G3"], stack_parts=(), parts=STEP["G3"].parts[:1])) == PASS, person.said[-9:]
+    assert sum("JOIN ITS WI-FI" in text for text in person.said) >= 1 and any("disappears" in text for text in person.said)
+    assert not any("CONNECTION LOST" in text for text in person.said)  # the program itself has switched the radio off
+
+
+def test_the_two_clocks_may_differ_a_little(world):
+    """With an ADC clock that is 100 ppm slow, 10 minutes by the clock of the controller are only 149985 samples."""
+    bench, person, sim = world()
+    asked = []
+
+    def record(seconds):
+        asked.append(seconds)
+        raise StopStep
+
+    bench.record = record
+    bench.run(dataclasses.replace(STEP["C4"], parts=STEP["C4"].parts[2:]))
+    assert len(asked) == 1 and asked[0] * 250 * (1 - 100e-6) >= 150_000 + 5
+
+
 def test_an_input_at_the_end_of_its_range_is_invalid(world):
     bench, person, sim = world()
     changed(sim, lambda index, codes: np.where(np.arange(6) == 2, 0x7FFFFF, codes))
@@ -298,7 +422,7 @@ def test_a_board_fault_is_a_fail_with_its_explanation(world):
 
 def test_wrong_cause_of_the_stop_fails(world):
     bench, person, sim = world()
-    person.say = bench.say = lambda text: "NOW:" in text and sim.fault(44, 1, stuck=True)
+    person.make_fault = lambda: sim.fault(44, 1, stuck=True)
     assert bench.run(STEP["C6"]) == FAIL
     assert [c["value"] for c in checks(bench, "C6") if c["verdict"] == FAIL] == [44]
 
@@ -306,10 +430,10 @@ def test_wrong_cause_of_the_stop_fails(world):
 def test_new_starts_that_succeed_are_recordings_of_their_own(world):
     """The person lets go of the resistor early: the board starts again by itself after a fault."""
     bench, person, sim = world("stack")
-    bench.say = lambda text: "NOW:" in text and sim.fault(1)
+    person.make_fault = lambda: sim.fault(1)
     assert bench.run(STEP["F1"]) == PASS, problems(bench, "F1")
     keys = set(bench.device.capture.recordings)
-    assert {key[2] for key in keys} == {0, 1} and len(keys) == 3
+    assert {key[2] for key in keys} == {0, 1} and len(keys) == 6  # two stops: the fault, the new start, the clean start
 
 
 def test_no_connection_is_not_done(tmp_path, monkeypatch):
@@ -319,6 +443,36 @@ def test_no_connection_is_not_done(tmp_path, monkeypatch):
     bench = Bench(tmp_path, "b", "base", refuse, Person(None).ask, lambda text: None)
     assert bench.run(STEP["C3"]) == NOT_DONE
     assert "SIMULATED" not in (tmp_path / "report.md").read_text(encoding="utf-8")
+
+
+def test_no_connection_at_the_end_is_not_silent(world, monkeypatch):
+    """BIAS is on, the network is gone, the person types stop. The last words must not be "what is done is saved"."""
+    monkeypatch.setattr(device_module, "BUSY_S", 0.5)
+    bench, person, sim = world()
+
+    def stop():
+        assert sim.bias != 255
+        sim._requests.append(lambda: (sim._disconnect(), sim._server.close()))
+        bench.device.wait_until(lambda: not bench.device.connected, 5)
+        return "stop"
+
+    person.answers.insert(0, ("R20 pad 1, the left", stop))
+    bench.run(STEP["G5"])
+    assert any("SLEEP was not confirmed" in text and "Switch the EEG supply off now" in text for text in person.said[-3:])
+
+
+def test_sense_inputs_must_be_off_with_0_pairs(world, monkeypatch):
+    bench, person, sim = world()
+    good = sim._registers
+
+    def wrong(slot):
+        registers = bytearray(good(slot))
+        registers[0x0D] = registers[0x0E] = 0x01
+        return bytes(registers)
+
+    sim._registers = wrong
+    assert bench.run(STEP["G5"]) == FAIL
+    assert [c["what"] for c in checks(bench, "G5 (base)") if c["verdict"] == FAIL] == ["sense registers with 0 pairs"]
 
 
 # ---- stopping and going on ----
@@ -385,7 +539,7 @@ def test_bias_is_off_and_the_board_asleep_after_every_step(world):
 # ---- small parts ----
 
 def test_all_steps_of_the_task_are_there():
-    assert [s.id for s in STEPS] == ["C3", "C4", "C5.1", "C6", *(f"E{n}" for n in range(3, 9)),
+    assert [s.id for s in STEPS] == ["C3", "C4", "C5.1", "C5.2", "C6", *(f"E{n}" for n in range(3, 9)),
                                     *(f"F{n}" for n in range(1, 7)), *(f"G{n}" for n in range(1, 11))]
     for step in STEPS:
         assert step.connect and step.probe and step.does and {3, 46, 49, 70} <= set(step.safety) <= set(SAFETY)
