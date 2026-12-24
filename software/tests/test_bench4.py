@@ -217,6 +217,21 @@ def test_synthetic_is_never_pass(world):
         assert "proves nothing about hardware" in (bench.folder / "report.md").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("step, setup", [("C5.2", "base"), ("C6", "base"), ("F1", "stack"), ("F2", "stack"), ("F3", "stack"), ("F6", "stack")])
+def test_a_step_that_waits_for_a_fault_can_be_practised(world, step, setup):
+    bench, person, sim = world(setup, pretend_real=False, faults=["stop"], speed=60)
+    person.make_fault = lambda: None  # nobody does anything, the pretended device stops by itself
+    assert bench.run(STEP[step]) == SIMULATED, [c for c in checks(bench, step) if c["verdict"] != SIMULATED]
+
+
+def test_the_question_after_g7_and_the_registers_of_g5_name_their_own_limit(world):
+    bench, person, sim = world("base")
+    assert [bench.run(STEP[name]) for name in ("G5", "G7")] == [PASS, PASS], person.said[-12:]
+    back = [c for c in checks(bench, "G7 (base)") if "1 nF off" in c["what"]]
+    assert len(back) == 1 and back[0]["unit"] == "" and "%" not in back[0]["limit"] and "take the 1 nF off" in back[0]["quote"]
+    assert [c["limit"] for c in checks(bench, "G5 (base)") if c["what"].startswith("sense registers")] == ["no sense inputs"]
+
+
 # ---- every kind of fault is found ----
 
 @pytest.mark.parametrize("step, setup, question, answer", [

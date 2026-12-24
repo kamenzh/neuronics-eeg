@@ -866,7 +866,7 @@ class Bench:
                      "for REF and BIAS.")
         self.make_safe()
         self.switch_off_and("Take the 1 nF off. Put the 10 kohm back for REF and BIAS.")
-        self.seen("overshoot_stress", "Is the 1 nF off and are both 10 kohm resistors back?")
+        self.seen("stress_off", "Is the 1 nF off and are both 10 kohm resistors back?")
 
     def bias_g8(self) -> None:
         self.wake()

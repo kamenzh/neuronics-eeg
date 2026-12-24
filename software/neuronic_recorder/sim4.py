@@ -29,6 +29,7 @@ FAULTS = {
     "cut": "every 60th packet is cut in the middle and the connection closes",
     "gap": "every 5th block of samples is lost before sending, as with a full queue",
     "restart": "RUN_OK falls after 2 s, the device starts again by itself",
+    "stop": "RUN_OK falls 8 s after every start of a recording, to practise bench steps where a recording must stop",
     "invalid": "like restart, but nobody saw the start of the fault: ALL_INVALID",
     "flood": "a lot of LOG packets and rubbish between the packets",
     "silence": "the device says nothing more after 40 packets",
@@ -367,6 +368,8 @@ class Simulator:
             self._send_samples()
         if {"restart", "invalid"} & self.faults and self.epoch == 0 and self._mine["good"] > 500:
             self._break(2 if "invalid" in self.faults else 1)
+        if "stop" in self.faults and self.epoch == 0 and self._mine["good"] > 2000:
+            self._break(1)
 
     def _send_samples(self) -> None:
         chips = 1 if self.found == 1 else 2

@@ -27,7 +27,7 @@ FAULTS = {
     12: ("ID_UNSTABLE", "Two reads of the chip number differ.", "With the base alone, start with --boards 1. " + _CABLE
          + " Then the ground wires of the carrier."),
     13: ("WRONG_SLOT", "The slot code does not fit the chip select line.",
-         "Is the base below and the expansion on J18? Are CS1 and CS2 exchanged on the carrier?"),
+         "Is the base on top and the expansion below it, on J18 and J19? Are CS1 and CS2 exchanged on the carrier?"),
     14: ("BOARD_COUNT", "Another number of boards than asked for, or than before the fault.",
          "The base alone was found: is the expansion fully on J18 and J19, and is its supply good? Both were found: you "
          "asked for the base alone. Ask for the stack, or take the expansion off. Join and separate the boards only "

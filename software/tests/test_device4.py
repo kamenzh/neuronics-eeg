@@ -42,7 +42,12 @@ def check_values(folder):
 def test_clean_recording_through_tcp(tmp_path, capsys):
     with Simulator(speed=40) as sim:
         code, folder, (recording,) = record(tmp_path, sim)
-        assert (folder / "raw.bin").read_bytes() == bytes(sim.sent)[-(folder / "raw.bin").stat().st_size:]
+        raw, sent = (folder / "raw.bin").read_bytes(), bytes(sim.sent)
+    assert sent.startswith(raw)
+    rest = sent[len(raw):]  # while the program closes, STATS packets may still leave the device. Nothing else may be missing
+    while rest:
+        assert rest[:4] == p.SYNC + bytes([p.VERSION, p.STATS])
+        rest = rest[int.from_bytes(rest[4:6], "little") + 8:]
     assert code == 0 and recording["verdict"] == "SYNTHETIC, not a measurement. COMPLETE"
     assert check_values(folder) == recording["samples_stored"] >= 1000
     assert replay(folder, say=lambda text: None)[1] == []
@@ -251,6 +256,23 @@ def test_one_board_has_six_channels(tmp_path):
         code, folder, (recording,) = record(tmp_path, sim)
     header = next(folder.glob("boot*/samples*.csv")).read_text().splitlines()[0]
     assert code == 0 and recording["boards"] == 1 and header.endswith("code_ch6") and "expansion" not in header
+
+
+@pytest.mark.parametrize("seconds, cause", [(5, 0), (12, 1)])
+def test_the_practice_fault_stops_only_a_recording_over_8_seconds(seconds, cause):
+    with Simulator(speed=60, faults=["stop"]) as sim:
+        device = Device(connect(sim.port), say=lambda text: None)
+        try:
+            device.wake(2)
+            key = device.start()
+            device.run(key, seconds)
+            if not cause:
+                device.stop(key)
+            assert device.wait_until(lambda: key in device.ends, 10)
+            end = device.ends[key]
+        finally:
+            device.close()
+    assert end["cause"] == cause and (1240 < end["samples_read"] < 1700 if not cause else 1990 < end["samples_read"] < 2100)
 
 
 def test_every_simulator_fault_is_tested_here():

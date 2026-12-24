@@ -171,6 +171,7 @@ def test_usb_is_never_advised_without_undocking_first():
     order = [doctor.UNDOCK.index(part) for part in ("EEG supply off", "host supply", "0.1 V", "out of the carrier", "connect USB")]
     assert order == sorted(order)
     assert FAULTS[14][2].endswith("only with both supplies off.")
+    assert "base on top" in FAULTS[13][2]
 
 
 @pytest.mark.parametrize("boards, ask, found", [(1, 2, "found: base"), (2, 1, "found: both boards")])
