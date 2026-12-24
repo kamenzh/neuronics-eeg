@@ -332,10 +332,19 @@ def crash(serial, _):
     return "\n  ".join(out)
 
 
+PORTS, PORTS_LOCK = set(), threading.Lock()
+
+
 def free_port():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
+    """A port that no other session got. They start at the same moment, and the system may name the same one twice."""
+    with PORTS_LOCK:
+        while True:
+            with socket.socket() as s:
+                s.bind(("127.0.0.1", 0))
+                port = s.getsockname()[1]
+            if port not in PORTS:
+                PORTS.add(port)
+                return port
 
 
 def flash_image(build, size):
@@ -389,7 +398,7 @@ def run_once(name, job, a, results):
                     results[name] = False, results[name][1] + f"\n  {name}: " + m.decode()
         if keep:
             keep.socket.close()
-    return code
+    return code, errors
 
 
 REPEATS = []
@@ -397,13 +406,15 @@ REPEATS = []
 
 def session(name, job, a, results):
     """The emulator program itself sometimes crashes when the chip restarts (Windows code 0xC0000005,
-    elsewhere a signal). That says nothing about the firmware, so then the session is repeated."""
+    elsewhere a signal), or another program was quicker and took its port. That says nothing about the
+    firmware, so then the session is repeated."""
     for _ in range(3):
-        code = run_once(name, job, a, results)
-        if results[name][0] or not (code == 0xC0000005 or (code or 0) < 0):
+        code, errors = run_once(name, job, a, results)
+        no_port = code == 1 and ("available port" in errors or "host forwarding rule" in errors)
+        if results[name][0] or not (code == 0xC0000005 or (code or 0) < 0 or no_port):
             break
         REPEATS.append(name)
-        print(f"{name}: the emulator program crashed, once more", flush=True)
+        print(f"{name}: the emulator program {'got no port' if no_port else 'crashed'}, once more", flush=True)
 
 
 def main():
@@ -432,7 +443,7 @@ def main():
     good = all(r[0] for r in results.values())
     if not good:
         print("A computer that is busy with a build can also cause this: the times here are real times.")
-    again = f", {len(REPEATS)} repeated because the emulator program itself crashed: {', '.join(REPEATS)}" if REPEATS else ""
+    again = f", {len(REPEATS)} repeated because the emulator program itself failed: {', '.join(REPEATS)}" if REPEATS else ""
     print(("QEMU SESSION PASSED" if good else "QEMU SESSION FAILED") + again)
     return 0 if good else 1
 
