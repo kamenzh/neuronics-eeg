@@ -190,7 +190,7 @@ Then Windows looks for another network and may stay there. Before E7 and G3, swi
 | One switch-off or one stop for each pair of probes | BENCH line 314 says "one probe on `TP8`, the other on the signal", and a scope with two probes cannot see more |
 | Missing samples make a step INVALID. Only C3, C6, E6 and F1 to F3 go on and note the number, E7 has its own limit | A step may only judge what it has seen |
 | E7 with Wi-Fi sending is INVALID, not FAIL, if the connection breaks | The board ends its traffic pattern then, so the ten minutes are not complete. It says nothing about the board |
-| After every reading with BIAS the program checks that BIAS is still on | After a fault the board starts again by itself, but with BIAS off |
+| A fault while a person reads a value is a FAIL, also if the board starts again by itself | A supply that fails for a moment must not stay unseen. After the new start BIAS would be off, too |
 | Each of the 20 starts in C5.1 and E8 includes switching the EEG supply off and on | It is the stricter reading of "20 starts" |
 | "About 0.5 uV" in G1 means 0.25 to 1.0 uV | BENCH gives no tolerance. The report says that this one is ours |
 | E4 allows 0.1 V around 8.0 and 9.0 V, never outside 8.0 to 9.0 V | BENCH gives no tolerance |

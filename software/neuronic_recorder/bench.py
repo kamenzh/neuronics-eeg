@@ -213,6 +213,13 @@ class Bench:
         self.device.command("MODE NORMAL 12")
         self.say("  The program starts the board, about 12 s:")
         self.device.wake(self.boards)
+        self._awake_since = self.device.mark()
+
+    def no_fault(self) -> None:
+        """After a short fault the board starts again by itself while the person still reads. That must not stay silent."""
+        for _, state in self.device.since(self._awake_since, p.STATE):
+            if state["fault"]:
+                raise BoardFault(state["fault"], state["detail"])
 
     def counters(self) -> dict:
         self.device.command("STATS")
@@ -282,6 +289,7 @@ class Bench:
         self.reading("vcap1", "C24 pad 1 at the end of the 10 s", "VCAP1 at C24 pad 1")
         self.check_registers(self.read_registers())
         self.reading("vref", "C42 pad 1, the left pad", "VREFP at C42 pad 1")
+        self.no_fault()
         key = "current_base" if self.boards == 1 else "current_stack"
 
         def current(_):
@@ -433,6 +441,7 @@ class Bench:
                 if self.boards == 2:
                     self.reading("tp8", f"TP8 of the {name}")
                     self.seen("rails_stack", f"Is TP9 of the {name} high?")
+        self.no_fault()
 
     def temperature(self) -> None:
         answer = self.ask_yes("Did you repeat the 20 starts at 10 and at 40 degrees C as well?")
@@ -574,6 +583,7 @@ class Bench:
             error = 100 * (volts / (tp5 / 2) - 1)
             self.judge("supply_half", f"channel 1 against half of TP5, {name}", error, abs(error) <= 2.0,
                        f"channel 1 reads {volts:.4f} V")
+        self.no_fault()
 
     def timing_e5(self) -> None:
         self.wake()
@@ -792,7 +802,6 @@ class Bench:
         if not code:
             raise NoAnswer("The device gave no code for BIAS.")
         self.device.command(f"BIAS ON {pairs} {code[1]}")
-        self._bias_mark = self.device.mark()
         registers = self.read_registers()
         self._bias_set = self.bias_settings(registers)
         base = registers.get(1)
@@ -814,9 +823,7 @@ class Bench:
 
     def bias_stayed_on(self) -> None:
         """After a fault the board starts again by itself, but with BIAS off. Readings from then on say nothing."""
-        for _, state in self.device.since(self._bias_mark, p.STATE):
-            if state["fault"]:
-                raise BoardFault(state["fault"], state["detail"])
+        self.no_fault()
         if self.bias_settings(self.read_registers()) != self._bias_set:
             raise Unusable("BIAS did not stay on during the measurement. Repeat")
 

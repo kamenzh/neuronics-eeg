@@ -174,6 +174,8 @@ def test_the_module_cannot_join_its_network(problem, name, words):
         fine, text = examine(tcp(sim.port), wake=True)
         assert fine and "PROBLEM" not in text and f"could not join the network that is set: {problem}" in text
         assert "Starting the EEG board" in text
+        sim.wifi_extra = {"state": "joining"}  # then this computer is connected in another way, and the problem is real
+        assert not examine(tcp(sim.port), wake=True)[0]
 
 
 def test_radio_does_not_start():

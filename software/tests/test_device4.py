@@ -191,6 +191,19 @@ def test_full_disk_reaches_the_user(tmp_path, monkeypatch, capsys):
     assert code == 3 and "NOT SAVED" in capsys.readouterr().err
 
 
+def test_wifi_filler_is_not_kept(tmp_path):
+    """In BENCH E7 and G3 the module sends up to 2 MB of it per second."""
+    with Simulator(speed=50) as sim:
+        device = Device(lambda: TcpTransport("127.0.0.1", sim.port), tmp_path, say=lambda text: None)
+        mark = device.mark()
+        device.command("WIFI MODE CONTINUOUS 10")
+        assert device.wait(p.APP, 10, mark, lambda _, c: "to_ticks" in c.get("wifi", {}))
+        assert not [c for _, c in device.since(0, p.APP) if "filler" in c]
+        device.close()
+    raw, events = ((device.capture.folder / name).read_bytes() for name in ("raw.bin", "events.jsonl"))
+    assert raw.count(b'{"filler"') > 100 and b"to_ticks" in events and b"filler" not in events
+
+
 def test_errors_in_the_reading_thread_are_not_hidden(tmp_path):
     with Simulator(speed=20) as sim:
         device = Device(connect(sim.port), tmp_path, lambda text: None, listener=lambda *_: 1 / 0)

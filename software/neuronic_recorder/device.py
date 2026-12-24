@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import defaultdict
 import ctypes
 from dataclasses import dataclass
+import re
 import sys
 import threading
 import time
@@ -328,6 +329,9 @@ class Device:
         text = found[1]["text"]
         if text == BUSY:
             raise Busy()
+        if fault := re.fullmatch(r"ERR .* FAULT (\d+)", text):  # the board failed during this command
+            states = [c for _, c in self.since(mark, p.STATE) if c["fault"] == int(fault[1])]
+            raise BoardFault(int(fault[1]), states[-1]["detail"] if states else 0)
         if not text.startswith("OK "):
             raise Refused(shown(command), text)
         return text[3:]

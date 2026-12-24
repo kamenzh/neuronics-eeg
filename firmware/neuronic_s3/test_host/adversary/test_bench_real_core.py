@@ -24,11 +24,12 @@ SERVER = ADV_DIR / "build" / ("e2e_server.exe" if os.name == "nt" else "e2e_serv
 sys.path[:0] = [str(SOFTWARE), str(SOFTWARE / "tests")]
 
 from neuronic_recorder import device as device_module  # noqa: E402
-from neuronic_recorder.bench import PASS, Bench  # noqa: E402
+from neuronic_recorder.bench import FAIL, PASS, Bench  # noqa: E402
+from neuronic_recorder.device import Device  # noqa: E402
 from neuronic_recorder.transport import TcpTransport  # noqa: E402
 from test_bench4 import GOOD, STEP, OneByOne  # noqa: E402
 
-BASE_FAILS, EXPANSION_FAILS, WIRE_OPEN = 1, 2, 3  # sim_fault_kind_t
+BASE_FAILS, EXPANSION_FAILS, WIRE_OPEN, CHIP_GONE = 1, 2, 3, 15  # sim_fault_kind_t
 
 
 class Person:
@@ -50,7 +51,7 @@ class Person:
             self.do("POWER")
         for pattern, answer in self.good:
             if re.search(pattern, question):
-                return answer
+                return answer() if callable(answer) else answer
         raise AssertionError(f"nobody expected this question: {question}")
 
     def say(self, text: str) -> None:
@@ -121,6 +122,49 @@ def test_noise_steps(world, setup):
 def test_g9_sees_that_bias_makes_50_hz_smaller(world, setup):
     bench, _ = world(setup, 100, signal="hum")
     run(bench, "G9")
+
+
+@pytest.mark.parametrize("setup, step, question, answer", [
+    ("base", "C3", "C24 pad 1 at", "1.18"), ("base", "C3", "C42 pad 1", "4.5"), ("stack", "E3", "TP5 of the exp", "5"),
+    ("base", "C5.1", "TP6 of", "3.3"), ("stack", "E8", "Is TP9 of the exp", "yes")])
+def test_a_short_fault_while_the_person_reads_is_not_silent(world, setup, step, question, answer):
+    """The board starts again by itself, so all later checks are good. But a supply that fails is not."""
+    bench, person = world(setup, 100)
+
+    def slip():
+        device = bench.device
+        mark = device.mark()
+        person.do(f"FAULT {BASE_FAILS} 100")
+        assert device.wait(device_module.p.STATE, 10, mark, lambda _, c: c["fault"])
+        assert device.wait(device_module.p.STATE, 10, mark, lambda _, c: c["state"] == device_module.p.READY)
+        return answer
+
+    person.good.insert(0, (question, slip))
+    assert bench.run(dataclasses.replace(STEP[step], parts=STEP[step].parts[:1])) == FAIL
+    assert "RUN_OK_FELL" in bench.state["steps"][step]["parts"][STEP[step].parts[0][0]]["checks"][-1]["note"]
+
+
+@pytest.mark.parametrize("step, question, answer", [("C3", "C24 pad 1 at", "1.18"), ("G5", "R20 pad 1, the", "2.5")])
+def test_a_chip_that_stops_answering_is_explained(world, step, question, answer):
+    bench, person = world("base", 100)
+    person.good.insert(0, (question, lambda: person.do(f"FAULT {CHIP_GONE} 0") or answer))
+    assert bench.run(STEP[step]) == FAIL
+    part, = bench.state["steps"][step if step == "C3" else "G5 (base)"]["parts"].values()
+    assert part["checks"][-1]["what"] == "the board reported a fault" and part["checks"][-1]["value"] == 20
+    assert len(part["checks"][-1]["note"]) > 60
+
+
+def test_sleep_waits_for_the_end_of_the_recording(world):
+    """At real speed: the core answers SLEEP at once, but needs up to 24 ms more and refuses MODE until then."""
+    bench, person = world("base", 1)
+    device = Device(bench._connect, say=lambda text: None)
+    try:
+        device.wake(1)
+        device.start()
+        device.sleep()
+        device.command("MODE NORMAL 12")
+    finally:
+        device.close()
 
 
 @pytest.mark.parametrize("setup, step, parts", [("base", "C3", 1), ("base", "C5.1", 4), ("stack", "E3", 1), ("stack", "E8", 4),

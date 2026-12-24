@@ -584,6 +584,13 @@ def test_the_status_bit_in_config3_may_change(world):
     assert bench.run(STEP["G8"]) == PASS and len(count) > 2
 
 
+def test_the_meter_is_in_place_before_the_start(world):
+    bench, person, sim = world()
+    states = []
+    person.answers.insert(0, ("Put the meter on C24 pad 1 of the base", lambda: states.append(sim.state) or ""))
+    assert bench.run(STEP["C3"]) == PASS and states == [0]
+
+
 @pytest.mark.parametrize("answer", ["stop", "26", "10"])
 def test_the_stress_parts_of_g7_are_never_forgotten(world, answer):
     bench, person, sim = world(answers=[("Overshoot with 200", answer)])
