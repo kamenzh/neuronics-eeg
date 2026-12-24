@@ -1,0 +1,10 @@
+# Added to sdkconfig.defaults for the emulator. The board is the model in test_host/sim, UART0 is
+# the "USB" line, and an emulated network card replaces Wi-Fi. Never flash this build.
+CONFIG_NEU_QEMU=y
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ETH_USE_OPENETH=y
+# The emulator has no brown-out detector and runs slower than the chip.
+CONFIG_ESP_BROWNOUT_DET=n
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=3000
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=8

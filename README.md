@@ -48,8 +48,8 @@ a claim of noise-free resolution, and more gain can reduce offset headroom.
 | `hardware/design.json` | Generated component/net/placement record |
 | `hardware/validation/` | Exported netlist, connectivity audit, DRC, RC calculation and sheet previews |
 | `hardware/fabrication/` | A0.5 Gerber/drill package and assembly references for review |
-| `firmware/` | Acquisition firmware specification; implementation pending |
-| `software/` | PC receiver/recorder specification; implementation pending |
+| `firmware/` | Firmware. [`neuronic_s3`](firmware/neuronic_s3/README.md) is for the twelve-channel A0.8 board; tested in simulation, not on hardware |
+| `software/` | [PC program](software/README.md): recorder, live view, guided bench tests and a simulated board |
 | `ml/` | Evaluation plan; no trained classifier yet |
 | `experiments/` | Recording and validation protocols |
 | `docs/` | Beginner guide, design decisions, open blockers and bench plan |

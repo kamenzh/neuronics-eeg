@@ -1,0 +1,12 @@
+# Everything that runs during a recording is in RAM, code and tables. core.c calls snprintf for
+# replies and HELLO, and that function stays in the flash. main/store.c makes sure that nobody
+# writes to the flash then.
+[mapping:neuronic_core]
+archive: libneuronic_core.a
+entries:
+    core (noflash)
+    board (noflash)
+    sampling (noflash)
+    regs (noflash)
+    stream (noflash)
+    protocol (noflash)

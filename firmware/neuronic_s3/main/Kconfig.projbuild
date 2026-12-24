@@ -1,0 +1,11 @@
+menu "Neuronic"
+
+    config NEU_DEBUG_BUILD
+        bool "Mark every packet as a debug build"
+        default n
+
+    config NEU_QEMU
+        bool "Board model instead of the hardware, for the emulator only"
+        default n
+
+endmenu

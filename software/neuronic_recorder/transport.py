@@ -28,7 +28,9 @@ class Transport(Protocol):
 
 class _ReaderTransport:
     def __init__(self) -> None:
-        self._received: queue.Queue[ReceivedChunk | Exception] = queue.Queue()
+        # Bounded (16 MB at 4096 bytes each): a device that floods the computer is slowed down by the
+        # connection and counts its own losses, instead of filling the memory of the computer.
+        self._received: queue.Queue[ReceivedChunk | Exception] = queue.Queue(maxsize=4096)
         self._send_lock = threading.Lock()
         self._closed = threading.Event()
         self._reader = threading.Thread(target=self._read_loop, name="neuronic-transport-reader", daemon=True)
@@ -36,13 +38,21 @@ class _ReaderTransport:
     def _read_bytes(self) -> bytes:
         raise NotImplementedError
 
+    def _put(self, event: ReceivedChunk | Exception) -> None:
+        while not self._closed.is_set():
+            try:
+                self._received.put(event, timeout=0.2)
+                return
+            except queue.Full:
+                pass
+
     def _read_loop(self) -> None:
         try:
             while not self._closed.is_set():
                 data = self._read_bytes()
                 if not data:
                     continue
-                self._received.put(
+                self._put(
                     ReceivedChunk(
                         data=data,
                         monotonic_ns=time.monotonic_ns(),
@@ -51,7 +61,7 @@ class _ReaderTransport:
                 )
         except Exception as exc:
             if not self._closed.is_set():
-                self._received.put(exc)
+                self._put(exc)
 
     def receive(self, timeout: float) -> ReceivedChunk:
         try:

@@ -1,3 +1,4 @@
-from .cli import main
+from .app import main
 
-raise SystemExit(main())
+if __name__ == "__main__":  # the live view starts a second process that imports this file
+    raise SystemExit(main())

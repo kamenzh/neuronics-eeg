@@ -1,0 +1,122 @@
+# Runs on every pull request and on main. Nothing here needs hardware, and nothing here replaces
+# the measurements on the bench.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware-tests:
+    name: Firmware tests (simulated board, memory checks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: make -k SANITIZE=1
+        working-directory: firmware/neuronic_s3/test_host
+      - name: Other random moments every time
+        run: ./build/stack.exe 40 ${{ github.run_number }}
+        working-directory: firmware/neuronic_s3/test_host
+      - name: Pulse source for bench Test A4
+        run: make
+        working-directory: firmware/bench_pulser/test_host
+
+  # Random commands and faults against the firmware core, the core with the real PC program over
+  # TCP, and a sample of planted mistakes that the tests must find.
+  adversary:
+    name: Attacks on the firmware core and the PC program
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: software/requirements.txt
+      - run: python -m pip install -r software/requirements.txt
+      - run: make ci
+        working-directory: firmware/neuronic_s3/test_host/adversary
+
+  firmware-build:
+    name: Build for the ESP32-S3 (${{ matrix.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # ESP-IDF v5.5.7, the version that the firmware was written and checked for.
+    container: espressif/idf:v5.5.7@sha256:aa17bee083eb2dddc80b9e42303da1b37c2339cec539fcb38ebf32c5c3e5cafe
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [release, debug, qemu]
+    defaults:
+      run:
+        shell: bash
+        working-directory: firmware/neuronic_s3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # the revision inside the firmware
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          . "$IDF_PATH/export.sh"
+          if [ "${{ matrix.variant }}" = release ]; then
+            idf.py -B build/release build
+          else
+            idf.py -B "build/${{ matrix.variant }}" -DNEU_VARIANT=${{ matrix.variant }} build
+          fi
+      - name: Build the pulse source for bench Test A4
+        if: matrix.variant == 'release'
+        working-directory: firmware/bench_pulser
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py build
+      - name: Run it in the emulator
+        if: matrix.variant == 'qemu'
+        run: |
+          . "$IDF_PATH/export.sh"
+          python tools/qemu_session.py --build build/qemu
+      - name: Keep the files for the module
+        if: matrix.variant == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuronic-s3-never-tested-on-hardware
+          path: |
+            firmware/neuronic_s3/build/release/flash_args
+            firmware/neuronic_s3/build/release/neuronic_s3.bin
+            firmware/neuronic_s3/build/release/neuronic_s3.elf
+            firmware/neuronic_s3/build/release/bootloader/bootloader.bin
+            firmware/neuronic_s3/build/release/partition_table/partition-table.bin
+          if-no-files-found: error
+
+  pc-tests:
+    name: PC program (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.11"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.13"}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: software/requirements.txt
+      - run: python -m pip install -r requirements.txt
+        working-directory: software
+      - run: python run_tests.py
+        working-directory: software
