@@ -24,14 +24,12 @@ EVERYWHERE = """
     emergency_off xt_highint5
     neu_core_step neu_core_line neu_stream_put_sample neu_stream_put_note neu_stream_read
     neu_lines_pop
-    vTaskDelay
 """
 CHIP = """
     neu_hal_now neu_hal_breathe now_ticks delay_us spin_us pin_write pin_read spi_transfer transfer
     capture_isr capture_arm capture_disarm capture_pop capture_wait capture_lost fault_latched
     fault_clear neu_edges_put neu_edges_pop
     systimer_hal_get_counter_value vTaskNotifyGiveFromISR vTaskGenericNotifyGiveFromISR
-    ulTaskGenericNotifyTake xTaskGetTickCount
 """
 # From these no call or jump may lead to the flash, also not through other functions.
 ROOTS = """capture_isr xt_highint5 neu_hal_now pin_write pin_read spi_transfer capture_arm

@@ -70,7 +70,21 @@ READY, STOPPING, TESTING and MEASURING go to REST or LOCKED in the same way. `SL
 
 - One step of the core comes back after at most about 17 ms, or 20 ms for `SPITEST ID`.
 - `neu_core_t` 2.0 KB, `neu_stream_t` 16 KB, each sample in the queue 80 bytes. Nothing is allocated after the start.
-- Largest stack frame: 2.6 KB in `neu_stream_read()` (sending task). In the sampling task no function needs more than 0.4 KB. Measured with gcc for a PC, so measure again on the ESP32-S3.
+- Largest stack frame: 2.6 KB in `neu_stream_read()` (sending task). In the sampling task no function needs more than 0.4 KB. Measured with gcc for a PC. The table below has the stacks of the real tasks.
+
+Memory of the ESP32-S3:
+
+| What | Size | Where the number comes from |
+| --- | --- | --- |
+| Sample queue | 2520 samples = 10.08 s at 250 per second, 202 KB, fixed | `SAMPLE_QUEUE` in `main/sampler.h`, linker |
+| Free for everything else at the start | about 144 KB | calculated from the linker map of the release build |
+| Free while running, without Wi-Fi | 78 KB, never less than 57 KB. Largest piece 32 KB | emulator |
+| Free with Wi-Fi, idle | about 65 KB | **estimate** |
+| Free with Wi-Fi under load | about 30 KB | **estimate**, OPEN_POINTS |
+| Stack of the sampling task | 6144 bytes, 3292 never used | emulator, with the model of the board in place of `hal.c` |
+| Stack of the connection task | 7168 bytes, 3292 never used | emulator, without the Wi-Fi functions |
+
+The answer to `WIFI STATUS` shows the real values in `health`.
 
 ## The ESP32-S3 around the core
 
@@ -122,7 +136,7 @@ The panic code of ESP-IDF takes its time to print. Our part runs before it.
 While the chip writes to its flash, no code from the flash can run. Two safeguards:
 
 1. Nothing writes while a board is on. Every write of ESP-IDF goes through three functions of `esp_partition`. The linker puts a gate in front of them (`store.c`). It is open at the start and while a command that saves something is carried out, and the core allows these commands only in OFF. A refused write is counted and shown.
-2. The code of the sampling path, the interrupts, the pins and all switch-off ways is in RAM. `tools/check_ram.py` looks at the finished program in every build, also at the functions they call, and stops the build if one is in the flash.
+2. The code of the sampling path, the interrupts, the pins and all switch-off ways is in RAM. `tools/check_ram.py` looks at the finished program in every build, also at the functions they call, and stops the build if one is in the flash. One exception: the functions with which a **task** goes to sleep are in the flash, to save RAM. ESP-IDF stops both cores for all tasks during a write, so no task can call them then.
 
 ## While nobody listens
 
@@ -132,4 +146,4 @@ No packet leaves its queue without a connected computer. So the oldest samples o
 
 On the PC: in `test_host`, with `C:\msys64\ucrt64\bin` first in `PATH`: `mingw32-make`. About ten seconds with compiling.
 
-`python tools/qemu_session.py --build build/qemu` runs the real program with both cores and FreeRTOS in the emulator: a session over USB, one over TCP with the radio off, and six ways to crash. The emulator has no capture hardware, SPI, pins or radio. `hal.c` and `wifi.c` were never executed anywhere.
+`python tools/qemu_session.py --build build/qemu` runs the real program with both cores and FreeRTOS in the emulator: a session over USB, one over TCP with the radio off, and six ways to crash. The emulator has no capture hardware, SPI, pins, radio or working watchdog timers. `hal.c` and `wifi.c` were never executed anywhere. Run it only while the computer does nothing else: with all processors busy the emulator falls behind, and the session with the radio off fails (tried on purpose, 2 of 3).
