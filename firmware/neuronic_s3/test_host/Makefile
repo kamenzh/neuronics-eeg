@@ -39,11 +39,14 @@ stack: build/stack.exe build/sim.exe
 	@./build/stack.exe
 	@./build/sim.exe
 
+# On GitHub (CI is set there) a missing Python is an error. Otherwise this would pass without a test.
+PYTHON3 := $(firstword $(foreach p,python python3,$(if $(findstring Python 3,$(shell $(p) --version 2>&1)),$(p))))
 golden:
-ifneq (,$(findstring Python 3,$(shell python --version 2>&1)))
-	@python golden/make_golden.py --check
+ifneq (,$(PYTHON3))
+	@$(PYTHON3) golden/make_golden.py --check
 else
 	@echo No Python 3: only the C code was compared with the golden files.
+	@test -z "$(CI)"
 endif
 
 build/fast.exe: $(SOURCES) $(HEADERS) Makefile | build

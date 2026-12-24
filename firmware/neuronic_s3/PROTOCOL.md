@@ -194,7 +194,7 @@ The counters count from the restart of the controller and stop at their maximum.
 | 29 | u8 | 1 = a new start follows by itself |
 | 30 | u8 | boards found |
 | 31 | u8 | reserved |
-| 32 | u32 | detail of the fault (section 5). **Only valid when the state is REST or LOCKED**, else 0 |
+| 32 | u32 | detail of the fault (section 5). **Only valid when the state is REST or LOCKED**, or OFF directly after a fault that came while `SLEEP` was ending the recording. Else 0 |
 | 36 | u32 | time this step normally needs, ms. 0 = no fixed time |
 
 ### BEGIN (`0x08`)
@@ -271,7 +271,7 @@ JSON, written by the ESP32 part. One packet can have several keys, and a reader 
 | Key inside `wifi` | Values |
 | --- | --- |
 | `mode` | traffic pattern now: `normal`, `off`, `idle`, `continuous`, `burst` |
-| `network` | `own` = own access point, `other` = the network of `WIFI JOIN` |
+| `network` | `own` = own access point, `other` = the network of `WIFI JOIN`. While the radio is off: what is set, even if the module had fallen back to its own |
 | `name` | name of the network that is to be joined. **Only over USB, and only if one is set.** Over TCP it is left out, because recordings keep every byte and people share them |
 | `state` | `own`: the access point is on. `joining`: looks for the network or waits for an address. `joined`: has an address. `off`: radio off |
 | `own_name` | name of the own access point, `Neuronic-` and four hex digits of the MAC address |
@@ -421,7 +421,7 @@ Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possib
 | `SELFTEST` | OFF | ESP32 part: test of the bare module. APP packet, then `OK SELFTEST PASSED` or `OK SELFTEST FAILED` |
 | `REBOOT` | OFF, LOCKED | ESP32 part: restart |
 | `WIFI STATUS` | always | ESP32 part: APP packet, never with a password |
-| `WIFI SHOW` | always, USB only | ESP32 part: name and password of the own access point, and the address of the module now. Reply `OK WIFI SHOW "<name>" "<password>" <address>`, quoted like in `WIFI JOIN`. The address is missing while the module has none |
+| `WIFI SHOW` | always, USB only | ESP32 part: name and password of the own access point, and the address of the module now. Reply `OK WIFI SHOW "<name>" "<password>" <address>`, quoted like in `WIFI JOIN`. The address is missing while the module has none, and the reply then ends with a space |
 | `WIFI AP` | OFF, USB only | Own access point from now on |
 | `WIFI JOIN "<name>" "<password>"` | OFF, USB only | Join a network from now on. Name 1 to 32 bytes, password 8 to 63. Inside the quotes write `\"` for a quote and `\\` for a backslash. See below for other letters |
 | `WIFI MODE OFF <s>` | always | Bench G3: radio off for 10 to 3600 s, then back by itself |

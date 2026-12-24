@@ -134,6 +134,7 @@ LIMITS = {
     "note_g4": Limit(382, "Compare noise and offset of equal channels"),
     "bias_config3": _exact(388, "0xEC", "CONFIG3 = 0xEC, no sense inputs"),
     "bias_middle": Limit(388, "`R20` pad 1 at half of `TP5`, within 0.1 V", "", "0.1", "V"),
+    "sense_0": _exact(388, "no", "no sense inputs"),
     "sense_1": _exact(389, "0x01", "(0x01, 0x03, 0x07, 0x3F in both sense registers)"),
     "sense_2": _exact(389, "0x03", "(0x01, 0x03, 0x07, 0x3F in both sense registers)"),
     "sense_3": _exact(389, "0x07", "(0x01, 0x03, 0x07, 0x3F in both sense registers)"),

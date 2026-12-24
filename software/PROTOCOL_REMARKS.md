@@ -1,6 +1,6 @@
 # Remarks about PROTOCOL.md, version 4
 
-Found while the PC program was written. Nothing was changed in `firmware/`.
+Found while the PC program was written. Nothing was changed in `firmware/`. Everything here was tried with a simulated board, never on real hardware.
 
 ## Settled by the lead on 2026-12-24
 

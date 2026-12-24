@@ -473,7 +473,9 @@ def test_sense_inputs_must_be_off_with_0_pairs(world, monkeypatch):
 
     sim._registers = wrong
     assert bench.run(STEP["G5"]) == FAIL
-    assert [c["what"] for c in checks(bench, "G5 (base)") if c["verdict"] == FAIL] == ["sense registers with 0 pairs"]
+    wrong_ones = [c for c in checks(bench, "G5 (base)") if c["verdict"] == FAIL]
+    assert [c["what"] for c in wrong_ones] == ["sense registers with 0 pairs"]
+    assert "0xEC" not in str(wrong_ones[0])  # the limit of CONFIG3 has nothing to do here
 
 
 # ---- what only the real firmware showed (council, round 2) ----

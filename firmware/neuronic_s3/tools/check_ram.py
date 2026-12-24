@@ -1,7 +1,10 @@
 """Stops the build if code that must run without the flash is not in RAM, or if a function of the
 firmware was silently replaced by one of the chip's ROM.
 
-    python tools/check_ram.py --nm <xtensa nm> <elf> [<library> ...]
+    python tools/check_ram.py --nm <xtensa nm> [--chip] <elf> [<library> ...]
+
+--chip: the program is for the real chip, not for the emulator. The build says so, this tool does not
+guess: a renamed function would otherwise switch most of the checks off without a word.
 
 The linker scripts of ESP-IDF give fixed addresses to thousands of ROM functions, and such a name
 wins against our own function without a word. It happened with usb_read and usb_write.
@@ -16,6 +19,7 @@ import sys
 
 ROM = (0x40000000, 0x40060000)
 FLASH = (0x42000000, 0x44000000)
+FLASH_DATA = (0x3C000000, 0x3E000000)
 IRAM = (0x40374000, 0x403E0000)
 DRAM = (0x3FC88000, 0x3FCF0000)
 
@@ -31,8 +35,11 @@ CHIP = """
     fault_clear neu_edges_put neu_edges_pop
     systimer_hal_get_counter_value vTaskNotifyGiveFromISR vTaskGenericNotifyGiveFromISR
 """
-# From these no call or jump may lead to the flash, also not through other functions.
-ROOTS = """capture_isr xt_highint5 neu_hal_now pin_write pin_read spi_transfer capture_arm
+# From these no call or jump may lead to the flash, also not through other functions. Not in the list:
+# the three __wrap functions. They switch off first and then go on to ESP-IDF, which uses the flash.
+ROOTS = """emergency_off esp_task_wdt_isr_user_handler neu_core_step neu_stream_put_sample
+    neu_stream_put_note neu_stream_read neu_lines_pop"""
+ROOTS_CHIP = """capture_isr xt_highint5 neu_hal_now pin_write spi_transfer capture_arm
     capture_disarm capture_pop fault_latched fault_clear"""
 TABLES = "neu_fast_off s_samples s_core sampler_stream"
 TABLES_CHIP = "gpio_of s_edges"
@@ -50,15 +57,16 @@ def calls(objdump, elf):
         if m:
             name = m[1]
             refers[name] = set()
-        else:  # call8 40384cdc <f>   or   l32r a8, 40374710 <x> (4200a57c <f>)
-            for address, other in re.findall(r"([0-9a-f]{8}) <([^>+]+)>", line):
-                refers[name].add((other, int(address, 16)))
+        else:  # call8 40384cdc <f>   or   l32r a8, 40374710 <x> (4200a57c <f+0x10>)   or   (3c092512)
+            for address, other in re.findall(r"([0-9a-f]{8})(?: <([^>+]+)(?:\+0x[0-9a-f]+)?>|\))", line):
+                refers[name].add((other or "a number", int(address, 16)))
     return refers
 
 
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--nm", required=True)
+    a.add_argument("--chip", action="store_true")
     a.add_argument("elf")
     a.add_argument("libraries", nargs="*")
     a = a.parse_args()
@@ -67,8 +75,9 @@ def main():
         m = re.match(r"([0-9a-f]{8}) \w (\S+)$", line)
         if m:  # a function that was split or copied has a name like transfer$part$0
             symbols.setdefault(re.split(r"[.$]", m[2])[0], []).append(int(m[1], 16))
-    chip = "wifi_radio_off" in symbols and "sim_board_init" not in symbols
-    bad = []
+    chip, bad = a.chip, []
+    if chip == ("sim_board_init" in symbols):
+        bad.append("--chip and the program do not fit together: " + ("the simulated board is in it" if chip else "no simulated board in it"))
 
     def look(names, area, kind):
         for name in names.split():
@@ -88,9 +97,12 @@ def main():
                 bad.append(f"{m[1]} is ours, but the program uses a ROM function of the same name")
 
     refers = calls(a.nm.replace("nm.exe", "objdump.exe") if a.nm.endswith(".exe") else a.nm[:-2] + "objdump", a.elf)
-    todo = [(r, r) for r in ROOTS.split() if r in refers]
-    if chip and len(todo) < len(ROOTS.split()) - 1:
-        bad.append("the start functions of the call check are missing")
+    todo = []
+    for root in (ROOTS + (" " + ROOTS_CHIP if chip else "")).split():
+        if root in refers:
+            todo.append((root, root))
+        else:
+            bad.append(f"{root}, a start of the call check, is missing")
     seen = set()
     while todo:
         name, way = todo.pop()
@@ -100,6 +112,10 @@ def main():
         for other, address in refers.get(name, ()):
             if FLASH[0] <= address < FLASH[1]:
                 bad.append(f"{way} > {other}: code in the flash")
+            elif FLASH_DATA[0] <= address < FLASH_DATA[1]:
+                # FreeRTOS names the place when one of its own checks fails. Then everything stops anyway.
+                if "__assert_func" not in {n for n, _ in refers[name]}:
+                    bad.append(f"{way} > {other} at 0x{address:08x}: data in the flash")
             else:
                 todo.append((other, f"{way} > {other}"))
     if bad:

@@ -105,9 +105,11 @@ Wrong password, or the router is not there? After 30 seconds the module opens it
 
 `WAKE` needs about 11.5 seconds. Most of it is the capacitor VCAP1, and nobody may shorten that. Then the state is READY.
 
-To switch off: `STOP`, `SLEEP`, EEG supply off, host supply off, wait until TP5 and TP6 are below 0.1 V.
+To switch off: let the program end, Ctrl+C ends a recording. It sends `STOP` and `SLEEP` by itself. If you are not sure: `python -m neuronic_recorder send "SLEEP" --tcp 192.168.4.1`. Then EEG supply off, host supply off, and wait until TP5 and TP6 are below 0.1 V.
 
 ## 6. When something goes wrong
+
+**Where the table says "bare module on USB": first both supplies off, wait until TP5 and TP6 are below 0.1 V, and take the module out of the carrier. Only then plug USB in.**
 
 After every fault the board is off (`IF_EN` low). Some faults may pass, then the module tries again by itself, at most three times. Each try is a new recording. **The three tries count from your last `START` or `WAKE` and never come back by themselves.** So a long recording can end for good at its fourth fault. Look at it from time to time. `doctor --fault <number>` explains every number. All of them are in [PROTOCOL.md](PROTOCOL.md) section 5.
 
@@ -116,17 +118,17 @@ After every fault the board is off (`IF_EN` low). Some faults may pass, then the
 | No COM port | The cable only charges, or the module is in a strange state | Other cable. Hold BOOT while you plug in, then flash again |
 | Port is there, no answer | Another program has the port | Close it. Press RESET |
 | `ERR ? BUSY` | Another computer or window has the module | Close the other one. A dead connection is dropped by itself after 3 to 10 seconds |
-| Wi-Fi name not there | Radio off for Test G3, or it joined your router | Wait for the end of the test. Look at `wifi status` over USB |
-| Windows: wrong password | Letters mixed up | `wifi show` over USB. The password never has 0, o, 1, i or l |
+| Wi-Fi name not there | Radio off for Test G3, or it joined your router | Wait for the end of the test. If it stays away: `wifi status` with the bare module on USB |
+| Windows: wrong password | Letters mixed up | `wifi show` with the bare module on USB. The password never has 0, o, 1, i or l |
 | `RUN_OK_TIMEOUT` (3) | EEG supply off, `RUN_OK` wire missing, or with one board the wire in `J18` missing | Check these three. Is TP9 (`MOD`) high? |
 | `RUN_OK_FELL` (1) | A supply or the clock of the board failed, or the wire came off | Measure 5 V and 3.3 V at TP5 and TP6. Then `WAKE` |
 | `RUN_OK_STUCK` (4) | `RUN_OK` is high although the board is off | Supplies off. Look for a short at the wire |
 | `NO_ANSWER` (10), `WRONG_ID` (11), `ID_UNSTABLE` (12) | Ribbon, solder joints, or not an ADS1299-6 | Check the ribbon and `U1`. One board alone: try `WAKE 1` |
 | `WRONG_SLOT` (13), `BOARD_COUNT` (14) | Boards stacked wrongly, or not the number you asked for | Supplies off, check the stack |
 | `SUPPLY_RANGE` (22), `BOARD_POWER` (5, 6) | Supply of one board out of range | Measure TP5 and TP6 |
-| `READBACK` (20), `SPI_ERROR` (30) | Wrong bits on the ribbon | Ribbon at most 152 mm long? Then BENCH C4 |
+| `READBACK` (20), `SPI_ERROR` (30) | Wrong bits on the ribbon | Is it the 152 mm ribbon? It must never be longer than 175 mm. Then BENCH C4 |
 | `PERIOD` (44), `EDGE_...` (40 to 42), `SKEW` (43) | A clock pulse was lost or added, or a wire is loose | BENCH C4.3 and E7 |
-| Recording stops at once again and again | The board is `LOCKED` after the fourth fault | Read the fault number, remove the cause, `WAKE` |
+| Recording stopped for good, `START` answers `ERR START STATE` | The board is `LOCKED` after the fourth fault | Read the fault number, remove the cause, `WAKE` |
 | `ERR ... STATE` | The command is not possible now | See the table in PROTOCOL.md section 6 |
 | `This module cannot work: ...` | The hardware of the chip did not start | Use another module |
 | `reset_reason` says `crash` or `watchdog` | An error in the firmware. The board was switched off | Send the answer of `WIFI STATUS` and what you did last |

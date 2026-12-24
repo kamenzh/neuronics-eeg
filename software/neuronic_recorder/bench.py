@@ -810,8 +810,8 @@ class Bench:
         self.judge("bias_config3", f"CONFIG3 of the base with {pairs} pairs", config3, shown=base and f"0x{base[3]:02X}")
         if base:
             both = base[0x0D] if base[0x0D] == base[0x0E] else -1
-            self.judge(f"sense_{pairs}" if pairs else "bias_config3", f"sense registers with {pairs} pairs", both,
-                       None if pairs else both == 0, shown=f"0x{base[0x0D]:02X} and 0x{base[0x0E]:02X}")
+            self.judge(f"sense_{pairs}", f"sense registers with {pairs} pairs", both,
+                       shown=f"0x{base[0x0D]:02X} and 0x{base[0x0E]:02X}")
         if 2 in registers:
             self.judge("config3", "CONFIG3 of the expansion: BIAS stays off", registers[2][3] & 0xFE,
                        shown=f"0x{registers[2][3]:02X}")
