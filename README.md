@@ -1,120 +1,114 @@
 # Neuronic
 
-Neuronic is an eight-channel ADS1299 EEG instrument in development. The routed A0.5 PCB has fabrication and hand-assembly candidates. The selected Waveshare **ESP32-P4-WIFI6-DB** will acquire samples over SPI and stream them through its C5 radio to a PC. No board has been assembled or qualified for connection to a person.
+**An open EEG amplifier with 12 channels that you can solder by hand.**
 
-| Start here | Use it for |
-| --- | --- |
-| [Current status](docs/STATUS.md) | What exists, what was checked, and the next engineering work |
-| [T3 Code setup](docs/T3_CODE.md) | Continue a chat with Codex or Claude and use the shared project instructions |
-| [Context](docs/CONTEXT.md) and [decisions](docs/DECISIONS.md) | Architecture, revision history and evidence sources |
-| [Parts and sourcing](docs/PROCUREMENT.md) | The December cart, substitutions, electrode jacks and ADS1299 availability |
-| [KiCad on Windows](docs/START_HERE.md) and [hardware workflow](hardware/README.md) | Open the design, verify it and inspect the [A0.5 fabrication package](hardware/fabrication/A0.5/) |
+[![checks](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml/badge.svg)](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml)
 
-## System
+> [!IMPORTANT]
+> **No board of this design has been built and tested yet.** The first one is being built in January 2027. Everything here was checked on a computer only.
+
+> [!CAUTION]
+> **Electrodes stay off people and animals.** The boards have no isolation, and nobody has reviewed the safety of the complete system. All tests use a dummy source made of resistors.
+
+![Two stacked green boards with jacks for electrodes along one edge](docs/images/stack.webp)
+
+*A picture calculated from the board file, not a photo.*
+
+## What it is
+
+- **Two equal boards, one on top of the other.** Each has a Texas Instruments `ADS1299-6`: six channels, 24 bits. One board alone records 6 channels, the stack records 12.
+- **Made for hand soldering.** 94 x 100 mm, four layers, most parts in size 0805. 219 parts on the upper board, 148 on the lower one.
+- **Wireless.** An `ESP32-S3-Zero` reads both chips 250 times per second and sends every sample over Wi-Fi to a PC.
+- **Nothing gets lost in silence.** Every sample has a number and a time stamp made by hardware. A gap, a wrong status word or a weak supply ends the recording with a reason. It never repeats or guesses a sample.
+- **Free.** Hardware, firmware and PC program are here, under the MIT license.
+
+## How it works
 
 ```mermaid
-flowchart TD
-    E["8 contacts + reference"] --> P["Input networks"]
-    P --> A["ADS1299: PGAs and simultaneous ADCs"]
-    A -->|"3.3 V SPI"| M["ESP32-P4 + C5 radio"]
-    A --> B["Limited bias output: tenth contact"]
-    M -->|"Wireless"| C["PC: recording and classification"]
-    V["Battery and regulators"] --> A
+flowchart LR
+    E["12 channels<br>+ REF + BIAS"] --> P["Protection<br>and filters"]
+    P --> A1["Base<br>ADS1299-6"]
+    P --> A2["Expansion<br>ADS1299-6"]
+    A1 -->|"ribbon cable, SPI"| M["ESP32-S3-Zero<br>on its carrier"]
+    A2 --> A1
+    M -->|"Wi-Fi"| C["PC program<br>record, show, test"]
+    S1["EEG supply<br>8 to 9 V"] --> A1
+    S2["Controller supply<br>8.5 V"] --> M
 ```
 
-| Parameter | A0.5 design target |
-| --- | --- |
-| Recording channels | 8 simultaneous |
-| Contacts | 8 recording + 1 reference + 1 bias |
-| Front end | ADS1299IPAG, programmable gain, 24-bit output |
-| Initial rate | 250 samples/s/channel |
-| Analog / ADC digital supplies | 5 V / 3.3 V |
-| Input power | 6 x AA alkaline candidate; no charger |
-| Controller interface | Waveshare ESP32-P4-WIFI6-DB via 12-pin 3.3 V SPI header |
-| PCB | 88 x 90 mm, four copper layers, routed bench prototype |
+The amplifier and the radio have separate supplies. The ribbon cable carries the ground and the signals between them. While the module is docked, a printed guard keeps the USB plug away. [More about the design](docs/CONTEXT.md)
 
-The ADS1299 already supplies the amplification and conversion. An additional
-high-gain analog amplifier chain is not assumed. Nominal ADC bit depth is not
-a claim of noise-free resolution, and more gain can reduce offset headroom.
+## Try it now, without a board
 
-## Repository map
+The PC program comes with a pretended device. You need Windows and Python 3.11 or newer.
 
-| Path | Contents |
-| --- | --- |
-| `hardware/kicad/` | Main project, four schematic sheets, PCB, custom symbols and bundled footprints |
-| `hardware/bom/` | Per-component and grouped candidate MPN lists; not an order release |
-| `hardware/parts.json` | Editable candidate component catalog |
-| `hardware/interface.json` | A0.5 interface baseline with historical Nano GPIO mapping |
-| `hardware/design.json` | Generated component/net/placement record |
-| `hardware/validation/` | Exported netlist, connectivity audit, DRC, RC calculation and sheet previews |
-| `hardware/fabrication/` | A0.5 Gerber/drill package and assembly references for review |
-| `firmware/` | Firmware. [`neuronic_s3`](firmware/neuronic_s3/README.md) is for the twelve-channel A0.8 board; tested in simulation, not on hardware |
-| `software/` | [PC program](software/README.md): recorder, live view, guided bench tests and a simulated board |
-| `ml/` | Evaluation plan; no trained classifier yet |
-| `experiments/` | Recording and validation protocols |
-| `docs/` | Beginner guide, design decisions, open blockers and bench plan |
-| `tools/` | Reproducible hardware generator and validation commands |
-| `data/` | Local private recordings; contents ignored by Git |
-
-The old CortexLink README is retained in `docs/archive/initial-README.md`.
-The empty duplicate KiCad scaffolds were removed; their originals remain in
-the repository history at `ae7d76e`.
-
-## Verification
-
-Read [the current status](hardware/validation/STATUS.md) before using the files.
-Checks compare the **actual KiCad-exported netlist** with the source, component
-footprints and an independent physical pin contract. They do not prove analog
-performance, layout quality or body safety.
-
-```bash
-/usr/bin/python3 tools/validate_kicad.py
-python3 tools/prepare_bom.py
-python3 tools/review_electrical.py
-python3 tools/check_contact_faults.py
-python3 tools/simulate_input.py
-/usr/bin/python3 -m unittest discover -s tests -v
+```powershell
+git clone https://github.com/kamenzh/neuronics-eeg
+cd neuronics-eeg\software
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m neuronic_recorder simulator
 ```
 
-Validation uses KiCad 9; on Linux use its compatible `/usr/bin/python3` for pcbnew. Read the current validation report for routing and CAD results; manufacturing and body-use approval remain separate. GUI ERC/DRC instructions are in the beginner guide.
+Leave this window open. In a second window, in the same folder:
 
-See the [current protection review](docs/A0_5_PROTECTION.md) and [power and cable guide](docs/POWER_HARNESS_A0_3.md) for the circuit decisions and physical checks.
+```powershell
+.\.venv\Scripts\python.exe -m neuronic_recorder live --tcp 127.0.0.1
+```
 
-## Roadmap
+![Live view with 12 lines, marked as bench only and synthetic](docs/images/live-view-simulated.png)
 
-- [x] Consolidate project and document circuit decisions.
-- [x] Create editable KiCad sheets, footprint bundle, BOM and placed PCB.
-- [x] Export and audit connectivity; perform limited ideal RC calculation.
-- [ ] Close input-protection, connector, bias-loop and power-review blockers.
-- [x] Complete a routed bench checkpoint with clean ERC and schematic-parity DRC.
-- [x] Complete a separate AI review of the saved circuit and layout, with fresh checks and written findings.
-- [x] Implement the main circuit/layout fixes and update checks/harness documentation.
-- [ ] Verify physical fit and complete manufacturing-release review.
-- [x] Select candidate PCB MPNs and the external controller.
-- [ ] Verify procurement details and compare delivered bare-board quotes.
-- [ ] Fabricate a small prototype batch and complete bench tests.
-- [ ] Implement and verify acquisition, raw recording and loss accounting.
-- [ ] Review final body-connected design before scalp testing.
-- [ ] Record repeatable EEG, then evaluate baselines and a CNN across sessions.
+*Invented data from the simulator, not a measurement.*
 
-## Experiments and safety
+[All commands of the PC program](software/README.md)
 
-The immediate target is trustworthy acquisition and a repeatable alpha
-experiment. Intentional command classification follows measured signal quality.
-EEG does not directly reveal arbitrary thoughts. Eye and muscle artifacts must
-be checked, and train/test data must be separated by complete trials/sessions.
+## Build your own
 
-This is a body-connected engineering project, not a diagnostic device. A0.5 still needs
-bench qualification and complete-system electrical safety review. Do not attach it to a person. Final electrode
-protection and fault paths need qualified review before any scalp recording.
-Battery power, ERC and DRC alone do not establish safety. During approved
-recording, use a self-contained battery arrangement and wireless communication,
-with USB, chargers and mains-connected instruments disconnected.
+The design files and a guide with 473 steps, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
 
-## Sources and licensing
+They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 117 hours, a hot air tool, and for the tests an oscilloscope with two channels.
 
-See [current decisions](docs/DECISIONS.md),
-[open work](docs/STATUS.md) and [third-party notices](hardware/licenses/).
-The repository's existing MIT license is preserved for original work. Bundled
-KiCad library assets retain their own license and design-use exception. No
-third-party EEG hardware project has been silently relicensed or included.
+## What was checked
+
+| Part | Checked | Not checked |
+| --- | --- | --- |
+| Board | Design rules, connections, footprints, factory files, worst case of the supply protection | Anything on a real board: noise, currents, heat, fit |
+| Firmware | Against a separate model of the board: faults at any moment, 24 simulated hours, planted mistakes that the tests must find | [What only the board can show](firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
+| PC program | Against a simulated device, with the limits of the bench plan | A real recording |
+
+GitHub runs the tests of the firmware and the PC program on every pull request.
+
+## Where to find what
+
+| Folder | Content |
+| --- | --- |
+| [firmware/neuronic_s3](firmware/neuronic_s3/README.md) | Firmware of the module, for this design |
+| [firmware/bench_pulser](firmware/bench_pulser/README.md) | A tool for one bench test: it interrupts the supply for an exact time |
+| [software](software/README.md) | PC program: recorder, live view, guided bench tests, simulator |
+| [docs](docs/README.md) | Status, design, decisions, and the reports of all earlier boards |
+| [hardware](hardware/README.md), [hardware-a0.6](hardware-a0.6), [hardware-a0.7](hardware-a0.7) | **Older boards. Do not build them.** A0.7 has a known fault |
+| [experiments](experiments/README.md), [ml](ml/README.md) | Plans for later, no results yet |
+
+## What comes next
+
+- [x] Design of the stackable board A0.8, checked by independent reviews
+- [x] Firmware and PC program, tested with a simulated board
+- [ ] Build the first two boards and test them step by step
+- [ ] Measure noise, hum and the BIAS circuit with a dummy source
+- [ ] Merge the build guide
+- [ ] Safety review of the complete system. Before that, no recording of a person
+- [ ] First EEG: eyes open and closed. Then simple brain-computer interfaces
+
+[Status in detail](docs/STATUS.md)
+
+## Help
+
+Questions, faults and ideas: open an [issue](https://github.com/kamenzh/neuronics-eeg/issues). For a reading that is wrong, write the name of the step, the reading and its limits. Never post a recording of a person.
+
+## About
+
+Neuronic is a school project from Bulgaria by [kamenzh](https://github.com/kamenzh). AI assistants helped with the design, the programs and the reviews. Their reports are in [docs](docs/README.md), also the ones that found mistakes.
+
+This is an engineering project, not a medical device. EEG does not read thoughts.
+
+[MIT license](LICENSE). Symbols and footprints from the KiCad libraries keep their own terms, see the notices in the hardware folders.

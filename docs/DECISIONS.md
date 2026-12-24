@@ -1,6 +1,60 @@
-# Project decisions
+# Decisions
 
-Use this record for accepted choices and their reasons. The [status page](STATUS.md) tracks pending evidence, and the [purchasing handoff](PROCUREMENT.md) tracks candidate substitutions.
+Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Calculated" and "model" mean: not measured.
+
+## The instrument, A0.8
+
+| Decision | Reason and limit |
+| --- | --- |
+| Two equal boards with one `ADS1299-6` each, 12 channels together (December 2026) | A fault is found on one small board and costs one chip, not two. The base works alone with 6 channels |
+| Everything can be soldered by hand: parts in 0805 and larger where possible, few in 0603, chips with legs | The owner builds it with an iron and hot air. The one exception is the oscillator `Y1` with four pads under its body |
+| `ESP32-S3-Zero` as the module, on a carrier of its own | Small, cheap, with Wi-Fi, and it has enough pins with real headers. The carrier can be repaired without touching the boards |
+| The module has its own floating supply. A regulator on the carrier makes 5 V from 8.5 V | The bursts of the radio stay away from the analog supply. Both supplies are set to 8.5 V, so exchanged plugs do no harm |
+| A printed guard keeps USB away while the module is docked | Else the ground of a PC could reach the electrodes. A guard made by hand is not allowed: 2 mm more room lets a plug in |
+| 250 samples per second, gain 12, SPI at 1 MHz in mode 1 | Enough for EEG, and the clock line has a safe reserve. No faster speed is released |
+
+## The circuit, RC3 and RC3.1
+
+| Decision | Reason and limit |
+| --- | --- |
+| A supply switch on each board: `U23` `TPS25921A` with `C119` = 47 nF and two resistors of 3.3 ohm | After a short interruption of the supply the regulators can overshoot and destroy the ADC. Two properties of the real chip are not guaranteed, so Test A4 must pass before `U1` is soldered |
+| `R166` = 2.4 Mohm across `C119` | Without it the models still find dangerous cases |
+| `C120` = 4.7 nF C0G across `R157` (RC3.1) | If the supply came back within about 3 us, `U23` could start again before `C119` was empty: 133 of 288 hard cases failed in the model, 0 with `C120` |
+| No other values for `C119`, `C120` and `R166` without a new calculation. A failed Test A4 stops the board | Nobody has checked other values with their tolerances |
+| `U24` with an RC filter cleans the SPI clock on each board. Texas Instruments only | The clock edge in the stack stepped back by up to 0.72 V in the model. Other makers do not guarantee the switching levels |
+| BIAS with `R20` = 220 kohm and `C10` = 100 pF | The older values left too little stability. The price is about 11.5 dB less suppression of 50 Hz. Test G decides |
+| Samtec `SSQ` sockets, holes of 1.10 mm, spacers of 12 mm | They may be soldered by hand. The older `ESQ` sockets are made for wave soldering |
+| `J17`, `R58`, `R72`, `R98` and `R113` stay empty on every board | `J17` has the same connector as the supply. `R113` could imitate an expansion |
+| Vias covered with solder mask ("tented"), never open | An open via beside a pad can make a bridge during hand soldering |
+| The warning "BENCH ONLY / NO BODY CONNECTION" is not printed on the board any more | Wish of the owner. **The rule stays:** no person and no animal until the complete system has passed a safety review |
+
+## Building and testing
+
+| Decision | Reason and limit |
+| --- | --- |
+| The supply part first, on both boards. `U1` only after Test A of the same board | A wrong voltage would destroy the most expensive part |
+| First the finished base, then the expansion | A fault in the design is then found on one board and not on two |
+| Dummy signals only | The boards have no isolation |
+| The build guide stays on the branch `docs/build-yours` until the first board has passed its tests | A guide that nobody has tried should not look finished |
+
+## Firmware and PC program
+
+| Decision | Reason and limit |
+| --- | --- |
+| A0.8 firmware for the ESP32-S3-Zero with ESP-IDF 5.5.7 and protocol 4 (2026-12-24) | One sample needs one exact edge of each chip, stamped by hardware. Anything else ends the recording, and nothing is repeated or guessed. The core has no ESP code, so the same code runs in the tests against a separate model of the board. 250 samples per second is the only rate. All decisions with their reasons: [firmware](../firmware/neuronic_s3/docs/DECISIONS.md), [specification](../firmware/neuronic_s3/docs/SPEC.md) |
+| The PC program writes the raw bytes first and decodes them after that | A mistake in the decoder can be repaired later, a lost byte cannot |
+| Readings of bench tests are judged by the program, with the limits of the bench plan | The same limit for everybody, and a report for each board |
+
+## This repository
+
+| Decision | Reason and limit |
+| --- | --- |
+| Old documents stay where they are (2026-12-24) | Check scripts of the old boards name their paths and checksums. The [index](README.md) sorts them |
+| One set of instructions for all AI assistants, in [AGENTS.md](../AGENTS.md) | They work from the same decisions and sources |
+
+# Decisions before A0.8
+
+History. Where these rows and the ones above differ, the ones above are right.
 
 | Decision | Reason and boundary |
 | --- | --- |
@@ -17,7 +71,6 @@ Use this record for accepted choices and their reasons. The [status page](STATUS
 | Design A0.6: one new PCB with two ADS1299-6 for 12 recording channels, A0.5 preserved byte for byte (2026-12-06/07) | Kamen's owner brief ([A0_6_MISSION.md](A0_6_MISSION.md)). The design is a prototype candidate in `hardware-a0.6/`, and ordering still waits on its "Before I order" items. [Architecture](A0_6_ARCHITECTURE.md) · [Handoff](A0_6_HANDOFF.md) |
 | Fix the A0.6 board from the 2026-12-07 board review | No vias in pads, straight electrode links, no mirrored two-pin parts, and visible reference designators where they fit. R32 is 3.3 kΩ, so PWDN rests near 0.12 V against the SiT8008's typical OE pull-up. SiTime states no minimum, so this is checked on every board (bench §2.5), and A0.7 gets a PWDN default that does not depend on Y1. Reference labels go on the silkscreen only where they are clearly nearest their own part; the rest stay on the assembly drawing. The firmware turns the ADC reference on before it reads the MVDD supply monitor. A power-good signal and J17 negative-fault protection wait for A0.7. [Board review](A0_6_BOARD_REVIEW.md) |
 | Explore A0.7: stackable boards, one ADS1299-6 each, sharing REF and BIAS through built-in connectors (2026-12-07) | Kamen's direction: start with one six-channel board and add identical boards when more channels are needed. The detailed choices in the [architecture proposal](A0_7_STACK_ARCHITECTURE.md) are proposals until its independent reviews are dispositioned. They are the base on top, ESQ -13 connectors, a buffered REF (OPA376) so that matching does not depend on stack height, base-only bias, shared DVDD and per-module AVDD, a stack-wide power-good line (`STACK_PG`, every module plus DVDD and VBAT supervisors) that gates the clock, J11 pin 14 as CS3 and MF-MSMF020-2. A0.6 stays a finished, reviewed alternative. Design-run delegation goes to GitHub Copilot subagents first (Kamen, 2026-12-07). [Implementation prompt](A0_7_STACK_PROMPT.md) |
-| A0.8 firmware for the ESP32-S3-Zero with ESP-IDF 5.5.7 and protocol 4 (2026-12-24) | One sample needs one exact edge of each chip, stamped by hardware. Anything else ends the recording, and nothing is repeated or guessed. The core has no ESP code, so the same code runs in the tests against a separate model of the board. 250 samples per second is the only rate. All decisions with their reasons: [firmware](../firmware/neuronic_s3/docs/DECISIONS.md), [specification](../firmware/neuronic_s3/docs/SPEC.md) |
 | Retain the physical service exclusion requirement | Kamen plans to defer an enclosure. An unplugged controller carrier and blocked USB access while docked still require mechanical design and verification. |
 | Keep a single repository handoff for Codex and Claude (2026-12-06) | Both providers use the same project decisions. Local conversation import supplies history. Domain-specific records supply durable engineering evidence, including the contents of prior attachment discussions. |
 
