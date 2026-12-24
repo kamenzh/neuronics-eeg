@@ -401,6 +401,17 @@ void test_identity(void)
         EQUAL(seen.supply.outside, supply[i].good ? 0 : 2);
         EQUAL(w.core.last_fault, supply[i].good ? NEU_FAULT_NONE : NEU_FAULT_SUPPLY_RANGE);
     }
+    /* Each channel of each board alone. A mean over the channels would hide it. */
+    for (unsigned n = 0; n < 12u; ++n) {
+        for (int sign = -1; sign <= 1; sign += 2) {
+            setup(2);
+            w.fake.chip[n / 6u].value[n % 6u] = sign * (n % 6u == 2u || n % 6u == 3u ? 120000 : 345000);
+            command("WAKE");
+            run_ms(12000);
+            EQUAL(w.core.last_fault, NEU_FAULT_SUPPLY_RANGE);
+            EQUAL(seen.supply.outside, 1u << n / 6u);
+        }
+    }
     /* One wrong bit in each transfer of the start: never READY with a wrong register. */
     ready(2);
     const uint32_t transfers = w.fake.spi_count;
@@ -604,6 +615,40 @@ static void s_prefix(fake_t *f) { f->status_xor[0] = 0x40; }
 static void s_slot(fake_t *f) { f->status_xor[2] = 0x0C; }
 static void s_power(fake_t *f) { f->status_xor[2] = 0x02; }
 
+/* The bench tests and the error table rely on it: a fault counts in its own counter only, and it
+ * names the right board. slot 0: both boards were disturbed. */
+static void counted_and_named(const neu_stats_t *before, unsigned slot)
+{
+    const neu_stats_t *s = &w.core.stats;
+    const neu_fault_t f = w.core.last_fault;
+    EQUAL(s->edges_missing - before->edges_missing, f == NEU_FAULT_EDGE_MISSING || f == NEU_FAULT_EDGE_SECOND_MISSING);
+    EQUAL(s->edges_lost - before->edges_lost, f == NEU_FAULT_EDGE_LOST);
+    EQUAL(s->edges_extra - before->edges_extra, f == NEU_FAULT_EDGE_EXTRA);
+    EQUAL(s->period_errors - before->period_errors, f == NEU_FAULT_PERIOD);
+    EQUAL(s->skew_errors - before->skew_errors, f == NEU_FAULT_SKEW);
+    EQUAL(s->status_errors - before->status_errors, f == NEU_FAULT_STATUS_PREFIX || f == NEU_FAULT_STATUS_SLOT);
+    EQUAL(s->power_faults - before->power_faults, f == NEU_FAULT_BOARD_POWER);
+    if (slot == 0u) {
+        return;
+    }
+    switch (f) {
+    case NEU_FAULT_EDGE_SECOND_MISSING:
+    case NEU_FAULT_EDGE_EXTRA:
+    case NEU_FAULT_BOARD_POWER:
+        EQUAL(seen.end.detail, slot);
+        break;
+    case NEU_FAULT_PERIOD:
+        EQUAL(seen.end.detail >> 24, slot);
+        break;
+    case NEU_FAULT_STATUS_PREFIX:
+    case NEU_FAULT_STATUS_SLOT:
+        EQUAL(seen.end.detail >> 8, slot);
+        break;
+    default:
+        break;
+    }
+}
+
 /* A3, A4, A6b, A7, F2: every disturbance stops the recording, and the samples of the last 20 ms
  * are thrown away. */
 void test_disturbances(void)
@@ -641,6 +686,7 @@ void test_disturbances(void)
                     cases[i].script(&w.fake);
                     command("START");
                     CHECK(run_to(NEU_STATE_REST, 1000));
+                    counted_and_named(&saved.core.stats, w.fake.bad_chip == 2u ? 0u : chip + 1u);
                     const neu_fault_t expected = boards == 1u ? cases[i].one : cases[i].two;
                     if (w.core.last_fault != expected || w.core.state != NEU_STATE_REST) {
                         printf("  case \"%s\", boards %u, ppm %d, chip %u, edge %u\n", cases[i].name, boards, ppm, chip,
@@ -698,6 +744,7 @@ void test_disturbances(void)
             command("WAKE");
             CHECK(!run_to(NEU_STATE_READY, 11600));
             EQUAL(w.core.last_fault, NEU_FAULT_PERIOD);
+            EQUAL(w.core.stats.period_errors, 1);
         }
     }
 
@@ -724,6 +771,7 @@ void test_disturbances(void)
             EQUAL(w.core.state == NEU_STATE_READY, skew <= 118);
             if (skew > 118) {
                 EQUAL(w.core.last_fault, NEU_FAULT_SKEW);
+                EQUAL(w.core.stats.skew_errors, 1);
             }
         }
     }
@@ -733,6 +781,7 @@ void test_disturbances(void)
     command("STOP");
     CHECK(run_to(NEU_STATE_REST, 100));
     EQUAL(w.core.last_fault, NEU_FAULT_EDGE_AFTER_STOP);
+    EQUAL(seen.end.detail, 1);
     unbroken(__LINE__);
 }
 
@@ -827,6 +876,30 @@ void test_slow_task(void)
     CHECK(run_to(NEU_STATE_REST, 10));
     EQUAL(w.core.last_fault, NEU_FAULT_EDGE_LOST);
     EQUAL(w.core.stats.edges_lost, 1);
+
+    /* Both edges never came, and the task slept over the next ones: it still finds the hole. */
+    for (unsigned first = 0; first < 2u; ++first) {
+        if (first == 0u) {
+            recording(2, 100);
+        } else {
+            ready(2);
+        }
+        w.fake.bad_edge = w.fake.chip[0].edges + 1u;
+        w.fake.bad_chip = 2;
+        w.fake.bad_missing = true;
+        if (first == 0u) {
+            fake_advance(&w.fake, NEU_MS(9));
+        } else {
+            w.fake.bad_edge = 1;
+            command("START");
+            fake_advance(&w.fake, NEU_MS(21));
+        }
+        CHECK(run_to(NEU_STATE_REST, 10));
+        EQUAL(w.core.last_fault, NEU_FAULT_EDGE_MISSING);
+        EQUAL(seen.end.detail, 1); /* 0 would be: nothing came at all */
+        EQUAL(w.core.stats.edges_missing, 1);
+        EQUAL(w.core.stats.edges_lost, 0);
+    }
 
     /* Asleep so long that the edge queue runs over. */
     recording(2, 100);
@@ -1187,6 +1260,14 @@ void test_bench(void)
     EQUAL(seen.test.first_slot, 2);
     EQUAL(seen.test.first_register, 0x17);
     EQUAL(seen.test.first_round, 700);
+    /* Many wrong rounds: the report names the first one, not the last. */
+    w.fake.falling_point_bad = true;
+    command("SPITEST ID");
+    EQUAL(seen.test.wrong_rounds[0] + seen.test.wrong_rounds[1], 200);
+    EQUAL(seen.test.first_slot, 1);
+    EQUAL(seen.test.first_round, 0);
+    w.fake.falling_point_bad = false;
+    CHECK(run_to(NEU_STATE_READY, 1000));
     /* A register that really changed stops everything. */
     command("SPITEST");
     run_ms(100);

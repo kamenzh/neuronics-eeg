@@ -120,7 +120,7 @@ def run_nightly() -> int:
     # 5. Full 350-mutant mutation check across all 7 core files (4 workers)
     ok &= _run_parallel([
         ("mutate full (350 mutants, seed 20261224)",
-         [sys.executable, "mutate.py", "--seed", "20261224", "--count", "350", "--jobs", "4", "--max-survivors", "35"], 900.0),
+         [sys.executable, "mutate.py", "--seed", "20261224", "--count", "350", "--jobs", "4", "--max-survivors", "31"], 900.0),
     ], max_workers=1)
 
     dt = time.monotonic() - t0

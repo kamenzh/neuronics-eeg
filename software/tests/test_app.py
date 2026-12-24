@@ -21,7 +21,7 @@ def test_help_names_every_command_and_the_rule(capsys):
         app.main(["--help"])
     text = capsys.readouterr().out
     for command in ("record", "live", "replay", "bench", "doctor", "wifi", "send", "simulator"):
-        assert re.search(rf"^    {command} +\S", text, re.M), command
+        assert re.search(rf"^    {command}\s+\S", text, re.M), command  # Python 3.11 starts a new line
     assert "No electrodes on people or animals" in text and "first steps, without any board" in text
 
 
