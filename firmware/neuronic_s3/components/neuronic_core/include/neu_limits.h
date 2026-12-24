@@ -1,7 +1,7 @@
 /*
  * Every limit of the core, with its source or calculation. Not run on hardware yet.
  *
- * Sources: BENCH = contract/BENCH.md, DS = TI SBAS499C (ADS1299), SPEC = 1-firmware/SPEC.md.
+ * Sources: BENCH = software/tests/contract/BENCH.md, DS = TI SBAS499C (ADS1299), SPEC = docs/SPEC.md.
  * tCLK = 1 / 2.048 MHz = 488.28 ns = 39.0625 ticks of 12.5 ns.
  */
 #pragma once

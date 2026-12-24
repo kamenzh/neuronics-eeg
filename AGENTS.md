@@ -11,7 +11,7 @@ Kamen is building an affordable, hand-assembled eight-channel wireless EEG instr
 | Task | Start here |
 | --- | --- |
 | Schematic, PCB, KiCad checks, routing or fabrication | [Hardware workflow](hardware/README.md), [A0.5 electrical review](docs/A0_5_PROTECTION.md), [recorded checks](hardware/validation/STATUS.md) |
-| Controller, harness, firmware or receiver | [P4 and J11](docs/CONTROLLER_AND_ELECTRODES.md), [firmware contract](firmware/README.md), [raw recorder](software/README.md) |
+| Controller, harness, firmware or receiver | A0.8: [firmware](firmware/neuronic_s3/README.md), [its specification](firmware/neuronic_s3/docs/SPEC.md), [PC program](software/README.md). A0.5: [P4 and J11](docs/CONTROLLER_AND_ELECTRODES.md), [firmware contract](firmware/README.md) |
 | Cart, substitutions, leads or fit | [Procurement handoff](docs/PROCUREMENT.md), [grouped BOM](hardware/bom/bom-candidates.csv), [connector audit](docs/CONNECTOR_VERIFICATION_A0_3.md) |
 | Experiments and ML | [Experiment sequence](experiments/README.md), [evaluation](ml/README.md), [private data](data/README.md) |
 | Importing a chat or switching providers | [T3 Code setup and handoff](docs/T3_CODE.md) |

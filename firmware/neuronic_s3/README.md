@@ -4,7 +4,7 @@ It starts one or two EEG boards safely, records 6 or 12 channels at 250 samples 
 
 > **Bench use only. Never connect electrodes to people or animals: the boards have no isolation. Use dummy sources.**
 >
-> **This firmware has never run on real hardware.** It was tested on a PC and in an emulator, with a software model of the board. The first real steps are in `BENCH.md`.
+> **This firmware has never run on real hardware.** It was tested on a PC and in an emulator, with a software model of the board. The first real steps are in the bench plan. Here is a [copy of BENCH.md](../../software/tests/contract/BENCH.md). Its links work once the files of the A0.8 board are in this repository too.
 
 ## 1. Two rules before you touch anything
 
@@ -106,7 +106,7 @@ To switch off: `STOP`, `SLEEP`, EEG supply off, host supply off, wait until TP5 
 
 ## 6. When something goes wrong
 
-After every fault the board is off (`IF_EN` low). Some faults may pass, then the module tries again by itself, at most three times. Each try is a new recording. `doctor --fault <number>` explains every number. All of them are in [PROTOCOL.md](PROTOCOL.md) section 5.
+After every fault the board is off (`IF_EN` low). Some faults may pass, then the module tries again by itself, at most three times. Each try is a new recording. **The three tries count from your last `START` or `WAKE` and never come back by themselves.** So a long recording can end for good at its fourth fault. Look at it from time to time. `doctor --fault <number>` explains every number. All of them are in [PROTOCOL.md](PROTOCOL.md) section 5.
 
 | What you see | Cause | Do this |
 | --- | --- | --- |
@@ -140,4 +140,4 @@ After every fault the board is off (`IF_EN` low). Some faults may pass, then the
 
 Changed a file `sdkconfig.*`? Delete `sdkconfig` in the build folder first, otherwise the old values stay.
 
-How it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Why it is so: [docs/DECISIONS.md](docs/DECISIONS.md). What nobody knows yet: [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) and [docs/HARDWARE_ONLY.md](docs/HARDWARE_ONLY.md).
+What it must do: [docs/SPEC.md](docs/SPEC.md). How it works: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Why it is so: [docs/DECISIONS.md](docs/DECISIONS.md). What nobody knows yet: [docs/OPEN_POINTS.md](docs/OPEN_POINTS.md) and [docs/HARDWARE_ONLY.md](docs/HARDWARE_ONLY.md).

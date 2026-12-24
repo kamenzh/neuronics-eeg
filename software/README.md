@@ -79,7 +79,7 @@ The module must be out of the carrier. Its firmware is described in `firmware/ne
 
 ## First session with the board
 
-Only after the steps before firmware in BENCH.md have passed. Unplug USB, put the module into the carrier. Host supply on first, EEG supply second.
+Only after the steps before firmware in [BENCH.md](tests/contract/BENCH.md) have passed. Unplug USB, put the module into the carrier. Host supply on first, EEG supply second.
 
 ```powershell
 python -m neuronic_recorder doctor --tcp 192.168.4.1 --wake

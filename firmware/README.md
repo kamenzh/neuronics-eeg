@@ -1,3 +1,13 @@
+# Firmware
+
+| Folder | For | State |
+| --- | --- | --- |
+| [neuronic_s3](neuronic_s3/README.md) | **A0.8 board with the ESP32-S3-Zero.** 6 or 12 channels, Wi-Fi and USB, [protocol 4](neuronic_s3/PROTOCOL.md). This is the active firmware | Tested with a simulated board and in an emulator. Never on real hardware |
+| [bench_pulser](bench_pulser/README.md) | A second ESP32-S3-Zero that makes the exact supply interruptions of bench Test A4 | Same |
+| [neuronic_p4](neuronic_p4) | A0.5 board with the ESP32-P4, protocol 1. Kept as history, described below | Never built for the chip |
+
+GitHub runs all tests on every pull request: [checks.yml](../.github/workflows/checks.yml).
+
 # ESP32-P4 acquisition firmware, A0.5
 
 Milestone 1 is a **bench-only** ESP-IDF application for the Waveshare
