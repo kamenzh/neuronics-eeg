@@ -96,6 +96,7 @@ class Bench:
         self.hello: dict = {}
         self.checks: list[dict] = []
         self.data: dict = {}
+        self._awake_since = 0  # number of the first packet after the last start
 
     # ---- questions ----
 
