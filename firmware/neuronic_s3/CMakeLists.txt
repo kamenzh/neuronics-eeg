@@ -11,6 +11,9 @@ endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # 0.x: no board has run this firmware yet.
 set(PROJECT_VER "0.1.0")
+if(NEU_VARIANT STREQUAL "qemu")
+    string(APPEND PROJECT_VER "-simulator") # its board is a model, so `bench` must not write PASS
+endif()
 project(neuronic_s3)
 
 # Fails the build if code that must run while the flash is busy is not in RAM, or if a ROM function

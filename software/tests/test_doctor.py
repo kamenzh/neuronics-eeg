@@ -9,7 +9,7 @@ import threading
 import pytest
 
 from neuronic_recorder import app, device as device_module, doctor, proto4 as p, protocol, wifi
-from neuronic_recorder.device import Device, DeviceError
+from neuronic_recorder.device import Device, DeviceError, Refused
 from neuronic_recorder.faults import FAULTS, detail_text, explain
 from neuronic_recorder.sim4 import Simulator
 from neuronic_recorder.simulator import FakeDevice
@@ -55,7 +55,7 @@ def test_every_fault_code_of_the_protocol_is_explained():
 @pytest.mark.parametrize("code, detail, text", [
     (5, 2, "expansion"), (11, 0x013C, "base, chip number 0x3C"), (13, 0x02FF, "expansion, GPIO register 0xFF"),
     (20, 0x010533, "base, register 0x05, read 0x33"), (21, 0x0203AA, "expansion, register 0x03, refused 0xAA"),
-    (10, 0, "byte read: 0x00"), (14, 1, "boards found: 1"), (43, 120, "1.50 us apart"),
+    (10, 0, "byte read: 0x00"), (14, 1, "found: base"), (14, 3, "found: both boards"), (14, 0, "found: no board"), (43, 120, "1.50 us apart"),
     (44, (2 << 24) + 319961, "expansion, 3999.51 us instead of 4000"), (45, 3, "3 edges"), (40, 0, "not known which board"),
     (50, 0x0180, "base, status byte 0x80"), (22, 3, "both boards"), (30, 7, "detail 7"), (1, 0, ""), (11, 0xFFFFFFFF, "unknown")])
 def test_details_of_faults(code, detail, text):
@@ -141,6 +141,33 @@ def test_healthy_device():
         assert fine and "protocol 4" in text and "PROBLEM" not in text
         fine, text = examine(tcp(sim.port), wake=True)
         assert fine and "has passed its start" in text and sim.state == p.OFF
+
+
+def test_a_board_that_is_still_on_is_started_again():
+    """A window was closed during a recording, or WAKE was sent by hand. WAKE is only possible from OFF."""
+    with Simulator(speed=100, pretend_real=True) as sim:
+        device = Device(tcp(sim.port), say=lambda text: None)
+        device.wake()
+        device.close()
+        assert sim.state == p.READY
+        fine, text = examine(tcp(sim.port), wake=True)
+        assert fine and "PROBLEM" not in text and "has passed its start" in text and sim.state == p.OFF
+
+
+def test_a_refused_command_is_no_reason_to_flash_again(monkeypatch):
+    def refuse(*_, **__):
+        raise Refused("WAKE", "ERR WAKE STATE")
+
+    monkeypatch.setattr(Device, "wake", refuse)
+    with Simulator(speed=100) as sim:
+        fine, text = examine(tcp(sim.port), wake=True)
+    assert not fine and "PROBLEM: COMMAND REFUSED." in text and "ERR WAKE STATE" in text and "flash" not in text
+
+
+def test_usb_is_never_advised_without_undocking_first():
+    for name, (_, cure) in doctor.PROBLEMS.items():
+        if re.search(r"`wifi |`send ", cure):
+            assert doctor.UNDOCK in cure, name
 
 
 def test_board_not_answering():

@@ -103,7 +103,7 @@ def main():
             todo.append((root, root))
         else:
             bad.append(f"{root}, a start of the call check, is missing")
-    seen = set()
+    seen, asserts = set(), set()
     while todo:
         name, way = todo.pop()
         if name in seen:
@@ -114,7 +114,9 @@ def main():
                 bad.append(f"{way} > {other}: code in the flash")
             elif FLASH_DATA[0] <= address < FLASH_DATA[1]:
                 # FreeRTOS names the place when one of its own checks fails. Then everything stops anyway.
-                if "__assert_func" not in {n for n, _ in refers[name]}:
+                if "__assert_func" in {n for n, _ in refers[name]}:
+                    asserts.add(name)
+                else:
                     bad.append(f"{way} > {other} at 0x{address:08x}: data in the flash")
             else:
                 todo.append((other, f"{way} > {other}"))
@@ -122,6 +124,7 @@ def main():
         print("check_ram: FAILED\n  " + "\n  ".join(bad))
         return 1
     print(f"check_ram: OK, {len((EVERYWHERE + (CHIP if chip else '')).split())} functions are in RAM, {len(seen)} functions looked through for calls to the flash")
+    print("  texts for a failed assert, allowed in the flash: " + (" ".join(sorted(asserts)) or "none"))
     return 0
 
 

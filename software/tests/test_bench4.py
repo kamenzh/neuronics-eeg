@@ -341,6 +341,24 @@ def test_a_lost_connection_is_no_fault_of_the_board(world):
     assert "the connection was lost" in checks(bench, "E7")[-1]["note"]
 
 
+def test_a_connection_lost_after_the_pattern_is_no_fault_of_the_board(world, monkeypatch):
+    """Between the end of the pattern and the end of the recording. Only the second look can see this."""
+    bench, person, sim = world("stack")
+    real = device_module.Device.stop
+
+    def stop(device, key, command="STOP"):
+        if any("Wi-Fi continuous for" in text for text in person.said):
+            before = device.times_lost
+            sim._requests.append(sim._disconnect)
+            assert device.wait_until(lambda: device.times_lost != before, 5)
+        return real(device, key, command)
+
+    monkeypatch.setattr(device_module.Device, "stop", stop)
+    assert bench.run(STEP["E7"]) == INVALID
+    assert [part["verdict"] for part in bench.state["steps"]["E7"]["parts"].values()] == [PASS, INVALID]
+    assert "the connection was lost" in checks(bench, "E7")[-1]["note"]
+
+
 def test_whoever_joins_the_wifi_late_loses_nothing(world, monkeypatch):
     """After WIFI MODE OFF Windows may stay in another network until a person joins again."""
     monkeypatch.setattr(bench_module, "BACK_S", -9.5)
@@ -441,9 +459,20 @@ def test_no_connection_is_not_done(tmp_path, monkeypatch):
     def refuse():
         raise ConnectionRefusedError("nobody there")
 
-    bench = Bench(tmp_path, "b", "base", refuse, Person(None).ask, lambda text: None)
+    said = []
+    bench = Bench(tmp_path, "b", "base", refuse, Person(None).ask, said.append)
     assert bench.run(STEP["C3"]) == NOT_DONE
+    assert any("Run `doctor` with the same --tcp address" in text for text in said)
     assert "SIMULATED" not in (tmp_path / "report.md").read_text(encoding="utf-8")
+
+
+def test_a_voltage_that_this_point_cannot_have_is_asked_again(world):
+    """8.5 V at VCAP1 is the wrong point or 118 for 1.18. The plan has only a lower limit, so it would be a PASS."""
+    typed = iter(["8.5", "118", "1.18"])
+    bench, person, sim = world(answers=[("C24 pad 1 at the end", lambda: next(typed))])
+    assert bench.run(STEP["C3"]) == PASS
+    assert [c["value"] for c in checks(bench, "C3") if c["what"] == "VCAP1 at C24 pad 1"] == [1.18]
+    assert sum("cannot be right" in text for text in person.said) == 2
 
 
 def test_no_connection_at_the_end_is_not_silent(world, monkeypatch):

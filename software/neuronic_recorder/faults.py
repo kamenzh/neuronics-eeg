@@ -29,7 +29,8 @@ FAULTS = {
     13: ("WRONG_SLOT", "The slot code does not fit the chip select line.",
          "Is the base below and the expansion on J18? Are CS1 and CS2 exchanged on the carrier?"),
     14: ("BOARD_COUNT", "Another number of boards than asked for, or than before the fault.",
-         "Is the expansion fully on J18 and J19 (only with both supplies off)? Is its supply good?"),
+         "The base alone was found: is the expansion fully on J18 and J19 (only with both supplies off)? Is its supply "
+         "good? Both were found: you asked for the base alone. Take the expansion off, or ask for the stack."),
     15: ("GPIO_NOT_INPUT", "A GPIO of the chip is an output. It must be an input.",
          "Switch both supplies off and on again. If it comes back: " + _PROGRAM),
     20: ("READBACK", "A register reads back another value than was written.",
@@ -74,7 +75,7 @@ def detail_text(code: int, detail: int) -> str:
     if code == 10:
         return f"byte read: 0x{detail & 255:02X}"
     if code == 14:
-        return f"boards found: {detail}"
+        return f"found: {'no board' if detail == 0 else BOARD.get(detail, f'number {detail}')}"
     if code == 43:
         return f"{detail / 80:.2f} us apart"
     if code == 44:

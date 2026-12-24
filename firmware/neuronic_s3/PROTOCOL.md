@@ -373,7 +373,7 @@ UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <detai
 | 11 | WRONG_ID | no | Not an ADS1299-6 | slot x 256 + ID |
 | 12 | ID_UNSTABLE | no | Two reads differ | slot |
 | 13 | WRONG_SLOT | no | Slot code does not fit the chip select | slot x 256 + GPIO |
-| 14 | BOARD_COUNT | no | Other number of boards than asked for or than before the fault | boards found |
+| 14 | BOARD_COUNT | no | Other number of boards than asked for or than before the fault | boards found: 0 none, 1 the base, 3 both |
 | 15 | GPIO_NOT_INPUT | no | A GPIO of the chip is an output | slot x 256 + GPIO |
 | 20 | READBACK | no | A register reads back wrong | slot x 65536 + register x 256 + value read |
 | 21 | WRITE_REFUSED | no | The register guard refused a value. Error in the firmware | slot x 65536 + register x 256 + value |

@@ -8,10 +8,11 @@ import socket
 import time
 
 from . import proto4 as p, wifi
-from .device import BoardFault, Busy, Device, DeviceError
+from .device import BoardFault, Busy, Device, DeviceError, Refused
 from .faults import FAULTS, explain
 
 LISTEN_S = 5.0
+UNDOCK = "switch both supplies off, take the module out of the carrier, only then connect USB"
 
 # name: (what is wrong, what to do)
 PROBLEMS = {
@@ -30,18 +31,18 @@ PROBLEMS = {
     "WI-FI NOT JOINED": ("This computer is not in the network of the module.",
                          "Open the Wi-Fi list of Windows and join the network of the module. Windows may say \"no internet\", "
                          "that is right. If Windows refuses the password, see WRONG PASSWORD. If the network is not in the list: "
-                         "is the host supply on, and is the module within a few metres? The command `wifi show` over USB "
-                         "tells the name."),
+                         "is the host supply on, and is the module within a few metres? For the name: " + UNDOCK
+                         + " and run `wifi show`."),
     "WRONG PASSWORD": ("The Wi-Fi password is not accepted.",
-                       "For the network of the module: undock it, connect USB and run `wifi show`. It prints the right password. "
+                       "For the network of the module: " + UNDOCK + " and run `wifi show`. It prints the right password. "
                        "In Windows choose \"Forget\" for this network, then join again. For your own network: run `wifi join` "
                        "again and mind capital letters."),
     "NETWORK NOT FOUND": ("The module does not find the network that it should join.",
                           "The module only knows 2.4 GHz networks. Is the router near, and is the name right, with capital "
-                          "letters? Set it again over USB with `wifi join`, or use the module's own network: `wifi ap`."),
+                          "letters? To set it again: " + UNDOCK + " and run `wifi join`, or `wifi ap` for the module's own network."),
     "RADIO DOES NOT START": ("The Wi-Fi of the module does not work.",
-                             "Switch the module off and on. If it stays like this, run `send SELFTEST` over USB and look at "
-                             "`wifi` and `memory`. Recording is not possible without Wi-Fi, because USB is blocked when docked."),
+                             "Switch the module off and on. If it stays like this: " + UNDOCK + ", run `send SELFTEST` and "
+                             "look at `wifi` and `memory`. Recording is not possible without Wi-Fi, because USB is blocked when docked."),
     "FIREWALL": ("This computer is in the right network, but the connection is blocked or nobody answers.",
                  "First check the address. Then allow Python in the Windows firewall for private networks, and switch a VPN off. "
                  "In a school network ask if devices may talk to each other (\"client isolation\"), or use the module's own "
@@ -56,6 +57,9 @@ PROBLEMS = {
     "NO DATA": ("The connection is open, but nothing comes.",
                 "Over USB: is the "
                 "A0.8 firmware on the module? Then switch the module off and on. If it stays silent, flash it again."),
+    "COMMAND REFUSED": ("The module works, but it did not take a command in its present state.",
+                        "Close every other window with this program, wait 15 s and run the same line again. If it stays: "
+                        "EEG supply off, host supply off, wait 5 s, then on again in the opposite order."),
     "BOARD NOT ANSWERING": ("The module works, but the EEG board does not.",
                             "Read the fault below and look at the places it names."),
 }
@@ -170,6 +174,9 @@ def run(connect, port: str | None, host: str | None, wake: bool = False, say=pri
     except Busy:
         tell("MODULE BUSY", say)
         return False
+    except Refused as error:
+        tell("COMMAND REFUSED", say, str(error))
+        return False
     except DeviceError as error:
         tell("NO DATA", say, str(error))
         return False
@@ -193,7 +200,7 @@ def _device(device: Device, wake: bool, say, wireless: bool) -> bool:
     trouble = {"wrong password": "WRONG PASSWORD", "network not found": "NETWORK NOT FOUND"}.get(state.get("problem"))
     if trouble and wireless and state.get("state") == "own":  # this computer is connected through exactly this network
         say(f"Note: {wifi.words(state)} That does not disturb: you are connected to it now. "
-            "To repair it later: undock, connect USB and run `wifi join` or `wifi ap`.")
+            f"To repair it later: {UNDOCK} and run `wifi join` or `wifi ap`.")
     elif trouble and state.get("state") != "joined":
         tell(trouble, say, wifi.words(state))
         return False
@@ -216,6 +223,7 @@ def _device(device: Device, wake: bool, say, wireless: bool) -> bool:
         return True
     if old:
         say(f"Note: fault {old} is stored from before. The new start now shows whether it is still there.")
+    device.sleep()  # it may still be on, for example after a window was closed. WAKE is only possible from OFF
     say("Starting the EEG board:")
     mark = device.mark()
     try:
