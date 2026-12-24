@@ -10,6 +10,7 @@
 #define PL_NS_PER_TICK 25u
 #define PL_MIN_NS 20000u            /* 20 us */
 #define PL_MAX_NS 100000000u        /* 100 ms */
+#define PL_SCOPE_NS 1000u           /* 1 us, the shortest pulse. Only SCOPE: into a scope, not the interrupter */
 #define PL_T0_MIN_NS 70000u         /* a sweep reaches t0 - 50 us, which must be 20 us or more */
 #define PL_T0_MAX_NS 99900000u      /* a sweep reaches t0 + 100 us */
 #define PL_MAX_HALF 32767u          /* longest duration in one half of an RMT symbol */
@@ -25,9 +26,9 @@ typedef enum { PL_IDLE, PL_RUNNING, PL_PAUSED } pl_state_t;
 typedef struct {
     pl_state_t state;
     uint32_t t0;            /* ticks, 0 = not set */
-    int sweep;              /* index of the sweep, or -1 for PULSE and REPEAT */
+    int sweep;              /* index of the sweep, or -1 for PULSE, REPEAT and SCOPE */
     const char *name;
-    uint32_t custom;        /* ticks of PULSE and REPEAT */
+    uint32_t custom;        /* ticks of PULSE, REPEAT and SCOPE */
     uint32_t done, total;   /* shots */
     int64_t not_before_us;  /* earliest time of the next shot */
     bool fault;             /* the output hardware failed: no more shots */

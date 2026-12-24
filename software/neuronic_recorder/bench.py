@@ -149,16 +149,17 @@ class Bench:
         self.say(f"    {verdict:8} {what}: {'no reading' if value is None else value} {unit}"
                  + (f"  (limit {limit}, {source})" if source else "") + (f"  {note}" if note else ""))
 
-    def judge(self, key: str, what: str, value, holds: bool | None = None, note: str = "", unit: str = "",
+    def judge(self, key: str, what: str, value, holds: bool | None = None, note: str = "", unit: str | None = None,
               shown=None) -> None:
         """Compares with the plan. No value is never a PASS. `holds` replaces the comparison where the plan has
-        words or a number that needs a tolerance."""
+        words or a number that needs a tolerance. `unit` replaces the unit of the plan behind the value."""
         limit = LIMITS[key]
         if value is None or isinstance(value, float) and not np.isfinite(value):
             verdict, value = NOT_DONE, None
         else:
             verdict = PASS if (limit.holds(value) if holds is None else holds) else FAIL
-        self._check(what, verdict, value if shown is None or value is None else shown, unit or limit.unit,
+        self._check(what, verdict, value if shown is None or value is None else shown,
+                    limit.unit if unit is None else unit,
                     limit.text or "as in the plan", limit.source, limit.quote, note)
 
     def reading(self, key: str, question: str, what: str = "", most: float = float("inf")) -> float | None:
@@ -811,7 +812,7 @@ class Bench:
         self.judge("bias_config3", f"CONFIG3 of the base with {pairs} pairs", config3, shown=base and f"0x{base[3]:02X}")
         if base:
             both = base[0x0D] if base[0x0D] == base[0x0E] else -1
-            self.judge(f"sense_{pairs}", f"sense registers with {pairs} pairs", both,
+            self.judge(f"sense_{pairs}", f"sense registers with {pairs} pairs", both, unit="",
                        shown=f"0x{base[0x0D]:02X} and 0x{base[0x0E]:02X}")
         if 2 in registers:
             self.judge("config3", "CONFIG3 of the expansion: BIAS stays off", registers[2][3] & 0xFE,
@@ -866,7 +867,7 @@ class Bench:
                      "for REF and BIAS.")
         self.make_safe()
         self.switch_off_and("Take the 1 nF off. Put the 10 kohm back for REF and BIAS.")
-        self.seen("overshoot_stress", "Is the 1 nF off and are both 10 kohm resistors back?")
+        self.seen("stress_off", "Is the 1 nF off and are both 10 kohm resistors back?")
 
     def bias_g8(self) -> None:
         self.wake()

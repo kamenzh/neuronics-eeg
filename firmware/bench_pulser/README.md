@@ -72,6 +72,7 @@ One command per line, capitals or small letters. Every command gets one answer t
 | `WIDE` | step 4: t0 - 50 to t0 + 100 in steps of 2 us, 3 each (228 shots) |
 | `SLOW` | step 4: t0 + 100 us and 20 ms, 3 each |
 | `COARSE` | step 5: 20, 50, 100, 200, 500 us, 1, 2, 5, 10, 20, 50, 100 ms, 5 each. Then it pauses for 20 ms per division, `NEXT` runs the list again (120 shots) |
+| `SCOPE 1`, `SCOPE 100` | a pulse of 1 us or 100 us, once per second until `STOP`, at most 1000 times. Only for the scope check below, never with the interrupter |
 | `CONTACT` | step 8: 1, 10, 100 ms, **10 each** (30 shots) |
 | `PAUSE`, `NEXT`, `STOP` | hold, go on, end |
 | `STATUS`, `HELP` | what is going on, list of commands |
@@ -102,9 +103,26 @@ Nothing connected but USB, the scope probe on `GPIO4` and its clip on `GND` of t
 
 Write the results down. If one fails, do not use the module for Test A.
 
+## Can your scope see a short peak?
+
+BENCH section 3 asks for this proof before Test A: a pulse of 0.3 V and 1 us, once per second. The module can make it with two resistors. The interrupter and the board are **not** connected.
+
+| From | To |
+| --- | --- |
+| `GPIO4` | 10 kohm, then the probe tip |
+| Probe tip | 1 kohm to `GND` of the module |
+| Ground clip of the probe | `GND` of the module |
+
+1. The line rests at about 0.30 V (3.3 V x 1/11). Each pulse goes **down** to 0 V. So trigger on the falling edge, or use no trigger with persistence.
+2. `SCOPE 1`, with 1 ms per division and the settings of the fine sweep. The pulse must appear every time with its full height, within 10 %. `STOP`.
+3. `SCOPE 100`, with 20 ms per division. It must appear every time, too. `STOP`.
+4. The same with the probe for `TP6`.
+
+The probe (15 pF) and the resistors slow the edge to about 30 ns (calculated). That is short against 1 us.
+
 ## One session of Test A4
 
-Before it: the scope check and the interrupter test of BENCH section 3. The test runs on 330 ohm with `REPEAT 100 5`, `REPEAT 100.5 5`, `REPEAT 101 5`. A3 must be done.
+Before it: the scope check (above) and the interrupter test of BENCH section 3. The test runs on 330 ohm with `REPEAT 100 5`, `REPEAT 100.5 5`, `REPEAT 101 5`. A3 must be done.
 
 Start: USB, terminal, `STATUS`, host supply if used, then EEG supply at 8.5 V.
 

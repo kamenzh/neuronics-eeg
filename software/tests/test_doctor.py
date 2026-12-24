@@ -9,7 +9,7 @@ import threading
 import pytest
 
 from neuronic_recorder import app, device as device_module, doctor, proto4 as p, protocol, wifi
-from neuronic_recorder.device import Device, DeviceError, Refused
+from neuronic_recorder.device import BoardFault, Device, DeviceError, Refused
 from neuronic_recorder.faults import FAULTS, detail_text, explain
 from neuronic_recorder.sim4 import Simulator
 from neuronic_recorder.simulator import FakeDevice
@@ -166,8 +166,22 @@ def test_a_refused_command_is_no_reason_to_flash_again(monkeypatch):
 
 def test_usb_is_never_advised_without_undocking_first():
     for name, (_, cure) in doctor.PROBLEMS.items():
-        if re.search(r"`wifi |`send ", cure):
+        if re.search(r"`wifi |`send |USB cable", cure):
             assert doctor.UNDOCK in cure, name
+    order = [doctor.UNDOCK.index(part) for part in ("EEG supply off", "host supply", "0.1 V", "out of the carrier", "connect USB")]
+    assert order == sorted(order)
+    assert FAULTS[14][2].endswith("only with both supplies off.")
+    assert "base on top" in FAULTS[13][2]
+
+
+@pytest.mark.parametrize("boards, ask, found", [(1, 2, "found: base"), (2, 1, "found: both boards")])
+def test_simulator_names_the_boards_like_the_firmware(boards, ask, found):
+    with Simulator(boards=boards, speed=100) as sim:
+        device = Device(tcp(sim.port), say=lambda text: None)
+        with pytest.raises(BoardFault) as fault:
+            device.wake(ask)
+        device.close()
+    assert fault.value.code == 14 and detail_text(14, fault.value.detail) == found
 
 
 def test_board_not_answering():

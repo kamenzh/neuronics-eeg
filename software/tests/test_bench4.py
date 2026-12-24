@@ -217,6 +217,23 @@ def test_synthetic_is_never_pass(world):
         assert "proves nothing about hardware" in (bench.folder / "report.md").read_text(encoding="utf-8")
 
 
+@pytest.mark.parametrize("step, setup", [("C5.2", "base"), ("C6", "base"), ("F1", "stack"), ("F2", "stack"), ("F3", "stack"), ("E8", "stack")])
+def test_a_step_that_waits_for_a_fault_can_be_practised(world, monkeypatch, step, setup):
+    monkeypatch.setattr(bench_module, "PERSON_S", 10)  # without the fault this test fails soon
+    bench, person, sim = world(setup, pretend_real=False, faults=["stop"], speed=60)
+    person.make_fault = sim.repair = sim.power_cycle = lambda: None  # only answers, the pretended device stops by itself
+    assert bench.run(STEP[step]) == SIMULATED, [c for c in checks(bench, step) if c["verdict"] != SIMULATED]
+
+
+def test_the_question_after_g7_and_the_registers_of_g5_name_their_own_limit(world):
+    bench, person, sim = world("base")
+    assert [bench.run(STEP[name]) for name in ("G5", "G7")] == [PASS, PASS], person.said[-12:]
+    back = [c for c in checks(bench, "G7 (base)") if "1 nF off" in c["what"]]
+    assert len(back) == 1 and back[0]["unit"] == "" and "%" not in back[0]["limit"] and "take the 1 nF off" in back[0]["quote"]
+    assert [(c["value"], c["unit"], c["limit"]) for c in checks(bench, "G5 (base)") if c["what"].startswith("sense registers")] == [
+        ("0x00 and 0x00", "", "no sense inputs")]
+
+
 # ---- every kind of fault is found ----
 
 @pytest.mark.parametrize("step, setup, question, answer", [

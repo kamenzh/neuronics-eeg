@@ -12,13 +12,14 @@ from .device import BoardFault, Busy, Device, DeviceError, Refused
 from .faults import FAULTS, explain
 
 LISTEN_S = 5.0
-UNDOCK = "switch both supplies off, take the module out of the carrier, only then connect USB"
+UNDOCK = ("switch the EEG supply off, then the host supply, wait until TP5 and TP6 are below 0.1 V, take the module out "
+          "of the carrier, only then connect USB")
 
 # name: (what is wrong, what to do)
 PROBLEMS = {
     "PORT NOT FOUND": ("There is no such serial port.",
-                       "Plug the module in with a USB cable that also carries data (many cables only charge). Take the module "
-                       "out of the carrier first: docked, USB is blocked on purpose. Then use one of the ports listed here."),
+                       "Is the module still in the carrier? There USB is blocked on purpose: " + UNDOCK + ". If it is out: "
+                       "use a USB cable that also carries data (many only charge), and one of the ports listed here."),
     "PORT IN USE": ("Another program has this serial port open.",
                     "Close the serial monitor, `idf.py monitor`, the Arduino IDE and every other window with this program. "
                     "Then unplug the module and plug it in again."),

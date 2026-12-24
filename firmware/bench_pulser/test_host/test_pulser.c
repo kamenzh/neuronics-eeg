@@ -190,10 +190,10 @@ static void test_conversion(void)
         long error = (long)(pl_ticks_from_ns(ns) * 25) - (long)ns;
         CHECK(error >= -12 && error <= 12);
     }
-    for (ticks = 800; ticks <= 4000000; ticks++) {
+    for (ticks = 40; ticks <= 4000000; ticks++) {
         check_split(ticks);
     }
-    CHECK(!pl_split(0, halves) && !pl_split(799, halves) && !pl_split(4000001, halves));
+    CHECK(!pl_split(0, halves) && !pl_split(39, halves) && !pl_split(4000001, halves));
 }
 
 static void test_refused(void)
@@ -207,7 +207,8 @@ static void test_refused(void)
         "REPEAT 100 4294967297", "REPEAT 19 5", "REPEAT 100 5 5", "T0", "T0 69.999",
         "T0 99900.001", "T0 abc", "HOLD", "FINE", "FINE UP", "FINE DOWN", "FINE SIDEWAYS",
         "WIDE", "SLOW", "HOLD 3", "COARSE 1", "COARSE NOW PLEASE", "CONTACT x", "STOP NOW",
-        "NEXT", "PAUSE", "GO", "fire"};
+        "NEXT", "PAUSE", "GO", "fire", "SCOPE", "SCOPE 0", "SCOPE 2", "SCOPE 10", "SCOPE 1.0",
+        "SCOPE 1000", "SCOPE 1 5", "PULSE 1", "REPEAT 1 5"};
     pl_t p;
     uint32_t ticks;
     pl_init(&p);
@@ -268,6 +269,31 @@ static void test_job(void)
     CHECK(starts(say(&p, "STATUS"), "ERR output fault"));
 }
 
+/* BENCH section 3, "Can your scope see a short peak?": 1 us and 100 us, once per second. */
+static void test_scope(void)
+{
+    static const struct { const char *line; uint32_t ticks; } GOOD[] = {
+        {"SCOPE 1", 1 * US}, {"scope 100", 100 * US}};
+    for (size_t i = 0; i < COUNT(GOOD); i++) {
+        pl_t p;
+        int64_t now = 0;
+        unsigned pauses;
+        uint32_t ticks;
+        pl_init(&p);
+        const char *answer = say(&p, GOOD[i].line);
+        CHECK(starts(answer, "OK SCOPE") && strstr(answer, "NOT connected"));
+        CHECK(pl_due(&p, 0, &ticks, msg) && ticks == GOOD[i].ticks);
+        CHECK(run(&p, "SCOPE", &now, &pauses) == PL_REPEAT_MAX && !pauses);
+        for (size_t k = 0; k < PL_REPEAT_MAX; k++) {
+            CHECK(got[k] == GOOD[i].ticks);
+        }
+        say(&p, GOOD[i].line);
+        CHECK(starts(say(&p, "HOLD"), "ERR busy"));
+        CHECK(starts(say(&p, "STOP"), "OK stopped SCOPE"));
+        CHECK(!pl_due(&p, 1LL << 40, &ticks, msg));
+    }
+}
+
 static uint32_t seed;
 
 static uint32_t rnd(uint32_t below)
@@ -297,6 +323,9 @@ static int may_start(const char *line)
     if (n < 2 || strspn(w[1], "0123456789.") != strlen(w[1])) {
         return 0;
     }
+    if (n == 2 && !strcmp(w[0], "SCOPE")) {
+        return !strcmp(w[1], "1") || !strcmp(w[1], "100");
+    }
     double us = strtod(w[1], &end);
     if (*end || us < 20 || us > 100000) {
         return 0;
@@ -313,7 +342,7 @@ static void test_random(void)
     static const char *const WORD[] = {
         "PULSE", "REPEAT", "T0", "HOLD", "FINE", "UP", "DOWN", "WIDE", "SLOW", "COARSE",
         "CONTACT", "NEXT", "PAUSE", "STOP", "STATUS", "19.999", "20", "100.5", "100000",
-        "100001", "0", "7", "1000", "1001", "-5", "1e9", ".", "99999999999", ""};
+        "100001", "0", "7", "SCOPE", "1", "100", "1000", "1001", "-5", "1e9", ".", "99999999999", ""};
     pl_t p;
     uint32_t ticks;
     unsigned started = 0;
@@ -337,7 +366,7 @@ static void test_random(void)
             started++;
             CHECK(may_start(line));
             CHECK(pl_due(&p, 1 << 30, &ticks, msg) || p.state == PL_PAUSED);
-            CHECK(ticks >= 800 && ticks <= 4000000);
+            CHECK(ticks >= (strstr(line, "SCOPE") ? 40u : 800u) && ticks <= 4000000);
             p.state = PL_IDLE;
         }
     }
@@ -354,6 +383,7 @@ int main(int argc, char **argv)
     printf("seed %u\n", (unsigned)seed);
     test_refused();
     test_job();
+    test_scope();
     test_sweeps();
     test_conversion();
     test_random();
