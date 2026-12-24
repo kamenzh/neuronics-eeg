@@ -424,7 +424,7 @@ def main():
         print(f"{name}: {'OK' if good else 'FAILED'}\n  {text}")
     good = all(r[0] for r in results.values())
     if not good:
-        print("The times in here need a computer that does nothing else. Was a build running? Then try again.")
+        print("A computer that is busy with a build can also cause this: the times here are real times.")
     print("QEMU SESSION PASSED" if good else "QEMU SESSION FAILED")
     return 0 if good else 1
 
