@@ -112,14 +112,14 @@ class Bench:
     def enter(self, text: str) -> None:
         self._line(f"  {text}\n  Then press Enter: ")
 
-    def ask_number(self, question: str, unit: str) -> float | None:
+    def ask_number(self, question: str, unit: str, most: float = float("inf")) -> float | None:
         while True:
             text = self._line(f"  {question}, in {unit} (Enter = not measured): ")
             if not text.strip():
                 return None
             value = read_number(text, unit)
             if value is not None:
-                if unit in ("us", "ms", "mA") and value <= 0 or unit == "%" and value < 0:
+                if unit in ("us", "ms", "mA") and value <= 0 or unit == "%" and value < 0 or value > most:
                     self.say(f"    {value:g} {unit} cannot be right. Measure again, or press Enter alone.")
                     continue
                 self.say(f"    read as {value:g} {unit}")
@@ -161,8 +161,9 @@ class Bench:
         self._check(what, verdict, value if shown is None or value is None else shown, unit or limit.unit,
                     limit.text or "as in the plan", limit.source, limit.quote, note)
 
-    def reading(self, key: str, question: str, what: str = "") -> float | None:
-        value = self.ask_number(question, LIMITS[key].unit)
+    def reading(self, key: str, question: str, what: str = "", most: float = float("inf")) -> float | None:
+        """`most`: more than this is not possible at that point, so the probe or the typing is wrong."""
+        value = self.ask_number(question, LIMITS[key].unit, most)
         self.judge(key, what or question, value)
         return value
 
@@ -287,7 +288,7 @@ class Bench:
         self.enter("Put the meter on C24 pad 1 of the base and keep it there. Note its value when start step 4 ends, "
                    "about 10 s after you press Enter.")
         self.wake()
-        self.reading("vcap1", "C24 pad 1 at the end of the 10 s", "VCAP1 at C24 pad 1")
+        self.reading("vcap1", "C24 pad 1 at the end of the 10 s", "VCAP1 at C24 pad 1", most=5.5)
         self.check_registers(self.read_registers())
         self.reading("vref", "C42 pad 1, the left pad", "VREFP at C42 pad 1")
         self.no_fault()
@@ -978,7 +979,11 @@ class Bench:
             self._check("the measurement cannot be used", INVALID, None, note=str(error))
         except Refused as error:
             self._check("the device refused a command", INVALID, None, note=str(error))
-        except (DeviceError, OSError) as error:
+        except OSError as error:
+            self.say("  No connection. Run `doctor` with the same --tcp address, it finds the cause. "
+                     "In your own network `bench` needs --tcp with the address of the module.")
+            self._check("the connection to the board", NOT_DONE, None, note=str(error))
+        except DeviceError as error:
             self._check("the connection to the board", NOT_DONE, None, note=str(error))
         synthetic = bool(self.hello) and self.is_synthetic()  # without HELLO nothing was measured
         for check in self.checks:
