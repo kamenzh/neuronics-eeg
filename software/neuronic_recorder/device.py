@@ -26,6 +26,7 @@ ANSWER_S = 5.0
 BUSY = "ERR ? BUSY"
 BUSY_S = 12.0  # the module needs up to 10 s to notice that the computer before is gone
 REPEATABLE = ("HELLO", "STATS", "STOP", "SLEEP", "MODE", "REGDUMP")  # doing it twice does no harm
+SETTLE_S = 1.0  # after SLEEP a recording needs up to 24 ms to end
 LATE_S = 10.0  # by the clock of the computer a recording may take this much longer
 KEEP = 20000  # packets other than DATA that stay in memory
 
@@ -216,6 +217,8 @@ class Device:
         self._first_packets(packet.kind == p.REPLY and content["text"] == BUSY)
         if self._listener:
             self._listener(packet, content)
+        if p.is_filler(packet):
+            return
         with self._changed:
             self.synthetic_seen |= packet.synthetic
             self.boot_id = packet.boot_id
@@ -372,6 +375,13 @@ class Device:
             raise NoAnswer("The board did not become ready in time.")
         if found[1]["fault"]:
             raise BoardFault(found[1]["fault"], found[1]["detail"])
+
+    def sleep(self) -> None:
+        """Everything off. The answer comes at once, but a recording needs a moment to end, and until then the device
+        refuses the next command. So this waits until it says OFF."""
+        mark = self.mark()
+        self.command("SLEEP")
+        self.wait(p.STATE, SETTLE_S, mark, lambda _, state: state["state"] == p.OFF)
 
     def start(self, command: str = "START") -> tuple[int, int, int]:
         """Begins a recording and returns its key."""

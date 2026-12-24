@@ -32,6 +32,7 @@ This suite tests the portable C firmware core (`components/neuronic_core`), the 
    - `e2e_server` runs the real C core and board model on an OS-assigned localhost TCP port (`127.0.0.1:0`), faster than real time (`25x`–`30x`), logging exact ground truth for every produced/sent/dropped sample and packet.
    - `test_e2e.py` connects the real `neuronic_recorder record`, survives a mid-recording TCP cut and automatic reconnect plus a transient supply fault with automatic restart (`epoch 0` -> `epoch 1`), verifies every row of every `samples.csv` bit-for-bit against model truth, verifies every `gaps.csv` entry matches the exact lost samples and packets, and verifies `neuronic_recorder replay` reproduces all files byte for byte.
    - Runs guided `neuronic_recorder bench C3` with scripted answers and verifies that `report.json` and `report.md` mark all checks and the verdict as `SIMULATED`.
+   - `test_bench_real_core.py` runs every bench step from C3 to G10 against the same server, with faults, power cycles and the real Wi-Fi pattern code (`neuronic_app/src/link.c`). Some steps also run with every packet arriving on its own, as over real Wi-Fi. The first version of the bench program failed here in C5.1: it looked for the registers before the firmware had sent them, and the simulator of the PC program hid that.
 
 5. **Targeted tests (`adversary_tests.c` + `test_recorder_adversary.py`)**
    - Five tests showed real mistakes when they were written, all repaired since: `STOP` after a held-up task or a dead clock ended a recording as clean (2, core), `sim_board_clear_faults()` left supply and clock dead (board model), `bench C3` without the BEGIN packet and `bench E7` with one sample crashed (PC program).
@@ -57,7 +58,7 @@ Individual tools:
 ./build/adversary_tests.exe
 ./build/random_life.exe --seed 20261224 --runs 40 --steps 5000 --verbose
 ./build/long_run.exe --slice 0 --seconds 21600
-python -m pytest -v test_e2e.py test_recorder_adversary.py
+python -m pytest -v test_e2e.py test_recorder_adversary.py test_bench_real_core.py
 python mutate.py --seed 20261224 --count 350 --jobs 4
 ```
 

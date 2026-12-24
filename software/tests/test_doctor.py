@@ -168,8 +168,12 @@ def test_a_repaired_board_is_good_at_once():
 def test_the_module_cannot_join_its_network(problem, name, words):
     with Simulator(speed=100) as sim:
         sim.wifi_joined, sim.wifi_problem = "school", problem
-        fine, text = examine(tcp(sim.port))
-    assert not fine and f"PROBLEM: {name}." in text and words in text and "own access point Neuronic-SIM" in text
+        fine, text = examine(tcp(sim.port), port="COM7")  # over USB the Wi-Fi is what the person wants to repair
+        assert not fine and f"PROBLEM: {name}." in text and words in text and "own access point Neuronic-SIM" in text
+        # over Wi-Fi the computer is connected through the module's own network, so the test of the board must go on
+        fine, text = examine(tcp(sim.port), wake=True)
+        assert fine and "PROBLEM" not in text and f"could not join the network that is set: {problem}" in text
+        assert "Starting the EEG board" in text
 
 
 def test_radio_does_not_start():

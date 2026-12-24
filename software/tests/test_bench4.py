@@ -8,6 +8,7 @@ import dataclasses
 import json
 import re
 import threading
+import time
 
 import numpy as np
 import pytest
@@ -24,7 +25,7 @@ UV = 4.5e6 / 12 / 8388608  # one code at gain 12
 TABLE = np.random.default_rng(5).normal(0, 0.5 / (39.5 / 125) ** 0.5 / UV, (1 << 16, 12))  # 0.5 uV from 0.5 to 40 Hz
 
 GOOD = [  # question -> reading, first match counts
-    (r"C24 pad 1", "1,18"), (r"C42 pad 1, the left", "4.50 V"), (r"TP5 minus|TP6 minus|minus TP5", "0,05"),
+    (r"C24 pad 1 at the end", "1,18"), (r"C42 pad 1, the left", "4.50 V"), (r"TP5 minus|TP6 minus|minus TP5", "0,05"),
     (r"TP5 of", "5,00"), (r"TP6 of", "3.30"), (r"TP8 of the \w+,", "3.3"), (r"Set the EEG supply to 8.0", "8.02"),
     (r"Set the EEG supply to 9.0", "8,98"), (r"last clock edge at", "3"), (r"fall of RUN_OK", "6.5"),
     (r"clock edge to CS high", "3.4"), (r"same chip", "2.5"), (r"between CS1", "1.2"), (r"DRDY edge", "4"),
@@ -64,7 +65,7 @@ class Person:
         self.look_at_the_scope(question)
         if re.search("Take the 100 ohm|EEG supply on again|wire back", question):
             self.sim.repair()
-        if "EEG supply off as well" in question:
+        if re.search("EEG supply off as well|wrong order on purpose", question):
             self.sim.power_cycle()
         for pattern, answer in self.answers:
             if re.search(pattern, question):
@@ -172,7 +173,7 @@ def test_missing_readings_are_never_pass(world, step, setup):
 
 def test_the_program_asks_again_after_rubbish(world):
     answers = iter(["rubbish", "4,5,6", "1e3", "nan", "inf", "0x10", "5 kg", "--4", "٤", "1,18 V"])
-    bench, person, sim = world(answers=[(r"C24 pad 1", lambda: next(answers))])
+    bench, person, sim = world(answers=[(r"C24 pad 1 at", lambda: next(answers))])
     assert bench.run(STEP["C3"]) == PASS
     assert sum("not a number" in text for text in person.said) == 9
     assert checks(bench, "C3")[0]["value"] == 1.18
@@ -473,6 +474,149 @@ def test_sense_inputs_must_be_off_with_0_pairs(world, monkeypatch):
     sim._registers = wrong
     assert bench.run(STEP["G5"]) == FAIL
     assert [c["what"] for c in checks(bench, "G5 (base)") if c["verdict"] == FAIL] == ["sense registers with 0 pairs"]
+
+
+# ---- what only the real firmware showed (council, round 2) ----
+
+class OneByOne:
+    """Every packet arrives on its own, some milliseconds after the one before, as over real Wi-Fi."""
+
+    def __init__(self, port):
+        self._transport, self._waiting, self._chunk = TcpTransport("127.0.0.1", port), b"", None
+
+    def __getattr__(self, name):
+        return getattr(self._transport, name)
+
+    def receive(self, timeout):
+        while True:
+            size = 8 + int.from_bytes(self._waiting[4:6], "little")
+            if len(self._waiting) >= max(size, 6):
+                packet, self._waiting = self._waiting[:size], self._waiting[size:]
+                time.sleep(0.003)
+                return dataclasses.replace(self._chunk, data=packet)
+            self._chunk = self._transport.receive(timeout)
+            self._waiting += self._chunk.data
+
+
+@pytest.mark.parametrize("step, setup, parts", [("C3", "base", 1), ("E3", "stack", 1), ("C5.1", "base", 3), ("E8", "stack", 3),
+                                                ("G5", "stack", 1), ("G6", "base", 2)])
+def test_registers_are_never_read_too_early(world, step, setup, parts):
+    """The board sends CONFIG after READY, so the program must not judge what has arrived at READY."""
+    bench, person, sim = world(setup, speed=10 if step in ("C5.1", "E8") else 30)
+    bench._connect = lambda: OneByOne(sim.port)
+    bench.run(dataclasses.replace(STEP[step], parts=STEP[step].parts[:parts]))
+    name = step if len(STEP[step].setups) == 1 else f"{step} ({setup})"
+    assert problems(bench, name) == [] and len(bench.state["steps"][name]["parts"]) == parts
+
+
+def test_sleep_waits_until_the_recording_has_ended(world):
+    """The device answers SLEEP at once and refuses the next command until the last samples are out."""
+    bench, person, sim = world(speed=0.1)
+    bench.need_connection()
+    device = bench.device
+    sim._requests.append(lambda: (setattr(sim, "found", 1), sim._set_state(2)))  # READY without the 12 s of a start
+    device.start()
+    mark = device.mark()
+    device._transport.send(b"SLEEP\nMODE NORMAL 12\n")  # without waiting
+    assert device.wait(device_module.p.REPLY, 5, mark, lambda _, c: c["text"] == "ERR MODE STATE")
+    device.wait_until(lambda: sim.state == 0, 2)
+    sim._requests.append(lambda: sim._set_state(2))
+    device.start()
+    device.sleep()
+    assert sim.state == 0
+    device.command("MODE NORMAL 12")
+
+
+@pytest.mark.parametrize("step, question", [("F4", "EEG supply off as well"), ("F6", "wrong order on purpose")])
+def test_a_host_supply_that_was_never_off_is_not_a_pass(world, step, question):
+    bench, person, sim = world("stack")
+    sim.power_cycle = lambda: None
+    assert bench.run(STEP[step]) == FAIL
+    assert [c["what"] for c in checks(bench, step) if c["verdict"] == FAIL] == ["the controller has restarted"]
+
+
+@pytest.mark.parametrize("step, question", [("G5", "R20 pad 1, the left"), ("G6", "quiet with"), ("G7", "Overshoot with 200"),
+                                            ("G8", "to ground")])
+def test_a_fault_while_the_person_reads_bias_is_not_a_pass(world, step, question):
+    """The board starts again by itself up to READY, but with BIAS off. Then the scope shows nothing useful."""
+    bench, person, sim = world()
+    good = next(answer for pattern, answer in GOOD if re.search(pattern, question if step != "G8" else "back at half"))
+
+    def slip():
+        sim.fault(1)
+        assert bench.device.wait_until(lambda: sim.count["faults"] and sim.state == 2, 10) and sim.bias == 255
+        return good
+
+    person.answers.insert(0, (question, slip))
+    assert bench.run(STEP[step]) == FAIL
+    assert "RUN_OK_FELL" in checks(bench, f"{step} (base)")[-1]["note"]
+
+
+@pytest.mark.parametrize("step, record", [("G9", 1), ("G9", 2), ("G10", 1)])
+def test_bias_that_went_off_makes_a_recording_unusable(world, step, record):
+    bench, person, sim = world(hum=300 if step == "G9" else 0)
+    assert step == "G9" or bench.run(STEP["G1"]) == PASS
+    real, done = bench.record_60, []
+
+    def record_60():
+        uv = real()
+        done.append(1)
+        if len(done) == record:
+            sim.bias = 1
+        return uv
+
+    bench.record_60 = record_60
+    assert bench.run(STEP[step]) == INVALID
+    assert "BIAS did not stay on" in checks(bench, f"{step} (base)")[-1]["note"]
+
+
+def test_the_status_bit_in_config3_may_change(world):
+    bench, person, sim = world()
+    good, count = sim._registers, []
+
+    def registers(slot):
+        count.append(1)
+        changed = bytearray(good(slot))
+        changed[3] |= len(count) % 2  # bit 0: the chip sees BIAS as open or not
+        return bytes(changed)
+
+    sim._registers = registers
+    assert bench.run(STEP["G8"]) == PASS and len(count) > 2
+
+
+@pytest.mark.parametrize("answer", ["stop", "26", "10"])
+def test_the_stress_parts_of_g7_are_never_forgotten(world, answer):
+    bench, person, sim = world(answers=[("Overshoot with 200", answer)])
+    bench.run(STEP["G7"])
+    assert any("DO NOT FORGET" in text and "1 nF off" in text for text in person.said)
+    for step in ("G8", "G9", "G10"):
+        assert any("1 nF of G7 is off" in line for line in STEP[step].connect)
+
+
+def test_a_probe_that_makes_false_clocks_is_named(world):
+    """E6 is measured with an ordinary probe on the clock. If the board stops because of it, the board is not bad."""
+    bench, person, sim = world("stack")
+
+    def slip():
+        sim.fault(44)
+        assert bench.device.wait_until(lambda: bench.device.ends, 10)
+        return "3.4"
+
+    person.answers.insert(0, ("clock edge to CS high", slip))
+    assert bench.run(STEP["E6"]) == INVALID
+    assert not any("same chip" in question for question in person.asked)  # it is said at once, not after all readings
+    assert "fault 44" in checks(bench, "E6")[-1]["note"] and "TP17" in checks(bench, "E6")[-1]["note"]
+    bench, person, sim = world()
+    person.make_fault = lambda: sim.fault(44, 1, stuck=True)
+    bench.run(STEP["C6"])
+    assert "TP18" in next(c["note"] for c in checks(bench, "C6") if c["value"] == 44)
+
+
+def test_two_probes_need_a_stand_or_a_helper(world):
+    for step, setup in (("C5.2", "base"), ("C6", "base"), ("F1", "stack"), ("F3", "stack")):
+        bench, person, sim = world(setup, folder=step)
+        bench.run(STEP[step])
+        assert sum("Two hands are not enough" in text for text in person.said) == (3 if step in ("C5.2", "F3") else 2)
 
 
 # ---- stopping and going on ----

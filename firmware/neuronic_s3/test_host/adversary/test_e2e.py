@@ -236,14 +236,16 @@ def test_e2e_bench_c3_reports_simulated(tmp_path: Path) -> None:
     # 2. Room temperature -> 22 C
     # 3. Instruments -> sim
     # 4. EEG supply -> 8.5 V 100 mA
-    # 5. VCAP1 at C24 pad 1 -> 1.20
-    # 6. VREFP at C42 pad 1 -> 4.50
-    # 7. Current of the EEG supply -> 45.0
+    # 5. Put the meter on C24 pad 1 -> Enter
+    # 6. VCAP1 at C24 pad 1 -> 1.20
+    # 7. VREFP at C42 pad 1 -> 4.50
+    # 8. Current of the EEG supply -> 45.0
     answers = "\n".join([
         "yes",
         "22 C",
         "simulated",
         "8.5 V, 100 mA",
+        "",
         "1.20",
         "4.50",
         "45.0",

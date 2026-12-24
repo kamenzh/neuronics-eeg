@@ -166,7 +166,7 @@ def run(connect, port: str | None, host: str | None, wake: bool = False, say=pri
         tell(connection_problem(error, port, host), say)
         return False
     try:
-        return _device(device, wake, say)
+        return _device(device, wake, say, wireless=not port)
     except Busy:
         tell("MODULE BUSY", say)
         return False
@@ -177,7 +177,7 @@ def run(connect, port: str | None, host: str | None, wake: bool = False, say=pri
         device.close()
 
 
-def _device(device: Device, wake: bool, say) -> bool:
+def _device(device: Device, wake: bool, say, wireless: bool) -> bool:
     hello = device.check_protocol()
     say(f"OK: protocol 4, firmware {hello.get('firmware')}, git {hello.get('git')}, build {hello.get('build')}, "
         f"state {hello.get('state')}.")
@@ -191,10 +191,14 @@ def _device(device: Device, wake: bool, say) -> bool:
         tell("RADIO DOES NOT START", say)
         return False
     trouble = {"wrong password": "WRONG PASSWORD", "network not found": "NETWORK NOT FOUND"}.get(state.get("problem"))
-    if trouble and state.get("state") != "joined":
+    if trouble and wireless and state.get("state") == "own":  # this computer is connected through exactly this network
+        say(f"Note: {wifi.words(state)} That does not disturb: you are connected to it now. "
+            "To repair it later: undock, connect USB and run `wifi join` or `wifi ap`.")
+    elif trouble and state.get("state") != "joined":
         tell(trouble, say, wifi.words(state))
         return False
-    say(f"{'OK: ' if state else ''}{wifi.words(state)}")
+    else:
+        say(f"{'OK: ' if state else ''}{wifi.words(state)}")
     if health.get("switched_off_by"):
         say(f"Note: before its last restart the module switched the boards off because of: {health['switched_off_by'].strip()}. "
             f"Reason of the restart: {hello.get('reset_reason')}.")
@@ -222,7 +226,7 @@ def _device(device: Device, wake: bool, say) -> bool:
         return False
     finally:
         try:
-            device.command("SLEEP")
+            device.sleep()
         except DeviceError:
             pass
     found = max((state["boards"] for _, state in device.since(mark, p.STATE)), default=0)

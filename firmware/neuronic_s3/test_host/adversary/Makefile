@@ -7,6 +7,7 @@
 CC = gcc
 PYTHON ?= python
 CORE = ../../components/neuronic_core
+APP = ../../components/neuronic_app
 SIM = ../sim
 WARN = -std=c11 -Wall -Wextra -Werror
 CORE_SRCS = $(wildcard $(CORE)/src/*.c)
@@ -40,8 +41,8 @@ build/random_life$(EXE): random_life.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(S
 build/long_run$(EXE): long_run.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) Makefile | build
 	$(CC) $(WARN) -O2 -I$(CORE)/include long_run.c $(SIM_SRCS) $(CORE_SRCS) -o $@ -lm
 
-build/e2e_server$(EXE): e2e_server.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) Makefile | build
-	$(CC) $(WARN) -O2 -I$(CORE)/include e2e_server.c $(SIM_SRCS) $(CORE_SRCS) -o $@ $(NETLIBS) -lm
+build/e2e_server$(EXE): e2e_server.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) $(APP)/src/link.c $(APP)/include/neu_link.h Makefile | build
+	$(CC) $(WARN) -O2 -I$(CORE)/include -I$(APP)/include e2e_server.c $(SIM_SRCS) $(CORE_SRCS) $(APP)/src/link.c -o $@ $(NETLIBS) -lm
 
 build/adversary_tests$(EXE): adversary_tests.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) Makefile | build
 	$(CC) $(WARN) -O2 -I$(CORE)/include adversary_tests.c $(SIM_SRCS) $(CORE_SRCS) -o $@ -lm

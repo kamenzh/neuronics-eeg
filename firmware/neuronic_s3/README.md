@@ -13,13 +13,16 @@ It starts one or two EEG boards safely, records 6 or 12 channels at 250 samples 
 
 ## 2. Put the firmware on the module
 
-You need ESP-IDF **5.5.7** (Espressif's installer for Windows, target ESP32-S3) and a USB-C cable that carries data.
+You need a USB-C cable that carries data and ESP-IDF **5.5.7**. For Windows take the "ESP-IDF v5.5.7 - Offline Installer" from [Espressif's download page](https://dl.espressif.com/dl/esp-idf/) (1.3 GB). ESP-IDF cannot build in a folder with a space in its path, so keep both ESP-IDF and this repository out of such folders.
 
-1. Open **ESP-IDF 5.5 PowerShell** from the start menu. Go to this folder:
+1. The installer adds an ESP-IDF **PowerShell** entry to the start menu. Open it: an ordinary PowerShell window does not know `idf.py`. Check the version and go to this folder:
 
    ```powershell
+   idf.py --version
    cd <repository>\firmware\neuronic_s3
    ```
+
+   It must say `ESP-IDF v5.5.7`.
 
 2. Build. The first time takes some minutes:
 

@@ -198,7 +198,7 @@ def _record(args, connect) -> int:
         if view:
             view.close()
         try:
-            device.command("SLEEP")
+            device.sleep()
         except (DeviceError, SaveError):
             pass
         device.close()
@@ -211,7 +211,7 @@ def _recording(device: Device, args, view) -> None:
     hello = device.check_protocol()
     print(f"Firmware {hello.get('firmware')}, git {hello.get('git')}, build {hello.get('build')}"
           + (", with changes that are not in Git" if hello.get("dirty") else ""))
-    device.command("SLEEP")
+    device.sleep()
     if args.synthetic:
         key, stop = device.start(f"SIM START {args.boards or 2}"), "SIM STOP"
     else:

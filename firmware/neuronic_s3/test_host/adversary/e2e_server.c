@@ -7,6 +7,11 @@
  * and injects a transient supply fault to exercise automatic restart, and writes
  * a complete ground-truth log of every produced/sent/dropped sample and packet.
  *
+ * For the bench steps it also understands three lines that the real firmware does not have:
+ *   FAULT <kind> <ms>   a fault of the board model (0 ms = until FAULT 0 0)
+ *   POWER               the host supply goes off and on: new boot, the connection breaks
+ * and it does WIFI MODE with the real pattern code, as main/connection.c does.
+ *
  * Simulation only. Nothing here has run on real hardware.
  */
 #ifdef _WIN32
@@ -43,6 +48,7 @@ typedef int sock_t;
 #include <string.h>
 
 #include "neu_core.h"
+#include "neu_link.h"
 #include "../sim/sim_board.h"
 
 #define MS_TICKS      UINT64_C(80000)
@@ -200,6 +206,87 @@ static neu_core_t core;
 static neu_sample_t store[STREAM_STORE];
 static neu_line_t line_buf;
 static neu_decoder_t log_dec;
+static neu_pattern_t pattern;
+static bool pattern_news;
+
+typedef enum { SIGNAL_RAMP, SIGNAL_QUIET, SIGNAL_HUM } signal_t;
+
+/* QUIET: 0.5 uV rms at 10 Hz on each channel, with a different phase, and a small offset. HUM: also 50 Hz on
+ * channel 1, 18 dB smaller when BIAS runs with 6 pairs. RAMP: exact numbers for the comparison of every sample. */
+static void set_signals(unsigned boards, signal_t kind, uint8_t bias)
+{
+    for (unsigned b = 0u; b < boards; ++b) {
+        for (unsigned ch = 0u; ch < 6u; ++ch) {
+            sim_signal_cfg_t sig;
+            memset(&sig, 0, sizeof(sig));
+            if (kind == SIGNAL_RAMP) {
+                sig.mode = SIM_SIG_RAMP_CODE;
+                sig.base_code = ramp_base(b, ch);
+                sig.step_code = ramp_step(b, ch);
+            } else {
+                const bool hum = kind == SIGNAL_HUM && b == 0u && ch == 0u;
+                sig.mode = SIM_SIG_DC_SINE;
+                sig.dc_v = 1e-5 * (ch + 1u);
+                sig.amp_v = hum ? (bias == 6u ? 300e-6 / 7.94 : 300e-6) : 0.707e-6;
+                sig.freq_hz = hum ? 50.0 : 10.3;
+                sig.phase_rad = 0.4 + ch + 6.0 * b;
+            }
+            (void)sim_board_set_signal(&board, (uint8_t)b, (uint8_t)ch, &sig);
+        }
+    }
+}
+
+static bool boot(unsigned boards, uint32_t boot_id, const neu_build_t *build)
+{
+    sim_config_t cfg;
+    sim_config_default(&cfg);
+    cfg.has_expansion = (boards == 2u);
+    sim_board_init(&board, &cfg);
+    sim_board_hal(&board, &hal);
+    pattern = (neu_pattern_t){0};
+    pattern_news = false;
+    return neu_stream_init(&stream, store, STREAM_STORE, boot_id) && neu_core_init(&core, &hal, &stream, build);
+}
+
+static void end_pattern(void)
+{
+    if (pattern.active) {
+        neu_pattern_end(&pattern, board.now_ticks);
+        pattern_news = true;
+    }
+}
+
+/* True if the line was one of the two that only this server has. */
+static bool test_line(const char *text, size_t length, bool *power)
+{
+    char copy[64];
+    unsigned kind, ms;
+    if (length >= sizeof(copy)) {
+        return false;
+    }
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+    if (strncmp(copy, "POWER", 5) == 0) {
+        *power = true;
+        return true;
+    }
+    if (sscanf(copy, "FAULT %u %u", &kind, &ms) != 2) {
+        return false;
+    }
+    if (kind == 0u) {
+        sim_board_clear_faults(&board);
+    } else {
+        sim_fault_t f;
+        memset(&f, 0, sizeof(f));
+        f.kind = (sim_fault_kind_t)kind;
+        f.at_ticks = board.now_ticks + UINT64_C(1000);
+        f.duration_ticks = ms * MS_TICKS;
+        f.chip_mask = 1u;
+        f.param_u32 = 1u;
+        (void)sim_board_schedule_fault(&board, &f);
+    }
+    return true;
+}
 
 int main(int argc, char **argv) {
     unsigned boards = 2u;
@@ -209,6 +296,7 @@ int main(int argc, char **argv) {
     const char *truth_path = NULL;
     const char *fw_ver = "0.1-simulator";
     double max_wall_s = 120.0;
+    signal_t signal_kind = SIGNAL_RAMP;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--boards") == 0 && i + 1 < argc) {
@@ -223,6 +311,9 @@ int main(int argc, char **argv) {
             truth_path = argv[++i];
         } else if (strcmp(argv[i], "--firmware-version") == 0 && i + 1 < argc) {
             fw_ver = argv[++i];
+        } else if (strcmp(argv[i], "--signal") == 0 && i + 1 < argc) {
+            ++i;
+            signal_kind = strcmp(argv[i], "quiet") == 0 ? SIGNAL_QUIET : strcmp(argv[i], "hum") == 0 ? SIGNAL_HUM : SIGNAL_RAMP;
         } else if (strcmp(argv[i], "--max-wall-s") == 0 && i + 1 < argc) {
             max_wall_s = atof(argv[++i]);
         } else {
@@ -267,29 +358,15 @@ int main(int argc, char **argv) {
     }
     set_nonblocking(listen_sock);
 
-    sim_config_t cfg;
-    sim_config_default(&cfg);
-    cfg.has_expansion = (boards == 2u);
-    sim_board_init(&board, &cfg);
-    sim_board_hal(&board, &hal);
-    for (unsigned b = 0u; b < boards; ++b) {
-        for (unsigned ch = 0u; ch < 6u; ++ch) {
-            sim_signal_cfg_t sig;
-            memset(&sig, 0, sizeof(sig));
-            sig.mode = SIM_SIG_RAMP_CODE;
-            sig.base_code = ramp_base(b, ch);
-            sig.step_code = ramp_step(b, ch);
-            (void)sim_board_set_signal(&board, (uint8_t)b, (uint8_t)ch, &sig);
-        }
-    }
-
     neu_build_t build = {fw_ver, "e2etest", "power on", false, false};
-    if (!neu_stream_init(&stream, store, STREAM_STORE, 0xA080E2E1u) ||
-        !neu_core_init(&core, &hal, &stream, &build)) {
+    uint32_t boot_id = 0xA080E2E1u;
+    if (!boot(boards, boot_id, &build)) {
         fprintf(stderr, "core init failed\n");
         close_sock(listen_sock);
         return 1;
     }
+    set_signals(boards, signal_kind, core.bias);
+    uint8_t bias_seen = core.bias;
     neu_line_init(&line_buf);
     neu_decoder_init(&log_dec);
 
@@ -318,13 +395,18 @@ int main(int argc, char **argv) {
     uint64_t pace_ticks = board.now_ticks;
     uint32_t ever_connected = 0u;
     double disconnected_since = 0.0;
+    double last_speed = 0.0;
+    uint64_t next_filler = 0u;
 
     static uint8_t pkt[NEU_PACKET_MAX];
     static uint8_t rxbuf[512];
 
     while (wall_seconds() - wall_start < max_wall_s) {
-        /* Accept new client if none connected */
-        if (client == INVALID_SOCK) {
+        const bool radio_off = pattern.active && pattern.mode == NEU_WIFI_OFF;
+        bool power = false;
+
+        /* Accept new client if none connected and the radio is on */
+        if (client == INVALID_SOCK && !radio_off) {
             sock_t c = accept(listen_sock, NULL, NULL);
             if (c != INVALID_SOCK) {
                 set_nonblocking(c);
@@ -348,8 +430,17 @@ int main(int argc, char **argv) {
                 for (int i = 0; i < r; ++i) {
                     if (neu_line_feed(&line_buf, rxbuf[i])) {
                         neu_command_t app;
+                        if (test_line(line_buf.text, line_buf.length, &power)) {
+                            continue;
+                        }
                         if (neu_core_line(&core, line_buf.text, line_buf.length, false, &app)) {
                             const char *ok = "OK APP";
+                            if (app.kind == NEU_CMD_WIFI_MODE) {
+                                ok = "OK WIFI MODE";
+                                end_pattern();
+                                neu_pattern_begin(&pattern, app.wifi, app.number, board.now_ticks);
+                                pattern_news = true;
+                            }
                             size_t n = neu_stream_app_packet(&stream, NEU_PKT_REPLY, ok, strlen(ok), pkt, sizeof(pkt));
                             if (n > 0u) {
                                 bool sent = send_all(client, pkt, n);
@@ -386,6 +477,35 @@ int main(int argc, char **argv) {
             }
         }
 
+        if (power) {
+            end_pattern();
+            if (!boot(boards, ++boot_id, &build)) {
+                return 1;
+            }
+            set_signals(boards, signal_kind, core.bias);
+        }
+        if (client != INVALID_SOCK && (power || (pattern.active && pattern.mode == NEU_WIFI_OFF))) {
+            sleep_ms(20); /* the answer to WIFI MODE arrives first */
+            close_sock(client);
+            client = INVALID_SOCK;
+            disconnected_since = wall_seconds();
+        }
+        if (neu_pattern_over(&pattern, board.now_ticks) ||
+            (client == INVALID_SOCK && pattern.active && pattern.mode != NEU_WIFI_OFF)) {
+            end_pattern(); /* no client, no traffic */
+            disconnected_since = wall_seconds();
+        }
+        if (core.bias != bias_seen) {
+            bias_seen = core.bias;
+            set_signals(boards, signal_kind, bias_seen);
+        }
+        if (pattern_news && client != INVALID_SOCK) {
+            char text[160];
+            size_t size = neu_pattern_json(&pattern, text, sizeof(text));
+            size = neu_stream_app_packet(&stream, NEU_PKT_APP, text, size, pkt, sizeof(pkt));
+            pattern_news = !send_all(client, pkt, size);
+        }
+
         /* Step firmware core */
         if (ever_connected > 0u) {
             uint64_t before = board.now_ticks;
@@ -413,7 +533,18 @@ int main(int argc, char **argv) {
 
         /* Drain packets from neu_stream and send or drop */
         size_t n;
-        while ((n = neu_stream_read(&stream, pkt, sizeof(pkt), 1u)) != 0u) {
+        const neu_send_t turn = neu_pattern_turn(&pattern, board.now_ticks);
+        if (turn == NEU_SEND_FILL && client != INVALID_SOCK && board.now_ticks >= next_filler) {
+            static const char filler[] = "{\"filler\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}";
+            next_filler = board.now_ticks + 20u * MS_TICKS; /* the module sends far more, too much for this speed */
+            n = neu_stream_app_packet(&stream, NEU_PKT_APP, filler, strlen(filler), pkt, sizeof(pkt));
+            (void)send_all(client, pkt, n);
+        }
+        /* As in connection.c everything stays in the queue while nobody is connected, with the radio off, and in the
+         * pauses of a pattern. Only the test that cuts the connection wants losses. */
+        const bool wait = (client == INVALID_SOCK && cut_after == 0u) || turn == NEU_SEND_NOTHING;
+        while (!wait &&
+               (n = neu_stream_read(&stream, pkt, sizeof(pkt), 10u)) != 0u) { /* 10 as in connection.c */
             bool sent = false;
             if (client != INVALID_SOCK) {
                 sent = send_all(client, pkt, n);
@@ -455,7 +586,12 @@ int main(int argc, char **argv) {
          * - While disconnected during a cut, run at 1.0x so reconnect happens with a realistic gap
          * - While connected, run at --speed (e.g., 20x) */
         if (ever_connected > 0u) {
-            double active_speed = (client == INVALID_SOCK) ? 1.0 : speed;
+            double active_speed = (client == INVALID_SOCK && !pattern.active) ? 1.0 : speed;
+            if (active_speed != last_speed) {
+                last_speed = active_speed;
+                pace_wall = wall_seconds();
+                pace_ticks = board.now_ticks;
+            }
             double sim_dt = (double)(board.now_ticks - pace_ticks) / (double)SEC_TICKS;
             double wall_dt = wall_seconds() - pace_wall;
             double target_wall = sim_dt / active_speed;
@@ -465,7 +601,7 @@ int main(int argc, char **argv) {
                 sleep_ms(ms);
             }
             /* If client stayed disconnected for > 8 s after finishing, exit cleanly */
-            if (client == INVALID_SOCK && (wall_seconds() - disconnected_since) > 8.0 &&
+            if (client == INVALID_SOCK && !pattern.active && (wall_seconds() - disconnected_since) > 8.0 &&
                 core.state == NEU_STATE_OFF) {
                 break;
             }

@@ -317,7 +317,8 @@ class Decoder:
         if packet.kind == p.DATA:
             self._on_packet(packet, content)
             return
-        self._event(packet, name, _without_secret(packet.kind, content))
+        if not p.is_filler(packet):
+            self._event(packet, name, _without_secret(packet.kind, content))
         if packet.kind == p.HELLO:
             self._hello[packet.boot_id] = content
         elif recording and not recording.closed:

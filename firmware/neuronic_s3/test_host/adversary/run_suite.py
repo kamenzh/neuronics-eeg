@@ -35,6 +35,13 @@ def _run(label: str, cmd: list[str], cwd: Path = ADV_DIR, timeout: float = 600.0
         return label, 124, time.monotonic() - t0, "TIMEOUT"
 
 
+# Every bench step against the real core. The three parts together are the whole file.
+_PARTS = "noise_steps or arrives", "E4 or E7 or C4"
+BENCH = [(f"bench steps, real core, part {number}",
+          [sys.executable, "-m", "pytest", "-q", "test_bench_real_core.py", "-k", which], 90.0)
+         for number, which in enumerate((_PARTS[0], f"not ({_PARTS[0]}) and ({_PARTS[1]})", f"not ({' or '.join(_PARTS)})"), 1)]
+
+
 def _run_parallel(tasks: list[tuple[str, list[str], float]], max_workers: int = 4) -> bool:
     ok = True
     with ThreadPoolExecutor(max_workers=min(4, max_workers)) as pool:
@@ -75,7 +82,8 @@ def run_ci() -> int:
     ok &= _run_parallel([
         ("long_run slice 3 (30m, 32-bit ms wrap)", [str(BUILD_DIR / f"long_run{EXE}"), "--slice", "3", "--seconds", "1800"], 60.0),
         ("e2e + recorder adversary (pytest)", [sys.executable, "-m", "pytest", "-q", "test_e2e.py", "test_recorder_adversary.py"], 90.0),
-    ], max_workers=2)
+        *BENCH,
+    ], max_workers=4)
 
     # 3. Quick mutation smoke check across all 7 files (35 mutants, 4 workers)
     ok &= _run_parallel([
@@ -115,7 +123,8 @@ def run_nightly() -> int:
     # 4. End-to-end TCP + real neuronic_recorder + bench SIMULATED + recorder adversary
     ok &= _run_parallel([
         ("e2e + recorder adversary (pytest)", [sys.executable, "-m", "pytest", "-q", "test_e2e.py", "test_recorder_adversary.py"], 120.0),
-    ], max_workers=1)
+        *BENCH,
+    ], max_workers=4)
 
     # 5. Full 350-mutant mutation check across all 7 core files (4 workers)
     ok &= _run_parallel([

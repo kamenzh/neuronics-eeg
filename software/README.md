@@ -124,7 +124,7 @@ They are in `data/recordings`, which Git ignores. One start of the program makes
 | --- | --- |
 | `raw.bin` | Every received byte, written before anything is decoded |
 | `host.jsonl` | What the computer did, with its clock: commands, lost connections. The last line is `end`. If it is missing, the program was interrupted |
-| `events.jsonl` | Every packet except samples, with its place in `raw.bin`, also rejected ones |
+| `events.jsonl` | Every packet except samples and Wi-Fi filler, with its place in `raw.bin`, also rejected ones |
 | `summary.json` | Counts and one verdict per recording |
 | `boot..._session..._epoch...` | One folder per recording |
 
@@ -174,6 +174,8 @@ There is no filter that has to settle. Known signals prove it in `tests/test_noi
 
 Then Windows looks for another network and may stay there. Before E7 and G3, switch off "Connect automatically" for the other networks nearby. If the program asks, join the Wi-Fi of the board again by hand. It waits up to 5 minutes, and no sample of the quiet time is lost, because the board keeps them. With `wifi join` (the board in your own network) the computer does not lose its network at all.
 
+**Room on the disk.** In E7 and G3 the board keeps the radio busy with filler. It goes into `raw.bin` like every other byte: up to 1.3 GB for the ten minutes of E7 and 0.2 GB for G3. Have 5 GB free. When the report is good, `raw.bin` of these two steps may be deleted.
+
 **G9.** The power within 1 Hz of 50 Hz on channel 1 with 0 pairs, divided by the same with 6 pairs, in dB.
 
 ## Decisions
@@ -187,6 +189,8 @@ Then Windows looks for another network and may stay there. Before E7 and G3, swi
 | Bench steps only over Wi-Fi | While the module is docked, USB is blocked |
 | One switch-off or one stop for each pair of probes | BENCH line 314 says "one probe on `TP8`, the other on the signal", and a scope with two probes cannot see more |
 | Missing samples make a step INVALID. Only C3, C6, E6 and F1 to F3 go on and note the number, E7 has its own limit | A step may only judge what it has seen |
+| E7 with Wi-Fi sending is INVALID, not FAIL, if the connection breaks | The board ends its traffic pattern then, so the ten minutes are not complete. It says nothing about the board |
+| After every reading with BIAS the program checks that BIAS is still on | After a fault the board starts again by itself, but with BIAS off |
 | Each of the 20 starts in C5.1 and E8 includes switching the EEG supply off and on | It is the stricter reading of "20 starts" |
 | "About 0.5 uV" in G1 means 0.25 to 1.0 uV | BENCH gives no tolerance. The report says that this one is ours |
 | E4 allows 0.1 V around 8.0 and 9.0 V, never outside 8.0 to 9.0 V | BENCH gives no tolerance |

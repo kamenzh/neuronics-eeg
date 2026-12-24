@@ -29,6 +29,10 @@ FIRST_DRDY_MS = 0.05  # the plan prints 16.0, so the last digit counts
 PERIOD_US = 1.0  # both crystals together, 250 ppm
 VOLTAGE_V = 0.1  # setting of the supply in E4
 ABOUT = 2.0  # "about 0.5 uV": from half to double
+TWO_HANDS = ("  Two hands are not enough here. Hold the probes with stands, or ask a second person for the supply and the "
+             "keyboard.")
+FALSE_CLOCKS = ("An ordinary probe at a clock pin (TP17, TP18, TP11) can cause false clocks, and then the board stops by itself. "
+                "Take the probe off and look whether it still happens")
 TIME_STAMP_US = 0.025  # one tick of 12.5 ns for each of the two edges
 
 
@@ -199,12 +203,12 @@ class Bench:
         """BIAS off, START low, IF_EN low."""
         if self.device:
             try:
-                self.device.command("SLEEP")  # without a connection this waits for a new one for some seconds
+                self.device.sleep()  # without a connection this waits for a new one for some seconds
             except DeviceError as error:
                 self.say(f"  SLEEP was not confirmed: {error}\n  Switch the EEG supply off now.")
 
     def wake(self) -> None:
-        self.device.command("SLEEP")
+        self.device.sleep()
         self.device.forget_samples()
         self.device.command("MODE NORMAL 12")
         self.say("  The program starts the board, about 12 s:")
@@ -237,7 +241,10 @@ class Bench:
             self._check("samples that did not arrive", PASS, lost, "samples", "none, only noted",
                         note="this step does not need them")
 
-    def configs(self, mark: int) -> dict[int, bytes]:
+    def read_registers(self) -> dict[int, bytes]:
+        """The board reads its registers now. Their packets come before the answer, so none can be late."""
+        mark = self.device.mark()
+        self.device.command("REGDUMP")
         return {c["slot"]: bytes.fromhex(c["registers"]) for _, c in self.device.since(mark, p.CONFIG)}
 
     # ---- C3 and the parts that other steps use too ----
@@ -257,9 +264,8 @@ class Bench:
 
     def start_checked(self) -> None:
         """Start as in C3 with the register values."""
-        mark = self.device.mark()
         self.wake()
-        self.check_registers(self.configs(mark))
+        self.check_registers(self.read_registers())
 
     def clean_start(self, key: str, before: tuple | None = None) -> None:
         self.wake()
@@ -270,11 +276,11 @@ class Bench:
                        holds=samples.key != before)
 
     def start_c3(self) -> None:
-        mark = self.device.mark()
-        self.say("  Put the meter on C24 pad 1 now. Note its value when step 4 ends, after 10 s.")
+        self.enter("Put the meter on C24 pad 1 of the base and keep it there. Note its value when start step 4 ends, "
+                   "about 10 s after you press Enter.")
         self.wake()
         self.reading("vcap1", "C24 pad 1 at the end of the 10 s", "VCAP1 at C24 pad 1")
-        self.check_registers(self.configs(mark))
+        self.check_registers(self.read_registers())
         self.reading("vref", "C42 pad 1, the left pad", "VREFP at C42 pad 1")
         key = "current_base" if self.boards == 1 else "current_stack"
 
@@ -437,12 +443,13 @@ class Bench:
     def supply_off(self, first: str, second: str, key: str, end_key: str) -> None:
         """One switch-off while the ADC runs, for one pair of points: a scope has only two probes."""
         self.make_safe()
+        self.say(TWO_HANDS)
         self.enter(f"EEG supply off, wait until TP5 is below 0.1 V. Probe 1 on {first}, probe 2 on {second}, both on the "
                    f"base, both clips on the same ground pin. Scope: one single picture, trigger on the fall of {first}. "
                    "Then EEG supply on again.")
         self.wait_for_stop("arm the scope, then switch the EEG supply off. Host supply stays on.", (1,), end_key)
         self.reading(key, f"Largest value of {first} minus {second}")
-        self.device.command("SLEEP")
+        self.device.sleep()
 
     def start_after_supply_off(self) -> None:
         self.enter("EEG supply off, wait until TP5 is below 0.1 V. Take the probes off. Then EEG supply on again.")
@@ -463,7 +470,8 @@ class Bench:
         if not end:
             raise NoAnswer("The recording did not end within 5 minutes.")
         self.judge(key, "cause in the end mark", end["cause"], end["cause"] in causes,
-                   f"expected {' or '.join(map(str, causes))}", "fault code")
+                   f"expected {' or '.join(map(str, causes))}"
+                   + (f". {FALSE_CLOCKS}" if end["cause"] not in (0, 1, 2, *causes) else ""), "fault code")
         samples = self.device.samples(recording)
         if end["flags"] & 1:
             self.judge(key, "what is kept", "nothing, the whole recording is marked as bad", holds=True)
@@ -490,11 +498,12 @@ class Bench:
         else:
             self.judge("rest", "rest after the fault", (tries[0]["ticks"] - self.device.ends[recording]["end_ticks"]) / 80_000)
         self.judge("retries", "automatic new starts", max((c["restarts"] for c in states()), default=None))
-        self.device.command("SLEEP")
+        self.device.sleep()
 
     def stop_test(self, at: str, signal: str, mark: str, key: str, tp9: tuple[tuple[str, str], ...] = ()) -> None:
         """One stop with one signal: "One probe on TP8, the other on the signal", BENCH.md line 314."""
         self.make_safe()
+        self.say(TWO_HANDS)
         self.enter(f"Probe 1 on TP8 of the {at}, probe 2 on {signal} of the base, both clips on the same ground pin. "
                    "Scope: one single picture, trigger on the fall of TP8.")
         recording = self.wait_for_stop(f"arm the scope, then connect TP8 of the {at} to TP1 of the {at} through 100 ohm. "
@@ -520,13 +529,17 @@ class Bench:
         self.seen("f4_safe", "Is the board free of damage: normal current, nothing warm?")
         self.enter("EEG supply off as well, wait until TP5 is below 0.1 V. Then host supply on, EEG supply on.")
         self.need_connection()
-        self.judge("f4_start", "the controller has restarted", "yes" if self.device.boot_id != boot else "no",
-                   self.device.boot_id != boot)
+        self.has_restarted("f4_start", boot)
         self.clean_start("f4_start", recording)
+
+    def has_restarted(self, key: str, boot: int) -> None:
+        """Only then the host supply was really off."""
+        self.judge(key, "the controller has restarted", "yes" if self.device.boot_id != boot else "no",
+                   self.device.boot_id != boot)
 
     def stop_f5(self) -> None:
         recording = self.wait_for_stop("pull the RUN_OK wire off TP10.", (1,), "f5_stop")
-        self.device.command("SLEEP")
+        self.device.sleep()
         try:
             self.device.wake(self.boards)
             self.judge("f5_stop", 'start without the wire: "not ready"', "the board started", holds=False)
@@ -537,9 +550,11 @@ class Bench:
 
     def order_f6(self) -> None:
         self.make_safe()
+        boot = self.device.boot_id
         self.say("  Switch off: EEG supply first, then the host supply. Wait until TP5 and TP6 are below 0.1 V.")
         self.enter("Now the wrong order on purpose: EEG supply on first, then the host supply.")
         self.need_connection()
+        self.has_restarted("f6_start", boot)
         self.seen("f6_start", "Did both supplies stay below their current limit?")
         self.clean_start("f6_start")
 
@@ -575,12 +590,17 @@ class Bench:
     def pauses_e6(self) -> None:
         self.wake()
 
-        def read(_):
+        def read(recording):
             self.say("  The board is recording. This recording is not judged, so an ordinary probe is allowed.")
-            self.reading("pause_cs_high", "Shortest time from the last clock edge to CS high")
-            self.reading("pause_same_chip", "Shortest time CS stays high before the same chip is read again")
-            self.reading("pause_two_chips", "Shortest time between CS1 high and CS2 low")
-            self.reading("pause_drdy", "Shortest time without a clock edge before or after a DRDY edge")
+            for key, question in (
+                    ("pause_cs_high", "Shortest time from the last clock edge to CS high"),
+                    ("pause_same_chip", "Shortest time CS stays high before the same chip is read again"),
+                    ("pause_two_chips", "Shortest time between CS1 high and CS2 low"),
+                    ("pause_drdy", "Shortest time without a clock edge before or after a DRDY edge")):
+                self.reading(key, question)
+                if end := self.device.ends.get(recording):
+                    raise Unusable(f"the recording ended by itself with fault {end['cause']} while you measured. "
+                                   f"{FALSE_CLOCKS}, then repeat")
 
         self.mention_missing(self.record(2, read, complete=False))
 
@@ -590,11 +610,19 @@ class Bench:
         before = self.counters()
         window: list[tuple[int, int]] = []
 
+        breaks = self.device.times_lost
+
+        def check_connection() -> None:
+            if mode != "OFF" and self.device.times_lost != breaks:  # the module ends the pattern then
+                raise Unusable("the connection was lost, so the 10 minutes with Wi-Fi sending are not complete. That says "
+                               "nothing about the board. Repeat")
+
         def during(_):
             window.append(self.wifi_window(mode, int(minutes * 60)))
+            check_connection()
 
-        breaks = self.device.times_lost
         samples = self.record(minutes * 60, during, complete=False)
+        check_connection()
         length = (window[0][1] - window[0][0]) / p.TICKS_PER_S / 60
         self.judge("record_e7", f"time with Wi-Fi {mode.lower()}", length)
         self.check_status(samples, "wrong_status")
@@ -611,8 +639,6 @@ class Bench:
                    expected - end["samples_read"], abs(expected - end["samples_read"]) <= 1,
                    "calculated from the length and the period, 1 is allowed for rounding")
         lost = self.missing(samples)
-        if lost and mode != "OFF" and self.device.times_lost != breaks:
-            raise Unusable(f"the connection was lost, so {lost} samples did not arrive. That says nothing about the board. Repeat")
         if mode == "OFF":
             self.say(f"    {lost} samples did not fit into the queue while the radio was off. That is expected, "
                      "the device has counted every fault itself.")
@@ -766,9 +792,9 @@ class Bench:
         if not code:
             raise NoAnswer("The device gave no code for BIAS.")
         self.device.command(f"BIAS ON {pairs} {code[1]}")
-        mark = self.device.mark()
-        self.device.command("REGDUMP")
-        registers = self.configs(mark)
+        self._bias_mark = self.device.mark()
+        registers = self.read_registers()
+        self._bias_set = self.bias_settings(registers)
         base = registers.get(1)
         config3 = None if base is None else base[3] & 0xFE
         self.judge("bias_config3", f"CONFIG3 of the base with {pairs} pairs", config3, shown=base and f"0x{base[3]:02X}")
@@ -781,6 +807,19 @@ class Bench:
                        shown=f"0x{registers[2][3]:02X}")
         self.say("  BIAS is ON. If it rings or sits at 0 V or 5 V: EEG supply off at once.")
 
+    @staticmethod
+    def bias_settings(registers: dict[int, bytes]) -> dict[int, tuple[int, int, int]]:
+        """CONFIG3 and the sense registers. Bit 0 of CONFIG3 is a measurement of the chip and may change."""
+        return {slot: (r[3] & 0xFE, r[0x0D], r[0x0E]) for slot, r in registers.items()}
+
+    def bias_stayed_on(self) -> None:
+        """After a fault the board starts again by itself, but with BIAS off. Readings from then on say nothing."""
+        for _, state in self.device.since(self._bias_mark, p.STATE):
+            if state["fault"]:
+                raise BoardFault(state["fault"], state["detail"])
+        if self.bias_settings(self.read_registers()) != self._bias_set:
+            raise Unusable("BIAS did not stay on during the measurement. Repeat")
+
     def bias_g5(self) -> None:
         self.wake()
         self.bias(0)
@@ -789,6 +828,7 @@ class Bench:
         difference = None if tp5 is None or middle is None else abs(middle - tp5 / 2)
         self.judge("bias_middle", "distance of R20 pad 1 from half of TP5", difference,
                    note="" if middle is None else f"R20 reads {middle:g} V")
+        self.bias_stayed_on()
 
     def bias_g6(self, pairs: int) -> None:
         self.wake()
@@ -804,11 +844,17 @@ class Bench:
         if self.checks[-1]["verdict"] == FAIL or self.checks[-2]["verdict"] == FAIL:
             self.say("    Above 10 % overshoot: fit R20 = 150 kohm and repeat from G6. If it rings without end or sits "
                      "at a rail: BIAS off and stop (BENCH.md line 395).")
+        self.bias_stayed_on()
 
     def bias_g7(self) -> None:
-        self.wake()
-        self.bias(6)
-        self.reading("overshoot_stress", "Overshoot with 200 kohm and 1 nF")
+        try:
+            self.wake()
+            self.bias(6)
+            self.reading("overshoot_stress", "Overshoot with 200 kohm and 1 nF")
+            self.bias_stayed_on()
+        finally:  # also after "stop" and after a fault
+            self.say("  DO NOT FORGET, also if you stop here: with the supplies off take the 1 nF off and put the 10 kohm back "
+                     "for REF and BIAS.")
         self.make_safe()
         self.switch_off_and("Take the 1 nF off. Put the 10 kohm back for REF and BIAS.")
         self.seen("overshoot_stress", "Is the 1 nF off and are both 10 kohm resistors back?")
@@ -818,13 +864,16 @@ class Bench:
         self.bias(6)
         for rail in ("5 V", "ground"):
             self.reading("recovery", f"S pulled to {rail} through 10 kohm, then released: time until R20 is back at half")
+        self.bias_stayed_on()
 
     def bias_g9(self) -> None:
         self.wake()
         self.bias(0)
         before = self.record_60()
+        self.bias_stayed_on()
         self.bias(6)
         after = self.record_60()
+        self.bias_stayed_on()
         reduction, above = noise.reduction_db(before, after)
         if above[0] < 20:  # dB above the noise beside it, a clear line
             raise Unusable("channel 1 shows no clear 50 Hz with 0 pairs. Is the generator on and set to a sine?")
@@ -836,7 +885,9 @@ class Bench:
         base = self.base_noise()
         self.wake()
         self.bias(6)
-        for channel, value in enumerate(self.keep_noise("noise_uv", noise.noise_uv(self.record_60())), 1):
+        values = self.keep_noise("noise_uv", noise.noise_uv(self.record_60()))
+        self.bias_stayed_on()
+        for channel, value in enumerate(values, 1):
             self.judge("noise_with_bias", f"channel {channel} against step G1", 100 * (value / float(base[channel - 1]) - 1),
                        note=f"{value:.3f} and {base[channel - 1]:.3f} uV rms")
 
@@ -1011,6 +1062,7 @@ _STACK_WIRING = ("Base and expansion joined. The wire from J18 hole 5 to hole 8 
 _G_WIRING = ("Base alone: wire from J18 hole 5 to hole 8 in. Stack: wire out, 12 leads.",
              "Dummy source with 10 kohm in every lead, inside its metal box, box on TP1.",
              "Divider (two 100 kohm to TP5 and TP1) and 1 uF on S. BIAS is off.")
+_NO_STRESS = "The 1 nF of G7 is off, 10 kohm for REF and BIAS."
 _BIAS_WIRING = ("Divider and 1 uF are OFF. 100 pF from S to TP1. The BIAS lead is in J10.",
                 "Generator ground on the same ground pin as the scope.")
 
@@ -1144,12 +1196,12 @@ STEPS = (
     Step("G7", "BIAS stress", _BOTH,
          _BIAS_WIRING + ("Generator as in G6. 200 kohm for REF and BIAS, 1 nF from J10 to ground.",),
          "Scope at R20 pad 1.", "switches BIAS on with 6 pairs.", _POWER + _BIAS, (("stress", Bench.bias_g7),)),
-    Step("G8", "BIAS recovery", _BOTH, _BIAS_WIRING + ("10 kohm, ready to pull S to 5 V and then to ground.",),
+    Step("G8", "BIAS recovery", _BOTH, _BIAS_WIRING + (_NO_STRESS, "10 kohm, ready to pull S to 5 V and then to ground."),
          "Scope at R20 pad 1.", "switches BIAS on with 6 pairs.", _POWER + _BIAS, (("recovery", Bench.bias_g8),)),
     Step("G9", "50 Hz with and without BIAS", _BOTH,
-         _BIAS_WIRING + ("Generator: 50 Hz sine, 2 V peak to peak, through 10 Mohm into S. 200 kohm on channel 1.",),
+         _BIAS_WIRING + (_NO_STRESS, "Generator: 50 Hz sine, 2 V peak to peak, through 10 Mohm into S. 200 kohm on channel 1."),
          "None.", "records with 0 and with 6 pairs and gives the reduction in dB.", _POWER + _BIAS + (55,),
          (("50 Hz", Bench.bias_g9),)),
-    Step("G10", "Noise with BIAS on", _BOTH, _BIAS_WIRING + ("Generator off. 10 kohm in every lead again.",), "None.",
+    Step("G10", "Noise with BIAS on", _BOTH, _BIAS_WIRING + (_NO_STRESS, "Generator off. 10 kohm in every lead again."), "None.",
          "records 60 s with 6 pairs and compares with G1.", _POWER + _BIAS + (55,), (("noise", Bench.bias_g10),)),
 )

@@ -177,6 +177,11 @@ class Reader:
         return packets
 
 
+def is_filler(packet: Packet) -> bool:
+    """Only there to keep the radio busy during a Wi-Fi pattern, up to 2 MB per second."""
+    return packet.kind == APP and packet.body.startswith(b'{"filler"')
+
+
 def decode(packet: Packet):
     """Data for DATA, a dict for everything else. ValueError if the packet breaks the protocol."""
     kind, body = packet.kind, packet.body

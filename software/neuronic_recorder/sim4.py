@@ -107,6 +107,7 @@ class Simulator:
         self._pending: deque = deque()  # packets that wait for a connection
         self._report = b""  # the last finished Wi-Fi pattern, every new connection gets it again
         self._radio_off = False
+        self._pattern: tuple[str, int] | None = None  # the running Wi-Fi pattern: its name and its start
         self._next_stats = 0
         self._packets = self._blocks = 0
         self._recording = False
@@ -142,6 +143,8 @@ class Simulator:
             self.now = end
             if self._recording:
                 self._sample()
+            if self._pattern and self._pattern[0] in ("continuous", "burst"):  # the module sends far more of these
+                self._send(p.APP, b'{"filler":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}')
             if self.now >= self._next_stats:
                 self._next_stats = self.now + p.TICKS_PER_S
                 self._stats()
@@ -200,6 +203,8 @@ class Simulator:
         if self._client:
             self._client.close()
             self._client = None
+            if self._pattern and self._pattern[0] != "off":  # no client, no traffic
+                self._end_pattern()
 
     def _write(self, data: bytes) -> None:
         if self._client:
@@ -289,6 +294,8 @@ class Simulator:
                 self._set_state(p.READY)
                 if record:
                     self._begin(self.restart_cause)
+                else:
+                    self._config()  # after READY, as the real core does it
                 return
             number, duration = steps[k]
             self._set_state(p.STARTING, number, normal_ms=0 if number in (5, 6, 9) else duration)
@@ -301,7 +308,6 @@ class Simulator:
                     self._break(14, 1 if self.boards == 1 else 2)
                     return
             if number == 8:
-                self._config()
                 self._supply(0)
             self._at(duration, lambda: step(k + 1))
 
@@ -376,35 +382,52 @@ class Simulator:
             self._send(p.DATA, p.encode_data(self.found, self.mode, self.gain, self.bias, numbers, t1, t1 + 4,
                                              np.tile(status, (len(index), 1)), codes))
 
-    def _end(self, cause: int, detail: int = 0) -> None:
+    def _read(self, at: int) -> int:
+        """Samples that the ADC has finished at this time."""
+        return max(0, (at - self._t0 - FIRST_DRDY) // PERIOD + 1)
+
+    def _end(self, cause: int, detail: int = 0, at: int | None = None) -> None:
         self._recording = False
         self._send_samples()
-        read = (self.now - self._t0 - FIRST_DRDY) // PERIOD + 1 if self.now >= self._t0 + FIRST_DRDY else 0
+        at = self.now if at is None else at
+        read = self._read(at)
         good, lost = self._mine["good"], self._mine["lost"]
         self.count["samples_read"] += read
         self.count["samples_good"] += good
         self.count["samples_discarded"] += read - good
         self.count["samples_lost"] += lost
-        self._fields(p.END, cause=cause, flags=int(cause == 2), start_ticks=self._t0, end_ticks=self.now,
+        self._fields(p.END, cause=cause, flags=int(cause == 2), start_ticks=self._t0, end_ticks=at,
                      samples_read=read, samples_good=good, samples_discarded=read - good, samples_lost=lost,
                      last_good=self._last_good, detail=detail)
 
     def _stop(self, then: int) -> None:
-        """Ends a recording by command: START low, 20 ms, then END."""
+        """Ends a recording by command: START low, then END and the next state. As in the real core the answer to
+        the command comes first, and the last samples have to become 20 ms old. Only the synthetic source ends at once."""
         if not self._recording:
             return
-        if self.state == p.RUNNING:
-            self._set_state(p.STOPPING)
-        read = (self.now - self._t0 - FIRST_DRDY) // PERIOD + 1 if self.now >= self._t0 + FIRST_DRDY else 0
-        new = list(range(self._mine["good"], read))
-        room = max(0, int(self.queue_seconds * 250) - len(self._queue))
-        self._queue += new[:room]
-        self._mine["lost"] += len(new) - len(new[:room])
-        self._mine["good"] = read
-        self._last_good = read - 1 if read else p.NONE32
-        self._end(0)
-        self.now += 20 * MS
-        self._set_state(then)
+        self._then = then
+        if self.state == p.STOPPING:
+            return
+        at = self.now
+
+        def finish() -> None:
+            read = self._read(at)
+            new = list(range(self._mine["good"], read))
+            room = max(0, int(self.queue_seconds * 250) - len(self._queue))
+            self._queue += new[:room]
+            self._mine["lost"] += len(new) - len(new[:room])
+            self._mine["good"] = max(read, self._mine["good"])
+            self._last_good = read - 1 if read else p.NONE32
+            self._end(0, at=at)
+            if self._then == p.OFF:
+                self.bias = p.BIAS_OFF
+            self._set_state(self._then)
+
+        if self.state == p.SIM:
+            finish()
+            return
+        self._set_state(p.STOPPING)
+        self._at(20, finish)
 
     # ---- commands ----
 
@@ -439,10 +462,11 @@ class Simulator:
             self.restarts, self.restart_cause = 0, 0
             self._start_sequence(record=False)
         elif name == "SLEEP":
-            self._stop(p.OFF)
-            self._clear_agenda()
-            self.bias = p.BIAS_OFF
-            if self.state != p.OFF:
+            if self._recording:
+                self._stop(p.OFF)
+            else:
+                self._clear_agenda()
+                self.bias = p.BIAS_OFF
                 self._set_state(p.OFF)
         elif name == "MODE":
             if self.state not in (p.OFF, p.READY, p.LOCKED):
@@ -453,6 +477,8 @@ class Simulator:
             if gain not in p.GAINS or mode >= 3 and gain != 1:
                 return "ERR MODE RANGE"
             self.mode, self.gain = mode, gain
+            if self.state == p.READY:
+                self._config()
         elif name == "START":
             if self.state != p.READY:
                 return state
@@ -507,6 +533,7 @@ class Simulator:
     def _bias(self, words: list[str]) -> str:
         if words[1] == "OFF":
             self.bias = p.BIAS_OFF
+            self._config()
             return "OK BIAS OFF"
         pairs = int(words[2])
         if pairs not in p.BIAS_VALUES[:-1]:
@@ -518,6 +545,7 @@ class Simulator:
         if words[1] != "ON" or not armed or armed[:2] != (pairs, int(words[3])) or self.now > armed[2]:
             return "ERR BIAS CODE"
         self.bias = pairs
+        self._config()
         return f"OK BIAS ON {pairs}"
 
     def _spitest(self, words: list[str]) -> None:
@@ -576,21 +604,28 @@ class Simulator:
 
     def _radio(self, mode: str, seconds: int) -> None:
         """BENCH G3: a traffic pattern for some time. "off" really holds everything back."""
-        start = self.now
+        if self._pattern:
+            self._end_pattern()
         if mode == "off":
             self._disconnect()
             self._radio_off = True
         else:
-            self._send(p.APP, json.dumps({"wifi": {"mode": mode, "from_ticks": start}}).encode())
+            self._send(p.APP, json.dumps({"wifi": {"mode": mode, "from_ticks": self.now}}).encode())
+        mine = self._pattern = mode, self.now
 
         def end():
-            self._radio_off = False
-            self._report = json.dumps({"wifi": {"mode": mode, "from_ticks": start, "to_ticks": self.now}}).encode()
-            if not self._alone:
-                self._send(p.APP, self._report)
+            if self._pattern is mine:  # it may have ended before
+                self._end_pattern()
 
         end.radio = True  # type: ignore[attr-defined]
         self._at(seconds * 1000, end)
+
+    def _end_pattern(self) -> None:
+        (mode, start), self._pattern = self._pattern, None
+        self._radio_off = False
+        self._report = json.dumps({"wifi": {"mode": mode, "from_ticks": start, "to_ticks": self.now}}).encode()
+        if not self._alone:
+            self._send(p.APP, self._report)
 
 
 def serve(simulator: Simulator) -> None:
