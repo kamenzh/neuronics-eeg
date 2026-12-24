@@ -26,6 +26,9 @@ jobs:
       - name: Other random moments every time
         run: ./build/stack.exe 40 ${{ github.run_number }}
         working-directory: firmware/neuronic_s3/test_host
+      - name: Pulse source for bench Test A4
+        run: make
+        working-directory: firmware/bench_pulser/test_host
 
   # Random commands and faults against the firmware core, the core with the real PC program over
   # TCP, and a sample of planted mistakes that the tests must find.
@@ -71,6 +74,12 @@ jobs:
           else
             idf.py -B "build/${{ matrix.variant }}" -DNEU_VARIANT=${{ matrix.variant }} build
           fi
+      - name: Build the pulse source for bench Test A4
+        if: matrix.variant == 'release'
+        working-directory: firmware/bench_pulser
+        run: |
+          . "$IDF_PATH/export.sh"
+          idf.py build
       - name: Run it in the emulator
         if: matrix.variant == 'qemu'
         run: |
