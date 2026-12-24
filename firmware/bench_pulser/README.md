@@ -72,7 +72,7 @@ One command per line, capitals or small letters. Every command gets one answer t
 | `WIDE` | step 4: t0 - 50 to t0 + 100 in steps of 2 us, 3 each (228 shots) |
 | `SLOW` | step 4: t0 + 100 us and 20 ms, 3 each |
 | `COARSE` | step 5: 20, 50, 100, 200, 500 us, 1, 2, 5, 10, 20, 50, 100 ms, 5 each. Then it pauses for 20 ms per division, `NEXT` runs the list again (120 shots) |
-| `SCOPE 1`, `SCOPE 100` | a pulse of 1 us or 100 us, once per second until `STOP`. Only for the scope check below, never with the interrupter |
+| `SCOPE 1`, `SCOPE 100` | a pulse of 1 us or 100 us, once per second until `STOP`, at most 1000 times. Only for the scope check below, never with the interrupter |
 | `CONTACT` | step 8: 1, 10, 100 ms, **10 each** (30 shots) |
 | `PAUSE`, `NEXT`, `STOP` | hold, go on, end |
 | `STATUS`, `HELP` | what is going on, list of commands |

@@ -44,10 +44,8 @@ def test_clean_recording_through_tcp(tmp_path, capsys):
         code, folder, (recording,) = record(tmp_path, sim)
         raw, sent = (folder / "raw.bin").read_bytes(), bytes(sim.sent)
     assert sent.startswith(raw)
-    rest = sent[len(raw):]  # while the program closes, STATS packets may still leave the device. Nothing else may be missing
-    while rest:
-        assert rest[:4] == p.SYNC + bytes([p.VERSION, p.STATS])
-        rest = rest[int.from_bytes(rest[4:6], "little") + 8:]
+    late = p.Reader()  # while the program closes, whole STATS packets may still leave the device. Nothing else may be missing
+    assert {packet.kind for packet in late.feed(sent[len(raw):]) + late.finish()} <= {p.STATS} and late.skipped == 0
     assert code == 0 and recording["verdict"] == "SYNTHETIC, not a measurement. COMPLETE"
     assert check_values(folder) == recording["samples_stored"] >= 1000
     assert replay(folder, say=lambda text: None)[1] == []

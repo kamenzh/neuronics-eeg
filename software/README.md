@@ -57,9 +57,9 @@ If Windows does not allow the last line, write `.\.venv\Scripts\python.exe` inst
    python -m neuronic_recorder bench C3 --board "practice" --tcp 127.0.0.1
    ```
 
-   Type any readings. Nothing can become PASS here: a good line says SIMULATED, and so does the report. Some lines say FAIL although you did nothing wrong, because the numbers are invented: the noise in G1, the 50 Hz in G9.
+   Type any readings. Nothing can become PASS here: a good line says SIMULATED, and so does the report. Some lines say FAIL although you did nothing wrong, because the numbers are invented: the noise in G1. G9 ends as INVALID, because the pretended board has no 50 Hz.
 
-   Steps where the recording must stop (C5.2, C6, F1, F2, F3, F6) wait for you to cause a fault. For them start the pretended device with `--fault stop`: it stops 8 s after the recording begins. F4, F5 and the end of E8 need real supplies and wires and cannot be practised.
+   Steps where the recording must stop (C5.2, C6, E8, F1, F2, F3) wait for you to cause a fault. For them start the pretended device with `--fault stop`: it stops 8 s after the recording begins. F4, F5 and F6 need real supplies and wires and cannot be practised.
 
 ## First session with the bare module on USB
 
