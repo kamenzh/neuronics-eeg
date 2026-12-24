@@ -28,9 +28,11 @@ It holds the Gerber and drill files of the bare board. The same board is used tw
 | Which parts do I need? | [Parts page of the guide](../build/02-parts.md), [part list of the boards](bom/bom-a08-purchasing.csv), [extras list](bom/extras-a08.csv) |
 | How do I build it? | [ASSEMBLY.md](ASSEMBLY.md), or step by step in the [build guide](../build/README.md) |
 | How do I test it? | [BENCH.md](BENCH.md) |
-| How does the controller connect? | [harness/HARNESS.md](harness/HARNESS.md), pin map in [interface-a08.json](interface-a08.json) |
+| How does the controller connect? | [harness/HARNESS.md](harness/HARNESS.md). [interface-a08.json](interface-a08.json) is the pin map only, see the note below |
 | Which firmware? | [firmware/neuronic_s3](../firmware/neuronic_s3/README.md). It has never run on real hardware |
 | What was checked, and what is still open? | [VERIFICATION.md](VERIFICATION.md) |
+
+**Do not take the carrier supply or the USB guard from `interface-a08.json`.** It is frozen with the production files and still names the older carrier: a 5.0 V supply and a brass post. The right values are in [HARNESS.md](harness/HARNESS.md): **8.5 V** from an own floating supply, and the **printed USB guard**, 36 mm high.
 
 Design files: [schematic](kicad/neuronic_a08.kicad_sch), eight sheets, and [routed board](kicad/neuronic_a08.kicad_pcb). Open the project `kicad/neuronic_a08.kicad_pro` in KiCad 10.
 
