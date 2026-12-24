@@ -49,7 +49,7 @@ def test_bench_start_c3_does_not_crash_when_begin_packet_lost(tmp_path: Path) ->
         status=np.full((3, 1), 0xC00007, dtype=np.int32),
         codes=np.zeros((3, 6), dtype=np.int32),
     )
-    b.record = lambda *a, **kw: Samples(key=(1, 1, 0), synthetic=False, begin=None, end={"cause": 0}, data=data)
+    b.record = lambda *a, **kw: Samples(key=(1, 1, 0), synthetic=False, begin=None, end={"cause": 0, "last_good": 2}, data=data)
 
     # Should mark first_drdy INVALID/NOT DONE cleanly, NOT crash with TypeError!
     b.start_c3()
@@ -77,7 +77,7 @@ def test_bench_e7_refuses_single_sample(tmp_path: Path) -> None:
         codes=np.zeros((1, 12), dtype=np.int32),
     )
 
-    def fake_record(secs, during=None):
+    def fake_record(secs, during=None, complete=True):
         if during:
             during((1, 1, 0))
         return Samples(
