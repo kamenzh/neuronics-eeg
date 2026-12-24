@@ -262,25 +262,73 @@ JSON with these keys: `protocol` (4), `firmware`, `git`, `dirty`, `build` (`rele
 
 ### APP (`0x0C`)
 
-JSON, written by the ESP32 part. One packet can have several keys, and a reader must accept more. No packet contains a password, except the answer to `WIFI SHOW` over USB.
+JSON, written by the ESP32 part. One packet can have several keys, and a reader must accept more. No packet contains a password, except the answer to `WIFI SHOW` over USB. Text is always correct UTF-8.
 
-`wifi`: one packet for every change of the traffic pattern (Test G3).
+**Key `wifi`.** Two kinds of packets use it. Tell them apart by `from_ticks`.
+
+*1. The state of the network*: the answer to `WIFI STATUS`, and by itself after every change. It has no `from_ticks`. It stands in the same packet as `health`.
+
+| Key inside `wifi` | Values |
+| --- | --- |
+| `mode` | traffic pattern now: `normal`, `off`, `idle`, `continuous`, `burst` |
+| `network` | `own` = own access point, `other` = the network of `WIFI JOIN` |
+| `name` | name of the network that is to be joined. **Only over USB, and only if one is set.** Over TCP it is left out, because recordings keep every byte and people share them |
+| `state` | `own`: the access point is on. `joining`: looks for the network or waits for an address. `joined`: has an address. `off`: radio off |
+| `own_name` | name of the own access point, `Neuronic-` and four hex digits of the MAC address |
+| `address` | address of the module now, `""` = none yet. In the own access point always `192.168.4.1` |
+| `port` | 5299 |
+| `works` | `true`, or `false` if the radio did not start |
+| `back_to_own` | `true`: a network is set, but the module gave up and opened its own access point |
+| `problem` | why the last try to join failed: `none`, `network not found`, `wrong password`, `no connection or no address` |
+
+A **missing network**: `state` is `joining` and `problem` becomes `network not found`. A **wrong password**: the same with `wrong password`. The module cannot always tell the two apart from a weak signal, so the text is a hint. After 30 s without an address it opens its own access point: `network` `own`, `state` `own`, `back_to_own` `true`, and `problem` keeps the reason. The same happens 60 s after a network was lost. It then stays there until the next restart, `WIFI JOIN` or `WIFI AP`. The stored network is tried again after a restart.
+
+```json
+{"wifi":{"mode":"normal","network":"own","name":"School","state":"own","own_name":"Neuronic-A1B2","address":"192.168.4.1","port":5299,"works":true,"back_to_own":true,"problem":"wrong password"},"health":{}}
+```
+
+*2. The report of a traffic pattern* (Test G3): one when it begins, one when it ends.
 
 | Key inside `wifi` | Meaning |
 | --- | --- |
-| `mode` | `normal`, `off`, `idle`, `continuous` or `burst` |
+| `mode` | `off`, `idle`, `continuous` or `burst` |
 | `from_ticks` | when the pattern really began, in ticks of this boot. For `off`: after the radio stopped |
 | `to_ticks` | when it ended. **Only when the pattern has ended** |
 
 ```json
-{"wifi":{"mode":"off","from_ticks":1234567890,"to_ticks":6034567890}}
+{"wifi":{"mode":"off","from_ticks":1234567890,"to_ticks":2034567890}}
 ```
 
-With the radio off nothing can be sent. The recording goes on, the samples wait in the queue, and all packets come when the radio is back. Use only samples whose DRDY times lie fully between `from_ticks` and `to_ticks`. If the quiet time is longer than `queue_seconds`, its first part is there and the rest is a gap. Never join two such blocks into one signal.
+The last report waits in the module without a time limit, and **every new connection gets it again** right after its first packets. So it also arrives if the computer needs a minute or more to connect after `WIFI MODE OFF`, or if the connection broke while it was sent. A reader must therefore accept the same report twice, and compare `from_ticks` to know a new one.
+
+`WIFI MODE OFF`: the reply comes first. Then the module stops taking samples out of the queue, closes the connection and switches the radio off. With the radio off nothing can be sent. The recording goes on, the samples wait in the queue, and all packets come when the radio is back and the computer has connected again. Use only samples whose DRDY times lie fully between `from_ticks` and `to_ticks`. If the time until the new connection is longer than `queue_seconds`, its first part is there and the rest is a gap. Never join two such blocks into one signal.
+
+| Pattern | What the radio does |
+| --- | --- |
+| `IDLE` | data only in the first 50 ms of every 2 s |
+| `BURST` | sends without a pause in the first 100 ms of every 500 ms, then nothing |
+| `CONTINUOUS` | sends without a pause |
+
+"Without a pause": when no data waits, the module sends APP packets with the key `filler`. Ignore them.
+
+A pattern other than `OFF` ends early if the connection breaks.
+
+**Key `health`** (with `WIFI STATUS`):
+
+| Key | Meaning |
+| --- | --- |
+| `heap`, `heap_lowest`, `heap_block` | free memory now, the lowest ever, the largest block, bytes |
+| `stack_sampling`, `stack_connection` | bytes of the two stacks that were never used |
+| `edge_late_ticks` | longest time from a DRDY edge to its interrupt. It does not change the time stamps |
+| `run_ok_off_ns`, `run_ok_off_longest_ns` | time from the last fall of `RUN_OK` to `IF_EN` low, as the chip itself measured it, and the longest. 0 = none yet |
+| `flash_writes_refused` | writes to the flash that something tried while a board was on. Must be 0 |
+| `switched_off_by` | ways that switched `IF_EN` off before the last restart, `""` = none: `panic`, `exception`, `watchdog`, `restart`, `supply` |
+
+**Key `selftest`** (with `SELFTEST`): each test is `OK`, `FAIL` or `NOT TESTED`. `result` is `FAIL` if one failed. Then come measured numbers.
 
 ### REPLY (`0x04`) and LOG (`0x0B`)
 
-UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <details>` or `ERR <COMMAND> <REASON>`. An unknown line gets `ERR ? UNKNOWN`. Packets that belong to a reply (HELLO, STATS, CONFIG) come before the REPLY. A LOG is only for reading.
+UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <details>` or `ERR <COMMAND> <REASON>`. An unknown line gets `ERR ? UNKNOWN`. `ERR ? BUSY`: another computer controls the module. That reply has `packet_seq` 0 and does not count in the row. Over TCP the connection is closed after it. Packets that belong to a reply (HELLO, STATS, CONFIG) come before the REPLY. A LOG is only for reading.
 
 ## 4. States
 
@@ -350,7 +398,7 @@ After every fault `IF_EN` is low and BIAS is off.
 
 One line of printable text, at most 255 bytes, ended by LF or CR LF. Capital letters as shown, one or more blanks between words. A longer line, a control character or a zero makes the whole line invalid. The device answers every line that is not empty with exactly one REPLY.
 
-Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possible now), `BIAS` (switch BIAS off first), `CODE` (second step of BIAS wrong or too late), `FAULT <code>`, `LINK` (not over this connection).
+Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possible now), `BIAS` (switch BIAS off first), `CODE` (second step of BIAS wrong or too late), `FAULT <code>`, `LINK` (not over this connection), `STORE` (the setting could not be saved, nothing changed), `BUSY` (another computer has the module).
 
 | Command | Allowed in | Effect |
 | --- | --- | --- |
@@ -370,16 +418,18 @@ Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possib
 | `BIAS OFF` | READY | BIAS off |
 | `SIM START [boards]` | OFF | Synthetic recording with 1 or 2 boards (2 if left out). `IF_EN` stays low |
 | `SIM STOP` | SIM | Same as `STOP` |
-| `SELFTEST` | OFF | ESP32 part: test of the bare module. APP packet |
+| `SELFTEST` | OFF | ESP32 part: test of the bare module. APP packet, then `OK SELFTEST PASSED` or `OK SELFTEST FAILED` |
 | `REBOOT` | OFF, LOCKED | ESP32 part: restart |
 | `WIFI STATUS` | always | ESP32 part: APP packet, never with a password |
-| `WIFI SHOW` | always, USB only | ESP32 part: name and password of the access point |
+| `WIFI SHOW` | always, USB only | ESP32 part: name and password of the own access point, and the address of the module now. Reply `OK WIFI SHOW "<name>" "<password>" <address>`, quoted like in `WIFI JOIN`. The address is missing while the module has none |
 | `WIFI AP` | OFF, USB only | Own access point from now on |
-| `WIFI JOIN "<name>" "<password>"` | OFF, USB only | Join a network from now on. Name 1 to 32 bytes, password 8 to 63. Inside the quotes write `\"` for a quote and `\\` for a backslash |
+| `WIFI JOIN "<name>" "<password>"` | OFF, USB only | Join a network from now on. Name 1 to 32 bytes, password 8 to 63. Inside the quotes write `\"` for a quote and `\\` for a backslash. See below for other letters |
 | `WIFI MODE OFF <s>` | always | Bench G3: radio off for 10 to 3600 s, then back by itself |
-| `WIFI MODE IDLE <s>`, `CONTINUOUS <s>`, `BURST <s>` | always | Bench G3: traffic pattern for 10 to 3600 s, then normal |
+| `WIFI MODE IDLE <s>`, `CONTINUOUS <s>`, `BURST <s>` | always, TCP only | Bench G3: traffic pattern for 10 to 3600 s, then normal |
 
 `MODE` keeps BIAS as it is, so that G9 can compare. Every start sequence and every fault switches BIAS off.
+
+**Names and passwords in other letters.** The module passes the bytes of `WIFI JOIN` on unchanged. Send them as UTF-8, that is what phones and routers use. The limits count **bytes**: a Cyrillic letter has two, so a name can have at most 16 of them. In JSON, bytes that are no correct UTF-8 become `?`. A password with letters outside ASCII is allowed here, but not every router accepts one.
 
 There is no command for the sample rate, the SPI clock, lead-off or a single register.
 
@@ -390,3 +440,12 @@ There is no command for the sample rate, the SPI clock, lead-off or a single reg
 3. Treat a missing `packet_seq` and a jump in `index` as gaps and show them.
 4. If END says `ALL_INVALID`, mark the whole recording as bad.
 5. Never show or store a packet with `SYNTHETIC` as a measurement. If the flag and the status bytes disagree, reject the packet.
+
+## 8. One computer at a time
+
+The first computer that connects over TCP, or that sends a line over USB, has the module. A second one gets `ERR ? BUSY` and cannot disturb it. The module is free again when
+
+- the TCP connection is closed, or the computer does not answer for 5 s (keep-alive), or takes no byte for 10 s,
+- the USB cable is pulled out, or the program does not read for 3 s.
+
+While nobody is connected, nothing is taken out of the queues. The recording goes on and the oldest samples stay. The next computer gets them first.

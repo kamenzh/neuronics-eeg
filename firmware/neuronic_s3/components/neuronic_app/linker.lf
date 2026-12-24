@@ -1,0 +1,5 @@
+# The queues are used by the capture interrupt and by the sampling task.
+[mapping:neuronic_app]
+archive: libneuronic_app.a
+entries:
+    queue (noflash)

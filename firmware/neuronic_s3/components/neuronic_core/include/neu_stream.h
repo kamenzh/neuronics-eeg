@@ -31,18 +31,20 @@ typedef struct {
 
 typedef struct {
     neu_sample_t *samples; /* storage from the caller */
-    uint32_t size;         /* power of two */
+    uint32_t size;
     uint32_t boot_id;
     uint8_t build_flags;   /* added to the flags of every packet */
     neu_note_t notes[NEU_NOTE_SLOTS];
     _Atomic uint32_t sample_in, sample_out, note_in, note_out; /* free-running counters */
     _Atomic uint32_t unsent;
+    uint32_t slot_in;     /* writer only: place of the next sample. Separate from the counters, so any size works */
+    uint32_t slot_out;    /* reader only */
     uint32_t packet_seq;  /* reader only */
     uint32_t depth_max;   /* writer only */
     uint32_t notes_lost;  /* writer only */
 } neu_stream_t;
 
-/* size must be a power of two, at least 16. 1024 samples are 4 s and 80 KB. */
+/* At least 16 samples, any number. 1000 samples are 4 s and 80 KB. */
 bool neu_stream_init(neu_stream_t *stream, neu_sample_t *storage, uint32_t size, uint32_t boot_id);
 
 /* ---- Writer: used by the core ---- */

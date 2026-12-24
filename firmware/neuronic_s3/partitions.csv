@@ -1,0 +1,4 @@
+# One layout for both modules: fits into 4 MB (ESP32-S3FH4R2), the 8 MB version leaves the rest free.
+# Name,   Type, SubType, Offset,  Size
+nvs,      data, nvs,     0x9000,  0x6000
+factory,  app,  factory, 0x10000, 0x200000

@@ -5,9 +5,11 @@
 # The golden files are also compared with the Python script, if Python 3 is there.
 CC = gcc
 CORE = ../components/neuronic_core
+APP = ../components/neuronic_app
+INCLUDE = -I$(CORE)/include -I$(APP)/include
 WARN = -std=c11 -Wall -Wextra -Werror -pedantic
-SOURCES = $(wildcard $(CORE)/src/*.c) main.c test_small.c test_core.c fake.c
-HEADERS = $(wildcard $(CORE)/include/*.h) $(wildcard $(CORE)/src/*.h) fake.h check.h
+SOURCES = $(wildcard $(CORE)/src/*.c) $(wildcard $(APP)/src/*.c) main.c test_small.c test_core.c test_app.c fake.c
+HEADERS = $(wildcard $(CORE)/include/*.h) $(wildcard $(APP)/include/*.h) $(wildcard $(CORE)/src/*.h) fake.h check.h
 ifdef SANITIZE
 UB = -fsanitize=address,undefined -fno-sanitize-recover=all
 STACK_UB = $(UB)
@@ -18,7 +20,8 @@ endif
 # Each test is its own process. The long ones stand first. Six at once.
 MAKEFLAGS += -j6
 TESTS = run_ok_everywhere commands limits recording identity disturbances slow_task bench \
-        start no_board one_board restarts bias sim regs protocol command stream
+        start no_board one_board restarts bias sim regs protocol command stream \
+        edges time lines client pattern net texts
 FAST = $(TESTS:%=fast-%)
 CHECKED = $(TESTS:%=checked-%)
 
@@ -44,10 +47,10 @@ else
 endif
 
 build/fast.exe: $(SOURCES) $(HEADERS) Makefile | build
-	$(CC) $(WARN) -O2 -I$(CORE)/include $(SOURCES) -o $@ -pthread
+	$(CC) $(WARN) -O2 $(INCLUDE) $(SOURCES) -o $@ -pthread
 
 build/checked.exe: $(SOURCES) $(HEADERS) Makefile | build
-	$(CC) $(WARN) -O1 -g $(UB) -I$(CORE)/include $(SOURCES) -o $@ -pthread
+	$(CC) $(WARN) -O1 -g $(UB) $(INCLUDE) $(SOURCES) -o $@ -pthread
 
 build/stack.exe: test_stack.c sim/sim_board.c sim/sim_board.h $(wildcard $(CORE)/src/*.c) $(HEADERS) Makefile | build
 	$(CC) -std=c11 -Wall -Wextra -Werror -O2 $(STACK_UB) -I$(CORE)/include test_stack.c sim/sim_board.c $(wildcard $(CORE)/src/*.c) -o $@ -lm
