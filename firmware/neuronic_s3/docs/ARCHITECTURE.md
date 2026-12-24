@@ -81,8 +81,8 @@ Memory of the ESP32-S3:
 | Free while running, without Wi-Fi | 78 KB, never less than 57 KB. Largest piece 32 KB | emulator |
 | Free with Wi-Fi, idle | about 65 KB | **estimate** |
 | Free with Wi-Fi under load | about 30 KB | **estimate**, OPEN_POINTS |
-| Stack of the sampling task | 6144 bytes, 3292 never used | emulator, with the model of the board in place of `hal.c` |
-| Stack of the connection task | 7168 bytes, 3292 never used | emulator, without the Wi-Fi functions |
+| Stack of the sampling task | 6144 bytes, 3292 to 3948 never used | emulator, with the model of the board in place of `hal.c` |
+| Stack of the connection task | 7168 bytes, 3292 to 3480 never used | emulator, without the Wi-Fi functions |
 
 The answer to `WIFI STATUS` shows the real values in `health`.
 

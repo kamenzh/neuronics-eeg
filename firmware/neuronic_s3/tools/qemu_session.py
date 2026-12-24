@@ -116,6 +116,14 @@ class Line:
     def send(self, text):
         self.socket.sendall(text.encode() + b"\n")
 
+    def empty_lines(self):
+        for _ in range(4):
+            time.sleep(1.5)
+            try:
+                self.send("")
+            except OSError:
+                return  # the emulator is gone, session() finds out why
+
     def wait(self, what, good, seconds=20):
         end = time.time() + seconds
         while time.time() < end:
@@ -362,7 +370,7 @@ def run_once(name, job, a, results):
         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     keep = Line(serial) if name == "tcp" else None  # somebody must take the serial output
     if keep:  # an empty line controls nothing, but it stops the session that plays by itself
-        threading.Thread(target=lambda: [time.sleep(1.5) or keep.send("") for _ in range(4)], daemon=True).start()
+        threading.Thread(target=keep.empty_lines, daemon=True).start()
     try:
         results[name] = True, job(serial, port)
     except Problem as problem:
