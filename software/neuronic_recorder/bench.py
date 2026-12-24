@@ -266,13 +266,13 @@ class Bench:
             self.reading(key, "The board is recording now. Current of the EEG supply")
 
         samples = self.record(5, current)
-        first = (int(samples.data.t1[0]) - samples.begin["ticks"]) / 80_000
-        if samples.data.index[0] == 0:
+        if samples.data.index[0] == 0 and samples.begin:
+            first = (int(samples.data.t1[0]) - samples.begin["ticks"]) / 80_000
             limit = float(LIMITS["first_drdy"].low)
             self.judge("first_drdy", "time from START to the first DRDY", first, abs(first - limit) <= FIRST_DRDY_MS,
                        f"the program allows {FIRST_DRDY_MS} ms, because the plan prints one digit")
         else:
-            self._check("time from START to the first DRDY", INVALID, None, "ms", note="sample 0 did not arrive")
+            self._check("time from START to the first DRDY", INVALID, None, "ms", note="sample 0 or the BEGIN packet did not arrive")
         self.check_periods(samples)
 
     # ---- samples ----
@@ -594,6 +594,8 @@ class Bench:
         self.check_periods(samples)
         end = samples.end
         index, times = samples.data.index.tolist(), samples.data.t1.tolist()
+        if len(index) < 2:
+            raise Unusable("fewer than two samples arrived")
         period = (times[-1] - times[0]) / (index[-1] - index[0])
         first = times[0] - index[0] * period
         expected = int((end["end_ticks"] - first) // period) + 1

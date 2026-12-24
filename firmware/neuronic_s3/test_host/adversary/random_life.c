@@ -163,6 +163,7 @@ typedef struct {
     /* Violation tracking */
     size_t checked_violations;
     bool fault_allows_clk_off;
+    bool clock_died; /* since the last switch-off: a chip without its clock misses commands */
     bool fault_allows_drdy_pause;
 
     /* Fault tracking for 16.05 ms rule and persistent-fault IF_EN check */
@@ -233,8 +234,6 @@ typedef struct {
     uint64_t state_cmds[10];
     uint64_t total_stalls;
     uint64_t total_samples_checked;
-    uint64_t known_bug2_hits;
-    bool strict_mode;
 } harness_t;
 
 static harness_t H;
@@ -379,6 +378,9 @@ static void obs_poll_model(void) {
         }
     }
 
+    if (!b->host_out[NEU_PIN_IF_EN]) {
+        H.clock_died = false;
+    }
     /* Check for newly recorded model rule violations */
     size_t vcnt = sim_board_violation_count(b);
     while (H.checked_violations < vcnt) {
@@ -398,6 +400,11 @@ static void obs_poll_model(void) {
         if (b->clk_stop_fault &&
             (v->kind == SIM_VIOL_EARLY_RESET ||
              v->kind == SIM_VIOL_SPI_BEFORE_POWERUP)) {
+            excused = true;
+        }
+        /* A chip that missed SDATAC takes the next commands for something else. The core finds out by
+         * reading back what it wrote. */
+        if (H.clock_died && (v->kind == SIM_VIOL_CMD_DECODE_VIOLATION || v->kind == SIM_VIOL_SPI_TOO_LONG)) {
             excused = true;
         }
         if (H.fault_allows_drdy_pause &&
@@ -921,17 +928,13 @@ static void on_packet(void *user, uint8_t type, const neu_common_t *common,
         if (!H.rec_synthetic && !all_invalid && tr_fault_known && H.rec_have_sample) {
             unsigned nboards = (H.rec_begin.boards == 3u) ? 2u : 1u;
             for (unsigned b = 0u; b < nboards; ++b) {
-                if (H.rec_max_good_edge[b] + DISTURBED_TICKS > tr_fault_ticks) {
+                /* A clock fault between the last sample and START low cannot be seen and does no harm:
+                 * then no sample may be younger than the fault, and START must go low within 4 ms. */
+                const bool clean = end.cause == 0u && !H.truth_runs[H.rec_truth_run].supply_fault_known;
+                if (clean ? H.rec_max_good_edge[b] > tr_fault_ticks || end.end > tr_fault_ticks + 4ULL * MS_TICKS
+                          : H.rec_max_good_edge[b] + DISTURBED_TICKS > tr_fault_ticks) {
                     int64_t margin_us = ((int64_t)tr_fault_ticks -
                                          (int64_t)H.rec_max_good_edge[b]) / (int64_t)US_TICKS;
-                    /* Known Bug #2/#3 (XFAIL in adversary_tests.c): task stall + non-RUN_OK fault + STOP ends with cause=0 */
-                    bool is_known_bug = (end.cause == 0u && H.rec_truth_run >= 0 &&
-                                         H.truth_runs[H.rec_truth_run].had_stall &&
-                                         !H.truth_runs[H.rec_truth_run].supply_fault_known);
-                    if (is_known_bug && !H.strict_mode) {
-                        H.known_bug2_hits++;
-                        break;
-                    }
                     fail_now("Good sample leaked < 16.05 ms before true fault start! "
                              "b=%u sample_edge=%" PRIu64 " fault_start=%" PRIu64 " gap=%" PRId64 " us (cause=%u)",
                              b, H.rec_max_good_edge[b], tr_fault_ticks, margin_us, end.cause);
@@ -1074,6 +1077,12 @@ static void send_cmd(const char *line, size_t len, bool from_usb, bool expect_re
         }
     }
 
+    /* A stopped reader does not see the reply to BIAS OFF. */
+    if (H.reader_stopped && H.core.state == NEU_STATE_READY && len == 8u && memcmp(line, "BIAS OFF", 8) == 0) {
+        H.bias_authorized = false;
+        H.bias_armed = false;
+    }
+
     /* Track BIAS two-step authorization from outside */
     if (!empty && !is_app && H.replies_since_cmd == 1u) {
         if (strncmp(H.last_reply, "OK BIAS ARM ", 12) == 0) {
@@ -1156,9 +1165,29 @@ static void simulate_task_stall(uint32_t hold_us) {
 /* --------------------------------------------------------------------------
  * Fault injection helpers
  * -------------------------------------------------------------------------- */
+/* One added and one lost clock inside the same conversion cancel: the period is right again and no
+ * timing check can see them (docs/DECISIONS.md). Such pairs are not injected. */
+static bool cancels_last_pulse(const sim_fault_t *f) {
+    static sim_fault_kind_t last_kind;
+    static uint64_t last_ticks;
+    if (f->kind != SIM_FAULT_CLK_ADD_PULSE && f->kind != SIM_FAULT_CLK_DROP_PULSE) {
+        return false;
+    }
+    const uint64_t apart = f->at_ticks > last_ticks ? f->at_ticks - last_ticks : last_ticks - f->at_ticks;
+    if (f->kind != last_kind && last_ticks != 0u && apart < 5ULL * MS_TICKS) {
+        return true;
+    }
+    last_kind = f->kind;
+    last_ticks = f->at_ticks;
+    return false;
+}
+
 static void record_fault_timing(const sim_fault_t *f) {
     uint64_t t = f->at_ticks < H.board.now_ticks ? H.board.now_ticks : f->at_ticks;
     H.last_fault_inject_ticks = t;
+    if (f->kind == SIM_FAULT_CLK_STOP) {
+        H.clock_died = true;
+    }
 
     switch (f->kind) {
     case SIM_FAULT_SUPPLY_FAIL_BASE:
@@ -1195,7 +1224,7 @@ static void record_fault_timing(const sim_fault_t *f) {
             }
         } else if (H.core.state == NEU_STATE_RUNNING &&
                    (f->kind == SIM_FAULT_CLK_STOP ||
-                    f->kind == SIM_FAULT_MISSING_CHIP ||
+                    (f->kind == SIM_FAULT_MISSING_CHIP && (f->chip_mask & H.core.boards) != 0u) ||
                     ((f->kind == SIM_FAULT_CLK_ADD_PULSE || f->kind == SIM_FAULT_CLK_DROP_PULSE) &&
                      H.core.acq.have_edge))) {
             /* Decision 2: a clock pulse added/dropped between START and the first edge is not found
@@ -1204,7 +1233,8 @@ static void record_fault_timing(const sim_fault_t *f) {
                 tr->run_fault_known = true;
                 tr->earliest_run_fault = t;
             }
-        } else if (H.core.state == NEU_STATE_RUNNING && f->kind == SIM_FAULT_GPIO2_PG_LOW) {
+        } else if (H.core.state == NEU_STATE_RUNNING && f->kind == SIM_FAULT_GPIO2_PG_LOW &&
+                   (f->chip_mask & H.core.boards) != 0u) { /* a board outside the recording is not read */
             if (!tr->gpio2_fault_known || t < tr->earliest_gpio2_fault) {
                 tr->gpio2_fault_known = true;
                 tr->earliest_gpio2_fault = t;
@@ -1317,7 +1347,7 @@ static void inject_random_fault(rng_t *rng, bool persistent) {
         break;
     }
 
-    if (sim_board_schedule_fault(&H.board, &f)) {
+    if (!cancels_last_pulse(&f) && sim_board_schedule_fault(&H.board, &f)) {
         record_fault_timing(&f);
         elog_add(&H.elog, H.step, H.board.now_ticks,
                  "FAULT kind=%d mask=%u dur=%" PRIu64 "ms at=+%" PRIu64 "us",
@@ -1449,29 +1479,18 @@ static void send_random_command(rng_t *rng) {
     }
 }
 
-/* Workaround for sim_board_clear_faults() bug (sim_board.c:2414):
- * sim_board_clear_faults() drops active supply/clock faults without restoring
- * pg_local/module_ok/board_run_ok/master_clk_running. */
-static void clear_all_faults_clean(sim_board_t *b) {
-    sim_board_clear_faults(b);
-    b->pg_local[0] = true;
-    b->pg_local[1] = b->cfg.has_expansion;
-    b->module_ok[0] = true;
-    b->module_ok[1] = b->cfg.has_expansion;
-    b->board_run_ok = true;
-    b->master_clk_running = true;
-    b->clk_stop_pending = false;
-    b->run_ok_fall_pending = false;
-    b->release_pending = false;
-}
-
 /* --------------------------------------------------------------------------
  * Persistent-fault verification: IF_EN goes low in SPEC-derived time and
  * stays low after 3 automatic new starts (SPEC F1, F2, F3)
  * -------------------------------------------------------------------------- */
 static void test_persistent_fault_shutdown(rng_t *rng) {
-    /* First make sure board is cleanly recording or starting */
-    clear_all_faults_clean(&H.board);
+    /* Faults that are already scheduled still happen, and the core finds them. */
+    const uint64_t settle = H.board.now_ticks + 60ULL * MS_TICKS;
+    while (H.board.now_ticks < settle && !H.failed) {
+        step_core_once();
+    }
+    /* Then make sure board is cleanly recording or starting */
+    sim_board_clear_faults(&H.board);
     H.fault_allows_clk_off = false;
     H.fault_allows_drdy_pause = false;
     H.reader_stopped = false;
@@ -1591,7 +1610,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
     }
 
     /* Now clear faults and verify WAKE directly from LOCKED brings healthy board back to READY */
-    clear_all_faults_clean(&H.board);
+    sim_board_clear_faults(&H.board);
     H.fault_allows_clk_off = false;
     H.fault_allows_drdy_pause = false;
     /* Wait 30 ms for U10 supervisor release delay to clear */
@@ -1613,7 +1632,7 @@ static void test_persistent_fault_shutdown(rng_t *rng) {
 /* --------------------------------------------------------------------------
  * Run one randomized life with a given board configuration and step budget
  * -------------------------------------------------------------------------- */
-static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool verbose, bool strict) {
+static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool verbose) {
     static const neu_build_t build = {"0.1-adversary", "test", "power on", false, false};
     rng_t rng = {seed ^ ((uint64_t)(run_idx + 1u) * 0xD6E8FEB86659FD93ULL)};
 
@@ -1621,7 +1640,6 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
     H.seed = seed;
     H.run_idx = run_idx;
     H.verbose = verbose;
-    H.strict_mode = strict;
     H.board_count = 1u + rng_u32(&rng, 2u);
     H.reader_min_samples = 1u;
 
@@ -1831,7 +1849,7 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
                 H.state_cmds[st]++;
             }
             if (rng_u32(&rng, 2u) == 0u) {
-                clear_all_faults_clean(&H.board);
+                sim_board_clear_faults(&H.board);
                 H.fault_allows_clk_off = false;
                 H.fault_allows_drdy_pause = false;
             }
@@ -1841,7 +1859,7 @@ static void run_one_life(uint64_t seed, uint32_t run_idx, uint64_t steps, bool v
         /* 6. Periodically clear transient faults only when idle/locked (never mid-recording!) */
         if ((H.step % 600u) == 0u && !H.rec_open &&
             (H.core.state == NEU_STATE_LOCKED || H.core.state == NEU_STATE_OFF)) {
-            clear_all_faults_clean(&H.board);
+            sim_board_clear_faults(&H.board);
             H.fault_allows_clk_off = false;
             H.fault_allows_drdy_pause = false;
         }
@@ -1883,7 +1901,6 @@ int main(int argc, char **argv) {
     uint32_t runs = 20u;
     uint64_t steps_per_run = 3000u;
     bool verbose = false;
-    bool strict = false;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--seed") == 0 && i + 1 < argc) {
@@ -1894,10 +1911,8 @@ int main(int argc, char **argv) {
             steps_per_run = strtoull(argv[++i], NULL, 0);
         } else if (strcmp(argv[i], "--verbose") == 0) {
             verbose = true;
-        } else if (strcmp(argv[i], "--strict") == 0) {
-            strict = true;
         } else {
-            fprintf(stderr, "Usage: %s [--seed S] [--runs R] [--steps N] [--verbose] [--strict]\n", argv[0]);
+            fprintf(stderr, "Usage: %s [--seed S] [--runs R] [--steps N] [--verbose]\n", argv[0]);
             return 2;
         }
     }
@@ -1906,10 +1921,10 @@ int main(int argc, char **argv) {
     uint64_t agg_state_steps[10] = {0};
     uint64_t agg_state_faults[10] = {0};
     uint64_t agg_state_cmds[10] = {0};
-    uint64_t agg_samples = 0u, agg_stalls = 0u, agg_recs = 0u, agg_bug2 = 0u;
+    uint64_t agg_samples = 0u, agg_stalls = 0u, agg_recs = 0u;
 
     for (uint32_t r = 0u; r < runs; ++r) {
-        run_one_life(seed, r, steps_per_run, verbose, strict);
+        run_one_life(seed, r, steps_per_run, verbose);
         if (H.failed) {
             fprintf(stderr, "REPRODUCE: random_life.exe --seed %" PRIu64 " --runs %u --steps %" PRIu64 "\n",
                     seed, runs, steps_per_run);
@@ -1919,7 +1934,6 @@ int main(int argc, char **argv) {
         agg_samples += H.total_samples_checked;
         agg_stalls += H.total_stalls;
         agg_recs += H.total_ends;
-        agg_bug2 += H.known_bug2_hits;
         for (unsigned s = 0u; s < 10u; ++s) {
             agg_state_steps[s] += H.state_steps[s];
             agg_state_faults[s] += H.state_faults[s];
@@ -1927,8 +1941,8 @@ int main(int argc, char **argv) {
         }
     }
 
-    printf("ok    random_life: seed=%" PRIu64 ", %u runs, %" PRIu64 " steps, %" PRIu64 " recs, %" PRIu64 " samples, %" PRIu64 " stalls (known_bug2_xfail=%" PRIu64 ")\n",
-           seed, runs, total_steps, agg_recs, agg_samples, agg_stalls, agg_bug2);
+    printf("ok    random_life: seed=%" PRIu64 ", %u runs, %" PRIu64 " steps, %" PRIu64 " recs, %" PRIu64 " samples, %" PRIu64 " stalls\n",
+           seed, runs, total_steps, agg_recs, agg_samples, agg_stalls);
     if (verbose) {
         printf("  state coverage (steps / cmds / faults):\n");
         for (unsigned s = 0u; s < 10u; ++s) {

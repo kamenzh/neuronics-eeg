@@ -1,7 +1,7 @@
 """Adversarial unit tests for the PC recorder (software/neuronic_recorder).
 
 Checks edge cases derived from PROTOCOL.md, SPEC.md and BENCH.md.
-Real bugs found in the PC program are marked xfail with clear names and reproducers.
+Both tests showed a crash of the PC program, repaired since.
 Simulation only. Nothing here has run on real hardware.
 """
 
@@ -24,8 +24,7 @@ from neuronic_recorder import bench as bench_mod, proto4 as p
 from neuronic_recorder.device import Samples
 
 
-@pytest.mark.xfail(strict=True, reason="Bug in bench.py:275 start_c3() crashes with TypeError when BEGIN packet was lost (samples.begin is None)")
-def test_xfail_bench_start_c3_crashes_when_begin_packet_lost(tmp_path: Path) -> None:
+def test_bench_start_c3_does_not_crash_when_begin_packet_lost(tmp_path: Path) -> None:
     """device.py:181 allows recordings to continue when BEGIN is lost (samples.begin=None),
     but bench.py:275 unconditionally indexes samples.begin['ticks'], crashing with TypeError
     instead of marking first_drdy as INVALID / NOT DONE."""
@@ -57,8 +56,7 @@ def test_xfail_bench_start_c3_crashes_when_begin_packet_lost(tmp_path: Path) -> 
     assert any(c["verdict"] in (bench_mod.INVALID, bench_mod.NOT_DONE) for c in b.checks)
 
 
-@pytest.mark.xfail(strict=True, reason="Bug in bench.py:600 ten_minutes_wifi() divides by zero when only 1 sample arrived")
-def test_xfail_bench_e7_divides_by_zero_on_single_sample(tmp_path: Path) -> None:
+def test_bench_e7_refuses_single_sample(tmp_path: Path) -> None:
     """In E7 (Wi-Fi off), if only 1 sample arrived in samples.data, index[-1] - index[0] == 0
     causes ZeroDivisionError at bench.py:600 instead of Unusable/INVALID."""
     b = bench_mod.Bench(tmp_path / "board_y", "y", "stack", connect=lambda: None, ask=lambda _: "", say=lambda *_: None)
@@ -91,8 +89,5 @@ def test_xfail_bench_e7_divides_by_zero_on_single_sample(tmp_path: Path) -> None
         )
 
     b.record = fake_record
-    # Should raise Unusable or record INVALID/NOT DONE, NOT crash with ZeroDivisionError!
-    try:
+    with pytest.raises(bench_mod.Unusable):
         b.ten_minutes_wifi("OFF")
-    except bench_mod.Unusable:
-        pass

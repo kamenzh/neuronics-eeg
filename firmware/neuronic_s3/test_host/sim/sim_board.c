@@ -2412,6 +2412,11 @@ bool sim_board_schedule_fault(sim_board_t *sim, const sim_fault_t *fault) {
 }
 
 void sim_board_clear_faults(sim_board_t *sim) {
+    for (size_t i = 0u; i < sim->fault_count; i++) { /* supplies and clock come back like at a timed end */
+        if (sim->faults[i].active) {
+            apply_fault_end(sim, &sim->faults[i]);
+        }
+    }
     sim->fault_count = 0u;
     sim->clk_stop_fault = false;
     sim->run_ok_wire_open = false;

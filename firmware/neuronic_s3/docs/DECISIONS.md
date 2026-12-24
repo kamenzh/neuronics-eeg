@@ -49,6 +49,8 @@
 | 22 | A full sample queue loses the newest samples | SPEC C4b. A test drops 60 s of radio time and compares the first and last sample that were kept |
 | 32 | 14 places of the note queue only for BEGIN, CONFIG and END | The most that can come while the radio is off: the running recording ends, and three new starts begin and end = 13 packets |
 | 33 | After a fall of `RUN_OK` the whole recording is marked invalid if a released sample lies less than 16.05 ms before it | BENCH rule 4. It can only happen if the interrupt reports late, because the pin is checked before each release |
+| 34 | `STOP` and `SLEEP` read one more sample before START goes low | Its checks find what went wrong while the command was waiting. Before, a dead clock or overwritten samples could end as "stopped by command". Found by the adversarial tests |
+| 35 | One added and one lost master clock inside the same conversion are not found | The period is exactly right again. The sample is off by one of 8192 clocks, which nobody can measure |
 | 23 | STATS is left out while 4 or more other packets wait | The counters only grow. In a minute without radio they would take the places of BEGIN and CONFIG after a new start |
 | 24 | Counters stop at their maximum. A recording ends before its sample number overflows, after 198 days | Nothing ever starts again at 0 |
 | 25 | GPIO1 differences are counted for recorded samples only | So `marker_differs` can be compared with `samples_read` |

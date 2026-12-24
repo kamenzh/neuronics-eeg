@@ -7,7 +7,7 @@ This suite tests the portable C firmware core (`components/neuronic_core`), the 
 ## What each part checks
 
 1. **Random life (`random_life.c`)**
-   - Runs the real core on the board model with a deterministic 64-bit PRNG (`--seed`, `--runs`, `--steps`, `--verbose`, `--strict`).
+   - Runs the real core on the board model with a deterministic 64-bit PRNG (`--seed`, `--runs`, `--steps`, `--verbose`).
    - Exercises 1 or 2 boards, random crystal errors within the allowed range (`+/-40 ppm` host, `+/-50 ppm` board), random `SPI_MISO` decay times, starts near 32-bit tick wraps, every protocol command with valid and invalid arguments, raw random byte fuzzing over `neu_line_feed`, slow and stopped readers, task hold-ups up to 50 ms, and all 21 board-model fault classes (single and 2–3 fault clusters) across all phases (`OFF`, `STARTING`, `READY`, `RUNNING`, `STOPPING`, `TESTING`, `MEASURING`, `REST`, `LOCKED`, `SIM`).
    - External observer checks after every step:
      - Zero board-model rule violations, except clock-off / DRDY-pause violations directly forced by an injected clock-stop, unexpected-DRDY, or missing-chip fault (and `tPOR` during direct `CLK_STOP` while `RUN_OK` stays high).
@@ -33,13 +33,8 @@ This suite tests the portable C firmware core (`components/neuronic_core`), the 
    - `test_e2e.py` connects the real `neuronic_recorder record`, survives a mid-recording TCP cut and automatic reconnect plus a transient supply fault with automatic restart (`epoch 0` -> `epoch 1`), verifies every row of every `samples.csv` bit-for-bit against model truth, verifies every `gaps.csv` entry matches the exact lost samples and packets, and verifies `neuronic_recorder replay` reproduces all files byte for byte.
    - Runs guided `neuronic_recorder bench C3` with scripted answers and verifies that `report.json` and `report.md` mark all checks and the verdict as `SIMULATED`.
 
-5. **Targeted tests and expected failures (`adversary_tests.c` + `test_recorder_adversary.py`)**
-   - Reproduces known unfixed mistakes as expected failures (`XFAIL`; run `adversary_tests --strict` to fail while unfixed):
-     - `xfail_sim_clear_faults_leaves_supply_and_clock_dead` (`test_host/sim/sim_board.c:2414`)
-     - `xfail_core_stop_after_clk_stop_and_stall_silent_clean_end` (`components/neuronic_core/src/core.c`, `sampling.c:55`)
-     - `xfail_core_stop_after_healthy_25ms_stall_drops_samples_silently` (`components/neuronic_core/src/core.c`, `sampling.c:55`)
-     - `test_xfail_bench_start_c3_crashes_when_begin_packet_lost` (`software/neuronic_recorder/bench.py:275`)
-     - `test_xfail_bench_e7_divides_by_zero_on_single_sample` (`software/neuronic_recorder/bench.py:600`)
+5. **Targeted tests (`adversary_tests.c` + `test_recorder_adversary.py`)**
+   - Five tests showed real mistakes when they were written, all repaired since: `STOP` after a held-up task or a dead clock ended a recording as clean (2, core), `sim_board_clear_faults()` left supply and clock dead (board model), `bench C3` without the BEGIN packet and `bench E7` with one sample crashed (PC program).
    - Adds 17 targeted adversarial tests covering register gain/fallback contracts, command parser and line-length boundaries, stream/protocol boundaries, `SPITEST` pattern writes, `STATS` counters/maxima, HAL-level `CS`/`START`/`RUN_OK` edge cases, and exact period-limit boundaries.
 
 ## How to run
@@ -54,12 +49,12 @@ mingw32-make ci
 mingw32-make nightly
 ```
 
-On Linux/macOS, use `make ci` and `make nightly`. Both commands return exit code `0` only if every part passes (with the documented known mistakes marked as expected failures).
+On Linux/macOS, use `make ci` and `make nightly`. Both commands return exit code `0` only if every part passes.
 
 Individual tools:
 
 ```powershell
-./build/adversary_tests.exe                 # or --strict
+./build/adversary_tests.exe
 ./build/random_life.exe --seed 20261224 --runs 40 --steps 5000 --verbose
 ./build/long_run.exe --slice 0 --seconds 21600
 python -m pytest -v test_e2e.py test_recorder_adversary.py

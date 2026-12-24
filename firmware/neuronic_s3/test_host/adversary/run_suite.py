@@ -5,9 +5,7 @@ Usage:
     python run_suite.py ci        # Under 2 minutes on a normal computer
     python run_suite.py nightly   # Full suite: >1M random steps, 24h endurance, e2e, 350 mutants
 
-Runs at most 4 heavy processes concurrently. Exit code 0 only if every part passes
-(known unfixed mistakes are marked expected-to-fail in adversary_tests.c and
-test_recorder_adversary.py).
+Runs at most 4 heavy processes concurrently. Exit code 0 only if every part passes.
 Simulation only. Nothing here has run on real hardware.
 """
 
@@ -51,7 +49,7 @@ def _run_parallel(tasks: list[tuple[str, list[str], float]], max_workers: int = 
             elif out:
                 # Print compact summary lines
                 for line in out.splitlines():
-                    if line.startswith(("ok ", "XFAIL", "XPASS", "adversary_tests:", "mutate:", "===", "  total:", "  no_compile:", "  killed:", "  survived:", "=== ")):
+                    if line.startswith(("ok ", "adversary_tests:", "mutate:", "===", "  total:", "  no_compile:", "  killed:", "  survived:", "=== ")):
                         print(f"    {line}", flush=True)
     return ok
 
@@ -61,7 +59,7 @@ def run_ci() -> int:
     print("=== Neuronic A0.8 adversary: CI set ===", flush=True)
     ok = True
 
-    # 1. Targeted tests + XFAIL reproducers
+    # 1. Targeted tests
     ok &= _run_parallel([
         ("adversary_tests", [str(BUILD_DIR / f"adversary_tests{EXE}")], 30.0),
     ], max_workers=1)
@@ -95,7 +93,7 @@ def run_nightly() -> int:
     print("=== Neuronic A0.8 adversary: NIGHTLY set ===", flush=True)
     ok = True
 
-    # 1. Targeted tests + XFAIL reproducers
+    # 1. Targeted tests
     ok &= _run_parallel([
         ("adversary_tests", [str(BUILD_DIR / f"adversary_tests{EXE}")], 30.0),
     ], max_workers=1)

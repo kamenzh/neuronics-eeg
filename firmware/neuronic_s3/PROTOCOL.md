@@ -290,7 +290,7 @@ UTF-8 without a zero at the end. A REPLY is `OK <COMMAND>`, `OK <COMMAND> <detai
 | 1 | STARTING | start sequence of BENCH C3 |
 | 2 | READY | chips checked and configured, START low |
 | 3 | RUNNING | recording |
-| 4 | STOPPING | START low, waits 20 ms so that the last samples can become good |
+| 4 | STOPPING | one more sample, then START low, then 20 ms so that the last samples can become good |
 | 5 | TESTING | SPI test |
 | 6 | MEASURING | supply measurement by command |
 | 7 | REST | after a fault, at least 250 ms, then a new start |
@@ -360,7 +360,7 @@ Reasons after `ERR`: `UNKNOWN`, `RANGE` (value not allowed), `STATE` (not possib
 | `SLEEP` | always | Ends a recording properly, then OFF. Also ends LOCKED and SIM |
 | `MODE <mode> [gain]` | OFF, READY, LOCKED | `NORMAL`, `SHORT`, `TEST` with gain 1, 2, 4, 6, 8, 12, 24 (12 if left out). `SUPPLY`, `TEMP` only with gain 1. In READY it is written and read back at once, otherwise at the next start. After a restart: `NORMAL 12` |
 | `START` | READY | New session, new recording |
-| `STOP` | always | RUNNING: ends the recording. REST: no new start, OFF. STARTING: goes on to READY but does not record. TESTING: ends the test. SIM: ends it. Otherwise no effect |
+| `STOP` | always | RUNNING: ends the recording after one more sample. REST: no new start, OFF. STARTING: goes on to READY but does not record. TESTING: ends the test. SIM: ends it. Otherwise no effect |
 | `REGDUMP` | READY | Reads all registers, CONFIG per board |
 | `SUPPLY` | READY, BIAS off | Supply measurement, SUPPLY packet, back to READY |
 | `SPITEST [rounds]` | READY, BIAS off | C4.1: 1 to 1000000 rounds, 100000 if left out. SPITEST packet every 1000 rounds and at the end. `STOP` ends it. The configuration is written again afterwards |

@@ -1,13 +1,8 @@
 /*
- * Targeted adversarial tests and expected-failure (XFAIL) reproducers for
- * Neuronic A0.8 firmware core and board model.
+ * Targeted adversarial tests for the Neuronic A0.8 firmware core and board model.
  *
  * Written strictly from SPEC.md, BENCH.md, PROTOCOL.md, DECISIONS.md and MODEL.md.
  * Simulation only. Nothing here has run on real hardware.
- *
- * Usage:
- *   adversary_tests.exe            (XFAILs that still fail as expected exit 0)
- *   adversary_tests.exe --strict   (fails if any XFAIL still fails — for verifying fixes)
  */
 #include <inttypes.h>
 #include <stdbool.h>
@@ -23,8 +18,7 @@
 #define US_TICKS      80ULL
 #define DISTURBED_TKS (16050ULL * US_TICKS)
 
-static unsigned g_pass, g_fail, g_xfail, g_xpass;
-static bool g_strict;
+static unsigned g_pass, g_fail;
 
 typedef struct {
     sim_board_t board;
@@ -192,36 +186,22 @@ static bool env_wake(unsigned boards, uint32_t store_size) {
     return env_wait_state(NEU_STATE_READY, 15000u, true);
 }
 
-static void run_test(const char *name, bool (*fn)(char *why, size_t cap), bool expect_fail) {
+static void run_test(const char *name, bool (*fn)(char *why, size_t cap)) {
     char why[256] = {0};
-    bool ok = fn(why, sizeof(why));
-    if (!expect_fail) {
-        if (ok) {
-            g_pass++;
-            printf("PASS   %s\n", name);
-        } else {
-            g_fail++;
-            printf("FAIL   %s: %s\n", name, why);
-        }
+    if (fn(why, sizeof(why))) {
+        g_pass++;
+        printf("PASS   %s\n", name);
     } else {
-        if (!ok) {
-            g_xfail++;
-            printf("XFAIL  %s (known bug reproduced): %s\n", name, why);
-            if (g_strict) {
-                g_fail++;
-            }
-        } else {
-            g_xpass++;
-            printf("XPASS  %s (known bug appears fixed!)\n", name);
-        }
+        g_fail++;
+        printf("FAIL   %s: %s\n", name, why);
     }
 }
 
 /* ==========================================================================
- * XFAIL 1: sim_board_clear_faults() leaves supply/clock dead
+ * Repaired mistake 1: sim_board_clear_faults() leaves supply/clock dead
  * Location: firmware/neuronic_s3/test_host/sim/sim_board.c:2414
  * ========================================================================== */
-static bool xfail_sim_clear_faults_leaves_supply_and_clock_dead(char *why, size_t cap) {
+static bool test_sim_clear_faults_leaves_supply_and_clock_dead(char *why, size_t cap) {
     sim_board_t b;
     sim_config_t cfg;
     sim_config_default(&cfg);
@@ -250,12 +230,12 @@ static bool xfail_sim_clear_faults_leaves_supply_and_clock_dead(char *why, size_
 }
 
 /* ==========================================================================
- * XFAIL 2: STOP/SLEEP after CLK_STOP + task stall ends cleanly with cause=0,
+ * Repaired mistake 2: STOP/SLEEP after CLK_STOP + task stall ends cleanly with cause=0,
  *          sends SDATAC while clock is dead, and leaks samples < 16.05 ms
  *          before the clock stopped.
  * Location: components/neuronic_core/src/core.c (STOP/SLEEP in RUNNING)
  * ========================================================================== */
-static bool xfail_core_stop_after_clk_stop_and_stall_silent_clean_end(char *why, size_t cap) {
+static bool test_core_stop_after_clk_stop_and_stall_silent_clean_end(char *why, size_t cap) {
     if (!env_wake(2u, 512u)) {
         (void)snprintf(why, cap, "wake failed");
         return false;
@@ -291,11 +271,11 @@ static bool xfail_core_stop_after_clk_stop_and_stall_silent_clean_end(char *why,
 }
 
 /* ==========================================================================
- * XFAIL 3: Healthy board + 25 ms task stall + STOP silently ends with cause=0
+ * Repaired mistake 3: Healthy board + 25 ms task stall + STOP silently ends with cause=0
  *          dropping ~6 unread conversions sitting in the capture FIFO!
  * Location: components/neuronic_core/src/core.c (STOP/SLEEP in RUNNING)
  * ========================================================================== */
-static bool xfail_core_stop_after_healthy_25ms_stall_drops_samples_silently(char *why, size_t cap) {
+static bool test_core_stop_after_healthy_25ms_stall_drops_samples_silently(char *why, size_t cap) {
     if (!env_wake(2u, 512u)) {
         (void)snprintf(why, cap, "wake failed");
         return false;
@@ -1518,40 +1498,34 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
 }
 
 int main(int argc, char **argv) {
-    for (int i = 1; i < argc; ++i) {
-        if (strcmp(argv[i], "--strict") == 0) {
-            g_strict = true;
-        }
-    }
+    (void)argc;
+    (void)argv;
+    /* The first three showed real mistakes, repaired since. */
+    run_test("test_sim_clear_faults_leaves_supply_and_clock_dead",
+             test_sim_clear_faults_leaves_supply_and_clock_dead);
+    run_test("test_core_stop_after_clk_stop_and_stall_silent_clean_end",
+             test_core_stop_after_clk_stop_and_stall_silent_clean_end);
+    run_test("test_core_stop_after_healthy_25ms_stall_drops_samples_silently",
+             test_core_stop_after_healthy_25ms_stall_drops_samples_silently);
 
-    /* Known bugs marked as expected failures */
-    run_test("xfail_sim_clear_faults_leaves_supply_and_clock_dead",
-             xfail_sim_clear_faults_leaves_supply_and_clock_dead, true);
-    run_test("xfail_core_stop_after_clk_stop_and_stall_silent_clean_end",
-             xfail_core_stop_after_clk_stop_and_stall_silent_clean_end, true);
-    run_test("xfail_core_stop_after_healthy_25ms_stall_drops_samples_silently",
-             xfail_core_stop_after_healthy_25ms_stall_drops_samples_silently, true);
+    run_test("test_bias_rules_exhaustive", test_bias_rules_exhaustive);
+    run_test("test_queue_overflow_loses_newest_keeps_oldest", test_queue_overflow_loses_newest_keeps_oldest);
+    run_test("test_stopping_supply_fault_discards_held_samples", test_stopping_supply_fault_discards_held_samples);
+    run_test("test_task_stall_across_run_ok_fault_no_leak", test_task_stall_across_run_ok_fault_no_leak);
+    run_test("test_note_queue_reserved_three_restarts_radio_off", test_note_queue_reserved_three_restarts_radio_off);
+    run_test("test_command_parser_boundaries", test_command_parser_boundaries);
+    run_test("test_spitest_and_supply_restore_config", test_spitest_and_supply_restore_config);
+    run_test("test_stop_in_rest_and_starting", test_stop_in_rest_and_starting);
+    run_test("test_board_count_enforcement", test_board_count_enforcement);
+    run_test("test_emergency_off_safe_pins", test_emergency_off_safe_pins);
+    run_test("test_decoder_overlapping_sync_resync", test_decoder_overlapping_sync_resync);
+    run_test("test_regs_and_parser_exact_contracts", test_regs_and_parser_exact_contracts);
+    run_test("test_stream_and_protocol_boundaries", test_stream_and_protocol_boundaries);
+    run_test("test_spitest_writes_patterns_and_metadata_details", test_spitest_writes_patterns_and_metadata_details);
+    run_test("test_stats_counters_and_max_tracking", test_stats_counters_and_max_tracking);
+    run_test("test_hal_spy_cs_and_run_ok_edge_cases", test_hal_spy_cs_and_run_ok_edge_cases);
+    run_test("test_exact_period_boundaries", test_exact_period_boundaries);
 
-    /* Passing adversarial tests */
-    run_test("test_bias_rules_exhaustive", test_bias_rules_exhaustive, false);
-    run_test("test_queue_overflow_loses_newest_keeps_oldest", test_queue_overflow_loses_newest_keeps_oldest, false);
-    run_test("test_stopping_supply_fault_discards_held_samples", test_stopping_supply_fault_discards_held_samples, false);
-    run_test("test_task_stall_across_run_ok_fault_no_leak", test_task_stall_across_run_ok_fault_no_leak, false);
-    run_test("test_note_queue_reserved_three_restarts_radio_off", test_note_queue_reserved_three_restarts_radio_off, false);
-    run_test("test_command_parser_boundaries", test_command_parser_boundaries, false);
-    run_test("test_spitest_and_supply_restore_config", test_spitest_and_supply_restore_config, false);
-    run_test("test_stop_in_rest_and_starting", test_stop_in_rest_and_starting, false);
-    run_test("test_board_count_enforcement", test_board_count_enforcement, false);
-    run_test("test_emergency_off_safe_pins", test_emergency_off_safe_pins, false);
-    run_test("test_decoder_overlapping_sync_resync", test_decoder_overlapping_sync_resync, false);
-    run_test("test_regs_and_parser_exact_contracts", test_regs_and_parser_exact_contracts, false);
-    run_test("test_stream_and_protocol_boundaries", test_stream_and_protocol_boundaries, false);
-    run_test("test_spitest_writes_patterns_and_metadata_details", test_spitest_writes_patterns_and_metadata_details, false);
-    run_test("test_stats_counters_and_max_tracking", test_stats_counters_and_max_tracking, false);
-    run_test("test_hal_spy_cs_and_run_ok_edge_cases", test_hal_spy_cs_and_run_ok_edge_cases, false);
-    run_test("test_exact_period_boundaries", test_exact_period_boundaries, false);
-
-    printf("adversary_tests: %u passed, %u failed, %u xfail, %u xpass\n",
-           g_pass, g_fail, g_xfail, g_xpass);
+    printf("adversary_tests: %u passed, %u failed\n", g_pass, g_fail);
     return g_fail != 0u ? 1 : 0;
 }

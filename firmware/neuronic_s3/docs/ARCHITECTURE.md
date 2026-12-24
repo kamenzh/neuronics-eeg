@@ -39,7 +39,7 @@ stateDiagram-v2
     STARTING --> RUNNING: new start by itself after a fault
     READY --> RUNNING: START
     RUNNING --> STOPPING: STOP, SLEEP
-    STOPPING --> READY: 20.1 ms later
+    STOPPING --> READY: one more sample, 20.1 ms later
     STOPPING --> OFF: after SLEEP
     READY --> TESTING: SPITEST
     TESTING --> READY: finished, STOP
