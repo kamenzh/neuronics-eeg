@@ -23,6 +23,7 @@
 | Pull-downs and glitch filters really on, weakest drive on all outputs | P3 | C1, C2 |
 | `hal.c` and `wifi.c` as a whole: the emulator has none of this hardware | A2, B2, F1, C1 | SELFTEST, then C3 |
 | Free memory with Wi-Fi running under load | Q1 | `WIFI STATUS`, key `health`, after E7 |
+| Whether the watchdog timers fire: the emulator does not run them. It only tested what runs after them | F3 | no step yet, needs a test build that hangs on purpose |
 | USB: cable pulled, program closed, computer asleep | C2 | first contact, README section 3 |
 | Wi-Fi: range, speed after 10 s without radio, wrong password | C1, C4 | README section 4, G3 |
 | Brown-out of the module | P5 | HARNESS section 8: host supply off first |

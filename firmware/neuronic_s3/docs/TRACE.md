@@ -26,7 +26,7 @@
 | A9 | yes | 64-bit time, counters stop at their maximum | `limits`, `protocol` (30 days) |
 | F1 | yes | `fast_off.S`, again in `capture_isr()`. Mark and end of the recording in the core | `run_ok_everywhere`, `restarts`. The interrupt code runs in the emulator, inside a critical section. The time: bench |
 | F2 | yes | `handle_fault()` | `restarts`, `no_board` |
-| F3 | yes | Every wait in the core and in `hal.c` has a limit. Task watchdog 5 s with restart | `no_board`, `run_ok_everywhere`, emulator `crash` (HANG, NO INTERRUPTS) |
+| F3 | yes | Every wait in the core and in `hal.c` has a limit. Task watchdog 5 s with restart | `no_board`, `run_ok_everywhere`, emulator `crash` (WATCHDOG, BREAK): what runs after a watchdog has fired. The watchdog timers themselves: only on the chip |
 | B1 | yes | `BIAS` commands, guard | `bias`, `identity` |
 | B2 | yes | `testing()`, `test_id()`, `spi_transfer()` in `hal.c` for the falling edge | `bench`. The falling edge itself: bench C4.2 |
 | B3 | yes | `neu_register_image()` | `bench`, `regs` |

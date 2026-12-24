@@ -125,7 +125,8 @@ class Line:
                 if good(*packet):
                     return packet[1]
             time.sleep(0.01)
-        raise Problem(f"{self.name}: waited {seconds} s for: {what}. Last texts: {self.last_texts()}")
+        raise Problem(f"{self.name}: waited {seconds} s for: {what}. {'Open' if self.open else 'Closed'}, "
+                      f"{len(self.packets)} packets, {len(self.raw)} bytes. Last texts: {self.last_texts()}")
 
     def last_texts(self):
         return [(t, p[16:90]) for t, p in self.packets if t in (REPLY, APP, LOG) and not p[16:].startswith(b'{"filler')][-6:]
@@ -414,6 +415,8 @@ def main():
     for name, (good, text) in results.items():
         print(f"{name}: {'OK' if good else 'FAILED'}\n  {text}")
     good = all(r[0] for r in results.values())
+    if not good:
+        print("The times in here need a computer that does nothing else. Was a build running? Then try again.")
     print("QEMU SESSION PASSED" if good else "QEMU SESSION FAILED")
     return 0 if good else 1
 
