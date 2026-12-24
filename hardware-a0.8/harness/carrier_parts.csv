@@ -1,0 +1,30 @@
+Part,What,Hole 1,Hole 2,Note
+JH1,Box header 2x7,10/11,11/17,"Pin 1 at 10/11, pin 2 at 11/11, pin 14 at 11/17. Notch to the left. Pin 2 gets no wire."
+JH2,Pin 1x1,11/7,,For the RUN_OK wire.
+RH1,470 ohm 1 % axial,14/8,18/8,Measure before fitting: 465 to 475 ohm.
+RH2,470 ohm 1 % axial,14/9,18/9,Measure before fitting: 465 to 475 ohm.
+RH3,470 ohm 1 % axial,14/10,18/10,Measure before fitting: 465 to 475 ohm.
+RH4,470 ohm 1 % axial,14/11,18/11,Measure before fitting: 465 to 475 ohm.
+RH5,470 ohm 1 % axial,14/12,18/12,Measure before fitting: 465 to 475 ohm.
+RH6,470 ohm 1 % axial,14/13,18/13,Measure before fitting: 465 to 475 ohm.
+RH7,470 ohm 1 % axial,14/14,18/14,Measure before fitting: 465 to 475 ohm.
+RH8,470 ohm 1 % axial,14/15,18/15,Measure before fitting: 465 to 475 ohm.
+RH9,470 ohm 1 % axial,14/16,18/16,Measure before fitting: 465 to 475 ohm.
+RH10,470 ohm 1 % axial,14/17,18/17,Measure before fitting: 465 to 475 ohm.
+RH11,470 ohm 1 % axial,14/18,18/18,Measure before fitting: 465 to 475 ohm.
+RH12,470 ohm 1 % axial,14/19,18/19,Measure before fitting: 465 to 475 ohm.
+FH1,Resettable fuse 0.5 A,7/3,9/3,Backup only. It is slow and does not replace UH1.
+DH1,1N5819,10/3,14/3,Band at 14/3.
+CH4,10 uF 50 V,16/3,16/4,Plus at 16/3.
+UH1,5 V regulator L7805CV,19/3 20/3 21/3,,"IN, GND, OUT. The print faces DH2, the metal tab the board edge at row 1."
+DH2,"1N5919B, 5.6 V zener",17/5,21/5,Band at 21/5. Backup only.
+CH1,100 uF 25 V,21/7,20/7,Plus at 21/7.
+CH2,100 nF,23/11,23/12,Lies under the module: at most 7 mm high.
+CH3,100 nF,7/16,7/15,Do not leave it out: it carries the signal return of the ribbon.
+XH-L,"Socket 1x9, module side 5V",21/11,21/19,"Positions L1 (5V) to L9 (GPIO6), counted from the USB end."
+XH-R,"Socket 1x9, module side TX",27/11,27/19,Positions R1 (TX) to R9 (GPIO7).
+GUARD,"Printed USB guard, 36 mm high",24/7,30/18,"Drill 24/7 to 3.2 mm. Two screws M3 x 10 from above: a nut at 24/7, the foot at 30/18."
+TIE,Cable tie for the host lead,4/3,,Drill this hole to 3.2 mm.
+LEAD+,"Host lead, red",6/3,,
+LEAD-,"Host lead, black",6/4,,
+FEET,Four spacers M3 x 10,2/2 30/2 2/18 30/18,,In the four 3.2 mm corner holes.

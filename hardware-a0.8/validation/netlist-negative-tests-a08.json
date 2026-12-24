@@ -1,0 +1,1406 @@
+{
+  "positive_control": {
+    "ok": true,
+    "assertions": 467,
+    "failed": 0
+  },
+  "mutants": [
+    {
+      "name": "01_direct_bypass_R146",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 5,
+      "total_failures": 5,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "02_parallel_jumper_R150",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('R999', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "03_missing_R147",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach",
+        "hygiene",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "ADS_PWDN_N through U14 channel 2 (direct / R147) to U1.35"
+      }
+    },
+    {
+      "name": "04_double_series_R146_R998",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "05_wrong_side_R86_on_driver",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('R86', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "06_wrong_side_R118_on_driver",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146 driver net ADC_MOSI_DRV: got [('R118', '1'), ('R146', '1'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+      }
+    },
+    {
+      "name": "07_wrong_side_TP2_on_U14_branch",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('TP2', '1'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+      }
+    },
+    {
+      "name": "08_wrong_side_R70_on_U14_branch",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)",
+        "source resistors (22)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('R70', '2'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+      }
+    },
+    {
+      "name": "09_wrong_receiver_U15_on_driver",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "guard wiring",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('U14', '13'), ('U15', '1')], want [('R150', '1'), ('U14', '13')]"
+      }
+    },
+    {
+      "name": "10_swapped_receivers_R146_R149",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "11_wrong_value_R150_0R",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150: Device:R 2-pin 73R2 Neuronic:R_0603_1608Metric RC0603FR-0773R2L variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '0R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0773R2L', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "12_wrong_footprint_R146_0805",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "13_dnp_property_R151",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R151: Device:R 2-pin 47R Neuronic:R_0603_1608Metric RC0603FR-0747RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '47R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0747RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': True, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "14_slot_only_variant_R148",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'SLOT1', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "15_unallowlisted_R200_as_wire",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+      }
+    },
+    {
+      "name": "16_swapped_pins_R150",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R150: pin1=ADC_CS_N (want ADC_CS_N_DRV), pin2=ADC_CS_N_DRV (want ADC_CS_N)"
+      }
+    },
+    {
+      "name": "17_non_R_3pin_R144",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "bus reach",
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "bus reach",
+        "ok": false,
+        "what": "SPI_SCLK_U14 through U14 channel 7 (direct / R144) to U1.40"
+      }
+    },
+    {
+      "name": "18_R145_0603_MPN",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R145: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "19_cross_short_MOSI_START_DRV",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146 driver net ADC_MOSI_DRV: got [('R146', '1'), ('R149', '1'), ('U14', '14'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+      }
+    },
+    {
+      "name": "20_stale_value_R148_82R",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "21_stale_mpn_R148_RC0603FR_0782RL",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "22_accidental_120R_on_R146",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "23_accidental_120R_on_R147",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R147: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "24_accidental_120R_on_R149",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R149: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "25_accidental_120R_mpn_on_R146",
+      "ok": true,
+      "expected_section": null,
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+      }
+    },
+    {
+      "name": "26_U23_bypass_R159_to_VBAT",
+      "ok": true,
+      "expected_section": "supply switch (RC3)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "supply switch (RC3)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 5,
+      "total_failures": 5,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('R159', '1')]"
+      }
+    },
+    {
+      "name": "27_D21_back_on_VBAT_as_RC2",
+      "ok": true,
+      "expected_section": "supply switch (RC3)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "hygiene",
+        "pin-name wiring",
+        "supply switch (RC3)"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('D21', '2')]"
+      }
+    },
+    {
+      "name": "28_D22_back_on_VBAT_as_RC2",
+      "ok": true,
+      "expected_section": "supply switch (RC3)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "hygiene",
+        "pin-name wiring",
+        "supply switch (RC3)"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('D22', '2')]"
+      }
+    },
+    {
+      "name": "29_wire_across_U23",
+      "ok": true,
+      "expected_section": "supply switch (RC3)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "supply switch (RC3)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('R999', '1')]"
+      }
+    },
+    {
+      "name": "30_feeds_joined",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "pin-name wiring",
+        "supply switch (RC3)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 8,
+      "total_failures": 8,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "U2_FEED: 4 members; extra [('D22', '2'), ('R165', '2')]"
+      }
+    },
+    {
+      "name": "31_U23_in_out_swapped",
+      "ok": true,
+      "expected_section": "guard wiring",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "guard wiring",
+        "pin-name wiring"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 7 members; extra [('U23', '5')]; missing [('U23', '4')]"
+      }
+    },
+    {
+      "name": "32_U23_ovp_open",
+      "ok": true,
+      "expected_section": "guard wiring",
+      "failing_sections": [
+        "guard wiring",
+        "pin-name wiring"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "guard wiring",
+        "ok": false,
+        "what": "U23.8 expects GND"
+      }
+    },
+    {
+      "name": "33_U23_ovp_on_ENUV",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "guard wiring",
+        "pin-name wiring"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 6 members; extra [('U23', '8')]"
+      }
+    },
+    {
+      "name": "34_U23_SS_and_ENUV_swapped",
+      "ok": true,
+      "expected_section": "guard wiring",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "guard wiring",
+        "pin-name wiring"
+      ],
+      "semantic_failures": 6,
+      "total_failures": 6,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 5 members; extra [('U23', '2')]; missing [('U23', '3')]"
+      }
+    },
+    {
+      "name": "35_U23_ILIM_grounded",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "guard wiring",
+        "hygiene",
+        "pin-name wiring"
+      ],
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_ILIM: 1 members; missing [('U23', '7')]"
+      }
+    },
+    {
+      "name": "36_U23_latching_type",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "U23: TPS25921ADR / TPS25921ADR / ALL; netlist ('TPS25921LDR', 'TPS25921LDR', 'Neuronic:SOIC-8_3.9x4.9mm_P1.27mm', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "37_U23_missing",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "RC3 parts",
+        "exact lists (21, 23)",
+        "guard wiring",
+        "hygiene",
+        "pin-name wiring",
+        "supply switch (RC3)"
+      ],
+      "semantic_failures": 25,
+      "total_failures": 25,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 6 members; missing [('U23', '4')]"
+      }
+    },
+    {
+      "name": "38_U23_base_only",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "U23: TPS25921ADR / TPS25921ADR / ALL; netlist ('TPS25921ADR', 'TPS25921ADR', 'Neuronic:SOIC-8_3.9x4.9mm_P1.27mm', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "39_R155_36k",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R155: 47k / RC0805FR-0747KL / ALL; netlist ('36k', 'RC0805FR-0736KL', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "40_R156_1_percent",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R156: 14.3k / RT0805BRD0714K3L / ALL; netlist ('14.3k', 'RC0805FR-0714K3L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "41_R157_no_FLT_feedback",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "RC3 parts",
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 4 members; missing [('R157', '1')]"
+      }
+    },
+    {
+      "name": "42_R157_to_ground",
+      "ok": true,
+      "expected_section": "two-pin parts",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_FLT_N: 2 members; missing [('R157', '2')]"
+      }
+    },
+    {
+      "name": "43_R158_95R3",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R158: 95.3k / RC0805FR-0795K3L / ALL; netlist ('95.3R', 'RC0805FR-0795R3L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "44_R159_ordinary_thick_film",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R159: 3R3 / ERJ-P08J3R3V / ALL; netlist ('3R3', 'RC1206FR-073R3L', 'Neuronic:R_1206_3216Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "45_R165_zero_ohm",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R165: 3R3 / ERJ-P08J3R3V / ALL; netlist ('0R', 'ERJ-P08J3R3V', 'Neuronic:R_1206_3216Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "46_R166_missing",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "RC3 parts",
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_SS: 2 members; missing [('R166', '1')]"
+      }
+    },
+    {
+      "name": "47_R166_2k4",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R166: 2.4M / RC0805FR-072M4L / ALL; netlist ('2.4k', 'RC0805FR-072K4L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "48_C119_missing",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "RC3 parts",
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_SS: 2 members; missing [('C119', '1')]"
+      }
+    },
+    {
+      "name": "49_C119_4n7",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C119: 47nF 50V / C0805C473K5RACTU / ALL; netlist ('4.7nF 50V', 'C0805C472K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "50_C118_10uF",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C118: 220nF 50V / C0805C224K5RACTU / ALL; netlist ('10uF 25V', 'C0805C224K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "51_capacitor_on_EF_UV",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 6 members; extra [('C999', '1')]"
+      }
+    },
+    {
+      "name": "52_extra_output_capacitor",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT_SW: 6 members; extra [('C999', '1')]"
+      }
+    },
+    {
+      "name": "53_resistor_from_VBAT_to_AVDD",
+      "ok": true,
+      "expected_section": "supply switch (RC3)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "supply switch (RC3)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('R999', '1')]"
+      }
+    },
+    {
+      "name": "54_F1_old_1812_part",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "F1: 200mA_HOLD / MF-R020 / BASE; netlist ('200mA_HOLD', 'MF-MSMF020/60-2', 'Neuronic:Fuse_1812_4532Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "55_D10_shorted",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT_FUSED: 4 members; extra [('D10', '1'), ('SW1', '1')]"
+      }
+    },
+    {
+      "name": "56_SCLK_direct_to_U14",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "bus reach",
+        "exact lists (21, 23)",
+        "hygiene"
+      ],
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "SPI_SCLK: 5 members; extra [('U14', '8')]"
+      }
+    },
+    {
+      "name": "57_wire_across_U24",
+      "ok": true,
+      "expected_section": "SPI clock receiver (RC3)",
+      "failing_sections": [
+        "SPI clock receiver (RC3)",
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "SCLK_FILT: 3 members; extra [('R999', '1')]"
+      }
+    },
+    {
+      "name": "58_wire_across_whole_receiver",
+      "ok": true,
+      "expected_section": "SPI clock receiver (RC3)",
+      "failing_sections": [
+        "SPI clock receiver (RC3)",
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "SPI_SCLK: 5 members; extra [('R999', '1')]"
+      }
+    },
+    {
+      "name": "59_U24_reversed",
+      "ok": true,
+      "expected_section": "SPI clock receiver (RC3)",
+      "failing_sections": [
+        "SPI clock receiver (RC3)",
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "SCLK_FILT: 2 members; extra [('U24', '4')]; missing [('U24', '2')]"
+      }
+    },
+    {
+      "name": "60_U24_on_AVDD",
+      "ok": true,
+      "expected_section": "SPI clock receiver (RC3)",
+      "failing_sections": [
+        "SPI clock receiver (RC3)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "SPI clock receiver (RC3)",
+        "ok": false,
+        "what": "U24: 1 open, 2 input, 3 ground, 4 output, 5 local DVDD"
+      }
+    },
+    {
+      "name": "61_U24_other_maker",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "U24: SN74LVC1G17DBVR / SN74LVC1G17DBVR / ALL; netlist ('74LVC1G17GV', '74LVC1G17GV,125', 'Neuronic:SOT-23-5', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "62_U24_plain_buffer",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "U24: SN74LVC1G17DBVR / SN74LVC1G17DBVR / ALL; netlist ('SN74LVC1G34DBVR', 'SN74LVC1G34DBVR', 'Neuronic:SOT-23-5', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "63_15pF_on_SCLK_FILT",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "SCLK_FILT: 3 members; extra [('C999', '1')]"
+      }
+    },
+    {
+      "name": "64_R152_and_R153_swapped",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R152: 499R / CRCW0805499RFKEA / ALL; netlist ('82R', 'RC0805FR-0782RL', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "65_C114_missing",
+      "ok": true,
+      "expected_section": "two-pin parts",
+      "failing_sections": [
+        "RC3 parts",
+        "two-pin parts"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C114: 100nF 50V / C0805C104K5RACTU / ALL; netlist (None, None, None, None) dnp=None"
+      }
+    },
+    {
+      "name": "66_receiver_base_only",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "U24: SN74LVC1G17DBVR / SN74LVC1G17DBVR / ALL; netlist ('SN74LVC1G17DBVR', 'SN74LVC1G17DBVR', 'Neuronic:SOT-23-5', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "67_R47_stale_33R",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R47: 100R / RC0805FR-13100RL / BASE; netlist ('33R', 'RC0805FR-1333RL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "68_R20_stale_1M",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R20: 220k / RC0805FR-07220KL / BASE; netlist ('1M', 'RC0805FR-071ML', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "69_C10_stale_1n5",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C10: 100pF C0G / C0805C101J5GACTU / BASE; netlist ('1.5nF C0G', 'C0805C152J5GACTU', 'Neuronic:C_0805_2012Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "70_R113_fitted_on_SOLO_as_RC2",
+      "ok": true,
+      "expected_section": "never fitted (RC3)",
+      "failing_sections": [
+        "RC3 parts",
+        "never fitted (RC3)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R113: 1k DNP / RC0805FR-071KL / DNP; netlist ('1k DNP', 'RC0805FR-071KL', 'Neuronic:R_0805_2012Metric', 'SOLO') dnp=False"
+      }
+    },
+    {
+      "name": "71_J17_fitted_as_RC2",
+      "ok": true,
+      "expected_section": "never fitted (RC3)",
+      "failing_sections": [
+        "RC3 parts",
+        "never fitted (RC3)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "J17: MARKER DNP / B2B-XH-A / DNP; netlist ('MARKER DNP', 'B2B-XH-A', 'Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "72_R58_fitted",
+      "ok": true,
+      "expected_section": "never fitted (RC3)",
+      "failing_sections": [
+        "RC3 parts",
+        "never fitted (RC3)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "R58: 0R DNP / RC0805JR-070RL / DNP; netlist ('0R DNP', 'RC0805JR-070RL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "73_long_tails_on_expansion",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "parts with their own expansion MPN: {'J18': 'SSQ-112-03-G-D', 'J19': 'SSQ-106-01-G-D'}"
+      }
+    },
+    {
+      "name": "74_short_tails_on_base",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "J19: SSQ-106 / SSQ-106-03-G-D / ALL; netlist ('SSQ-106', 'SSQ-106-01-G-D', 'Neuronic:Samtec_SSQ-106-G-D_2x06_P2.54mm', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "75_old_ESQ_connector",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "J18: SSQ-112 / SSQ-112-03-G-D / ALL; netlist ('SSQ-112', 'ESQ-112-13-G-D', 'Neuronic:Samtec_ESQ-112-13-G-D_2x12_P2.54mm', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "76_TP1_pad_without_pin",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "TP1: 1 PIN / 61300111121 / ALL; netlist ('TP', '', 'Neuronic:TestPoint_Pad_D1.5mm', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "77_TP17_on_the_driver_side",
+      "ok": true,
+      "expected_section": "series damping (RC2)",
+      "failing_sections": [
+        "series damping (RC2)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "series damping (RC2)",
+        "ok": false,
+        "what": "R144 driver net ADC_SCLK_DRV: got [('R144', '1'), ('TP17', '1'), ('U14', '12')], want [('R144', '1'), ('U14', '12')]"
+      }
+    },
+    {
+      "name": "78_BIAS_feedback_split",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "BIASINV_OPT: 3 members; extra [('C10', '2')]"
+      }
+    },
+    {
+      "name": "80_C120_missing",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "RC3 parts",
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 4,
+      "total_failures": 4,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 4 members; missing [('C120', '1')]"
+      }
+    },
+    {
+      "name": "81_C120_to_ground",
+      "ok": true,
+      "expected_section": "two-pin parts",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_FLT_N: 2 members; missing [('C120', '2')]"
+      }
+    },
+    {
+      "name": "82_C120_47nF",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C120: 4.7nF 50V C0G / C0805C472J5GACTU / ALL; netlist ('47nF 50V', 'C0805C473K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "83_C119_and_C120_swapped",
+      "ok": true,
+      "expected_section": "two-pin parts",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 5,
+      "total_failures": 5,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 5 members; extra [('C119', '1')]; missing [('C120', '1')]"
+      }
+    },
+    {
+      "name": "84_C120_X7R",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C120: 4.7nF 50V C0G / C0805C472J5GACTU / ALL; netlist ('4.7nF 50V C0G', 'C0805C472K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+      }
+    },
+    {
+      "name": "85_C120_base_only",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C120: 4.7nF 50V C0G / C0805C472J5GACTU / ALL; netlist ('4.7nF 50V C0G', 'C0805C472J5GACTU', 'Neuronic:C_0805_2012Metric', 'BASE') dnp=False"
+      }
+    },
+    {
+      "name": "86_C120_never_fitted",
+      "ok": true,
+      "expected_section": "RC3 parts",
+      "failing_sections": [
+        "RC3 parts"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "RC3 parts",
+        "ok": false,
+        "what": "C120: 4.7nF 50V C0G / C0805C472J5GACTU / ALL; netlist ('4.7nF 50V C0G', 'C0805C472J5GACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=True"
+      }
+    },
+    {
+      "name": "87_C120_on_VBAT",
+      "ok": true,
+      "expected_section": "two-pin parts",
+      "failing_sections": [
+        "exact lists (21, 23)",
+        "two-pin parts"
+      ],
+      "semantic_failures": 3,
+      "total_failures": 3,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "VBAT: 8 members; extra [('C120', '1')]"
+      }
+    },
+    {
+      "name": "88_extra_capacitor_on_FLT",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_FLT_N: 4 members; extra [('C999', '1')]"
+      }
+    },
+    {
+      "name": "89_second_capacitor_beside_C120",
+      "ok": true,
+      "expected_section": "exact lists (21, 23)",
+      "failing_sections": [
+        "exact lists (21, 23)"
+      ],
+      "semantic_failures": 2,
+      "total_failures": 2,
+      "sample_failure": {
+        "section": "exact lists (21, 23)",
+        "ok": false,
+        "what": "EF_UV: 6 members; extra [('C999', '1')]"
+      }
+    },
+    {
+      "name": "79_R113_fitted_in_data_only",
+      "ok": true,
+      "expected_section": "never fitted (RC3)",
+      "failing_sections": [
+        "never fitted (RC3)"
+      ],
+      "semantic_failures": 1,
+      "total_failures": 1,
+      "sample_failure": {
+        "section": "never fitted (RC3)",
+        "ok": false,
+        "what": "R113 must never be fitted (netlist='DNP' dnp=True, data='ALL')"
+      }
+    }
+  ],
+  "passed": 90,
+  "failed": 0
+}

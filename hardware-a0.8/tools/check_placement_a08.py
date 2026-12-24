@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""A0.8 placement checks on the saved board (prompt M3 step 1, section 6 check 22).
+
+Run with KiCad's Python:
+    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware-a0.8/tools/check_placement_a08.py [board.kicad_pcb]
+
+Writes hardware-a0.8/validation/placement-a08.json and drc-placement-a08.json only when checking
+the saved board. Exit 1 on any FAIL.
+"""
+import json
+import math
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from pathlib import Path
+
+import pcbnew as k
+
+A08 = Path(__file__).resolve().parents[1]
+SAVED = A08 / 'kicad/neuronic_a08.kicad_pcb'
+PCB = Path(sys.argv[1]) if len(sys.argv) > 1 else SAVED
+OUT = A08 / 'validation/placement-a08.json'
+DRC = A08 / 'validation/drc-placement-a08.json'
+KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+SOURCES = ['R41', 'R42', 'R43', 'R44', 'R45', 'R46', 'R141', 'R142', 'R95', 'R70']
+DRIVERS = {'U4', 'U5', 'U7', 'U8', 'U22', 'Y1'}
+JACK_ORDER = ['CONTACT_BIAS'] + [f'CONTACT_{c}' for c in range(6, 0, -1)] + ['CONTACT_REF']
+BENCH_TPS = {'ADS_CLK': 'CLK', 'ADS_DRDY_N': 'DRDY', 'PG_LOCAL': 'PG', 'AVDD_5V': 'AVDD', 'REF_BUF': 'REF_BUF'}
+INXN = {'5', '7', '9', '11', '13', '15'}   # IN1N..IN6N (Appendix A)
+DEFAULT_IGNORED = {'missing_courtyard', 'track_not_centered_on_via', 'tuning_profile_track_geometries',
+                   'footprint_filters_mismatch', 'pth_inside_courtyard', 'npth_inside_courtyard',
+                   'footprint_type_mismatch'}
+
+
+def mm(v):
+    return k.ToMM(v)
+
+
+def xy(p):
+    q = p.GetPosition()
+    return (mm(q.x), mm(q.y))
+
+
+def box(bb):
+    return (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
+
+
+def box_gap(a, b):
+    return math.hypot(max(b[0] - a[2], 0.0, a[0] - b[2]), max(b[1] - a[3], 0.0, a[1] - b[3]))
+
+
+def main():
+    is_saved = PCB.resolve() == SAVED.resolve()
+    if is_saved and OUT.exists():
+        OUT.unlink()
+    b = k.LoadBoard(str(PCB))
+    fps = {fp.GetReference(): fp for fp in b.GetFootprints()}
+    parts = {r: fp for r, fp in fps.items() if not r.startswith('H')}
+    results = []
+
+    def check(rule, ok, detail):
+        results.append({'rule': rule, 'ok': bool(ok), 'detail': detail})
+
+    # outline
+    edges = [d for d in b.GetDrawings() if d.GetLayer() == k.Edge_Cuts]
+    ends = [q for d in edges for q in ((mm(d.GetStart().x), mm(d.GetStart().y)), (mm(d.GetEnd().x), mm(d.GetEnd().y)))]
+    ob = (min(p[0] for p in ends), min(p[1] for p in ends), max(p[0] for p in ends), max(p[1] for p in ends))
+    w, h = ob[2] - ob[0], ob[3] - ob[1]
+    check('outline', len(edges) == 4 and w <= 100.0 + 1e-6 and h <= 100.0 + 1e-6,
+          f'{len(edges)} edge segments, {w:.2f} x {h:.2f} mm (limit 100 x 100, target 90 x 90)')
+
+    # Front holes are inset for jack-hardware clearance. Offset them by 2 mm to retain the key.
+    named_holes = {r: xy(fp) for r, fp in fps.items() if r.startswith('H')}
+    holes = sorted(named_holes.values())
+    expected = {'H1': (61, 54), 'H2': (140, 54), 'H3': (140, 146), 'H4': (63, 146)}
+    holes_ok = named_holes == expected and all(
+        len(fps[r].Pads()) == 1 and fps[r].Pads()[0].GetAttribute() == k.PAD_ATTRIB_NPTH
+        and abs(k.ToMM(fps[r].Pads()[0].GetDrillSizeX()) - 3.2) < .001 for r in named_holes)
+    check('holes', holes_ok, f'4 Ø3.20 NPTH and asymmetric pattern: {named_holes}')
+
+    # jacks
+    jacks = {}
+    for r, fp in parts.items():
+        if fp.GetFPID().GetLibItemName().wx_str().startswith('P1_36619'):
+            net = [p.GetNetname() for p in fp.Pads() if p.GetNumber() == '1'][0]
+            jacks[net] = (r, xy(fp))
+    order = sorted(jacks, key=lambda n: jacks[n][1][1])
+    xs = {round(jacks[n][1][0], 3) for n in jacks}
+    pitches = [round(jacks[order[i + 1]][1][1] - jacks[order[i]][1][1], 3) for i in range(len(order) - 1)]
+    check('jacks', order == JACK_ORDER, f'{len(jacks)} jacks top to bottom: {[jacks[n][0] for n in order]} '
+          f'= {[n.split("_")[1] for n in order]}')
+    check('jacks', len(xs) == 1 and all(abs(p - 11.0) < 0.005 for p in pitches),
+          f'one edge (x {sorted(xs)}), pitch {sorted(set(pitches))} mm (11.0 required)')
+    jack_x = min(xs) if xs else None
+    jack_edge = 'left' if jack_x is not None and jack_x - ob[0] < ob[2] - jack_x else 'right'
+
+    # Document which parts were moved to the bottom. Keep every through-hole part top-entry.
+    from a08_common import design
+    declared_bottom = {p['ref'] for p in design()['parts'] if p.get('pcb_side') == 'B'}
+    bottom = {r for r, fp in fps.items() if fp.IsFlipped()}
+    tht_on_bottom = {r for r in bottom for pad in fps[r].Pads() if pad.GetAttribute() != k.PAD_ATTRIB_SMD}
+    check('assembly side', bottom == declared_bottom and not tht_on_bottom,
+          f'{len(bottom)} bottom parts; unexpected sides {sorted(bottom ^ declared_bottom)}, '
+          f'bottom through-hole parts {sorted(tht_on_bottom)}')
+
+    # courtyards inside the outline (missing courtyards fail closed rather than skipping silently)
+    outside = []
+    for r, fp in parts.items():
+        fp.BuildCourtyardCaches()
+        c = fp.GetCourtyard(k.B_CrtYd if fp.IsFlipped() else k.F_CrtYd)
+        if not c.OutlineCount():
+            outside.append(f'{r} MISSING_COURTYARD')
+            continue
+        cb = box(c.BBox())
+        over = max(ob[0] - cb[0], cb[2] - ob[2], ob[1] - cb[1], cb[3] - ob[3])
+        if over > 1e-6 and not fp.GetFPID().GetLibItemName().wx_str().startswith('P1_36619'):
+            outside.append(f'{r} {over:.2f} mm')
+    check('courtyards inside', not outside, f'courtyards outside the outline or missing (jacks excepted): {outside or "none"}')
+
+    # check 22: source resistors
+    pad_of = {(r, p.GetNumber()): p for r, fp in parts.items() for p in fp.Pads()}
+    for r in SOURCES:
+        best = None
+        for p in parts[r].Pads():
+            net = p.GetNetname()
+            for d in DRIVERS:
+                for q in parts[d].Pads():
+                    if q.GetNetname() == net and net:
+                        dist = math.dist(xy(p), xy(q))
+                        if best is None or dist < best[0]:
+                            best = (dist, d, q.GetNumber(), net)
+        limit = 3.2 if r == 'R70' else 3.0
+        ok = best is not None and best[0] <= limit
+        check('22 source resistors', ok, f'{r}: ' + (f'{best[3]} pad to {best[1]} pin {best[2]} {best[0]:.2f} mm (limit {limit:.1f})'
+                                                     if best else 'shares no net with a driver'))
+
+    # DOUT is isolated at U15 and R54 is the series part at the shared driver.
+    dout = pad_of[('U15', '4')]
+    r54 = [p for p in parts['R54'].Pads() if p.GetNetname() == dout.GetNetname()]
+    d = math.dist(xy(r54[0]), xy(dout)) if r54 else None
+    check('R54 at DOUT buffer', d is not None and d <= 9.0,
+          f'R54 to U15 output across the PCB: {d} mm (limit 9 mm including opposite-side placement)')
+    osc, bypass = pad_of[('Y1', '4')], pad_of[('C70', '1')]
+    bypass_dist = math.dist(xy(osc), xy(bypass))
+    check('Y1 bypass', osc.GetNetname() == bypass.GetNetname() == 'DVDD_3V3' and bypass_dist < 3.2,
+          f'Y1.4 to C70.1 centers {bypass_dist:.3f} mm, 100 nF near Y1 VDD')
+    inxn = [pad_of[('U1', n)] for n in INXN]
+    for r in ('R97', 'C90'):
+        ps = [p for p in parts[r].Pads() if p.GetNetname() == inxn[0].GetNetname()]
+        d = min(math.dist(xy(ps[0]), xy(q)) for q in inxn) if ps else None
+        check('REF node at INxN', d is not None and d <= 5.0, f'{r} {inxn[0].GetNetname()} pad to the nearest INxN pin: '
+              f'{"no shared net" if d is None else f"{d:.2f} mm"} (limit 5.0)')
+
+    # clusters
+    group = ['U9', 'R85', 'R87', 'C92']
+    span = max(math.dist(xy(parts[a]), xy(parts[c])) for a in group for c in group)
+    check('clusters', span <= 10.0, f'U9 group {group}: largest centre spacing {span:.2f} mm (limit 10)')
+    oe = [p for p in parts['Y1'].Pads() if p.GetNetname() == 'Y1_OE']
+    far = []
+    for r, net in (('U10', 'Y1_OE'), ('U10', 'MODULE_OK'), ('R101', 'Y1_OE')):
+        for p in parts[r].Pads():
+            if p.GetNetname() == net:
+                far.append((round(math.dist(xy(p), xy(oe[0])), 2), f'{r}.{p.GetNumber()}'))
+    worst = max(far)
+    check('clusters', bool(oe) and worst[0] <= 18.0, f'MODULE_OK and Y1_OE pads of U10 and R101 to Y1 OE: worst {worst[1]} '
+          f'{worst[0]} mm (limit 18)')
+
+    # J19 placement
+    def centre(r):
+        bb = box(parts[r].GetBoundingBox(False))
+        return ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
+    inxn_c = (sum(xy(p)[0] for p in inxn) / len(inxn), sum(xy(p)[1] for p in inxn) / len(inxn))
+    j19, u11 = centre('J19'), xy(parts['U11'])
+    via, direct = math.dist(u11, j19) + math.dist(j19, inxn_c), math.dist(u11, inxn_c)
+    check('J19 analog side', via <= 1.5 * direct, f'U11 -> J19 -> INxN {via:.1f} mm vs direct {direct:.1f} mm (limit 1.5x)')
+    cy18, cy19 = (box(parts[r].GetCourtyard(k.F_CrtYd).BBox()) for r in ('J18', 'J19'))
+    gap = box_gap(cy18, cy19)
+    check('J19 analog side', gap >= 10.0, f'J19 to J18 courtyard gap {gap:.1f} mm (limit 10)')
+
+    # bench test points
+    jack_yards = [box(fps[jacks[n][0]].GetCourtyard(k.F_CrtYd).BBox()) for n in jacks]
+    for net, name in BENCH_TPS.items():
+        tp = [r for r, fp in parts.items() if r.startswith('TP') and fp.Pads()[0].GetNetname() == net]
+        if not tp:
+            check('bench test points', False, f'{name}: no test point on {net}')
+            continue
+        p = xy(parts[tp[0]])
+        edges_d = {'left': p[0] - ob[0], 'right': ob[2] - p[0], 'top': p[1] - ob[1], 'bottom': ob[3] - p[1]}
+        open_d = min(v for e, v in edges_d.items() if e != jack_edge)
+        jd = min(box_gap((p[0], p[1], p[0], p[1]), q) for q in jack_yards)
+        hd = min(math.dist(p, q) for q in holes)
+        check('bench test points', open_d <= 10.0 and jd >= 5.0 and hd >= 6.0,
+              f'{name} {tp[0]}: open edge {open_d:.1f} mm (<= 10), jack courtyards {jd:.1f} mm (>= 5), holes {hd:.1f} mm (>= 6)')
+
+    # DRC at placement stage (also reject unexpected ignored rules / exclusions).
+    with tempfile.TemporaryDirectory(prefix='a08pldrc_') as td:
+        drc_path = DRC if is_saved else (Path(td) / 'drc-placement.json')
+        drc_path.unlink(missing_ok=True)
+        p = subprocess.run([KICAD_CLI, 'pcb', 'drc', '--format', 'json', '--severity-all', '--schematic-parity',
+                            '-o', str(drc_path), str(PCB)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+        rep = json.loads(drc_path.read_text(encoding='utf-8')) if p.returncode == 0 and drc_path.exists() else {}
+    if not rep or rep.get('source') != PCB.name:
+        check('DRC placement', False, f'kicad-cli drc exit {p.returncode}, report '
+              f'{"source " + repr(rep.get("source")) if rep else "missing"}: {(p.stdout + p.stderr).strip()[:200]}')
+        rep = {'violations': [{'type': 'no_fresh_report'}]}
+    bad = [v for v in rep.get('violations', []) if v['type'] != 'unconnected_items']
+    extra_ignored = sorted({c.get('key') for c in rep.get('ignored_checks') or []} - DEFAULT_IGNORED)
+    parity = rep.get('schematic_parity', [])
+    types = dict(Counter(v['type'] for v in bad))
+    check('DRC placement', not bad and not parity and not extra_ignored,
+          f'DRC: {len(bad)} violations {types or ""}, {len(parity)} parity errors, '
+          f'extra ignored {extra_ignored or "none"}, '
+          f'{len(rep.get("unconnected_items", []))} unconnected items (expected before routing)')
+
+    failed = [r for r in results if not r['ok']]
+    if is_saved:
+        OUT.write_text(json.dumps({'tool': 'hardware-a0.8/tools/check_placement_a08.py', 'board': PCB.name,
+                                   'outline_mm': [round(w, 2), round(h, 2)], 'results': results}, indent=1) + '\n',
+                       encoding='utf-8', newline='\n')
+    for r in results:
+        if not r['ok']:
+            print('  FAIL', r['rule'], '|', r['detail'])
+    groups = Counter(r['rule'] for r in results)
+    passed = Counter(r['rule'] for r in results if r['ok'])
+    print(f'placement {"FAIL" if failed else "PASS"}: {len(results) - len(failed)}/{len(results)} assertions ('
+          + '; '.join(f'{g} {passed[g]}/{n}' for g, n in groups.items()) + f'); outline {w:.0f} x {h:.0f} mm')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

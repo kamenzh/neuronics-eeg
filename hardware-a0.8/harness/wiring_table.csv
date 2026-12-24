@@ -1,0 +1,20 @@
+Board pin,Carrier pin,Net,Direction,Module pad,Module position,Cable,Carrier part,Wire colour,Board circuit,Board test node,State without firmware,Later firmware setting
+J11.1,JH1.1,GND,common,GND,L2,ribbon wire 1 (red stripe),wire,black,ground plane,TP1.1,0 V,
+J11.2,JH1.2,KEY,not connected,,,ribbon wire 2,"none, leave JH1.2 open",,pad without a net,,open,
+J11.3,JH1.3,HOST_SPI_SCLK,host to board,GPIO4,L7,ribbon wire 3,RH2 470R,yellow,U4 A1 to B1 and R41; R34 10k low after the buffer,U4.2,buffer off and ADC clock low,output preloaded low; weakest drive
+J11.4,JH1.4,HOST_SPI_MOSI,host to board,GPIO5,L8,ribbon wire 4,RH3 470R,blue,U4 A2 to B2 and R42; R35 10k low after the buffer,U4.3,buffer off and ADC data low,output preloaded low; weakest drive
+J11.5,JH1.5,HOST_SPI_MISO,board to host,GPIO6,L9,ribbon wire 5,RH4 470R,green,U4 B4 to A4 through R47,R47.2,high impedance,input with pull-down
+J11.6,JH1.6,HOST_ADS_CS1_N,host to board,GPIO7,R9,ribbon wire 6,RH5 470R,white,U4 A3 to B3 and R43; R56 100k high before and R30 2.7k high after the buffer,R56.1,buffer off and CS1 high (not selected),output preloaded high; weakest drive
+J11.7,JH1.7,HOST_ADS_DRDY_N,board to host,GPIO8,R8,ribbon wire 7,RH6 470R,violet,U5 B4 to A4 through R48,R48.2,high impedance,input with pull-down and glitch filter
+J11.8,JH1.8,HOST_ADS_RESET_N,host to board,GPIO9,R7,ribbon wire 8,RH7 470R,grey,U5 A1 to B1 and R44; R31 10k low after the buffer,U5.2,buffer off and ADC held in reset,output preloaded low; weakest drive
+J11.9,JH1.9,HOST_ADS_START,host to board,GPIO10,R6,ribbon wire 9,RH8 470R,yellow,U5 A2 to B2 and R45; R33 10k low after the buffer,U5.3,buffer off and no conversions,output preloaded low; weakest drive
+J11.10,JH1.10,HOST_ADS_PWDN_N,host to board,GPIO11,R5,ribbon wire 10,RH9 470R,blue,U5 A3 to B3 and R46; R32 10k low after the buffer,U5.4,buffer off and ADC powered down,output preloaded low; weakest drive
+J11.11,JH1.11,HOST_3V3,host to board,3V3,L3,ribbon wire 11,wire + CH3 100 nF to GND,orange,VCCA of U4 U5 U7 only,C43.1,3.3 V while the module is powered,
+J11.12,JH1.12,IF_EN,host to board,GPIO12,R4,ribbon wire 12,RH10 470R,green,OE of U4 U5 U7 and R49 10k low,R49.1,low = all buffers off,output preloaded low; raise last
+J11.13,JH1.13,HOST_ADS_CS2_N,host to board,GPIO13,R3,ribbon wire 13,RH11 470R,brown,U7 A1 to B1 and R141; R57 100k high before and R130 2.7k high after the buffer,R57.1,buffer off and CS2 high (not selected),output preloaded high; weakest drive
+J11.14,JH1.14,HOST_ADS_DRDY2_N,board to host,GPIO2,L5,ribbon wire 14,RH12 470R,violet,U7 B3 to A3 through R142; R112 10k low at the buffer input,R142.2,high impedance,input with pull-down and glitch filter
+TP10,JH2,HOST_RUN_OK,board to host,GPIO1,L4,single wire RUN_OK (female to female),RH1 470R,brown,U7 B4 to A4 and R124 100k low,TP10.1,low = board not ready,input with pull-down and glitch filter; falling edge ends the epoch
+,,HOST_5V,supply to module,5V,L1,captive host lead,captive lead + FH1 + DH1 + CH4 + UH1 + DH2 + CH1 + CH2,red,not connected to the EEG board,,off until the bench supply output is switched on,
+,,SOCKET_KEY,cavity blocked,GPIO3,L6,none,pin cut from the module + cavity filled,none,none,,strapping pin left open,do not use GPIO3
+,,NC,not connected,RX,R2,none,nothing soldered,none,none,,left open,do not connect a USB serial adapter while docked
+,,NC,not connected,TX,R1,none,nothing soldered,none,none,,boot messages only,do not connect a USB serial adapter while docked

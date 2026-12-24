@@ -1,0 +1,1223 @@
+{
+  "revision": "A0.8 RC3.1",
+  "purpose": "A0.8 RC3.1 (Phase 4A) population for review under ORDER HOLD / NO-GO. Fitted parts: base 219, expansion 148, stack 367. V-07 closed (owner-confirmed compatibility; no independent physical measurements claimed); V-08, V-09/USB-01, V-10, P-03/P-05/P-09, CAM, GB-004, and battery holds remain open.",
+  "groups": [
+    {
+      "references": [
+        "U1"
+      ],
+      "mpn": "ADS1299-6PAG",
+      "manufacturer": "Texas Instruments",
+      "value": "ADS1299-6PAG",
+      "footprint": "Neuronic:TQFP-64_10x10mm_P0.5mm",
+      "specification": "6-channel 24-bit biopotential ADC, TQFP-64 PAG, tray",
+      "source": "https://www.ti.com/lit/ds/symlink/ads1299.pdf",
+      "origin": "A0.6",
+      "review": "ADS1299-6 only. TI SBAS499C Table 6, 64-PAG. Unimplemented input pins 1-4 follow AVDD."
+    },
+    {
+      "references": [
+        "U2"
+      ],
+      "mpn": "TPS7A2450DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "TPS7A2450DBVR",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "5 V fixed LDO, 18 V input, 200 mA, SOT-23-5",
+      "source": "https://www.ti.com/lit/ds/symlink/tps7a24.pdf",
+      "origin": "A0.6",
+      "review": "Local AVDD; D21 isolates VIN; D19 bypasses reverse current; EN is local DVDD."
+    },
+    {
+      "references": [
+        "U3"
+      ],
+      "mpn": "TPS7A2433DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "TPS7A2433DBVR",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "3.3 V fixed LDO, 18 V input, 200 mA, SOT-23-5",
+      "source": "https://www.ti.com/lit/ds/symlink/tps7a24.pdf",
+      "origin": "A0.6",
+      "review": "Local DVDD on all slots. D22 isolates VIN; D20 bypasses reverse current."
+    },
+    {
+      "references": [
+        "U4",
+        "U5"
+      ],
+      "mpn": "TXU0304PWR",
+      "manufacturer": "Texas Instruments",
+      "value": "TXU0304PWR",
+      "footprint": "Neuronic:TSSOP-14_4.4x5mm_P0.65mm",
+      "specification": "3 A-to-B + 1 B-to-A buffer, dual supply, Ioff/VCC disconnect, TSSOP-14",
+      "source": "https://www.ti.com/lit/ds/symlink/txu0304.pdf",
+      "origin": "A0.6",
+      "review": "Base host SPI and ADC controls; U5 B4 returns base DRDY."
+    },
+    {
+      "references": [
+        "U8",
+        "U22",
+        "U24"
+      ],
+      "mpn": "SN74LVC1G17DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "SN74LVC1G17DBVR",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "TI part only. U24 receives the SPI clock on every board and needs the guaranteed hysteresis. Base only: U8 conditions the marker, U22 buffers Y1.",
+      "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf",
+      "origin": "A0.6",
+      "review": "TI part only. U24 receives the SPI clock on every board and needs the guaranteed hysteresis. Base only: U8 conditions the marker, U22 buffers Y1."
+    },
+    {
+      "references": [
+        "Y1"
+      ],
+      "mpn": "SiT8008BIF11-33E-2.048000G",
+      "manufacturer": "SiTime",
+      "value": "SiT8008BIF11-33E-2.048000G",
+      "footprint": "Neuronic:Oscillator_SiT8008_2520",
+      "specification": "2.048 MHz, 3.3 V, ±20 ppm, 2520 four-pad MEMS oscillator, active-high OE",
+      "source": "https://www.sitime.com/datasheet/SiT8008",
+      "origin": "A0.7 pre-fab",
+      "review": "Base only. SiTime rev. 1.08 pp. 2 and 10. 1 OE, 2 GND, 3 OUT, 4 VDD. Mouser 788-88BIF1133E248G."
+    },
+    {
+      "references": [
+        "U9"
+      ],
+      "mpn": "TPS3702CX50DDCR",
+      "manufacturer": "Texas Instruments",
+      "value": "TPS3702CX50DDCR",
+      "footprint": "Neuronic:SOT-23-6",
+      "specification": "Window voltage supervisor, 4.80/5.20 V (SET high, +/-4 %), +/-0.9 % accuracy, open-drain UV and OV, SOT-23-THIN (DDC)",
+      "source": "https://www.ti.com/lit/ds/symlink/tps3702.pdf",
+      "origin": "new",
+      "review": "C-03. DDC pins 1 UV, 2 GND, 3 SENSE, 4 SET, 5 VDD, 6 OV (SBVS251A pin table). KiCad SOT-23-6 land pattern; the pad-map check confirms numbering."
+    },
+    {
+      "references": [
+        "U11"
+      ],
+      "mpn": "OPA388IDBVT",
+      "manufacturer": "Texas Instruments",
+      "value": "OPA388IDBVT",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "Base unity buffer. Pin 1 OUT, 2 V-, 3 +IN, 4 -IN, 5 V+. Fit with 22 pF C15, then qualify null and noise.",
+      "source": "https://www.ti.com/lit/ds/symlink/opa388.pdf",
+      "origin": "A0.8 RC1",
+      "review": "Base unity buffer. Pin 1 OUT, 2 V-, 3 +IN, 4 -IN, 5 V+. Fit with 22 pF C15, then qualify null and noise."
+    },
+    {
+      "references": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6",
+        "D9",
+        "D16"
+      ],
+      "mpn": "BAV199,215",
+      "manufacturer": "Nexperia",
+      "value": "BAV199",
+      "footprint": "Neuronic:SOT-23",
+      "specification": "Dual series low-leakage diode, SOT-23",
+      "source": "https://assets.nexperia.com/documents/data-sheet/BAV199.pdf",
+      "origin": "A0.6",
+      "review": "Pin 1 anode to GND, pin 2 cathode to AVDD (DVDD for D16), pin 3 the protected node. D9 and D16 base only.",
+      "substitute": "BAV199,235 (same device, other reel)"
+    },
+    {
+      "references": [
+        "D10"
+      ],
+      "mpn": "SS14-E3/61T",
+      "manufacturer": "Vishay",
+      "value": "SS14",
+      "footprint": "Neuronic:D_SMA",
+      "specification": "40 V, 1 A Schottky, SMA",
+      "source": "https://www.vishay.com/docs/88746/ss12.pdf",
+      "origin": "A0.6",
+      "review": "Base only. Reverse-polarity diode of the supply input."
+    },
+    {
+      "references": [
+        "D15",
+        "D17",
+        "D23"
+      ],
+      "mpn": "BAT54,235",
+      "manufacturer": "Nexperia",
+      "value": "BAT54",
+      "footprint": "Neuronic:SOT-23",
+      "specification": "Single Schottky 30 V SOT-23. 1 anode, 2 NC, 3 cathode. D15 base marker, D17 VREFP backup, D23 dump hold charge.",
+      "source": "https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf",
+      "origin": "A0.8 RC1",
+      "review": "Single Schottky 30 V SOT-23. 1 anode, 2 NC, 3 cathode. D15 base marker, D17 VREFP backup, D23 dump hold charge."
+    },
+    {
+      "references": [
+        "F1"
+      ],
+      "mpn": "MF-R020",
+      "manufacturer": "Bourns",
+      "value": "200mA_HOLD",
+      "footprint": "Neuronic:Fuse_Radial_MF-R020_P5.08mm",
+      "specification": "Leaded PTC resettable fuse, 0.20 A hold, 0.40 A trip, 60 V, 1.50 to 2.84 ohm, R1max 4.40 ohm",
+      "source": "https://www.bourns.com/docs/product-datasheets/mfr.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Base only. Wire leads, hand soldering is fine. Fit it last in Stage 1, it is 12.7 mm high."
+    },
+    {
+      "references": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6",
+        "J9",
+        "J10"
+      ],
+      "mpn": "81000000040",
+      "manufacturer": "Sinelink",
+      "value": "81000000040",
+      "footprint": "Neuronic:P1_36619_Touchproof_RA",
+      "specification": "Black 3P touch-proof jack, 1.5 mm contact; provisional P1 land pattern and plated slots.",
+      "source": "https://www.sine-link.com/medical-cable-accessories/3-pin-socket-for-din42802",
+      "origin": "A0.7 pre-fab",
+      "review": "V-07 CLOSED — OWNER-CONFIRMED COMPATIBILITY with actual Sinelink 81000000040 / 850002-05 jack and eBay H88222-1.5 DIN 42802 electrode leads (no independent physical measurements claimed). Retain incoming inspection, straightedge jack mounting, soldering, floating-tab isolation, and assembled-board fit verification."
+    },
+    {
+      "references": [
+        "J12"
+      ],
+      "mpn": "B2B-XH-A",
+      "manufacturer": "JST",
+      "value": "EEG_SUPPLY",
+      "footprint": "Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+      "specification": "JST XH 2.50 mm upright, 2 positions. Base only. Supply input 8 to 9 V: pin 1 positive, pin 2 ground. JST hole 1.0 mm for 2 circuits (V-05).",
+      "source": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+      "origin": "A0.8 RC1",
+      "review": "JST XH 2.50 mm upright, 2 positions. Base only. Supply input 8 to 9 V: pin 1 positive, pin 2 ground. JST hole 1.0 mm for 2 circuits (V-05)."
+    },
+    {
+      "references": [
+        "J17"
+      ],
+      "mpn": "B2B-XH-A",
+      "manufacturer": "JST",
+      "value": "MARKER DNP",
+      "footprint": "Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+      "specification": "Never fitted. The connector is the same as J12, so the supply plug would fit here.",
+      "source": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Never fitted. The connector is the same as J12, so the supply plug would fit here.",
+      "dnp": true
+    },
+    {
+      "references": [
+        "J18"
+      ],
+      "mpn": "SSQ-112-03-G-D",
+      "manufacturer": "Samtec",
+      "value": "SSQ-112",
+      "footprint": "Neuronic:Samtec_SSQ-112-G-D_2x12_P2.54mm",
+      "specification": "Samtec socket strip 2x12, 2.54 mm, LCP body 8.51 mm high, gold. Base SSQ-112-03-G-D: tails 10.01 mm. Expansion SSQ-112-01-G-D: tails 2.64 mm.",
+      "source": "https://suddendocs.samtec.com/catalog_english/ssq_th.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Power and digital link. Pin 15 returns DRDY2. Top side on both boards. The base tails plug into the expansion sockets.",
+      "mpn_by_slot": {
+        "SLOT1": "SSQ-112-03-G-D",
+        "SLOT2": "SSQ-112-01-G-D",
+        "SOLO": "SSQ-112-03-G-D"
+      }
+    },
+    {
+      "references": [
+        "J19"
+      ],
+      "mpn": "SSQ-106-03-G-D",
+      "manufacturer": "Samtec",
+      "value": "SSQ-106",
+      "footprint": "Neuronic:Samtec_SSQ-106-G-D_2x06_P2.54mm",
+      "specification": "Samtec socket strip 2x6, 2.54 mm, LCP body 8.51 mm high, gold. Base SSQ-106-03-G-D: tails 10.01 mm. Expansion SSQ-106-01-G-D: tails 2.64 mm.",
+      "source": "https://suddendocs.samtec.com/catalog_english/ssq_th.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Pin 3 REF_BUF, pin 11 BIASINV_OPT unused, all other contacts ground. Top side on both boards.",
+      "mpn_by_slot": {
+        "SLOT1": "SSQ-106-03-G-D",
+        "SLOT2": "SSQ-106-01-G-D",
+        "SOLO": "SSQ-106-03-G-D"
+      }
+    },
+    {
+      "references": [
+        "SW1"
+      ],
+      "mpn": "61300211121",
+      "manufacturer": "Wurth Elektronik",
+      "value": "POWER",
+      "footprint": "Neuronic:PinHeader_1x02_P2.54mm_Vertical",
+      "specification": "1 x 2, 2.54 mm header for an off-board SPST switch",
+      "source": "https://www.we-online.com/components/products/datasheet/61300211121.pdf",
+      "origin": "A0.6",
+      "review": "Base only. Power switch jumper/header as A0.6."
+    },
+    {
+      "references": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "R8",
+        "R9",
+        "R10",
+        "R11",
+        "R12",
+        "R17",
+        "R18"
+      ],
+      "mpn": "RG2012P-104-B-T5",
+      "manufacturer": "Susumu",
+      "value": "100k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "100k 0.1% 25 ppm/K thin film 0805. Two in series on every input, including base REF.",
+      "source": "https://www.digikey.bg/en/products/detail/susumu/RG2012P-104-B-T5/1241042",
+      "origin": "A0.8 RC1",
+      "review": "100k 0.1% 25 ppm/K thin film 0805. Two in series on every input, including base REF."
+    },
+    {
+      "references": [
+        "R97",
+        "R100"
+      ],
+      "mpn": "RT0805BRD0710KL",
+      "manufacturer": "Yageo",
+      "value": "10k 0.1%",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "Thin film resistor, 10 kohm, 0.1 %, 25 ppm/K, 0805",
+      "source": "https://www.yageo.com/upload/media/product/productsearch/datasheet/rchip/PYu-RT_1-to-0.01_RoHS_L_12.pdf",
+      "origin": "new",
+      "review": "R97 after the U17 branch switch on each module. R100 lower end of base U10 divider."
+    },
+    {
+      "references": [
+        "R96"
+      ],
+      "mpn": "RC1206FR-07680RL",
+      "manufacturer": "Yageo",
+      "value": "680R 1206",
+      "footprint": "Neuronic:R_1206_3216Metric",
+      "specification": "680 ohm 1% 0.25 W 1206 on the common REF drive. Limits current even with R97 short and all current through one input.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC1206FR-07680RL",
+      "origin": "A0.8 RC1",
+      "review": "680 ohm 1% 0.25 W 1206 on the common REF drive. Limits current even with R97 short and all current through one input."
+    },
+    {
+      "references": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C90"
+      ],
+      "mpn": "CC0805FRNPO9BN471",
+      "manufacturer": "Yageo",
+      "value": "470pF C0G",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "470 pF 1% C0G 50 V 0805. Same lot preferred for all channel shunts and C90.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/CC0805FRNPO9BN471",
+      "origin": "A0.8 RC1",
+      "review": "470 pF 1% C0G 50 V 0805. Same lot preferred for all channel shunts and C90."
+    },
+    {
+      "references": [
+        "C9"
+      ],
+      "mpn": "GMC21CG431F100NT",
+      "manufacturer": "Cal-Chip Electronics",
+      "value": "430pF C0G",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "430 pF C0G plus 22 pF C15 for the fitted OPA388 and 680 ohm shared resistor. Qualify on a dummy source.",
+      "source": "https://www.digikey.bg/en/products/detail/cal-chip-electronics-inc/GMC21CG431F100NT/25603290",
+      "origin": "A0.8 RC1",
+      "review": "430 pF C0G plus 22 pF C15 for the fitted OPA388 and 680 ohm shared resistor. Qualify on a dummy source."
+    },
+    {
+      "references": [
+        "C15"
+      ],
+      "mpn": "C0805C220J5GACTU",
+      "manufacturer": "KEMET",
+      "value": "22pF C0G",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "22 pF C0G 5% 50 V. Fitted first trim, verify with both loads and in standalone mode.",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C220J5GACTU",
+      "origin": "A0.8 RC1",
+      "review": "22 pF C0G 5% 50 V. Fitted first trim, verify with both loads and in standalone mode."
+    },
+    {
+      "references": [
+        "C10"
+      ],
+      "mpn": "C0805C101J5GACTU",
+      "manufacturer": "KEMET",
+      "value": "100pF C0G",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "100 pF, 5%, 50 V, C0G, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C101J5GACTU",
+      "origin": "A0.8 RC3",
+      "review": "Base only. Bias feedback."
+    },
+    {
+      "references": [
+        "R20"
+      ],
+      "mpn": "RC0805FR-07220KL",
+      "manufacturer": "Yageo",
+      "value": "220k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "220 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-07220KL",
+      "origin": "A0.8 RC3",
+      "review": "Base only. Bias feedback. With C10 the corner is about 7.2 kHz."
+    },
+    {
+      "references": [
+        "R21",
+        "R22"
+      ],
+      "mpn": "RC0805FR-07499KL",
+      "manufacturer": "Yageo",
+      "value": "499k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "499 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-07499KL",
+      "origin": "A0.6",
+      "review": "Base only. Bias electrode current limit."
+    },
+    {
+      "references": [
+        "R80",
+        "R81"
+      ],
+      "mpn": "RC0805JR-070RL",
+      "manufacturer": "Yageo",
+      "value": "0R link",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "0 ohm jumper, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805JR-070RL",
+      "origin": "changed",
+      "review": "See the A0.8 source pin maps and variant BOM."
+    },
+    {
+      "references": [
+        "R58",
+        "R98"
+      ],
+      "mpn": "RC0805JR-070RL",
+      "manufacturer": "Yageo",
+      "value": "0R DNP",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "0 ohm jumper, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805JR-070RL",
+      "origin": "changed",
+      "review": "Never populate R58 or R98 on this revision. Both defeat isolation of intended functions.",
+      "dnp": true
+    },
+    {
+      "references": [
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36",
+        "R39",
+        "R40",
+        "R49",
+        "R87",
+        "R101",
+        "R111",
+        "R112",
+        "R143",
+        "R71"
+      ],
+      "mpn": "RC0805FR-0710KL",
+      "manufacturer": "Yageo",
+      "value": "10k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "10 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0710KL",
+      "origin": "A0.6",
+      "review": "See the A0.8 source pin maps and variant BOM."
+    },
+    {
+      "references": [
+        "R72"
+      ],
+      "mpn": "RC0805FR-0710KL",
+      "manufacturer": "Yageo",
+      "value": "10k DNP",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "10 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0710KL",
+      "origin": "changed",
+      "review": "Never populate. R36 selects the shared external clock.",
+      "dnp": true
+    },
+    {
+      "references": [
+        "R30",
+        "R130",
+        "R86"
+      ],
+      "mpn": "RC0805FR-072K7L",
+      "manufacturer": "Yageo",
+      "value": "2.7k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "Thick film resistor, 2.7 kohm, 1 %, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0710KL",
+      "origin": "changed",
+      "review": "Base stack CS1 and CS2 pull-ups and local ADC_CS_N (R86) on every module."
+    },
+    {
+      "references": [
+        "R56",
+        "R57",
+        "R88",
+        "R108",
+        "R117",
+        "R124",
+        "R126",
+        "R157"
+      ],
+      "mpn": "RC0805FR-13100KL",
+      "manufacturer": "Yageo",
+      "value": "100k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "100k 1% RC0805. CS, DRDY, select, role, RUN_OK and module enable defaults.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-13100KL",
+      "origin": "A0.8 RC1",
+      "review": "100k 1% RC0805. CS, DRDY, select, role, RUN_OK and module enable defaults."
+    },
+    {
+      "references": [
+        "R41",
+        "R42",
+        "R43",
+        "R44",
+        "R45",
+        "R46",
+        "R141",
+        "R142",
+        "R95",
+        "R70",
+        "R106",
+        "R47",
+        "R48"
+      ],
+      "mpn": "RC0805FR-13100RL",
+      "manufacturer": "Yageo",
+      "value": "100R",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "100 ohm 1% RC0805. Series resistors at bus drivers, host returns (R47, R48, R142) and interlocks. R106 on the expansion only.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-13100RL",
+      "origin": "A0.8 RC1",
+      "review": "100 ohm 1% RC0805. Series resistors at bus drivers, host returns (R47, R48, R142) and interlocks. R106 on the expansion only."
+    },
+    {
+      "references": [
+        "R50",
+        "R52",
+        "R152"
+      ],
+      "mpn": "CRCW0805499RFKEA",
+      "manufacturer": "Vishay Dale",
+      "value": "499R",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "499 ohm 1% 0805. Separate R50 and R52 bleeds on each analog supply.",
+      "source": "https://www.vishay.com/docs/20035/dcrcwe3.pdf",
+      "origin": "A0.8 RC1",
+      "review": "499 ohm 1% 0805. Separate R50 and R52 bleeds on each analog supply."
+    },
+    {
+      "references": [
+        "R51",
+        "R54",
+        "R76",
+        "R83",
+        "R84",
+        "R85",
+        "R109",
+        "R114",
+        "R82",
+        "R107"
+      ],
+      "mpn": "RC0805FR-071KL",
+      "manufacturer": "Yageo",
+      "value": "1k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "1 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-071KL",
+      "origin": "A0.6",
+      "review": "Local bleeds, MISO, mark and PG inputs, slot ID, DRDY2 link and interlocks."
+    },
+    {
+      "references": [
+        "R74",
+        "R75",
+        "R110",
+        "R155"
+      ],
+      "mpn": "RC0805FR-0747KL",
+      "manufacturer": "Yageo",
+      "value": "47k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "47 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0747KL",
+      "origin": "A0.6",
+      "review": "Base R74/R75 marker conditioning and both pilot defaults at R110."
+    },
+    {
+      "references": [
+        "C20",
+        "C21",
+        "C22",
+        "C105"
+      ],
+      "mpn": "C0805C475K3RACTU",
+      "manufacturer": "KEMET",
+      "value": "4.7uF 25V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "4.7 uF, 10%, 25 V, X7R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C475K3RACTU",
+      "origin": "A0.6",
+      "review": "C20/C22 regulator inputs, C21 analog output and C105 dump hold. Fit all four per module."
+    },
+    {
+      "references": [
+        "C24"
+      ],
+      "mpn": "293D107X96R3B2TE3",
+      "manufacturer": "Vishay Sprague",
+      "value": "100uF 6.3V",
+      "footprint": "Neuronic:CP_EIA-3528-21_Kemet-B",
+      "specification": "100 uF 10% 6.3 V polarized solid tantalum, case B. Positive stripe to pin 1 VCAP1. Check startup time.",
+      "source": "https://www.vishay.com/docs/40002/293d.pdf",
+      "origin": "A0.8 RC1",
+      "review": "100 uF 10% 6.3 V polarized solid tantalum, case B. Positive stripe to pin 1 VCAP1. Check startup time."
+    },
+    {
+      "references": [
+        "C25",
+        "C26",
+        "C28",
+        "C31",
+        "C32",
+        "C33",
+        "C34",
+        "C35",
+        "C36",
+        "C39",
+        "C40",
+        "C106",
+        "C92",
+        "C117"
+      ],
+      "mpn": "C0805C105K3RACTU",
+      "manufacturer": "KEMET",
+      "value": "1uF 25V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "1 uF, 10%, 25 V, X7R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C105K3RACTU",
+      "origin": "A0.6",
+      "review": "ADC decoupling and monitor bypasses. C92 serves U9 and the input to U19. C106 is on the reference output."
+    },
+    {
+      "references": [
+        "C27",
+        "C30",
+        "C38",
+        "C41",
+        "C43",
+        "C44",
+        "C45",
+        "C46",
+        "C47",
+        "C48",
+        "C70",
+        "C71",
+        "C91",
+        "C93",
+        "C107",
+        "C108",
+        "C109",
+        "C110",
+        "C112",
+        "C113",
+        "C114"
+      ],
+      "mpn": "C0805C104K5RACTU",
+      "manufacturer": "KEMET",
+      "value": "100nF 50V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "100 nF, 10%, 50 V, X7R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C104K5RACTU",
+      "origin": "A0.6",
+      "review": "See the A0.8 source pin maps and variant BOM."
+    },
+    {
+      "references": [
+        "C37",
+        "C23"
+      ],
+      "mpn": "C0805C106K3PACTU",
+      "manufacturer": "KEMET",
+      "value": "10uF 25V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "10 uF, 10%, 25 V, X5R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C106K3PACTU",
+      "origin": "A0.6",
+      "review": "10 uF 10% 25 V X5R 0805. AVDD bulk C37 and DVDD bulk C23 per board. Verify effective capacitance on the fitted lot."
+    },
+    {
+      "references": [
+        "C29",
+        "C42",
+        "C104"
+      ],
+      "mpn": "C1210C226K3PACTU",
+      "manufacturer": "KEMET",
+      "value": "22uF 25V",
+      "footprint": "Neuronic:C_1210_3225Metric",
+      "specification": "22 uF 10% 25 V X5R 1210. VREFP pair C29/C42 and AVDD hold-up C104 per board, same lot preferred. Room-temperature prototype (X5R rated to 85 C). Qualify effective capacitance under bias.",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C1210C226K3PACTU",
+      "origin": "A0.8 RC1",
+      "review": "22 uF 10% 25 V X5R 1210. VREFP pair C29/C42 and AVDD hold-up C104 per board, same lot preferred. Room-temperature prototype (X5R rated to 85 C). Qualify effective capacitance under bias."
+    },
+    {
+      "references": [
+        "TP2",
+        "TP3",
+        "TP5",
+        "TP6",
+        "TP7",
+        "TP8",
+        "TP9",
+        "TP11",
+        "TP17",
+        "TP18",
+        "TP20",
+        "TP21"
+      ],
+      "mpn": "",
+      "manufacturer": "",
+      "value": "TP",
+      "footprint": "Neuronic:TestPoint_Pad_D1.5mm",
+      "specification": "Bare probe pad, not a purchased part",
+      "source": "",
+      "origin": "A0.6",
+      "review": "Probe pads only. TP8 PG_LOCAL, TP9 MODULE_OK, TP11 and TP18 local ADC_CLK, TP17 local ADC_SCLK, TP20 VBAT_SW, TP21 ground.",
+      "no_part": true
+    },
+    {
+      "references": [
+        "R92"
+      ],
+      "mpn": "RC0805FR-071KL",
+      "manufacturer": "Yageo",
+      "value": "1k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "Base pilot pull-up",
+      "source": "https://www.yageo.com/en/Product/Index/rchip",
+      "origin": "A0.7 pre-fab",
+      "review": "Base pilot pull-up"
+    },
+    {
+      "references": [
+        "R99"
+      ],
+      "mpn": "RT0805BRD07140KL",
+      "manufacturer": "Yageo",
+      "value": "140k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "0.1% VBAT threshold divider upper; nominal 6.075 V",
+      "source": "https://www.yageo.com/en/Product/Index/rchip",
+      "origin": "A0.7 pre-fab",
+      "review": "0.1% VBAT threshold divider upper; nominal 6.075 V"
+    },
+    {
+      "references": [
+        "D19",
+        "D20",
+        "D21",
+        "D22"
+      ],
+      "mpn": "PMEG2010ER,115",
+      "manufacturer": "Nexperia",
+      "value": "PMEG2010ER",
+      "footprint": "Neuronic:Nexperia_CFP3_SOD-123W",
+      "specification": "Low forward drop reverse bypass for U2",
+      "source": "https://assets.nexperia.com/documents/data-sheet/PMEG2010ER.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "D19/D20 reverse bypasses, D21/D22 isolate the two regulator inputs. Check OUT minus IN during shutdown."
+    },
+    {
+      "references": [
+        "R118",
+        "R119",
+        "R120",
+        "R121",
+        "R122",
+        "R123",
+        "R37"
+      ],
+      "mpn": "RC0805FR-0736KL",
+      "manufacturer": "Yageo",
+      "value": "36k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "36k 1% on six local ADC controls and GPIO1. See disabled and active output budgets.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0736KL",
+      "origin": "A0.8 RC1",
+      "review": "36k 1% on six local ADC controls and GPIO1. See disabled and active output budgets."
+    },
+    {
+      "references": [
+        "U13"
+      ],
+      "mpn": "TLV9022DDFR",
+      "manufacturer": "Texas Instruments",
+      "value": "TLV9022DDFR",
+      "footprint": "Neuronic:TI_DDF0008A",
+      "specification": "DDF0008A dual open-drain comparator. OUT1 and OUT2 sink PG_LOCAL on AVDD or DVDD undervoltage.",
+      "source": "https://www.ti.com/lit/ds/symlink/tlv9021.pdf",
+      "origin": "A0.8 RC1",
+      "review": "DDF0008A dual open-drain comparator. OUT1 and OUT2 sink PG_LOCAL on AVDD or DVDD undervoltage."
+    },
+    {
+      "references": [
+        "U14"
+      ],
+      "mpn": "74LVC541APW-Q100J",
+      "manufacturer": "Nexperia",
+      "value": "74LVC541APW-Q100J",
+      "footprint": "Neuronic:TSSOP-20_4.4x6.5mm_P0.65mm",
+      "specification": "Nexperia SOT360-1, local bus gate. Q100 pin names A0..7 and Y0..7. Use the high-impedance limit through 85 C.",
+      "source": "https://assets.nexperia.com/documents/data-sheet/74LVC541A_Q100.pdf",
+      "origin": "A0.8 RC1",
+      "review": "Nexperia SOT360-1, local bus gate. Q100 pin names A0..7 and Y0..7. Use the high-impedance limit through 85 C."
+    },
+    {
+      "references": [
+        "U15"
+      ],
+      "mpn": "SN74AUP1G125DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "SN74AUP1G125DBVR",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "Input-disable buffer for the local high-Z DOUT. Active-low enable on local CS.",
+      "source": "https://www.ti.com/lit/ds/symlink/sn74aup1g125.pdf",
+      "origin": "A0.8 RC1",
+      "review": "Input-disable buffer for the local high-Z DOUT. Active-low enable on local CS."
+    },
+    {
+      "references": [
+        "U16"
+      ],
+      "mpn": "SN74LVC1G04DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "SN74LVC1G04DBVR",
+      "footprint": "Neuronic:SOT-23-5",
+      "specification": "Inverts enabled module signal for U14",
+      "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "Inverts enabled module signal for U14"
+    },
+    {
+      "references": [
+        "U17"
+      ],
+      "mpn": "ADG4612BRUZ",
+      "manufacturer": "Analog Devices",
+      "value": "ADG4612BRUZ",
+      "footprint": "Neuronic:TSSOP-16_4.4x5mm_P0.65mm",
+      "specification": "Power-off protected bidirectional REF switch",
+      "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/adg4612_4613.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "Power-off protected bidirectional REF switch"
+    },
+    {
+      "references": [
+        "U18"
+      ],
+      "mpn": "TLV803EA30DBZR",
+      "manufacturer": "Texas Instruments",
+      "value": "TLV803EA30DBZR",
+      "footprint": "Neuronic:SOT-23",
+      "specification": "3.08 V local DVDD supervisor, 130–270 ms release",
+      "source": "https://www.ti.com/lit/ds/symlink/tlv803e.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "TI SLVSES2J Fig. 6-1 and Table 12-1. Standard DBZ pin 1 GND, 2 RESET, 3 VDD. Last R is reel only."
+    },
+    {
+      "references": [
+        "U19"
+      ],
+      "mpn": "REF3312AIDBZT",
+      "manufacturer": "Texas Instruments",
+      "value": "REF3312AIDBZT",
+      "footprint": "Neuronic:SOT-23",
+      "specification": "REF3312 1.25 V at U13 inputs 2 and 6. Standard DBZ, 1 IN, 2 OUT, 3 GND.",
+      "source": "https://www.ti.com/lit/ds/symlink/ref33.pdf",
+      "origin": "A0.8 RC1",
+      "review": "REF3312 1.25 V at U13 inputs 2 and 6. Standard DBZ, 1 IN, 2 OUT, 3 GND."
+    },
+    {
+      "references": [
+        "U21"
+      ],
+      "mpn": "SN74LVC1G97DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "SN74LVC1G97DBVR",
+      "footprint": "Neuronic:SOT-23-6",
+      "specification": "Schmitt logic. B grounded, A ROLE_IN and C PG_LOCAL implement AND. See TI Table 7-1.",
+      "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf",
+      "origin": "A0.8 RC1",
+      "review": "Schmitt logic. B grounded, A ROLE_IN and C PG_LOCAL implement AND. See TI Table 7-1."
+    },
+    {
+      "references": [
+        "R102",
+        "R156"
+      ],
+      "mpn": "RT0805BRD0714K3L",
+      "manufacturer": "Yageo",
+      "value": "14.3k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "14.3k 0.1% 25 ppm/K 0805. R102 in the DVDD detector, R156 in the U23 threshold divider.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RT0805BRD0714K3L",
+      "origin": "A0.8 RC1",
+      "review": "14.3k 0.1% 25 ppm/K 0805. R102 in the DVDD detector, R156 in the U23 threshold divider."
+    },
+    {
+      "references": [
+        "R103",
+        "R128"
+      ],
+      "mpn": "RT0805BRD074K99L",
+      "manufacturer": "Yageo",
+      "value": "4.99k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "4.99k 0.1% 25 ppm/K 0805 divider. Verify loaded trip levels.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RT0805BRD074K99L",
+      "origin": "A0.8 RC1",
+      "review": "4.99k 0.1% 25 ppm/K 0805 divider. Verify loaded trip levels."
+    },
+    {
+      "references": [
+        "R104",
+        "R129"
+      ],
+      "mpn": "RMCF0805FT4M70",
+      "manufacturer": "Stackpole Electronics",
+      "value": "4.7M",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "4.7M 1% 0805 positive feedback to each comparator.",
+      "source": "https://www.seielect.com/Catalog/SEI-RMCF_RMCP.pdf",
+      "origin": "A0.8 RC1",
+      "review": "4.7M 1% 0805 positive feedback to each comparator."
+    },
+    {
+      "references": [
+        "R115"
+      ],
+      "mpn": "RC0805FR-072K2L",
+      "manufacturer": "Yageo",
+      "value": "2.2k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "2.2k resistor",
+      "source": "https://www.digikey.com/en/products/result?keywords=RC0805FR-072K2L",
+      "origin": "A0.7 pre-fab",
+      "review": "2.2k resistor"
+    },
+    {
+      "references": [
+        "R116"
+      ],
+      "mpn": "ERJ-P08J100V",
+      "manufacturer": "Panasonic",
+      "value": "10R",
+      "footprint": "Neuronic:R_1206_3216Metric",
+      "specification": "10R resistor",
+      "source": "https://www.digikey.com/en/products/result?keywords=ERJ-P08J100V",
+      "origin": "A0.7 pre-fab",
+      "review": "Panasonic ERJ-P08J100V 10 ohm 5% pulse-rated dump resistor on each board."
+    },
+    {
+      "references": [
+        "Q1",
+        "Q2"
+      ],
+      "mpn": "AO3400A",
+      "manufacturer": "Alpha & Omega",
+      "value": "AO3400A",
+      "footprint": "Neuronic:SOT-23",
+      "specification": "Discharges reference capacitors during local fault",
+      "source": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "Q1 dumps VREFP. Q2 withholds the dump while local PG is asserted. Check VGS and turn-off on fast dips."
+    },
+    {
+      "references": [
+        "J11"
+      ],
+      "mpn": "612014235121",
+      "manufacturer": "Würth Elektronik",
+      "value": "HOST 2x7",
+      "footprint": "Neuronic:PinHeader_2x07_P2.54mm_Vertical_KeyShroud",
+      "specification": "Polarized WR-BHD shrouded male 2x7",
+      "source": "https://www.we-online.com/catalog/datasheet/612014235121.pdf",
+      "origin": "A0.7 pre-fab",
+      "review": "Polarized WR-BHD shrouded male 2x7"
+    },
+    {
+      "references": [
+        "U10"
+      ],
+      "mpn": "TPS3808G01DBVR",
+      "manufacturer": "Texas Instruments",
+      "value": "TPS3808G01DBVR",
+      "footprint": "Neuronic:SOT-23-6",
+      "specification": "Voltage supervisor, adjustable (G01, 0.405 V SENSE threshold), open-drain RESET, DBV SOT-23-6",
+      "source": "https://www.ti.com/lit/ds/symlink/tps3808.pdf",
+      "origin": "A0.8",
+      "review": "Base: existing adjustable supervisor at the former VBAT detector placement, MR from MODULE_OK, CT open, output to Y1 OE."
+    },
+    {
+      "references": [
+        "U7"
+      ],
+      "mpn": "TXU0204PWR",
+      "manufacturer": "Texas Instruments",
+      "value": "TXU0204PWR",
+      "footprint": "Neuronic:TSSOP-14_4.4x5mm_P0.65mm",
+      "specification": "Dual supply 2 A-to-B and 2 B-to-A, Ioff, PW TSSOP-14",
+      "source": "https://www.ti.com/lit/ds/symlink/txu0204.pdf",
+      "origin": "A0.8",
+      "review": "Host CS2 forward. Expansion DRDY2 and RUN_OK return."
+    },
+    {
+      "references": [
+        "R127"
+      ],
+      "mpn": "RT0805BRD077K5L",
+      "manufacturer": "Yageo",
+      "value": "7.5k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "7.5k 0.1% 25 ppm/K 0805 divider. Verify loaded trip levels.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RT0805BRD077K5L",
+      "origin": "A0.8 RC1",
+      "review": "7.5k 0.1% 25 ppm/K 0805 divider. Verify loaded trip levels."
+    },
+    {
+      "references": [
+        "R144",
+        "R145",
+        "R153"
+      ],
+      "mpn": "RC0805FR-0782RL",
+      "manufacturer": "Yageo",
+      "value": "82R",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "82 ohm 1% 0805 series resistors at the U14 clock outputs: R144 U14.12 to ADC_SCLK, R145 U14.15 to ADC_CLK. Provisional value, tuning range 68-100 ohm.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0782RL",
+      "origin": "A0.8 RC2 scratch (Phase 2A)",
+      "review": "E-SI-01/E-SI-02. Fitted on base, expansion and standalone. Value from simulation with a TI 74LVC541A IBIS proxy; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R151"
+      ],
+      "mpn": "RC0603FR-0747RL",
+      "manufacturer": "Yageo",
+      "value": "47R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "47 ohm 1% 0603 series damping resistors: R151 ADS_CLK trunk to U14.5 (clock input). Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0747RL",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R150"
+      ],
+      "mpn": "RC0603FR-0773R2L",
+      "manufacturer": "Yageo",
+      "value": "73R2",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "73.2 ohm 1% 0603 series damping resistors: R150 U14.13 to ADC_CS_N (U1 CS and U15 OE). Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0773R2L",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R146",
+        "R147",
+        "R149"
+      ],
+      "mpn": "RC0603FR-0782RL",
+      "manufacturer": "Yageo",
+      "value": "82R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "82 ohm 1% 0603 series damping resistors: R146 U14.18 to ADC_MOSI (DIN); R147 U14.17 to ADC_PWDN_N; R149 U14.14 to ADC_START. Provisional value from simulation.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0782RL",
+      "origin": "A0.8 RC2 scratch (Phase 2B1)",
+      "review": "2B1 U14 damping. Fitted on base, expansion and standalone. Values from ngspice with the TI LVC541A IBIS proxy (Nexperia model not obtained) and TI SN74AUP1G125 IBIS; confirm the MPN at purchase and on the bench."
+    },
+    {
+      "references": [
+        "R148"
+      ],
+      "mpn": "RC0603FR-07120RL",
+      "manufacturer": "Yageo",
+      "value": "120R",
+      "footprint": "Neuronic:R_0603_1608Metric",
+      "specification": "120 ohm 1% 0.1 W (70 C) +/-100 ppm/C 0603 (1608 Metric, max height 0.55 mm) thick-film series damping resistor: R148 U14.16 to ADC_RESET_N (U1.36 + R120). Updated from 82R in Phase 2D per 2B3/2B4/2C RESET stress-margin review.",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-07120RL",
+      "origin": "A0.8 RC2 Phase 2D (R148 82R -> 120R)",
+      "review": "Phase 2D R148 update (82R -> 120R). Fitted on base, expansion and standalone (ALL). Identical 0603 package to RC0603FR-0782RL (zero copper change; max H 0.55 mm per Yageo specsheet 2026-12-20). Keep 100R (RC0603FR-07100RL) and 82R spares for bench A/B testing."
+    },
+    {
+      "references": [
+        "R113"
+      ],
+      "mpn": "RC0805FR-071KL",
+      "manufacturer": "Yageo",
+      "value": "1k DNP",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "1 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-071KL",
+      "origin": "A0.8 RC3",
+      "review": "Never fitted. A base used alone gets a plug-in wire from J18.5 to J18.8.",
+      "dnp": true
+    },
+    {
+      "references": [
+        "U23"
+      ],
+      "mpn": "TPS25921ADR",
+      "manufacturer": "Texas Instruments",
+      "value": "TPS25921ADR",
+      "footprint": "Neuronic:SOIC-8_3.9x4.9mm_P1.27mm",
+      "specification": "eFuse 4.5 to 18 V with adjustable undervoltage lockout, soft start and current limit, automatic retry, SOIC-8",
+      "source": "https://www.ti.com/lit/ds/symlink/tps25921a.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Supply switch of each board. The A version retries. Never the latching TPS25921LDR."
+    },
+    {
+      "references": [
+        "R158"
+      ],
+      "mpn": "RC0805FR-0795K3L",
+      "manufacturer": "Yageo",
+      "value": "95.3k",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "95.3 kohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-0795K3L",
+      "origin": "A0.8 RC3",
+      "review": "Current limit of U23, about 1 A. 95K3, never 95R3."
+    },
+    {
+      "references": [
+        "R166"
+      ],
+      "mpn": "RC0805FR-072M4L",
+      "manufacturer": "Yageo",
+      "value": "2.4M",
+      "footprint": "Neuronic:R_0805_2012Metric",
+      "specification": "2.4 Mohm, 1%, 0805",
+      "source": "https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-072M4L",
+      "origin": "A0.8 RC3",
+      "review": "Across C119. Limits the voltage left on the soft-start capacitor of U23. Measure 2.4 Mohm before power."
+    },
+    {
+      "references": [
+        "R159",
+        "R165"
+      ],
+      "mpn": "ERJ-P08J3R3V",
+      "manufacturer": "Panasonic",
+      "value": "3R3",
+      "footprint": "Neuronic:R_1206_3216Metric",
+      "specification": "3.3 ohm, 5%, 0.66 W, anti-surge thick film, 1206",
+      "source": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDO0000/AOA0000C331.pdf",
+      "origin": "A0.8 RC3",
+      "review": "Limit the charging current of the two regulator inputs."
+    },
+    {
+      "references": [
+        "C118"
+      ],
+      "mpn": "C0805C224K5RACTU",
+      "manufacturer": "KEMET",
+      "value": "220nF 50V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "220 nF, 10%, 50 V, X7R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C224K5RACTU",
+      "origin": "A0.8 RC3",
+      "review": "Output capacitor of U23. Keep it small."
+    },
+    {
+      "references": [
+        "C119"
+      ],
+      "mpn": "C0805C473K5RACTU",
+      "manufacturer": "KEMET",
+      "value": "47nF 50V",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "47 nF, 10%, 50 V, X7R, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C473K5RACTU",
+      "origin": "A0.8 RC3",
+      "review": "Soft start of U23. Measure it before power. No other value is approved. Never swap it with C120."
+    },
+    {
+      "references": [
+        "C120"
+      ],
+      "mpn": "C0805C472J5GACTU",
+      "manufacturer": "KEMET",
+      "value": "4.7nF 50V C0G",
+      "footprint": "Neuronic:C_0805_2012Metric",
+      "specification": "4.7 nF, 5%, 50 V, C0G, 0805",
+      "source": "https://search.kemet.com/component-documentation/download/specsheet/C0805C472J5GACTU",
+      "origin": "A0.8 RC3.1",
+      "review": "Hold time of U23 after switch-off, between ENUV and FLT. C0G only. Never 47 nF, never to ground."
+    },
+    {
+      "references": [
+        "TP1",
+        "TP10",
+        "TP16"
+      ],
+      "mpn": "61300111121",
+      "manufacturer": "Wurth Elektronik",
+      "value": "1 PIN",
+      "footprint": "Neuronic:TestPin_1x01_P2.54mm",
+      "specification": "One 2.54 mm pin, 0.64 mm square, gold",
+      "source": "https://www.we-online.com/components/products/datasheet/61300111121.pdf",
+      "origin": "A0.8 RC3",
+      "review": "TP1 ground at the board edge, reachable inside the stack. TP16 scope ground. TP10 host RUN_OK, base only."
+    }
+  ]
+}

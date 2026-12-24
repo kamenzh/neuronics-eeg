@@ -1,0 +1,149 @@
+Step,Order,Reference,Value,MPN,Marking,Side,X mm,Y mm,Rotation,Step name
+1.1,1,C117,1uF 25V,C0805C105K3RACTU,,top,110.9,64.9,0,"Small parts around U23, with U23 still off the board"
+1.1,2,C120,4.7nF 50V C0G,C0805C472J5GACTU,,top,116,53.9,0,"Small parts around U23, with U23 still off the board"
+1.1,3,R155,47k,RC0805FR-0747KL,,top,110.9,62,90,"Small parts around U23, with U23 still off the board"
+1.1,4,R156,14.3k,RT0805BRD0714K3L,,top,107.7,60.2,90,"Small parts around U23, with U23 still off the board"
+1.1,5,R157,100k,RC0805FR-13100KL,,top,116,56.3,0,"Small parts around U23, with U23 still off the board"
+1.1,6,R158,95.3k,RC0805FR-0795K3L,,top,122.3,59,0,"Small parts around U23, with U23 still off the board"
+1.1,7,R166,2.4M,RC0805FR-072M4L,,top,110.5,56.1,180,"Small parts around U23, with U23 still off the board"
+1.1,8,C118,220nF 50V,C0805C224K5RACTU,,top,121.9,62.1,0,"Small parts around U23, with U23 still off the board"
+1.1,9,C119,47nF 50V,C0805C473K5RACTU,,top,110.5,58.9,180,"Small parts around U23, with U23 still off the board"
+1.2,10,U23,TPS25921ADR,TPS25921ADR,"25921A (25921L is the wrong, latching type)",top,116,60.465,0,U23
+1.3,11,U2,TPS7A2450DBVR,TPS7A2450DBVR,1XGF,top,110,79,0,Regulators and rail parts
+1.3,12,U3,TPS7A2433DBVR,TPS7A2433DBVR,1XHF,top,128,79,0,Regulators and rail parts
+1.3,13,D21,PMEG2010ER,"PMEG2010ER,115",B5,top,105.4,81,0,Regulators and rail parts
+1.3,14,D22,PMEG2010ER,"PMEG2010ER,115",B5,top,121.6,77,90,Regulators and rail parts
+1.3,15,D19,PMEG2010ER,"PMEG2010ER,115",B5,top,112.6,74.9,0,Regulators and rail parts
+1.3,16,D20,PMEG2010ER,"PMEG2010ER,115",B5,top,130.9,83,0,Regulators and rail parts
+1.3,17,R159,3R3,ERJ-P08J3R3V,,top,115.9,64.8,180,Regulators and rail parts
+1.3,18,R165,3R3,ERJ-P08J3R3V,,top,120.9,64.8,0,Regulators and rail parts
+1.3,19,C20,4.7uF 25V,C0805C475K3RACTU,,top,106,78,90,Regulators and rail parts
+1.3,20,C22,4.7uF 25V,C0805C475K3RACTU,,top,124,78,90,Regulators and rail parts
+1.3,21,C21,4.7uF 25V,C0805C475K3RACTU,,top,114,78,90,Regulators and rail parts
+1.3,22,C23,10uF 25V,C0805C106K3PACTU,,top,132,80,90,Regulators and rail parts
+1.3,23,C37,10uF 25V,C0805C106K3PACTU,,top,110,86,0,Regulators and rail parts
+1.3,24,C104,22uF 25V,C1210C226K3PACTU,,top,115,85.9,0,Regulators and rail parts
+1.3,25,R50,499R,CRCW0805499RFKEA,,top,116.5,78,90,Regulators and rail parts
+1.3,26,R52,499R,CRCW0805499RFKEA,,top,116.5,82.2,270,Regulators and rail parts
+1.3,27,R109,1k,RC0805FR-071KL,,top,134.5,83.7,90,Regulators and rail parts
+1.4,28,TP1,1 PIN,61300111121,,top,142,119,0,Ground pins
+1.4,29,TP16,1 PIN,61300111121,,top,120.4,86,0,Ground pins
+2.1,30,U13,TLV9022DDFR,TLV9022DDFR,2H3F,bottom,97.05,121.8,0,"Chips, finest pitch first"
+2.1,31,U14,74LVC541APW-Q100J,74LVC541APW-Q100J,LVC541A,bottom,120.8,104.7,180,"Chips, finest pitch first"
+2.1,32,U17,ADG4612BRUZ,ADG4612BRUZ,ADG4612BRUZ,bottom,93.5,129.35,180,"Chips, finest pitch first"
+2.1,33,U15,SN74AUP1G125DBVR,SN74AUP1G125DBVR,H25R,bottom,109.4,92,180,"Chips, finest pitch first"
+2.1,34,U16,SN74LVC1G04DBVR,SN74LVC1G04DBVR,"3VHF, or C04 and one character",bottom,111.36,107.82,0,"Chips, finest pitch first"
+2.1,35,U18,TLV803EA30DBZR,TLV803EA30DBZR,330A,bottom,108.2,116.2,0,"Chips, finest pitch first"
+2.1,36,U19,REF3312AIDBZT,REF3312AIDBZT,R33A,bottom,106.4,129.6,0,"Chips, finest pitch first"
+2.1,37,U21,SN74LVC1G97DBVR,SN74LVC1G97DBVR,C97 and one character,bottom,112.6,114.76,180,"Chips, finest pitch first"
+2.2,38,C106,1uF 25V,C0805C105K3RACTU,,bottom,101.99,125.58,180,Capacitors
+2.2,39,C107,100nF 50V,C0805C104K5RACTU,,bottom,100.8,122.1,90,Capacitors
+2.2,40,C108,100nF 50V,C0805C104K5RACTU,,bottom,118.3,97.7,90,Capacitors
+2.2,41,C109,100nF 50V,C0805C104K5RACTU,,bottom,114.7,92.6,0,Capacitors
+2.2,42,C110,100nF 50V,C0805C104K5RACTU,,bottom,100.2,130.4,90,Capacitors
+2.3,43,R54,1k,RC0805FR-071KL,,bottom,112.68,95.61,0,"Resistors, one value at a time"
+2.3,44,R103,4.99k,RT0805BRD074K99L,,bottom,94.7,118.8,0,"Resistors, one value at a time"
+2.3,45,R128,4.99k,RT0805BRD074K99L,,bottom,100.47,115.1,0,"Resistors, one value at a time"
+2.3,46,R127,7.5k,RT0805BRD077K5L,,bottom,100.47,117.7,180,"Resistors, one value at a time"
+2.3,47,R102,14.3k,RT0805BRD0714K3L,,bottom,97.7,118.1,90,"Resistors, one value at a time"
+2.3,48,R118,36k,RC0805FR-0736KL,,bottom,106.4,106.9,90,"Resistors, one value at a time"
+2.3,49,R119,36k,RC0805FR-0736KL,,bottom,101,108.5,90,"Resistors, one value at a time"
+2.3,50,R120,36k,RC0805FR-0736KL,,bottom,106.8,95.6,0,"Resistors, one value at a time"
+2.3,51,R121,36k,RC0805FR-0736KL,,bottom,99,97.6,0,"Resistors, one value at a time"
+2.3,52,R122,36k,RC0805FR-0736KL,,bottom,100.4,93.7,90,"Resistors, one value at a time"
+2.3,53,R123,36k,RC0805FR-0736KL,,bottom,103.6,90.7,90,"Resistors, one value at a time"
+2.3,54,R110,47k,RC0805FR-0747KL,,bottom,112.9,148.8,0,"Resistors, one value at a time"
+2.3,55,R144,82R,RC0805FR-0782RL,,bottom,117.99,109.69,0,"Resistors, one value at a time"
+2.3,56,R145,82R,RC0805FR-0782RL,,bottom,115.61,105.58,90,"Resistors, one value at a time"
+2.3,57,R106,100R,RC0805FR-13100RL,,bottom,105.9,136.1,0,"Resistors, one value at a time"
+2.3,58,R86,2.7k,RC0805FR-072K7L,,bottom,110.56,88.3,90,"Resistors, one value at a time"
+2.3,59,R108,100k,RC0805FR-13100KL,,bottom,117.8,111.9,0,"Resistors, one value at a time"
+2.3,60,R117,100k,RC0805FR-13100KL,,bottom,112.3,117.7,0,"Resistors, one value at a time"
+2.3,61,R126,100k,RC0805FR-13100KL,,bottom,113.3,129.9,90,"Resistors, one value at a time"
+2.3,62,R104,4.7M,RMCF0805FT4M70,,bottom,91.7,118.35,90,"Resistors, one value at a time"
+2.3,63,R129,4.7M,RMCF0805FT4M70,,bottom,97,115.1,0,"Resistors, one value at a time"
+3.2,64,R151,47R,RC0603FR-0747RL,,top,128,106.5,90,"0603 resistors, one value at a time"
+3.2,65,R150,73R2,RC0603FR-0773R2L,,top,120.4,106.5,0,"0603 resistors, one value at a time"
+3.2,66,R146,82R,RC0603FR-0782RL,,top,115.2,103.1,270,"0603 resistors, one value at a time"
+3.2,67,R147,82R,RC0603FR-0782RL,,top,121.7,101.96,0,"0603 resistors, one value at a time"
+3.2,68,R149,82R,RC0603FR-0782RL,,top,120.8,104.5,0,"0603 resistors, one value at a time"
+3.2,69,R148,120R,RC0603FR-07120RL,,top,123.95,105.1,90,"0603 resistors, one value at a time"
+3.3,70,U24,SN74LVC1G17DBVR,SN74LVC1G17DBVR,C17 and one character,top,130.3,90.26,0,Chips
+3.3,71,U9,TPS3702CX50DDCR,TPS3702CX50DDCR,ZASO,top,105,131,0,Chips
+3.4,72,Q1,AO3400A,AO3400A,,top,98.4,121,180,Transistors and small diodes
+3.4,73,Q2,AO3400A,AO3400A,,top,101,125,0,Transistors and small diodes
+3.4,74,D1,BAV199,"BAV199,215",JY and one letter,top,83.5,113,0,Transistors and small diodes
+3.4,75,D2,BAV199,"BAV199,215",JY and one letter,top,83.5,109,0,Transistors and small diodes
+3.4,76,D3,BAV199,"BAV199,215",JY and one letter,top,83.5,105,0,Transistors and small diodes
+3.4,77,D4,BAV199,"BAV199,215",JY and one letter,top,83.5,101,0,Transistors and small diodes
+3.4,78,D5,BAV199,"BAV199,215",JY and one letter,top,83.5,97,0,Transistors and small diodes
+3.4,79,D6,BAV199,"BAV199,215",JY and one letter,top,83.5,93,0,Transistors and small diodes
+3.4,80,D17,BAT54,"BAT54,235",L4 and one letter,top,103.5,119.6,0,Transistors and small diodes
+3.4,81,D23,BAT54,"BAT54,235",L4 and one letter,top,96.9,125,90,Transistors and small diodes
+3.5,82,C1,470pF C0G,CC0805FRNPO9BN471,,top,89,113,0,"Capacitors, one value at a time"
+3.5,83,C2,470pF C0G,CC0805FRNPO9BN471,,top,89,109,0,"Capacitors, one value at a time"
+3.5,84,C3,470pF C0G,CC0805FRNPO9BN471,,top,89,105,0,"Capacitors, one value at a time"
+3.5,85,C4,470pF C0G,CC0805FRNPO9BN471,,top,89,101,0,"Capacitors, one value at a time"
+3.5,86,C5,470pF C0G,CC0805FRNPO9BN471,,top,89,97,0,"Capacitors, one value at a time"
+3.5,87,C6,470pF C0G,CC0805FRNPO9BN471,,top,89,93,0,"Capacitors, one value at a time"
+3.5,88,C27,100nF 50V,C0805C104K5RACTU,,top,100,88.8,180,"Capacitors, one value at a time"
+3.5,89,C38,100nF 50V,C0805C104K5RACTU,,top,110,89,0,"Capacitors, one value at a time"
+3.5,90,C41,100nF 50V,C0805C104K5RACTU,,top,110,92.5,0,"Capacitors, one value at a time"
+3.5,91,C112,100nF 50V,C0805C104K5RACTU,,top,111.07,109.48,180,"Capacitors, one value at a time"
+3.5,92,C114,100nF 50V,C0805C104K5RACTU,,top,130.6,87.4,180,"Capacitors, one value at a time"
+3.5,93,C28,1uF 25V,C0805C105K3RACTU,,top,100.75,112,270,"Capacitors, one value at a time"
+3.5,94,C32,1uF 25V,C0805C105K3RACTU,,top,96.1,112,270,"Capacitors, one value at a time"
+3.5,95,C35,1uF 25V,C0805C105K3RACTU,,top,96.5,89.5,180,"Capacitors, one value at a time"
+3.5,96,C40,1uF 25V,C0805C105K3RACTU,,top,104.5,88.8,90,"Capacitors, one value at a time"
+3.5,97,C92,1uF 25V,C0805C105K3RACTU,,top,105.14,128,0,"Capacitors, one value at a time"
+3.5,98,C105,4.7uF 25V,C0805C475K3RACTU,,top,98.4,128.2,180,"Capacitors, one value at a time"
+3.5,99,C42,22uF 25V,C1210C226K3PACTU,,top,99,116.2,0,"Capacitors, one value at a time"
+3.6,100,R1,100k,RG2012P-104-B-T5,,top,71,125,0,"Resistors, one value at a time"
+3.6,101,R2,100k,RG2012P-104-B-T5,,top,75,125,0,"Resistors, one value at a time"
+3.6,102,R3,100k,RG2012P-104-B-T5,,top,71,115,0,"Resistors, one value at a time"
+3.6,103,R4,100k,RG2012P-104-B-T5,,top,75,115,0,"Resistors, one value at a time"
+3.6,104,R5,100k,RG2012P-104-B-T5,,top,71,105,0,"Resistors, one value at a time"
+3.6,105,R6,100k,RG2012P-104-B-T5,,top,75,105,0,"Resistors, one value at a time"
+3.6,106,R7,100k,RG2012P-104-B-T5,,top,71,95,0,"Resistors, one value at a time"
+3.6,107,R8,100k,RG2012P-104-B-T5,,top,75,95,0,"Resistors, one value at a time"
+3.6,108,R9,100k,RG2012P-104-B-T5,,top,71,85,0,"Resistors, one value at a time"
+3.6,109,R10,100k,RG2012P-104-B-T5,,top,75,85,0,"Resistors, one value at a time"
+3.6,110,R11,100k,RG2012P-104-B-T5,,top,71,75,0,"Resistors, one value at a time"
+3.6,111,R12,100k,RG2012P-104-B-T5,,top,75,75,0,"Resistors, one value at a time"
+3.6,112,R153,82R,RC0805FR-0782RL,,top,131,93.15,180,"Resistors, one value at a time"
+3.6,113,R152,499R,CRCW0805499RFKEA,,top,126.5,90.26,0,"Resistors, one value at a time"
+3.6,114,R116,10R,ERJ-P08J100V,,top,95.2,116.6,90,"Resistors, one value at a time"
+3.6,115,R76,1k,RC0805FR-071KL,,top,113.5,95.6,0,"Resistors, one value at a time"
+3.6,116,R82,1k,RC0805FR-071KL,,top,110.2,107.2,0,"Resistors, one value at a time"
+3.6,117,R84,1k,RC0805FR-071KL,,top,113,118.8,0,"Resistors, one value at a time"
+3.6,118,R85,1k,RC0805FR-071KL,,top,101.6,131,90,"Resistors, one value at a time"
+3.6,119,R107,1k,RC0805FR-071KL,,top,107.5,116.9,270,"Resistors, one value at a time"
+3.6,120,R115,2.2k,RC0805FR-072K2L,,top,106.7,123,90,"Resistors, one value at a time"
+3.6,121,R36,10k,RC0805FR-0710KL,,top,107,90,90,"Resistors, one value at a time"
+3.6,122,R39,10k,RC0805FR-0710KL,,top,113,116.4,0,"Resistors, one value at a time"
+3.6,123,R40,10k,RC0805FR-0710KL,,top,113,121.2,0,"Resistors, one value at a time"
+3.6,124,R87,10k,RC0805FR-0710KL,,top,108.4,131,90,"Resistors, one value at a time"
+3.6,125,R37,36k,RC0805FR-0736KL,,top,113,123.6,0,"Resistors, one value at a time"
+3.6,126,R88,100k,RC0805FR-13100KL,,top,117.5,116.5,0,"Resistors, one value at a time"
+3.7,127,C24,100uF 6.3V,293D107X96R3B2TE3,,top,104,112.7,270,Tantalum capacitor
+4.1,128,U1,ADS1299-6PAG,ADS1299-6PAG,ADS1299-6,top,100,100,0,ADS1299-6
+5.1,129,C31,1uF 25V,C0805C105K3RACTU,,top,96.1,108.4,270,Capacitors and resistors
+5.1,130,C30,100nF 50V,C0805C104K5RACTU,,top,98.15,108.8,270,Capacitors and resistors
+5.1,131,C25,1uF 25V,C0805C105K3RACTU,,top,106.2,106.7,0,Capacitors and resistors
+5.1,132,C26,1uF 25V,C0805C105K3RACTU,,top,100,91,180,Capacitors and resistors
+5.1,133,C33,1uF 25V,C0805C105K3RACTU,,top,93.8,110.2,270,Capacitors and resistors
+5.1,134,C34,1uF 25V,C0805C105K3RACTU,,top,96,92.2,180,Capacitors and resistors
+5.1,135,C36,1uF 25V,C0805C105K3RACTU,,top,103.5,91.7,0,Capacitors and resistors
+5.1,136,C39,1uF 25V,C0805C105K3RACTU,,top,108.6,96.25,0,Capacitors and resistors
+5.1,137,C90,470pF C0G,CC0805FRNPO9BN471,,top,91.8,101.2,90,Capacitors and resistors
+5.1,138,R97,10k 0.1%,RT0805BRD0710KL,,top,91.8,104.8,90,Capacitors and resistors
+5.2,139,R81,0R link,RC0805JR-070RL,,top,110.2,104.5,0,Chip select link
+5.3,140,C29,22uF 25V,C1210C226K3PACTU,,top,101.5,108.4,0,Tall reference capacitor
+6.1,141,J1,81000000040,81000000040,,top,67.026,127.5,0,Electrode jacks
+6.1,142,J2,81000000040,81000000040,,top,67.026,116.5,0,Electrode jacks
+6.1,143,J3,81000000040,81000000040,,top,67.026,105.5,0,Electrode jacks
+6.1,144,J4,81000000040,81000000040,,top,67.026,94.5,0,Electrode jacks
+6.1,145,J5,81000000040,81000000040,,top,67.026,83.5,0,Electrode jacks
+6.1,146,J6,81000000040,81000000040,,top,67.026,72.5,0,Electrode jacks
+6.3,147,J19,SSQ-106,SSQ-106-01-G-D,,top,80,122,0,"Stack sockets, last"
+6.3,148,J18,SSQ-112,SSQ-112-01-G-D,,top,102.5,143.5,0,"Stack sockets, last"

@@ -1,0 +1,1630 @@
+{
+ "tool": "hardware-a0.8/tools/check_mech_a08.py",
+ "board": "neuronic_a08.kicad_pcb",
+ "mechanics_file": "mechanics-a08.json",
+ "config": {
+  "name": "rc3",
+  "spacer": "971120354",
+  "foot": "971100324",
+  "gap": [
+   12.0,
+   0.2
+  ],
+  "stud": [
+   8.0,
+   0.2
+  ],
+  "tli": [
+   8.0,
+   0.2
+  ],
+  "hex_af": 5.0,
+  "window": [
+   11.4066,
+   12.3936
+  ],
+  "accept_reading_mm": [
+   11.46,
+   12.34
+  ],
+  "meas_U": 0.05,
+  "resolution": 0.01,
+  "guardbanded": true
+ },
+ "measurement": {
+  "U_mm": 0.05,
+  "resolution_mm": 0.01,
+  "guardbanded": true
+ },
+ "wrench": "open_end_5p5",
+ "overall_verdict": "HOLD_OPEN_EVIDENCE_AND_PHYSICAL_GATES",
+ "exit_code": 2,
+ "limits_mm": {
+  "gap": [
+   11.8,
+   12.2
+  ],
+  "gap_window_at_connectors": [
+   11.407,
+   12.394
+  ],
+  "opening_budget": 0.494,
+  "closing_budget": 0.693,
+  "pcb": [
+   1.44,
+   1.76
+  ],
+  "smallest_finished_hole": 1.02,
+  "sideways_room_per_pin": 0.077,
+  "bow_H3_H4": 0.578,
+  "bow_diagonal": 1.029,
+  "stud_capture": 0.4
+ },
+ "heights_above_table_mm": {
+  "expansion_underside": 10.0,
+  "expansion_top": 11.6,
+  "base_underside": 23.6,
+  "base_top": 25.2,
+  "top_of_sockets": 33.71,
+  "top_of_F1": 37.9
+ },
+ "verification_gates": {
+  "V-07": {
+   "status": "CLOSED — OWNER-CONFIRMED COMPATIBILITY",
+   "owner_decision": "Kamen confirmed actual Sinelink jack (81000000040 / 850002-05) and electrode-lead (H88222-1.5) compatibility is acceptable. No independent physical measurements claimed.",
+   "retained_requirements": [
+    "incoming inspection",
+    "jack mounting and straight-edge face alignment",
+    "soldering quality",
+    "tab isolation and dummy continuity",
+    "assembled-board fit"
+   ]
+  },
+  "V-08": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "spare long and short SSQ of each size for a dry fit in the bare board before soldering, without force",
+    "row spacing of the long tails and local bow (see docs/reviews/a0.8-rc3/MECHANICS.md)",
+    "hand-solder time and temperature: Samtec publishes no limit, practise on a spare",
+    "long pins straight: a spare bare board slides over all 36 pins",
+    "first-touch contact depth is not published",
+    "Y1 process"
+   ]
+  },
+  "V-09": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "ESP32-S3-Zero module: identity, GPIO map and size, before the carrier is built",
+    "14-pin J11 ribbon and the TP10 wire (GPIO1 RUN_OK, GPIO2 DRDY2)",
+    "separate 8.5 V supply for the carrier, current limited, with a 5 V regulator on the carrier",
+    "J11.2 keyed and unwired",
+    "removable harness"
+   ]
+  },
+  "V-10": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "gap beside both ends of J18 and J19 after seating: a reading of 11.46 to 12.34 mm, the window printed by check_mech_a08.py. It already allows for one socket up to 0.3 mm off its board",
+    "bare boards flat: use the two flattest of the lot",
+    "sockets seated on the board, lift below 0.3 mm",
+    "studs enter all four holes before a pin touches",
+    "nuts only hold, never pull the boards together",
+    "expansion supported from below at J18 and J19 while it is pressed",
+    "5.5 mm open spanner at H1 and H4"
+   ]
+  },
+  "USB-01": {
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "items": [
+    "two-way physical exclusion: disconnect all controller power/ground/signals before USB mates",
+    "inserted USB plug blocks docking"
+   ]
+  }
+ },
+ "summary_by_state": {
+  "GUARANTEED_COMPLIANCE": 10,
+  "ASSUMPTION_DEPENDENT_COMPLIANCE": 33,
+  "INSUFFICIENT_EVIDENCE": 7,
+  "PHYSICAL_QUALIFICATION_REQUIRED": 7,
+  "CONFIRMED_FAILURE": 2
+ },
+ "active_config_failures": 0,
+ "comparison": {
+  "rc3 971120354": {
+   "pin_depth_mm": [
+    4.177,
+    4.917,
+    5.657
+   ],
+   "solder_space_mm": [
+    3.041,
+    3.491
+   ],
+   "stud_lead_mm": [
+    2.143,
+    3.083
+   ],
+   "accept_reading_mm": [
+    11.46,
+    12.34
+   ]
+  },
+  "stud6 971120324": {
+   "pin_depth_mm": [
+    4.177,
+    4.917,
+    5.657
+   ],
+   "solder_space_mm": [
+    3.041,
+    3.491
+   ],
+   "stud_lead_mm": [
+    0.243,
+    1.083
+   ],
+   "accept_reading_mm": [
+    11.46,
+    12.34
+   ]
+  }
+ },
+ "results": [
+  {
+   "rule": "height table",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "229 footprints; missing none; unused none; cut leads on the expansion none; SSQ rows off the print none"
+  },
+  {
+   "rule": "height sources",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "11 fitted part numbers with an assumed height: ['81000000040', 'RC0805FR-0710KL', 'RC0805FR-071KL', 'RC0805FR-07220KL', 'RC0805FR-072K7L', 'RC0805FR-072M4L', 'RC0805FR-0747KL', 'RC0805FR-07499KL', 'RC0805FR-0782RL', 'RC0805FR-0795K3L', 'RC0805JR-070RL']"
+  },
+  {
+   "rule": "socket per board",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "long tails SSQ-…-03 on SLOT1 and SOLO, short tails SSQ-…-01 on SLOT2; wrong none"
+  },
+  {
+   "rule": "connector holes",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "36 holes [(1.1, 1.1, 1.7)]; smallest finished 1.02 mm, pin diagonal 0.905 mm, free 0.115 mm"
+  },
+  {
+   "rule": "row spacing, short tails",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "sideways room 0.077 mm per pin in the smallest hole, row error 0.065 mm per row if centred; hole position error not included"
+  },
+  {
+   "rule": "row spacing, long tails",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "sideways room 0.077 mm per pin in the smallest hole, row error up to 0.155 mm per row if centred. A rigid fit is not guaranteed: the long tails must flex a little. Try every socket in the bare board without force before soldering."
+  },
+  {
+   "rule": "straightness of the long tails",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "4 deg allowed on the print is 0.70 mm at the tip. A spare bare board must slide over all 36 pins before mating."
+  },
+  {
+   "rule": "underside of the base",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "J9 reaches 2.860 mm down; room left 8.440 mm, 7.411 mm with 1.03 mm board bow, after 0.50 mm margin"
+  },
+  {
+   "rule": "expansion parts under the base",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "115 parts; least room +1.240 mm at TP1 (8.500 + TP1 1.560 + 0.50 in 11.80 mm, flat boards); too tall none"
+  },
+  {
+   "rule": "expansion parts under lead ends",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "TP1 under TP1 +1.240 mm; TP16 under TP16 +1.240 mm; extra pin SW1.2 under SW1 +1.300 mm; J1 under J1 +1.740 mm"
+  },
+  {
+   "rule": "pin inside the socket",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "4.177 / 4.917 / 5.657 mm (min, nominal, max) in Samtec's 3.683 to 6.350; margins +0.494 and +0.693; flat boards, seated sockets, body tolerance assumed"
+  },
+  {
+   "rule": "space for solder joints under the base",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "3.491 mm nominal, 3.041 mm least; a joint may be 0.50 mm high"
+  },
+  {
+   "rule": "one socket 0.3 mm off the board",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "pin depth 3.877 mm least (base socket high), 5.957 mm most (expansion socket high)"
+  },
+  {
+   "rule": "sensitivity: one board bowed to the fabrication limit",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "sensitivity",
+   "detail": "0.578 mm bow over 77 mm between H3 and H4 leaves 3.599 mm in the worst case, 4.339 mm nominal. All bow plus lift that opens the gap may total 0.494 mm. Choose flat boards and measure the gap beside the connectors."
+  },
+  {
+   "rule": "gap beside the connectors",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "allowed 11.407 to 12.394 mm; accept a reading of 11.46 to 12.34 mm (U 0.05 mm, step 0.01 mm), with one socket up to 0.3 mm off its board; spacers give 11.80 to 12.20 mm"
+  },
+  {
+   "rule": "wrong pose (shifted dx -2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 3.59 mm (capture 0.40 assumed), 16 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx -2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 2.54 mm (capture 0.40 assumed), 32 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx -2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 3.59 mm (capture 0.40 assumed), 16 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx +0.00 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 2.54 mm (capture 0.40 assumed), 18 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx +0.00 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 2.54 mm (capture 0.40 assumed), 18 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx +2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 3.59 mm (capture 0.40 assumed), 16 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx +2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 2.54 mm (capture 0.40 assumed), 32 pins would line up"
+  },
+  {
+   "rule": "wrong pose (shifted dx +2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 3.59 mm (capture 0.40 assumed), 16 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx -2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 11.82 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx -2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 11.54 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx -2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 11.82 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +0.00 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 9.35 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +0.00 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 9.00 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +0.00 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 9.35 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +2.54 dy -2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 6.94 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +2.54 dy +0.00)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 6.46 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "wrong pose (turned 180 dx +2.54 dy +2.54)",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "a stud misses its hole by 6.94 mm (capture 0.40 assumed), 0 pins would line up"
+  },
+  {
+   "rule": "studs enter before the pins",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "3.083 mm nominal, 2.143 mm least, for parallel boards; tilt up to 1.07 deg over 115 mm is covered"
+  },
+  {
+   "rule": "sensitivity: studs with a 0.3 mm blunt tip",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "sensitivity",
+   "detail": "1.843 mm least"
+  },
+  {
+   "rule": "hardware at H1",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "nearest J10 at 4.000 mm; washer needs 3.800 mm (left +0.200 mm); jack width 6.4 mm assumed"
+  },
+  {
+   "rule": "tool at H1",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "5.5 mm open spanner from the board edge; a nut driver would leave -0.250 mm to J10"
+  },
+  {
+   "rule": "hardware at H2",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "nearest TP20 at 13.318 mm; washer needs 3.800 mm (left +9.518 mm)"
+  },
+  {
+   "rule": "hardware at H3",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "nearest TP9 at 5.945 mm; washer needs 3.800 mm (left +2.145 mm)"
+  },
+  {
+   "rule": "hardware at H4",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "nearest J9 at 4.000 mm; washer needs 3.800 mm (left +0.200 mm); jack width 6.4 mm assumed"
+  },
+  {
+   "rule": "tool at H4",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "5.5 mm open spanner from the board edge; a nut driver would leave -0.250 mm to J9"
+  },
+  {
+   "rule": "stud through board, washer and nut",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "3.14 mm of stud left above the nut in the worst case"
+  },
+  {
+   "rule": "foot 971100324 in spacer 971120354",
+   "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "4.14 mm of thread engaged at least, +3.14 mm left at the bottom; usable thread depth is not printed"
+  },
+  {
+   "rule": "never pair foot 971100354 with spacer 971120324",
+   "status": "CONFIRMED_FAILURE",
+   "ok": false,
+   "scope": "cross_pairing_advisory",
+   "detail": "the stud hits the bottom of the thread by 0.86 mm"
+  },
+  {
+   "rule": "expansion on feet 971100324",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "J6 reaches 2.860 mm down, 9.80 mm of height: 6.440 mm left after 0.50 mm margin, 5.411 mm with board bow"
+  },
+  {
+   "rule": "base alone on spacers 971120354",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "J19 reaches 8.698 mm down, 11.80 mm of height: 2.602 mm left after 0.50 mm margin, 1.573 mm with board bow"
+  },
+  {
+   "rule": "jack plated slots (GB-007)",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "16 of 16 slots, 2.10 x 4.20 mm; bad none"
+  },
+  {
+   "rule": "spare board as pin gauge",
+   "status": "GUARANTEED_COMPLIANCE",
+   "ok": true,
+   "scope": "active_config",
+   "detail": "at least 8.12 mm of tail below the base, 4.16 mm needed for a nut as distance and the gauge board"
+  },
+  {
+   "rule": "Samtec: SSQ body height tolerance",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "The print gives .335 in as reference only. +/-0.25 mm is assumed. Measure the delivered sockets."
+  },
+  {
+   "rule": "Samtec: hand-solder limits",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "The catalogue marks -D parts lead-free solderable with an LCP body. No iron temperature or time is published."
+  },
+  {
+   "rule": "Samtec: first contact depth",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "The depth at which a pin first touches is not published. Never mate or unmate with power."
+  },
+  {
+   "rule": "Samtec: SSQ tail into SSQ socket",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "The 0.64 mm square gold tail fits the socket by dimension. Contact force and wear of this pair are not published."
+  },
+  {
+   "rule": "Würth: thread depth and drawing date",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Drawing Rev 1.0 of 2014. Usable thread depth and the stud tip are not dimensioned."
+  },
+  {
+   "rule": "Sinelink 850002-05: tolerances",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "Rev A0 has no date and no general tolerance. The housing height 6.70 mm is assumed."
+  },
+  {
+   "rule": "JLCPCB: delivered bow and unplated holes",
+   "status": "INSUFFICIENT_EVIDENCE",
+   "ok": null,
+   "scope": "evidence_gap",
+   "detail": "The bow is only limited by IPC-6012 (0.75 %). Check delivered flatness and the 3.20 mm holes."
+  },
+  {
+   "rule": "gate V-07",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "CLOSED — OWNER-CONFIRMED COMPATIBILITY. No independent measurement is claimed. Still to do: incoming inspection; jack mounting and straight-edge face alignment; soldering quality; tab isolation and dummy continuity; assembled-board fit"
+  },
+  {
+   "rule": "gate V-08",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "spare long and short SSQ of each size for a dry fit in the bare board before soldering, without force; row spacing of the long tails and local bow (see docs/reviews/a0.8-rc3/MECHANICS.md); hand-solder time and temperature: Samtec publishes no limit, practise on a spare; long pins straight: a spare bare board slides over all 36 pins; first-touch contact depth is not published; Y1 process"
+  },
+  {
+   "rule": "gate V-09",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "ESP32-S3-Zero module: identity, GPIO map and size, before the carrier is built; 14-pin J11 ribbon and the TP10 wire (GPIO1 RUN_OK, GPIO2 DRDY2); separate 8.5 V supply for the carrier, current limited, with a 5 V regulator on the carrier; J11.2 keyed and unwired; removable harness"
+  },
+  {
+   "rule": "gate V-10",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "gap beside both ends of J18 and J19 after seating: a reading of 11.46 to 12.34 mm, the window printed by check_mech_a08.py. It already allows for one socket up to 0.3 mm off its board; bare boards flat: use the two flattest of the lot; sockets seated on the board, lift below 0.3 mm; studs enter all four holes before a pin touches; nuts only hold, never pull the boards together; expansion supported from below at J18 and J19 while it is pressed; 5.5 mm open spanner at H1 and H4"
+  },
+  {
+   "rule": "gate USB-01",
+   "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+   "ok": null,
+   "scope": "physical_gate",
+   "detail": "two-way physical exclusion: disconnect all controller power/ground/signals before USB mates; inserted USB plug blocks docking"
+  }
+ ],
+ "poses": [
+  {
+   "pose": "shifted dx -2.54 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx -2.54 dy +0.00",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 32,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx -2.54 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx +0.00 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 18,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx +0.00 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 18,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx +2.54 dy -2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx +2.54 dy +0.00",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 32,
+   "worst_stud_miss_mm": 2.54,
+   "blocked": true
+  },
+  {
+   "pose": "shifted dx +2.54 dy +2.54",
+   "nearest_tail_mm": 0.0,
+   "tails_in_contacts": 16,
+   "worst_stud_miss_mm": 3.59,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx -2.54 dy -2.54",
+   "nearest_tail_mm": 46.93,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 11.82,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx -2.54 dy +0.00",
+   "nearest_tail_mm": 44.42,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 11.54,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx -2.54 dy +2.54",
+   "nearest_tail_mm": 41.9,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 11.82,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +0.00 dy -2.54",
+   "nearest_tail_mm": 47.33,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 9.35,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +0.00 dy +0.00",
+   "nearest_tail_mm": 44.83,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 9.0,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +0.00 dy +2.54",
+   "nearest_tail_mm": 42.34,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 9.35,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +2.54 dy -2.54",
+   "nearest_tail_mm": 47.85,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 6.94,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +2.54 dy +0.00",
+   "nearest_tail_mm": 45.39,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 6.46,
+   "blocked": true
+  },
+  {
+   "pose": "turned 180 dx +2.54 dy +2.54",
+   "nearest_tail_mm": 42.93,
+   "tails_in_contacts": 0,
+   "worst_stud_miss_mm": 6.94,
+   "blocked": true
+  }
+ ],
+ "heights": [
+  {
+   "ref": "C1",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C104",
+   "mpn": "C1210C226K3PACTU",
+   "h": 2.8,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 8.5
+  },
+  {
+   "ref": "C105",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "U17",
+   "protrusion": 1.2,
+   "slack": 8.65
+  },
+  {
+   "ref": "C112",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "U16",
+   "protrusion": 1.45,
+   "slack": 8.97
+  },
+  {
+   "ref": "C114",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.42
+  },
+  {
+   "ref": "C117",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C118",
+   "mpn": "C0805C224K5RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C119",
+   "mpn": "C0805C473K5RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C120",
+   "mpn": "C0805C472J5GACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C2",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C20",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C21",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C22",
+   "mpn": "C0805C475K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C23",
+   "mpn": "C0805C106K3PACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C24",
+   "mpn": "293D107X96R3B2TE3",
+   "h": 2.11,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.19
+  },
+  {
+   "ref": "C25",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "R118",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C26",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "R122",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C27",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.42
+  },
+  {
+   "ref": "C28",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C29",
+   "mpn": "C1210C226K3PACTU",
+   "h": 2.8,
+   "above": "R119",
+   "protrusion": 0.6,
+   "slack": 7.9
+  },
+  {
+   "ref": "C3",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C30",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.42
+  },
+  {
+   "ref": "C31",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C32",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C33",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C34",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C35",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "C36",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "R123",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C37",
+   "mpn": "C0805C106K3PACTU",
+   "h": 1.45,
+   "above": "R86",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C38",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "R86",
+   "protrusion": 0.6,
+   "slack": 9.82
+  },
+  {
+   "ref": "C39",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "R120",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C4",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C40",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "R123",
+   "protrusion": 0.6,
+   "slack": 9.25
+  },
+  {
+   "ref": "C41",
+   "mpn": "C0805C104K5RACTU",
+   "h": 0.88,
+   "above": "U15",
+   "protrusion": 1.45,
+   "slack": 8.97
+  },
+  {
+   "ref": "C42",
+   "mpn": "C1210C226K3PACTU",
+   "h": 2.8,
+   "above": "R129",
+   "protrusion": 0.65,
+   "slack": 7.85
+  },
+  {
+   "ref": "C5",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C6",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C90",
+   "mpn": "CC0805FRNPO9BN471",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "C92",
+   "mpn": "C0805C105K3RACTU",
+   "h": 1.45,
+   "above": "U19",
+   "protrusion": 1.45,
+   "slack": 8.4
+  },
+  {
+   "ref": "D1",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D17",
+   "mpn": "BAT54,235",
+   "h": 1.1,
+   "above": "C107",
+   "protrusion": 0.88,
+   "slack": 9.32
+  },
+  {
+   "ref": "D19",
+   "mpn": "PMEG2010ER,115",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D2",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D20",
+   "mpn": "PMEG2010ER,115",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D21",
+   "mpn": "PMEG2010ER,115",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D22",
+   "mpn": "PMEG2010ER,115",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D23",
+   "mpn": "BAT54,235",
+   "h": 1.1,
+   "above": "U17",
+   "protrusion": 1.2,
+   "slack": 9.0
+  },
+  {
+   "ref": "D3",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D4",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D5",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "D6",
+   "mpn": "BAV199,215",
+   "h": 1.1,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.2
+  },
+  {
+   "ref": "J1",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J1",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "J18",
+   "mpn": "SSQ-112-01-G-D",
+   "h": 8.759,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 2.541
+  },
+  {
+   "ref": "J19",
+   "mpn": "SSQ-106-01-G-D",
+   "h": 8.759,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 2.541
+  },
+  {
+   "ref": "J2",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J2",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "J3",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J3",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "J4",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J4",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "J5",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J5",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "J6",
+   "mpn": "81000000040",
+   "h": 6.7,
+   "above": "J6",
+   "protrusion": 2.86,
+   "slack": 1.74
+  },
+  {
+   "ref": "Q1",
+   "mpn": "AO3400A",
+   "h": 1.1,
+   "above": "U13",
+   "protrusion": 1.1,
+   "slack": 9.1
+  },
+  {
+   "ref": "Q2",
+   "mpn": "AO3400A",
+   "h": 1.1,
+   "above": "C106",
+   "protrusion": 1.45,
+   "slack": 8.75
+  },
+  {
+   "ref": "R1",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R10",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R107",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "U18",
+   "protrusion": 1.45,
+   "slack": 9.25
+  },
+  {
+   "ref": "R109",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R11",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R115",
+   "mpn": "RC0805FR-072K2L",
+   "h": 0.65,
+   "above": "R114",
+   "protrusion": 0.6,
+   "slack": 10.05
+  },
+  {
+   "ref": "R116",
+   "mpn": "ERJ-P08J100V",
+   "h": 0.65,
+   "above": "R129",
+   "protrusion": 0.65,
+   "slack": 10.0
+  },
+  {
+   "ref": "R12",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R146",
+   "mpn": "RC0603FR-0782RL",
+   "h": 0.55,
+   "above": "R145",
+   "protrusion": 0.6,
+   "slack": 10.15
+  },
+  {
+   "ref": "R147",
+   "mpn": "RC0603FR-0782RL",
+   "h": 0.55,
+   "above": "U14",
+   "protrusion": 1.2,
+   "slack": 9.55
+  },
+  {
+   "ref": "R148",
+   "mpn": "RC0603FR-07120RL",
+   "h": 0.55,
+   "above": "U14",
+   "protrusion": 1.2,
+   "slack": 9.55
+  },
+  {
+   "ref": "R149",
+   "mpn": "RC0603FR-0782RL",
+   "h": 0.55,
+   "above": "U14",
+   "protrusion": 1.2,
+   "slack": 9.55
+  },
+  {
+   "ref": "R150",
+   "mpn": "RC0603FR-0773R2L",
+   "h": 0.55,
+   "above": "U14",
+   "protrusion": 1.2,
+   "slack": 9.55
+  },
+  {
+   "ref": "R151",
+   "mpn": "RC0603FR-0747RL",
+   "h": 0.55,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.75
+  },
+  {
+   "ref": "R152",
+   "mpn": "CRCW0805499RFKEA",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R153",
+   "mpn": "RC0805FR-0782RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R155",
+   "mpn": "RC0805FR-0747KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R156",
+   "mpn": "RT0805BRD0714K3L",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R157",
+   "mpn": "RC0805FR-13100KL",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R158",
+   "mpn": "RC0805FR-0795K3L",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R159",
+   "mpn": "ERJ-P08J3R3V",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "R165",
+   "mpn": "ERJ-P08J3R3V",
+   "h": 0.7,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.6
+  },
+  {
+   "ref": "R166",
+   "mpn": "RC0805FR-072M4L",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R2",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R3",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R36",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "U15",
+   "protrusion": 1.45,
+   "slack": 9.25
+  },
+  {
+   "ref": "R37",
+   "mpn": "RC0805FR-0736KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R39",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "U21",
+   "protrusion": 1.45,
+   "slack": 9.25
+  },
+  {
+   "ref": "R4",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R40",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R5",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R50",
+   "mpn": "CRCW0805499RFKEA",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R52",
+   "mpn": "CRCW0805499RFKEA",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R6",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R7",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R76",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "R54",
+   "protrusion": 0.6,
+   "slack": 10.1
+  },
+  {
+   "ref": "R8",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R81",
+   "mpn": "RC0805JR-070RL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "R82",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "U16",
+   "protrusion": 1.45,
+   "slack": 9.25
+  },
+  {
+   "ref": "R84",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "R117",
+   "protrusion": 0.65,
+   "slack": 10.05
+  },
+  {
+   "ref": "R85",
+   "mpn": "RC0805FR-071KL",
+   "h": 0.6,
+   "above": "C110",
+   "protrusion": 0.88,
+   "slack": 9.82
+  },
+  {
+   "ref": "R87",
+   "mpn": "RC0805FR-0710KL",
+   "h": 0.6,
+   "above": "U19",
+   "protrusion": 1.45,
+   "slack": 9.25
+  },
+  {
+   "ref": "R88",
+   "mpn": "RC0805FR-13100KL",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R9",
+   "mpn": "RG2012P-104-B-T5",
+   "h": 0.65,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.65
+  },
+  {
+   "ref": "R97",
+   "mpn": "RT0805BRD0710KL",
+   "h": 0.6,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 10.7
+  },
+  {
+   "ref": "TP1",
+   "mpn": "61300111121",
+   "h": 8.5,
+   "above": "TP1",
+   "protrusion": 1.56,
+   "slack": 1.24
+  },
+  {
+   "ref": "TP16",
+   "mpn": "61300111121",
+   "h": 8.5,
+   "above": "TP16",
+   "protrusion": 1.56,
+   "slack": 1.24
+  },
+  {
+   "ref": "U1",
+   "mpn": "ADS1299-6PAG",
+   "h": 1.2,
+   "above": "R122",
+   "protrusion": 0.6,
+   "slack": 9.5
+  },
+  {
+   "ref": "U2",
+   "mpn": "TPS7A2450DBVR",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "U23",
+   "mpn": "TPS25921ADR",
+   "h": 1.75,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.55
+  },
+  {
+   "ref": "U24",
+   "mpn": "SN74LVC1G17DBVR",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "U3",
+   "mpn": "TPS7A2433DBVR",
+   "h": 1.45,
+   "above": "flat underside",
+   "protrusion": 0.0,
+   "slack": 9.85
+  },
+  {
+   "ref": "U9",
+   "mpn": "TPS3702CX50DDCR",
+   "h": 1.1,
+   "above": "U19",
+   "protrusion": 1.45,
+   "slack": 8.75
+  },
+  {
+   "ref": "extra pin SW1.2",
+   "mpn": "61300111121",
+   "h": 8.5,
+   "above": "SW1",
+   "protrusion": 1.5,
+   "slack": 1.3
+  }
+ ]
+}

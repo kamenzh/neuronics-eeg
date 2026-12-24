@@ -1,0 +1,575 @@
+{
+  "revision": "A0.8 RC3.1",
+  "purpose": "A0.8 RC3.1 stack: base on top, expansion below, all sockets on the top sides. Base SSQ-03 long tails, expansion SSQ-01 short tails, spacers 971120354, feet 971100324. Drawing limits, part heights and the open physical gates. Nothing here is measured.",
+  "stack": {
+    "standoff": {
+      "mpn": "971120354",
+      "length": 12.0,
+      "tol": 0.2,
+      "stud_length": 8.0,
+      "stud_tol": 0.2,
+      "tli": 8.0,
+      "tli_tol": 0.2,
+      "hex_af": 5.0,
+      "part": "W\u00fcrth 971120354, M3, 12 mm, 8 mm stud, brass, SW 5.0",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m: lengths above 6 mm \u00b10.20"
+    },
+    "foot": {
+      "mpn": "971100324",
+      "length": 10.0,
+      "tol": 0.2,
+      "stud_length": 6.0,
+      "stud_tol": 0.1,
+      "tli": 5.0,
+      "tli_tol": 0.1,
+      "hex_af": 5.5,
+      "part": "W\u00fcrth 971100324, M3, 10 mm, 6 mm stud, brass, SW 5.5",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m: 10 mm \u00b10.20, 6 and 5 mm \u00b10.10"
+    },
+    "fallback_standoff": {
+      "mpn": "971120324",
+      "length": 12.0,
+      "tol": 0.2,
+      "stud_length": 6.0,
+      "stud_tol": 0.1,
+      "tli": 6.0,
+      "tli_tol": 0.1,
+      "hex_af": 5.5,
+      "part": "W\u00fcrth 971120324, 6 mm stud. Only if 971120354 cannot be bought.",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m"
+    },
+    "wrong_foot": {
+      "mpn": "971100354",
+      "stud_length": 8.0,
+      "stud_tol": 0.2,
+      "note": "Never with 971120324: the stud reaches the bottom of the thread before the board is clamped.",
+      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m"
+    },
+    "stud": {
+      "diameter": 3.0,
+      "lead_in": 0.3,
+      "lead_in_type": "assumed, not on the W\u00fcrth drawing",
+      "axial_chamfer_sensitivity": 0.3
+    },
+    "nut_h": 2.4,
+    "nut_af": 5.5,
+    "washer_h": 0.5,
+    "washer_od": 7.0,
+    "keepout_tol": 0.3,
+    "pcb_t": 1.6,
+    "pcb_tol": 0.16,
+    "margin": 0.5,
+    "fillet_max": 0.5,
+    "clipped_lead_max": 1.5,
+    "contact_keepout": 1.27,
+    "pitch": 2.54,
+    "socket_lift_max": 0.3,
+    "extra_pins": [
+      {
+        "ref": "SW1",
+        "pad": "2",
+        "slot": "SLOT2",
+        "mpn": "61300111121",
+        "note": "Single pin of the extras list, added by hand in stage 1 of the expansion. It is the plus contact for Tests A and D and stays in the stack below SW1 of the base."
+      }
+    ],
+    "nut_driver_barrel_od": 8.5,
+    "ipc6012_bow_twist_pct": 0.75,
+    "slots": {
+      "SLOT1": {
+        "J18": "SSQ-112-03-G-D",
+        "J19": "SSQ-106-03-G-D"
+      },
+      "SLOT2": {
+        "J18": "SSQ-112-01-G-D",
+        "J19": "SSQ-106-01-G-D"
+      },
+      "SOLO": {
+        "J18": "SSQ-112-03-G-D",
+        "J19": "SSQ-106-03-G-D"
+      }
+    },
+    "ssq": {
+      "body": 8.509,
+      "body_tol": 0.25,
+      "body_tol_status": "assumed: the print gives .335 in as reference without a tolerance",
+      "tail_long": 10.0076,
+      "tail_short": 2.6416,
+      "tail_tol": 0.13,
+      "tail_row_variation": 0.25,
+      "row_spacing_long": [
+        -0.31,
+        0.25
+      ],
+      "row_spacing_short": [
+        -0.13,
+        0.13
+      ],
+      "sway_deg_hand": 4.0,
+      "bow_in_per_in": 0.003,
+      "insertion": [
+        3.683,
+        6.35
+      ],
+      "pin_square": 0.64,
+      "pin_square_max": 0.665,
+      "pin_diagonal": 0.905,
+      "source": "[DS] Samtec print SSQ-1XX-XX-XXX-X-XX-XXX-XX-X-MKT Rev BH sheets 1 to 3 (tails .394 and .104 in \u00b1.005, row spacing table 2, sway, bow, LCP) and catalogue F-226 (insertion 0.145 to 0.250 in, 100 cycles)."
+    },
+    "stack_holes": {
+      "drill": 1.1,
+      "pad": 1.7,
+      "minus": 0.08,
+      "plus": 0.13,
+      "count": 36,
+      "source": "JLCPCB plated hole tolerance +0.13/-0.08 mm. Smallest finished hole 1.02 mm, the hole Samtec recommends."
+    }
+  },
+  "pad_only": {
+    "TestPoint_Pad_D1.5mm": "bare SMD copper pad, no part [repo footprint]",
+    "MountingHole_3.2mm_M3": "Unplated M3 hole, checked by the standoff rules"
+  },
+  "parts": {
+    "C0805C475K3RACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] KEMET spec sheet, T 1.25 +/- 0.20"
+    },
+    "C0805C105K3RACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] KEMET spec sheet, T 1.25 +/- 0.20"
+    },
+    "C0805C104K5RACTU": {
+      "h": 0.88,
+      "below": 0,
+      "source": "[DS] KEMET spec sheet, T 0.78 +/- 0.10"
+    },
+    "C0805C106K3PACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] KEMET spec sheet, T 1.25 +/- 0.20"
+    },
+    "BAV199,215": {
+      "h": 1.1,
+      "below": 0,
+      "source": "[DS] NXP BAV199 (2001) p.7, SOT23 A 0.9-1.1"
+    },
+    "SS14-E3/61T": {
+      "h": 2.29,
+      "below": 0,
+      "source": "[DS] Vishay SS12-SS16 p.4, SMA (DO-214AC) height 0.078-0.090 in (1.98-2.29)"
+    },
+    "RT0805BRD0710KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"
+    },
+    "RC0805FR-07499KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-072K7L": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-0710KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-071KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805JR-070RL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-0747KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "61300211121": {
+      "h": 8.5,
+      "below": 3.0,
+      "clip": true,
+      "source": "[conv] WR-PHD single-row family as 61301421121. Base only; leads clipped"
+    },
+    "ADS1299-6PAG": {
+      "h": 1.2,
+      "below": 0,
+      "source": "[DS] TI SBAS499C p.81, PAG (S-PQFP-G64) 1,20 MAX"
+    },
+    "TPS7A2450DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] TI TPS7A24 p.27, DBV0005A 1.45 mm max height"
+    },
+    "TPS7A2433DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] TI TPS7A24 p.27, DBV0005A 1.45 mm max height"
+    },
+    "TXU0304PWR": {
+      "h": 1.2,
+      "below": 0,
+      "source": "[DS] TI SCES935A p.42, PW0014A 1.2 mm max height"
+    },
+    "SN74LVC1G17DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] TI SN74LVC1G17 p.23, DBV0005A 1.45 mm max height"
+    },
+    "TPS3702CX50DDCR": {
+      "h": 1.1,
+      "below": 0,
+      "source": "[DS] TI SBVS251A p.30, DDC0006A 1.1 max height"
+    },
+    "TPS3808G01DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] TI SBVS050N p.36, DBV0006A 1.45 mm max height"
+    },
+    "RT0805BRD07140KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[DS] Yageo RT series V.1 (2004) p.3, RT0805 H 0.50 +/- 0.10"
+    },
+    "PMEG2010ER,115": {
+      "h": 1.1,
+      "below": 0,
+      "source": "https://assets.nexperia.com/documents/data-sheet/PMEG2010ER.pdf"
+    },
+    "SN74LVC1G04DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "https://www.ti.com/lit/ds/symlink/sn74lvc1g04.pdf"
+    },
+    "ADG4612BRUZ": {
+      "h": 1.2,
+      "below": 0,
+      "source": "https://www.analog.com/media/en/technical-documentation/data-sheets/adg4612_4613.pdf"
+    },
+    "TLV803EA30DBZR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "https://www.ti.com/lit/ds/symlink/tlv803e.pdf"
+    },
+    "RC0805FR-072K2L": {
+      "h": 0.65,
+      "below": 0,
+      "source": "https://www.digikey.com/en/products/result?keywords=RC0805FR-072K2L"
+    },
+    "ERJ-P08J100V": {
+      "h": 0.65,
+      "below": 0,
+      "source": "https://www.digikey.com/en/products/result?keywords=ERJ-P08J100V"
+    },
+    "AO3400A": {
+      "h": 1.1,
+      "below": 0,
+      "source": "https://www.aosmd.com/sites/default/files/res/datasheets/AO3400A.pdf"
+    },
+    "612014235121": {
+      "h": 9.0,
+      "below": 3.0,
+      "clip": true,
+      "source": "W\u00fcrth 612014235121 drawing; base only"
+    },
+    "81000000040": {
+      "h": 6.7,
+      "below": 4.3,
+      "source": "[assume] vertical height 6.70 mm assumes square 6.4+/-0.3 mm (not explicitly printed on Sinelink 850002-05 Rev A0, blank date/general tol); V-07 CLOSED \u2014 OWNER-CONFIRMED COMPATIBILITY with H88222-1.5; incoming/mounting/soldering/tab-isolation/assembled-fit checks retained"
+    },
+    "SiT8008BIF11-33E-2.048000G": {
+      "h": 0.8,
+      "below": 0,
+      "source": "SiTime SiT8008B rev. 1.08 p.10, 2520 body maximum 0.800 mm"
+    },
+    "TXU0204PWR": {
+      "h": 1.2,
+      "below": 0,
+      "source": "https://www.ti.com/lit/ds/symlink/txu0204.pdf"
+    },
+    "TLV9022DDFR": {
+      "h": 1.1,
+      "below": 0,
+      "source": "[DS] TLV9022DDFR TI_DDF0008A package maximum, https://www.ti.com/lit/ds/symlink/tlv9021.pdf"
+    },
+    "SN74LVC1G97DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] SN74LVC1G97DBVR SOT-23-6 package maximum, https://www.ti.com/lit/ds/symlink/sn74lvc1g97.pdf"
+    },
+    "SN74AUP1G125DBVR": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] SN74AUP1G125DBVR SOT-23-5 package maximum, https://www.ti.com/lit/ds/symlink/sn74aup1g125.pdf"
+    },
+    "RT0805BRD0714K3L": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] Yageo RT series 0805, same height class as R97"
+    },
+    "RT0805BRD074K99L": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] Yageo RT series 0805, same height class as R97"
+    },
+    "RT0805BRD077K5L": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] Yageo RT series 0805, same height class as R97"
+    },
+    "RMCF0805FT4M70": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] RMCF 0805 0.50 +/-0.15 mm"
+    },
+    "RC0805FR-0736KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[DS] Yageo RC0805 series"
+    },
+    "74LVC541APW-Q100J": {
+      "h": 1.2,
+      "below": 0,
+      "source": "[DS] Nexperia SOT360-1, 1.2 mm maximum"
+    },
+    "RC1206FR-07680RL": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] RC1206FR-07680RL package maximum / conservative allowance, https://yageogroup.com/component-documentation/download/specsheet/RC1206FR-07680RL"
+    },
+    "RG2012P-104-B-T5": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] RG2012P-104-B-T5 package maximum / conservative allowance, https://www.digikey.bg/en/products/detail/susumu/RG2012P-104-B-T5/1241042"
+    },
+    "RC0805FR-13100KL": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] RC0805FR-13100KL package maximum / conservative allowance, https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-13100KL"
+    },
+    "RC0805FR-13100RL": {
+      "h": 0.65,
+      "below": 0,
+      "source": "[DS] RC0805FR-13100RL package maximum / conservative allowance, https://yageogroup.com/component-documentation/download/specsheet/RC0805FR-13100RL"
+    },
+    "RC0805FR-0782RL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "CRCW0805499RFKEA": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[DS] CRCW0805499RFKEA package maximum / conservative allowance, https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "BAT54,235": {
+      "h": 1.1,
+      "below": 0,
+      "source": "[DS] BAT54,235 package maximum / conservative allowance, https://assets.nexperia.com/documents/data-sheet/BAT54_SER.pdf"
+    },
+    "CC0805FRNPO9BN471": {
+      "h": 0.7,
+      "below": 0,
+      "source": "[DS] CC0805FRNPO9BN471 package maximum / conservative allowance, https://yageogroup.com/component-documentation/download/specsheet/CC0805FRNPO9BN471"
+    },
+    "GMC21CG431F100NT": {
+      "h": 1.25,
+      "below": 0,
+      "source": "[DS] GMC21CG431F100NT package maximum / conservative allowance, https://www.digikey.bg/en/products/detail/cal-chip-electronics-inc/GMC21CG431F100NT/25603290"
+    },
+    "293D107X96R3B2TE3": {
+      "h": 2.11,
+      "below": 0,
+      "source": "[DS] 293D107X96R3B2TE3 package maximum / conservative allowance, https://www.vishay.com/docs/40002/293d.pdf"
+    },
+    "C1210C226K3PACTU": {
+      "h": 2.8,
+      "below": 0,
+      "source": "[DS] C1210C226K3PACTU package maximum / conservative allowance, https://search.kemet.com/component-documentation/download/specsheet/C1210C226K3PACTU"
+    },
+    "REF3312AIDBZT": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] REF3312AIDBZT package maximum / conservative allowance, https://www.ti.com/lit/ds/symlink/ref33.pdf"
+    },
+    "B2B-XH-A": {
+      "h": 7.0,
+      "below": 3.4,
+      "clip": true,
+      "source": "[DS] B2B-XH-A package maximum / conservative allowance, https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+    },
+    "OPA388IDBVT": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] OPA388IDBVT package maximum / conservative allowance, https://www.ti.com/lit/ds/symlink/opa388.pdf"
+    },
+    "C0805C220J5GACTU": {
+      "h": 1.0,
+      "below": 0,
+      "source": "[DS] C0805C220J5GACTU package maximum / conservative allowance, https://search.kemet.com/component-documentation/download/specsheet/C0805C220J5GACTU"
+    },
+    "RC0603FR-0747RL": {
+      "h": 0.55,
+      "below": 0,
+      "source": "[DS] Yageo RC0603 specsheet T = 0.45 +/-0.10 mm -> max 0.55 mm (verified via Yageo group web search; same RC0603 1608 body as archived RC0603FR-0782RL/RC0603FR-07120RL PDFs)"
+    },
+    "RC0603FR-0773R2L": {
+      "h": 0.55,
+      "below": 0,
+      "source": "[DS] Yageo RC0603 specsheet T = 0.45 +/-0.10 mm -> max 0.55 mm (verified via Yageo group web search; same RC0603 1608 body as archived RC0603FR-0782RL/RC0603FR-07120RL PDFs)"
+    },
+    "RC0603FR-0782RL": {
+      "h": 0.55,
+      "below": 0,
+      "source": "[DS] Yageo RC0603FR-0782RL specsheet (https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-0782RL, verified 2026-12-20): T = 0.45 mm +/-0.1 mm -> max 0.55 mm"
+    },
+    "RC0603FR-07120RL": {
+      "h": 0.55,
+      "below": 0,
+      "source": "[DS] Yageo RC0603FR-07120RL specsheet (https://yageogroup.com/component-documentation/download/specsheet/RC0603FR-07120RL, verified 2026-12-20): T = 0.45 mm +/-0.1 mm -> max 0.55 mm"
+    },
+    "SSQ-112-03-G-D": {
+      "h": 8.759,
+      "below": 10.138,
+      "ssq": "long",
+      "source": "[DS] Samtec SSQ print Rev BH: body .335 in REF (+/-0.25 mm assumed), tail .394 in +/-.005"
+    },
+    "SSQ-112-01-G-D": {
+      "h": 8.759,
+      "below": 2.772,
+      "ssq": "short",
+      "source": "[DS] Samtec SSQ print Rev BH: body .335 in REF (+/-0.25 mm assumed), tail .104 in +/-.005"
+    },
+    "SSQ-106-03-G-D": {
+      "h": 8.759,
+      "below": 10.138,
+      "ssq": "long",
+      "source": "[DS] Samtec SSQ print Rev BH: body .335 in REF (+/-0.25 mm assumed), tail .394 in +/-.005"
+    },
+    "SSQ-106-01-G-D": {
+      "h": 8.759,
+      "below": 2.772,
+      "ssq": "short",
+      "source": "[DS] Samtec SSQ print Rev BH: body .335 in REF (+/-0.25 mm assumed), tail .104 in +/-.005"
+    },
+    "TPS25921ADR": {
+      "h": 1.75,
+      "below": 0,
+      "source": "[DS] TI SLVSCE1C, D0008A SOIC-8, 1.75 mm maximum height"
+    },
+    "ERJ-P08J3R3V": {
+      "h": 0.7,
+      "below": 0,
+      "source": "[DS] Panasonic ERJ-P08 1206, 0.60 +/- 0.10"
+    },
+    "RC0805FR-0795K3L": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-07220KL": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "RC0805FR-072M4L": {
+      "h": 0.6,
+      "below": 0,
+      "source": "[assume] same 0805 chip outline as Yageo RT (0.50 +/- 0.10); the RC sheet prints the same class"
+    },
+    "C0805C101J5GACTU": {
+      "h": 1.0,
+      "below": 0,
+      "source": "[DS] KEMET 0805 C0G, allowance above the 0.88 mm class maximum"
+    },
+    "C0805C224K5RACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] KEMET 0805 X7R, largest thickness class 1.25 +/- 0.20"
+    },
+    "C0805C472J5GACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[conv] KEMET 0805 C0G, the largest thickness class of any 0805, 1.25 +/- 0.20, taken as the upper limit"
+    },
+    "C0805C473K5RACTU": {
+      "h": 1.45,
+      "below": 0,
+      "source": "[DS] KEMET 0805 X7R, largest thickness class 1.25 +/- 0.20"
+    },
+    "MF-R020": {
+      "h": 12.7,
+      "below": 3.4,
+      "clip": true,
+      "source": "[DS] Bourns MF-R rev AR p.3, B 12.7 maximum; leads cut after soldering"
+    },
+    "61300111121": {
+      "h": 8.5,
+      "below": 3.0,
+      "source": "[conv] WR-PHD single-row family as 61300211121: 6 mm pin above the 2.54 mm body, 3 mm tail. The build cuts the tail to 1.5 mm, the calculation keeps all of it"
+    }
+  },
+  "verification_gates": {
+    "V-07": {
+      "status": "CLOSED \u2014 OWNER-CONFIRMED COMPATIBILITY",
+      "owner_decision": "Kamen confirmed actual Sinelink jack (81000000040 / 850002-05) and electrode-lead (H88222-1.5) compatibility is acceptable. No independent physical measurements claimed.",
+      "retained_requirements": [
+        "incoming inspection",
+        "jack mounting and straight-edge face alignment",
+        "soldering quality",
+        "tab isolation and dummy continuity",
+        "assembled-board fit"
+      ]
+    },
+    "V-08": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "spare long and short SSQ of each size for a dry fit in the bare board before soldering, without force",
+        "row spacing of the long tails and local bow (see docs/reviews/a0.8-rc3/MECHANICS.md)",
+        "hand-solder time and temperature: Samtec publishes no limit, practise on a spare",
+        "long pins straight: a spare bare board slides over all 36 pins",
+        "first-touch contact depth is not published",
+        "Y1 process"
+      ]
+    },
+    "V-09": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "ESP32-S3-Zero module: identity, GPIO map and size, before the carrier is built",
+        "14-pin J11 ribbon and the TP10 wire (GPIO1 RUN_OK, GPIO2 DRDY2)",
+        "separate 8.5 V supply for the carrier, current limited, with a 5 V regulator on the carrier",
+        "J11.2 keyed and unwired",
+        "removable harness"
+      ]
+    },
+    "V-10": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "gap beside both ends of J18 and J19 after seating: a reading of 11.46 to 12.34 mm, the window printed by check_mech_a08.py. It already allows for one socket up to 0.3 mm off its board",
+        "bare boards flat: use the two flattest of the lot",
+        "sockets seated on the board, lift below 0.3 mm",
+        "studs enter all four holes before a pin touches",
+        "nuts only hold, never pull the boards together",
+        "expansion supported from below at J18 and J19 while it is pressed",
+        "5.5 mm open spanner at H1 and H4"
+      ]
+    },
+    "USB-01": {
+      "status": "PHYSICAL_QUALIFICATION_REQUIRED",
+      "items": [
+        "two-way physical exclusion: disconnect all controller power/ground/signals before USB mates",
+        "inserted USB plug blocks docking"
+      ]
+    }
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "board": "neuronic_a08.kicad_pcb",
+  "kicad": "10.0.7",
+  "limits": {
+    "track_width_mm": 0.09,
+    "clearance_mm": 0.09,
+    "via_drill_mm": 0.15,
+    "via_pad_mm": 0.25,
+    "pth_annular_mm": 0.15,
+    "pth_annular_recommended_mm": 0.2,
+    "slot_width_mm": 0.5,
+    "hole_gap_pad_mm": 0.45,
+    "hole_gap_via_mm": 0.2,
+    "copper_edge_mm": 0.2,
+    "inner_plane_pth_mm": 0.3,
+    "inner_plane_via_mm": 0.2,
+    "mask_web_green_mm": 0.1,
+    "silk_line_mm": 0.15,
+    "silk_text_height_mm": 1.0,
+    "plugged_via_mask_min_mm": 0.35
+  },
+  "outline_mm": [
+    94.05,
+    100.05
+  ],
+  "outline_centerline_mm": [
+    94.0,
+    100.0
+  ],
+  "copper_layers": 4,
+  "stackup": {
+    "present": true,
+    "general_thickness_mm": 1.6,
+    "copper_finish": "ENIG",
+    "dielectric_constraints": "no",
+    "layers": {
+      "F.SilkS": {
+        "type": "Top Silk Screen",
+        "color": "White"
+      },
+      "F.Paste": {
+        "type": "Top Solder Paste"
+      },
+      "F.Mask": {
+        "type": "Top Solder Mask",
+        "color": "Green",
+        "thickness": 0.01
+      },
+      "F.Cu": {
+        "type": "copper",
+        "thickness": 0.035
+      },
+      "dielectric 1": {
+        "type": "prepreg",
+        "material": "FR4 7628",
+        "thickness": 0.2104,
+        "epsilon_r": 4.4,
+        "loss_tangent": 0.02
+      },
+      "In1.Cu": {
+        "type": "copper",
+        "thickness": 0.0152
+      },
+      "dielectric 2": {
+        "type": "core",
+        "material": "FR4 NP-155F",
+        "thickness": 1.065,
+        "epsilon_r": 4.6,
+        "loss_tangent": 0.02
+      },
+      "In2.Cu": {
+        "type": "copper",
+        "thickness": 0.0152
+      },
+      "dielectric 3": {
+        "type": "prepreg",
+        "material": "FR4 7628",
+        "thickness": 0.2104,
+        "epsilon_r": 4.4,
+        "loss_tangent": 0.02
+      },
+      "B.Cu": {
+        "type": "copper",
+        "thickness": 0.035
+      },
+      "B.Mask": {
+        "type": "Bottom Solder Mask",
+        "color": "Green",
+        "thickness": 0.01
+      },
+      "B.Paste": {
+        "type": "Bottom Solder Paste"
+      },
+      "B.SilkS": {
+        "type": "Bottom Silk Screen",
+        "color": "White"
+      }
+    },
+    "tenting": {
+      "front": "yes",
+      "back": "yes"
+    },
+    "plugging": {
+      "front": "no",
+      "back": "no"
+    }
+  },
+  "rule_min_clearance_mm": 0.2,
+  "rule_copper_edge_mm": 0.5,
+  "netclass_clearance_mm": {
+    "Power": 0.2,
+    "Default": 0.2
+  },
+  "track_count": 3016,
+  "track_min_width_mm": 0.15,
+  "track_widths_mm": [
+    0.15,
+    0.16,
+    0.17,
+    0.18,
+    0.2,
+    0.21,
+    0.22,
+    0.25,
+    0.27,
+    0.3,
+    0.5
+  ],
+  "via_count": 505,
+  "via_drill_mm": [
+    0.3,
+    0.4
+  ],
+  "via_pad_mm": [
+    0.5,
+    0.52,
+    0.55,
+    0.56,
+    0.6,
+    0.8
+  ],
+  "inner_tracks": {
+    "In1.Cu": 0,
+    "In2.Cu": 533
+  },
+  "pth_annular_min_mm": [
+    0.3,
+    "J11.10@B.Cu"
+  ],
+  "slots": {
+    "count": 16,
+    "sizes_mm": [
+      [
+        2.1,
+        4.2
+      ]
+    ],
+    "length_over_width_min": 2.0
+  },
+  "hole_gap_min_mm": {
+    "pad-pad": [
+      0.88,
+      "J5. / J5."
+    ],
+    "via-via": [
+      0.259,
+      "GND / GND"
+    ],
+    "via-pad": [
+      0.6788,
+      "J18.8 / GND"
+    ]
+  },
+  "track_via_to_edge_min_mm": 0.545,
+  "in1_plane_to_hole_min_mm": {
+    "pth": [
+      0.5508,
+      "J11.2"
+    ],
+    "npth": [
+      0.501,
+      "H2."
+    ],
+    "via": [
+      0.3508,
+      "HOST_ADS_DRDY2_N"
+    ]
+  },
+  "mask_web_min_mm": [
+    0.2002,
+    "U1.1 / U1.2"
+  ],
+  "vias_drill_lt_035_mask_count": 106,
+  "silk_line_min_mm": 0.15,
+  "silk_text_min": [
+    [
+      1.0,
+      0.15,
+      "+"
+    ],
+    [
+      1.0,
+      0.15,
+      "+"
+    ],
+    [
+      1.0,
+      0.15,
+      "-"
+    ]
+  ],
+  "silk_text_min_stroke": [
+    [
+      1.0,
+      0.15,
+      "R81 R82 R84 R106 R107"
+    ],
+    [
+      1.0,
+      0.15,
+      "< R35 R30 R130"
+    ],
+    [
+      1.0,
+      0.15,
+      "+"
+    ]
+  ],
+  "verdict": [
+    {
+      "item": "track width",
+      "value_mm": 0.15,
+      "limit_mm": 0.09,
+      "ok": true
+    },
+    {
+      "item": "rule clearance",
+      "value_mm": 0.2,
+      "limit_mm": 0.09,
+      "ok": true
+    },
+    {
+      "item": "via drill",
+      "value_mm": 0.3,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "via pad",
+      "value_mm": 0.5,
+      "limit_mm": 0.25,
+      "ok": true
+    },
+    {
+      "item": "PTH annular ring (all layers)",
+      "value_mm": 0.3,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "slot width",
+      "value_mm": 2.1,
+      "limit_mm": 0.5,
+      "ok": true
+    },
+    {
+      "item": "hole gap pad-pad",
+      "value_mm": 0.88,
+      "limit_mm": 0.45,
+      "ok": true
+    },
+    {
+      "item": "hole gap via-via",
+      "value_mm": 0.259,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "hole gap via-pad",
+      "value_mm": 0.6788,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "copper to edge",
+      "value_mm": 0.545,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to PTH",
+      "value_mm": 0.5508,
+      "limit_mm": 0.3,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to NPTH",
+      "value_mm": 0.501,
+      "limit_mm": 0.3,
+      "ok": true
+    },
+    {
+      "item": "In1 plane to via",
+      "value_mm": 0.3508,
+      "limit_mm": 0.2,
+      "ok": true
+    },
+    {
+      "item": "solder-mask web",
+      "value_mm": 0.2002,
+      "limit_mm": 0.1,
+      "ok": true
+    },
+    {
+      "item": "silkscreen stroke",
+      "value_mm": 0.15,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "silkscreen text height",
+      "value_mm": 1.0,
+      "limit_mm": 1.0,
+      "ok": true
+    },
+    {
+      "item": "silkscreen text stroke",
+      "value_mm": 0.15,
+      "limit_mm": 0.15,
+      "ok": true
+    },
+    {
+      "item": "In1 signal tracks (project: 0)",
+      "value_mm": 0,
+      "limit_mm": 0,
+      "ok": true
+    },
+    {
+      "item": "plated slot count (project: 16)",
+      "value_mm": 16,
+      "limit_mm": 16,
+      "ok": true
+    },
+    {
+      "item": "plated slot sizes (project: 2.10 x 4.20 mm)",
+      "value_mm": [
+        [
+          2.1,
+          4.2
+        ]
+      ],
+      "limit_mm": [
+        [
+          2.1,
+          4.2
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "item": "outline centerline (project: 94.00 x 100.00 mm)",
+      "value_mm": [
+        94.0,
+        100.0
+      ],
+      "limit_mm": [
+        94.0,
+        100.0
+      ],
+      "ok": true
+    },
+    {
+      "item": "physical stackup present",
+      "value_mm": true,
+      "limit_mm": true,
+      "ok": true
+    },
+    {
+      "item": "board nominal thickness (1.60 mm)",
+      "value_mm": 1.6,
+      "limit_mm": 1.6,
+      "ok": true
+    },
+    {
+      "item": "copper surface finish (ENIG)",
+      "value_mm": "ENIG",
+      "limit_mm": "ENIG",
+      "ok": true
+    },
+    {
+      "item": "stackup copper thicknesses (1 oz / 0.5 oz finished)",
+      "value_mm": {
+        "F.Cu": 0.035,
+        "In1.Cu": 0.0152,
+        "In2.Cu": 0.0152,
+        "B.Cu": 0.035
+      },
+      "limit_mm": {
+        "F.Cu": 0.035,
+        "In1.Cu": 0.0152,
+        "In2.Cu": 0.0152,
+        "B.Cu": 0.035
+      },
+      "ok": true
+    },
+    {
+      "item": "stackup dielectric thicknesses (JLC04161H-7628)",
+      "value_mm": {
+        "dielectric 1": 0.2104,
+        "dielectric 2": 1.065,
+        "dielectric 3": 0.2104
+      },
+      "limit_mm": {
+        "dielectric 1": 0.2104,
+        "dielectric 2": 1.065,
+        "dielectric 3": 0.2104
+      },
+      "ok": true
+    },
+    {
+      "item": "solder mask colors (Green/Green)",
+      "value_mm": [
+        "Green",
+        "Green"
+      ],
+      "limit_mm": [
+        "Green",
+        "Green"
+      ],
+      "ok": true
+    },
+    {
+      "item": "silkscreen colors (White/White)",
+      "value_mm": [
+        "White",
+        "White"
+      ],
+      "limit_mm": [
+        "White",
+        "White"
+      ],
+      "ok": true
+    },
+    {
+      "item": "via covering tented both sides",
+      "value_mm": {
+        "front": "yes",
+        "back": "yes"
+      },
+      "limit_mm": {
+        "front": "yes",
+        "back": "yes"
+      },
+      "ok": true
+    },
+    {
+      "item": "via plugging disabled (prohibited by <0.35 mm rule)",
+      "value_mm": {
+        "front": "no",
+        "back": "no"
+      },
+      "limit_mm": {
+        "front": "no",
+        "back": "no"
+      },
+      "ok": true
+    },
+    {
+      "item": "via annular ring on every copper layer (project screen 0.10 mm)",
+      "value_mm": 0.1,
+      "limit_mm": 0.1,
+      "ok": true
+    }
+  ],
+  "via_ring_min_all_layers_mm": [
+    0.1,
+    "0b30f6c1"
+  ],
+  "via_pad_by_layer_mm": {
+    "F.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6,
+      0.8
+    ],
+    "In1.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6,
+      0.8
+    ],
+    "In2.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6,
+      0.8
+    ],
+    "B.Cu": [
+      0.5,
+      0.52,
+      0.55,
+      0.56,
+      0.6,
+      0.8
+    ]
+  }
+}

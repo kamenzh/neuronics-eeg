@@ -1,0 +1,73 @@
+Group,Item,Used for,Need,Spare,Maker,Order code,Also possible,Status,Note
+BOARDS,Bare board A0.8 RC3.1,"two to build, one pin gauge, two for practice",5,0,JLCPCB,,,buy,Settings are in ORDER_SPECIFICATION.md. The print on the board reads RC3
+STACK,"Spacer M3 x 12 mm, 8 mm stud, 5 mm hex","between the boards, feet of the base alone",4,1,Wurth Elektronik,971120354,,buy,Not 971120324. Its stud is 2 mm shorter
+STACK,"Foot M3 x 10 mm, 6 mm stud, 5.5 mm hex",below the expansion,4,1,Wurth Elektronik,971100324,,buy,
+STACK,"Nut M3, 5.5 mm hex, and washer, at most 7 mm wide",on top of the base,4,2,any,,,buy,
+CARRIER,ESP32-S3-Zero module,controller,1,0,Waveshare,ESP32-S3-Zero,,buy,Check it with HARNESS.md section 1 before any carrier part is bought
+CARRIER,Pad-per-hole board 50 x 80 mm,carrier board,1,1,BusBoard,PAD1,,buy,"Dry fit JH1 and both sockets before you solder, see HARNESS.md section 2"
+CARRIER,"Socket strip 1x9, 8.51 mm high, gold","XH-L, XH-R",2,1,Samtec,SSW-109-01-G-S,"Wurth 61300911821, check its height first",buy,The USB guard is made for 8.51 mm
+CARRIER,Box header 2x7,JH1,1,0,Wurth Elektronik,612014235121,,buy,The same part as J11. J11 is on the board BOM
+CARRIER,Pin 1x1,JH2,1,0,Wurth Elektronik,61300111121,"one pin of any 2.54 mm strip, 0.64 mm square",buy,
+CARRIER,"Resistor 470 ohm 1 % 0.25 W, wire leads",RH1 to RH12,12,3,Yageo,MFR-25FRF52-470R,any 470 ohm 1 %,buy,
+CARRIER,"Regulator 5 V, TO-220, input up to 35 V",UH1,1,1,STMicroelectronics,L7805CV,"any 7805 in TO-220 with the order IN, GND, OUT",buy,Makes 5 V for the module from 8.5 V
+CARRIER,"Resettable fuse 0.5 A, 72 V, wire leads",FH1,1,1,Littelfuse,RXEF050,,buy,Backup before UH1
+CARRIER,"Schottky diode 1 A 40 V, DO-41",DH1,1,1,onsemi,1N5819RLG,any 1N5819,buy,
+CARRIER,"Zener diode 5.6 V 3 W, DO-41",DH2,1,1,onsemi,1N5919BRLG,any 1N5919B,buy,Backup behind UH1
+CARRIER,"Capacitor 100 uF 25 V, 6.3 mm wide",CH1,1,1,Panasonic,EEU-FR1E101,"any 100 uF, 16 V or more, 6.3 mm",buy,
+CARRIER,"Capacitor 10 uF 50 V, 5 mm wide, wire leads",CH4,1,1,any,,"1 uF to 22 uF, 50 V, not wider than 5.5 mm",buy,
+CARRIER,"Capacitor 100 nF X7R, 2.54 mm pitch","CH2, CH3",2,2,KEMET,C315C104K1R5TA,"any 100 nF X7R, 2.54 mm pitch",buy,CH2 lies under the module: at most 7 mm high
+CARRIER,"USB guard, 3D print, PLA or PETG, 36 mm high",keeps a module with a USB plug out of the sockets,1,0,any,usb_guard.stl,glued from 2 mm plastic sheet,buy,The file is in hardware-a0.8/harness. A school or library printer is enough. Replaces the brass post
+CARRIER,"Spacer M3 x 10 mm, brass, female both ends",feet of the carrier,4,0,Harwin,R30-1001002,any M3 x 10 mm,buy,
+CARRIER,Screw M3 x 5 mm,three feet of the carrier,3,3,any,,M3 x 6 mm,buy,
+CARRIER,"Screw M3 x 10 mm, with one nut",USB guard,2,2,any,,,buy,
+CARRIER,Cable tie 2.5 x 100 mm,host lead and RUN_OK wire,3,2,any,,,buy,
+CARRIER,Solid wire 22 to 26 AWG in 10 colours,"38 links, 0.7 m in total",1,0,Adafruit,3174,any solid wire you own,optional,Only if you have no such wire
+CARRIER,"Pin strip 1x9, 2.54 mm",module pins,2,0,Samtec,TSW-109-07-G-S,Wurth 61300911121,optional,Only if your module has no pins
+CABLES,"Ribbon 14-way with two sockets, 152 mm",J11 to JH1,1,1,Assmann WSW,H3CCH-1406G,3M M3AAA-1406J,buy,Never longer than 175 mm
+CABLES,"Jumper wire, female to female, 200 mm","RUN_OK wire, TP10 to JH2",1,1,any,,"Adafruit 4447, pack of 40",buy,
+LEADS,"Plug housing XH, 2 pins",EEG supply lead at J12,1,1,JST,XHP-2,,buy,
+LEADS,"Wire 22 AWG with XH contacts, 305 mm",EEG lead and host lead,4,1,JST,ASXHSXH22K305,ASXHSXH22R305 is the red one,buy,
+LEADS,"Pair of 4 mm plugs, red and black, no soldering",supply end of both leads,2,0,E-Z-Hook,9202 R/B,any 4 mm plugs,buy,
+LEADS,"Red heat-shrink sleeve 3.2 mm, 0.2 m",marks plus at both ends,1,0,any,,,buy,
+LINKS,Shunt 2.54 mm,SW1,1,1,Wurth Elektronik,60900213621,any 2.54 mm shunt for 1 A,buy,
+LINKS,"Jumper wire, male to male, 0.64 mm pins",base alone: J18 hole 5 to hole 8,1,1,any,,,buy,Take it out before stacking
+LINKS,Pin 1x1,"expansion: hole SW1 pin 2, plus contact for Tests A and D",1,0,Wurth Elektronik,61300111121,"one pin of any 2.54 mm strip, 0.64 mm square",buy,
+TEST,Schottky diode 1N5819,supply lead of the expansion,1,1,onsemi,1N5819RLG,any 1N5819,buy,"In the plus wire, in series with the 2.2 ohm resistor"
+TEST,"Resistor 2.2 ohm 0.5 W, wire leads",supply lead of the expansion,1,1,any,,,buy,In the plus wire
+TEST,"Pair of test leads, red and black, 4 mm plug to small clip",supply lead of the expansion,1,0,any,,,buy,The diode and the resistor go into the red lead
+TEST,"Small alligator clips with sleeve, set of 20",14 electrode cups in the dummy source and the load resistors,1,0,any,,,buy,
+TEST,"Perfboard 50 x 70 mm, 2.54 mm",supply interrupter and dummy source,2,0,any,,,buy,
+TEST,"P-channel MOSFET, 20 V or more, below 0.1 ohm","supply interrupter, Test A4",1,1,Alpha & Omega,AO3401A,any similar type,buy,SOT-23 case: solder it on an adapter board
+TEST,N-channel MOSFET,"supply interrupter, Test A4",1,0,Alpha & Omega,AO3400A,,buy,SOT-23 case: solder it on an adapter board. In addition to Q1 and Q2
+TEST,Adapter board SOT-23 to 2.54 mm pins,the two transistors of the supply interrupter,2,2,any,,,buy,
+TEST,Capacitor 100 uF 25 V,"supply interrupter, Test A4",1,0,Panasonic,EEU-FR1E101,any 100 uF 25 V,buy,
+TEST,"Pin header 2x12, 2.54 mm, 0.64 mm square","J18 test plug, Test D",1,1,any,,,buy,"Nine pins stay in, the others are pulled out"
+TEST,"Resistor 10 kohm 1 % 0.25 W, wire leads","14 for the dummy source, 7 for the test plug, 2 for Tests A4 and G8",23,2,any,,,buy,
+TEST,"Resistor 100 kohm 1 % 0.25 W, wire leads","2 for the dummy source, 1 for the interrupter",3,2,any,,,buy,
+TEST,"Resistor 200 kohm 1 % 0.25 W, wire leads","Tests G2, G7 and G9",3,1,any,,,buy,
+TEST,"Resistor 10 Mohm, wire leads",signal input of the dummy source,1,1,any,,,buy,
+TEST,"Resistor 330 ohm 0.5 W, wire leads","supply check, load on TP5, check of the carrier supply at sockets L1 and L2",2,1,any,,,buy,
+TEST,"Resistor 680 ohm 0.25 W, wire leads",load on TP6,1,1,any,,,buy,
+TEST,"Resistor 22 kohm 1 % 0.25 W, wire leads",stop test at R103 and R128,1,1,any,,,buy,
+TEST,"Resistor 100 ohm 0.25 W, wire leads","supply interrupter, also for the stop test at TP8",1,1,any,,,buy,
+TEST,"Resistor 1 kohm 0.25 W, wire leads",supply interrupter,1,1,any,,,buy,
+TEST,"Capacitor 1 uF 25 V, not polarised",dummy source and Test A4 step 8,2,1,any,,,buy,
+TEST,"Capacitor 100 pF C0G, wire leads",BIAS tests G6 to G10,1,1,any,,,buy,
+TEST,"Capacitor 1 nF C0G, wire leads",BIAS tests G6 to G10,1,1,any,,,buy,
+TEST,Metal box with lid,housing of the dummy source,1,0,any,,a metal tin,buy,Connected to TP1
+TEST,"Electrode leads, touch-proof, 1.5 mm",connect the dummy source to the jacks,14,6,eBay listing,H88222-1.5,,buy,Do not cut them. Not for use on people
+TUNING,Resistor 150 kohm 1 % 0805,"R20, if BIAS overshoots",1,1,Yageo,RC0805FR-07150KL,,buy,
+PRACTICE,"Chip with 64 pins, 0.5 mm pitch",practice before U1,1,1,Microchip,AVR128DA64T-I/PT,any TQFP-64 with 0.5 mm pitch,buy,
+EQUIPMENT,"Two floating supply outputs, 8 to 9 V, 0.5 A, with current limit",all powered tests,1,0,any,,,own or borrow,The manual must say that the outputs float
+EQUIPMENT,Multimeter with capacitance and 10 Mohm range,assembly and tests,1,0,any,,,own or borrow,
+EQUIPMENT,"Oscilloscope, two channels, 100 MHz, two 10:1 probes",Tests A to F,1,0,any,,,own or borrow,With infinite persistence
+EQUIPMENT,"Generator: pulses of 20 us to 100 ms in 0.5 us steps or finer, a single pulse of 1 us, sine and square wave",Tests A4 and G,1,0,any,,,own or borrow,
+EQUIPMENT,BNC cable and BNC lead with two clips,from the pulse source to the EXT TRIG input and to the interrupter,1,0,any,,,own or borrow,
+EQUIPMENT,"USB-C cables: the usual one, one with a thin plug, one with a right-angle plug",harness checks part E,1,0,any,,,own or borrow,They are never connected to anything during these checks
+EQUIPMENT,"Drill 3.2 mm, flush cutters, small screwdriver, fine file, glue, wooden toothpick",carrier and cables,1,0,any,,,own or borrow,
+EQUIPMENT,"Solder wire, isopropyl alcohol with a brush, thin sleeve, bare wire 0.3 to 0.5 mm",assembly and the hooks of Test A,1,0,any,,,own or borrow,
+EQUIPMENT,"Iron, hot air, solder paste, flux, braid, magnifier, wrist strap",assembly,1,0,any,,,own or borrow,
+EQUIPMENT,"Caliper, steel ruler, glass plate, open 5.5 mm spanner",assembly,1,0,any,,,own or borrow,
+EQUIPMENT,"Insulating mat, small vise with plastic jaws, soft foam, rubber eraser",assembly and tests,1,0,any,,,own or borrow,
+LATER,Holder for four AA cells with switch,controller without mains,1,0,MPD,SBH341AS,,not now,Battery hold. Do not buy. Four cells give too little voltage for the regulator on the carrier
+LATER,Four NiMH AA cells,controller without mains,1,0,Panasonic,"Eneloop AA, pack of 4",,not now,Battery hold. Do not buy. Four cells give too little voltage for the regulator on the carrier
