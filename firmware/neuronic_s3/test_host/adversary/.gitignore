@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+*.exe
+*.o
+.pytest_cache/
+tmp_e2e/
