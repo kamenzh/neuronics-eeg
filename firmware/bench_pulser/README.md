@@ -126,7 +126,7 @@ Before it: the scope check (above) and the interrupter test of BENCH section 3. 
 
 Start: USB, terminal, `STATUS`, host supply if used, then EEG supply at 8.5 V.
 
-1. **Switch-off** (probes on `C119` and `R157`): `REPEAT 20000 3`, again if you need more shots.
+1. **Switch-off** (probes on `C119` and `R157`): set the scope to a single picture (press SINGLE), then `REPEAT 20000 3`. Press SINGLE again before each repeat. In the 20 ms without supply `R157` falls a second time, slowly. In trigger mode NORMAL that would draw over the picture.
 2. **t0** (trigger on the falling edge of the pulse): at 8.0, 8.5 and 9.0 V each: `REPEAT 20000 3`, read t0, write it down.
 3. **Hold time**, at each of the three voltages: `T0 <t0 of this voltage>`, then `HOLD`. After the last one **take the probe off `C119`**.
 4. **Fine sweep** (trigger on the rising edge of the pulse; `TP5`, `TP6`): 1 ms per division, `FINE UP`, `FINE DOWN`, `WIDE`. Then 20 ms per division and peak detect: `SLOW`. Without an external trigger input, do it twice, once for `TP5` and once for `TP6`.

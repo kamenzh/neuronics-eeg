@@ -64,9 +64,9 @@ Leave this window open. In a second window, in the same folder:
 
 ## Build your own
 
-The design files and a guide with 473 steps, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
+The design files and a guide with 482 steps, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
 
-They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 117 hours, a hot air tool, and for the tests an oscilloscope with two channels.
+They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 120 hours, a hot air tool, and for the tests an oscilloscope with two channels.
 
 ## What was checked
 
