@@ -8,7 +8,7 @@ Only after Test A of the expansion. Its `U1` waits until the base has passed Tes
 | --- | --- |
 | Steps | 53 |
 | Time | 8 h 42 min at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [9. Test A of both boards](09-test-a.md) |
+| Before this page | [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -96,6 +96,8 @@ Only after Test A of the expansion. Its `U1` waits until the base has passed Tes
 
 </details>
 
+## Stage 2: underside
+
 <a id="expansion-2.1-01"></a>
 
 ### 1. Put the board on legs, underside up
@@ -104,7 +106,7 @@ Only after Test A of the expansion. Its `U1` waits until the base has passed Tes
 
 The whole underside is soldered in one go. The top side already has tall parts.
 
-These steps must be done and good: [Expansion: repeat the readings of the power section](09-test-a.md#expansion-A6-02).
+These steps must be done and good: [Expansion: repeat the readings of the power section](09c-test-a-expansion.md#expansion-A6-02).
 
 <img src="pictures/expansion-2.1-01.webp" width="700" alt="The board on four legs, underside up. The legs stand on the top side.">
 
@@ -138,7 +140,7 @@ It watches both supplies and reacts within microseconds.
 > [!CAUTION]
 > **Stop. First this:** Stage 2 only after Test A of this board is GOOD and the hooks are off.
 >
-> These steps must be done and good: [Expansion: repeat the readings of the power section](09-test-a.md#expansion-A6-02).
+> These steps must be done and good: [Expansion: repeat the readings of the power section](09c-test-a-expansion.md#expansion-A6-02).
 
 <img src="pictures/expansion-2.1-02.webp" width="700" alt="Expansion, bottom side, marked: U13">
 
@@ -954,6 +956,8 @@ The rest is on the top side.
 **Look**
 
 - [ ] The board lies flat on the foam.
+
+## Stage 3: top side
 
 <a id="expansion-3.2-01"></a>
 
@@ -1937,7 +1941,7 @@ Old flux can conduct a little and hides bad joints.
 
 Now many parts are connected in parallel. A short shows as a low number.
 
-These steps must be done and good: [Expansion: repeat the readings of the power section](09-test-a.md#expansion-A6-02).
+These steps must be done and good: [Expansion: repeat the readings of the power section](09c-test-a-expansion.md#expansion-A6-02).
 
 <img src="pictures/expansion-3.7-03.webp" width="700" alt="Expansion, top side, marked: R58, R98, R72, R113, picture 1 of 2">
 <img src="pictures/expansion-3.7-03-2.webp" width="700" alt="Expansion, top side, marked: R58, R98, R72, R113, picture 2 of 2">
@@ -1995,7 +1999,7 @@ Meter: resistance, power off.
 
 <details><summary>If a reading is not good, and what each one shows</summary>
 
-- `expansion-3.7-01`: VBAT, with the U10 divider on the base.
+- `expansion-3.7-01`: VBAT (the expansion has no U10 divider).
   - **Too low:** Is the power off and every cable away? Then swap the two probes. The higher reading counts. If it stays low, there is a bridge from the input supply (VBAT) to ground. Look at the parts of stages 2 and 3 with the magnifier. No power before it is gone.
   - **Too high:** A resistor on the input supply (VBAT) is missing, wrong, or has an open joint.
   - **Open:** You are not on the right points, or a joint is open.

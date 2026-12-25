@@ -78,12 +78,12 @@ A wrong bag found today is easy to change. Found on the board it costs the board
 - [ ] Compare the code on the bag with the list, letter by letter.
 - [ ] Compare the quantity on the bag with the column "Buy" and with your own order.
 - [ ] Look through the bag: is something in it?
-- [ ] Tick the line.
+- [ ] Mark the line off in your copy or printout.
 - [ ] Do the same with every other bag.
 
 **Look**
 
-- [ ] All lines have a tick.
+- [ ] All lines are marked off.
 - [ ] Every bag that holds less than the column "Needed" is written down as missing.
 
 **If it is not right**
@@ -108,12 +108,12 @@ A missing cable or resistor stops a whole test day.
 - [ ] Compare the code on the bag with the list, letter by letter.
 - [ ] Compare the quantity on the bag with the column "Buy" and with your own order.
 - [ ] Look through the bag: is something in it?
-- [ ] Tick the line.
+- [ ] Mark the line off in your copy or printout.
 - [ ] Do the same with every other bag.
 
 **Look**
 
-- [ ] All lines have a tick.
+- [ ] All lines are marked off.
 - [ ] Solder, spacers, wires and practice parts are there, too.
 
 **If it is not right**

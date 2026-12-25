@@ -8,7 +8,7 @@ Do `U1` in the morning.
 | --- | --- |
 | Steps | 19 |
 | Time | 7 h 40 min at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [11. Test B of the base](11-test-b.md) |
+| Before this page | [5. Practice](05-practice.md), [9b. Base: Test A](09b-test-a-base.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md), [11. Test B of the base](11-test-b.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -85,6 +85,8 @@ Do `U1` in the morning.
 
 </details>
 
+## Stage 4: U1 (ADS1299-6)
+
 <a id="base-4.1-01"></a>
 
 ### 1. Solder U1, the ADS1299-6
@@ -96,7 +98,7 @@ It is the measuring chip. It takes the tiny signals of six channels and turns th
 > [!CAUTION]
 > **Stop. First this:** `U1` only after Test A and Test B of this same board are GOOD, and after the second practice chip was good.
 >
-> These steps must be done and good: [Base: end of the test](09-test-a.md#base-A5-02), [Base: repeat the readings of the power section](09-test-a.md#base-A6-02), [Take the bridge off R107](11-test-b.md#base-B7-01), [Solder the second 64-pin chip](05-practice.md#practice-08), [Decide: ready for the real board?](05-practice.md#practice-12).
+> These steps must be done and good: [Base: end of the test](09b-test-a-base.md#base-A5-02), [Base: repeat the readings of the power section](09c-test-a-expansion.md#base-A6-02), [Take the bridge off R107](11-test-b.md#base-B7-01), [Solder the second 64-pin chip](05-practice.md#practice-08), [Decide: ready for the real board?](05-practice.md#practice-12).
 
 <img src="pictures/base-4.1-01.webp" width="700" alt="Base, top side, marked: U1">
 
@@ -146,6 +148,8 @@ How to do it: [The chip with 64 legs, U1](techniques.md#chip-64), [film](films/c
 - Crooked after two legs: melt one of the two joints, move the chip, solder it again.
 - A bridge that does not go: more flux, clean braid, one second longer. Then let it cool.
 - You are not sure about a leg: do the readings of stage 5. Do not heat it again without a reason.
+
+## Stage 5: capacitors beside U1 and cold readings
 
 <a id="base-5.1-01"></a>
 
@@ -468,6 +472,8 @@ Meter: resistance, power off.
 
 - One STOP: no power. Look at `U1` with the magnifier, side by side.
 
+## Stage 6: jacks, headers and stacking sockets
+
 <a id="base-6.1-01"></a>
 
 ### 11. Solder the 8 jacks
@@ -771,6 +777,8 @@ Meter: resistance, power off.
 **If it is not right**
 
 - One STOP: no power. Do what the reading says.
+
+## Build the dummy source for Test C and Test G
 
 <a id="base-C0-01"></a>
 

@@ -576,7 +576,7 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 - [ ] Press the tips into the solder, not onto the part.
 - [ ] Do not touch the metal of BOTH tips with your fingers.
 - [ ] Wait.
-- [ ] Type the number.
+- [ ] Write the number into your record ([record/readings.csv](record/readings.csv) or printed sheet).
 - [ ] A number too low: swap red and black. The higher reading counts.
 
 **Good**
@@ -659,7 +659,7 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 - [ ] Solder the other end.
 - [ ] Bare wire: solder it also at every hole that the step names on its way.
 - [ ] Pull gently at the wire.
-- [ ] Tick the link in the list.
+- [ ] Mark the link off in your copy or printout.
 
 **Good**
 

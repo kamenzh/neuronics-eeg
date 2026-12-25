@@ -8,7 +8,7 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | --- | --- |
 | Steps | 41 |
 | Time | 9 h 49 min at the soldering table and 20 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [3. Prepare: tools, safety, module and program](03-prepare.md), [5. Practice](05-practice.md) |
+| Before this page | [3. Prepare: tools, safety, module and program](03-prepare.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -118,6 +118,8 @@ The last step needs a supply with a current limit. You may do it on the day of T
 
 </details>
 
+## Prepare the perfboard
+
 <a id="carrier-01"></a>
 
 ### 1. Mark the carrier board, part side
@@ -221,6 +223,8 @@ The holes of this board were counted on a photo. Today you learn if the pins fit
 
 - [ ] An M3 screw goes through 24/7.
 
+## Fit the parts
+
 <a id="carrier-05"></a>
 
 ### 5. Fit the resistors RH1 to RH6
@@ -273,7 +277,7 @@ Places in the drawing: `RH7`, `RH8`, `RH9`, `RH10`, `RH11`, `RH12`.
 > [!WARNING]
 > - Leave enough of each lead for the links: solder at the pad, do not bend the lead to the next hole.
 > - They lie flat on the board, any way round.
-> - Type all twelve numbers below. Numbers 1 to 6 are `RH1` to `RH6` of the step before, numbers 7 to 12 are `RH7` to `RH12`.
+> - Write all twelve numbers into [record/readings.csv](record/readings.csv) (rows `carrier-rh (1 of 12)` to `(12 of 12)`). Numbers 1 to 6 are `RH1` to `RH6` of the step before, numbers 7 to 12 are `RH7` to `RH12`.
 
 - [ ] Take six resistors of 470 ohm.
 - [ ] Measure each one: 465 to 475 ohm.
@@ -702,6 +706,8 @@ A module that is turned round finds a closed hole and cannot go in.
 - [ ] The key does not stand out of the socket.
 - [ ] The module still goes in the right way round, after the glue is dry.
 
+## Solder the 38 wire links
+
 <a id="carrier-20"></a>
 
 ### 20. Prepare the wires
@@ -1034,6 +1040,8 @@ How to do it: [Wires on the solder side of the carrier](techniques.md#carrier-li
 
 - Two joints touch: take the solder off with braid.
 
+## Host lead, feet and USB guard
+
 <a id="carrier-29"></a>
 
 ### 29. Solder the host lead
@@ -1126,6 +1134,8 @@ Ten minutes of looking save an hour of measuring.
 - [ ] Every one of the 38 links is there.
 - [ ] The bare links 1, 3, 4, 9 and 11 are soldered at every joint that their pictures show.
 - [ ] No bare wire touches a neighbour.
+
+## Cables
 
 <a id="cable-01"></a>
 
@@ -1397,6 +1407,8 @@ These steps must be done and good: [Check the ribbon: every wire](#cable-02), [C
 
 - Wrong hole: pull the wood out with a needle. If it breaks, use another ribbon.
 
+## Continuity, guard and 5 V checks
+
 <a id="carrier-32"></a>
 
 ### 36. Measure the carrier: signals
@@ -1413,8 +1425,8 @@ Each signal must go through its own resistor to its own pin.
 
 - [ ] Take out the module.
 - [ ] Unplug every cable.
-- [ ] Hold the black probe on the pin of `JH1` that the reading names.
-- [ ] Hold the red probe on the wire in the socket.
+- [ ] Hold the red probe on the pin of `JH1` that the reading names.
+- [ ] Hold the black probe on the wire in the socket.
 - [ ] Take the 14 readings.
 
 How to do it: [Measuring without power](techniques.md#measure), [film](films/measure.mp4).

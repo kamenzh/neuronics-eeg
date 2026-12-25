@@ -31,7 +31,7 @@ Laptop with Windows,"These pages, the program and the recordings.",Nothing.,prep
 Multimeter with capacitance and 10 Mohm range,For about 400 readings.,Nothing.,prep-07
 USB-C cable that carries data,It writes the program onto the module.,Another one. Many cables only charge.,module-03
 Every other USB-C plug you own,The guard must stop all of them.,Not needed.,carrier-36
-Folder flash-kit,"The program for the module, with files to double-click.",Not needed.,module-03
+"Folder flash-kit (Way A only, not yet available)","The program for the module, with files to double-click.",Not needed.,module-03
 Sticky labels and paper flags,For wires that look the same.,Paper and tape.,module-05
 Notebook,Every reading and every surprise goes into it.,Not needed.,prep-04
 "Small boxes, one for each stage",They keep the bags in order.,Envelopes.,check-parts-06
@@ -44,5 +44,6 @@ Thin paper,For the test of the USB guard.,Not needed.,carrier-36
 Shrink sleeve or insulating sleeve,It covers bare wires.,The empty insulation of a wire.,prep-03
 Four nuts M3,They hold the spacers.,Nothing.,prep-04
 Bags for electronics and stiff boxes,For moving and storing the boards.,The bags of the chips and a lunch box.,base-A1-03
-USB stick,For scope files and copies.,Not needed.,prep-05
+USB stick,For scope files and copies.,Not needed.,test-a-01
 Small flat pliers,They pull single pins out.,Nothing.,base-6.2-01
+"PuTTY serial terminal (Way B only, https://www.putty.org/)",Serial terminal for the pulse source in Test A (Way B).,Install before Test A if you use Way B; Way A uses PULSE SOURCE WINDOW.bat.,tool-07

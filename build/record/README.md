@@ -2,7 +2,7 @@
 
 [All pages](../README.md)
 
-422 readings, in the order of the steps. Write every one down, also the good ones.
+433 readings (422 unique IDs; `carrier-rh` has 12 rows), in the order of the steps. Write every one down, also the good ones.
 
 | File | Use |
 | --- | --- |
@@ -18,9 +18,12 @@
 | --- | --- |
 | [Prepare: tools, safety, module and program](../03-prepare.md) | 3 |
 | [Carrier and cables](../06-carrier.md) | 116 |
-| [Stages 0 and 1 of both boards](../08-power-section.md) | 52 |
-| [Test A of both boards](../09-test-a.md) | 127 |
-| [Base: stages 2 and 3](../10-base-stages-2-3.md) | 10 |
+| [Base: stages 0 and 1](../08a-base-power-section.md) | 27 |
+| [Expansion: stages 0 and 1](../08b-expansion-power-section.md) | 25 |
+| [Test A: table, supplies, pulse source and scope check](../09a-test-a-setup.md) | 9 |
+| [Base: Test A](../09b-test-a-base.md) | 49 |
+| [Expansion: Test A, hooks off and reflash](../09c-test-a-expansion.md) | 69 |
+| [Base: stage 3 (top)](../10b-base-stage-3.md) | 10 |
 | [Test B of the base](../11-test-b.md) | 12 |
 | [Base: U1 and stages 5 and 6](../12-base-u1.md) | 11 |
 | [Test C and Test G of the base](../13-test-c.md) | 55 |

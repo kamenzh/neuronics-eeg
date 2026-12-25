@@ -1,6 +1,6 @@
 # 7. Tools for the tests
 
-Before: [6. Carrier and cables](06-carrier.md) | [All pages](README.md) | Next: [8. Stages 0 and 1 of both boards](08-power-section.md)
+Before: [6. Carrier and cables](06-carrier.md) | [All pages](README.md) | Next: [8a. Base: stages 0 and 1](08a-base-power-section.md)
 
 Interrupter, leads and loads for Test A.
 
@@ -61,7 +61,8 @@ Interrupter, leads and loads for Test A.
 | ESP32-S3-Zero with pins | The controller. In Test A it is the pulse source. | Nothing. No other ESP32 fits. |
 | Laptop with Windows | These pages, the program and the recordings. | Nothing. |
 | USB-C cable that carries data | It writes the program onto the module. | Another one. Many cables only charge. |
-| Folder `flash-kit` | The program for the module, with files to double-click. | Not needed. |
+| Folder `flash-kit` (Way A only, not yet available) | The program for the module, with files to double-click. | Not needed. |
+| PuTTY serial terminal (Way B only, https://www.putty.org/) | Serial terminal for the pulse source in Test A (Way B). | Install before Test A if you use Way B; Way A uses `PULSE SOURCE WINDOW.bat`. |
 
 </details>
 
@@ -324,4 +325,4 @@ How to do it: [Putting a program onto the module](techniques.md#flash), [film](f
 
 ---
 
-Before: [6. Carrier and cables](06-carrier.md) | [All pages](README.md) | Next: [8. Stages 0 and 1 of both boards](08-power-section.md)
+Before: [6. Carrier and cables](06-carrier.md) | [All pages](README.md) | Next: [8a. Base: stages 0 and 1](08a-base-power-section.md)

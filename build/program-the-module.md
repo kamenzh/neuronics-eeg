@@ -45,11 +45,13 @@ There are two ways. The steps of the other pages name both: **Way A** and **Way 
 
 ## Way B: ESP-IDF and commands
 
-### Install ESP-IDF, once
+### Install ESP-IDF and PuTTY, once
 
 For Windows take the "ESP-IDF v5.5.7 - Offline Installer" from [Espressif's download page](https://dl.espressif.com/dl/esp-idf/) (1.3 GB). It adds an ESP-IDF **PowerShell** entry to the start menu. Only that window knows `idf.py`.
 
 ESP-IDF cannot build in a folder with a space in its path. Keep ESP-IDF and this repository out of such folders.
+
+For Test A (Way B) also install [PuTTY](https://www.putty.org/) before you go to the measuring table: Windows has no built-in serial terminal for the pulse source.
 
 ### PC program
 
@@ -90,7 +92,7 @@ If Windows does not allow the last line, write `.\.venv\Scripts\python.exe` inst
 
    It must end with `Hash of data verified` and `Done`.
 6. Press **RESET** once, or unplug and plug in again. The number of the port can change now.
-7. Test it with the [PC program](#pc-program), in the folder `software`:
+7. Test it with the [PC program](#pc-program), in the folder `software` (if you have not set up `.venv` yet, do [PC program](#pc-program) first, in `module-04`):
 
    ```powershell
    python -m neuronic_recorder send "HELLO" --port COM5
@@ -120,7 +122,7 @@ The LED on the module stays dark. That is normal. If a line of the self test say
    ```
 
 3. If flashing does not start: hold `BOOT`, press and release `RESET`, release `BOOT`, flash again, then press `RESET`.
-4. Open the terminal. PuTTY: connection type Serial, your port, speed 115200. Under Terminal set "Local echo" and "Local line editing" to "Force on". Then you see what you type, and Enter sends the line.
+4. Open the terminal. [PuTTY](https://www.putty.org/): connection type Serial, your port, speed 115200. Under Terminal set "Local echo" and "Local line editing" to "Force on". Then you see what you type, and Enter sends the line.
 5. Type `STATUS`. The answer starts with `OK`.
 
 The commands are the same in both ways: `PULSE 500`, `REPEAT 500 10`, `T0 412.5`, `HOLD`, `FINE UP`, `FINE DOWN`, `WIDE`, `SLOW`, `COARSE`, `CONTACT`, `SCOPE 1`, `STOP`, `STATUS`. The table is in [firmware/bench_pulser](../firmware/bench_pulser/README.md).

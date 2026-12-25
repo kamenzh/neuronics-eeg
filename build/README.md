@@ -37,7 +37,9 @@ The results are in [VERIFICATION.md](../hardware-a0.8/VERIFICATION.md). Four poi
 
 **Time.** About 120 hours in total: 79 hours at a soldering table and 41 hours at a measuring table. Estimated, not measured.
 
-**Tools for the soldering table.** Iron with a set temperature, hot air, flux, magnifier, multimeter. [The full list](03-prepare.md) is at the top of the first page.
+**Computer and 3D print.** You need a **Windows PC** with Python 3.11 or newer (and until the flash kit exists, ESP-IDF v5.5.7 and [PuTTY](https://www.putty.org/)). You also need a **3D printer or 3D-print service** to print the mandatory USB guard ([usb_guard.stl](../hardware-a0.8/harness/usb_guard.stl)) before using the carrier.
+
+**Tools for the soldering table.** Iron with a set temperature, hot air, flux, magnifier, multimeter. [The full list](03-prepare.md) is at the top of page 3 (Prepare).
 
 **Instruments for the measuring table.** You can borrow them:
 
@@ -63,9 +65,13 @@ The results are in [VERIFICATION.md](../hardware-a0.8/VERIFICATION.md). Four poi
 | 5 | [Practice](05-practice.md) | soldering table | 4 h 40 min | Do not skip it. `U1` has 64 legs, and `Y1` has its pads under the body. |
 | 6 | [Carrier and cables](06-carrier.md) | soldering table and measuring table | 10 h 9 min | The last step needs a supply with a current limit. You may do it on the day of Test A. |
 | 7 | [Tools for the tests](07-test-tools.md) | soldering table | 3 h 10 min | Interrupter, leads and loads for Test A. |
-| 8 | [Stages 0 and 1 of both boards](08-power-section.md) | soldering table | 10 h 37 min | First the base, then the expansion. |
-| 9 | [Test A of both boards](09-test-a.md) | soldering table and measuring table | 21 h 50 min | Supply rails and protection, first the base, then the expansion. |
-| 10 | [Base: stages 2 and 3](10-base-stages-2-3.md) | soldering table | 13 h 5 min | Only after Test A of the base. |
+| 8a | [Base: stages 0 and 1](08a-base-power-section.md) | soldering table | 5 h 37 min | Supply parts and probe hooks of the base, before Test A. |
+| 8b | [Expansion: stages 0 and 1](08b-expansion-power-section.md) | soldering table | 5 h | Supply parts and probe hooks of the expansion, before Test A. |
+| 9a | [Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) | soldering table and measuring table | 2 h 20 min | Set up the table and prove the supplies, pulse source, scope and interrupter before powering a board. |
+| 9b | [Base: Test A](09b-test-a-base.md) | measuring table | 9 h 10 min | Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage checks for the base. |
+| 9c | [Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | soldering table and measuring table | 10 h 20 min | Test A of the expansion, then removing the probe hooks from both boards and putting the EEG program back on the module. |
+| 10a | [Base: stage 2 (underside)](10a-base-stage-2.md) | soldering table | 3 h 57 min | Only after Test A of the base. All parts on the underside. |
+| 10b | [Base: stage 3 (top)](10b-base-stage-3.md) | soldering table | 9 h 8 min | Only after stage 2 of the base. Oscillator, logic, filters and reference on the top side. |
 | 11 | [Test B of the base](11-test-b.md) | soldering table and measuring table | 1 h 50 min | Clock and watchers, before `U1`. |
 | 12 | [Base: U1 and stages 5 and 6](12-base-u1.md) | soldering table | 7 h 40 min | Do `U1` in the morning. |
 | 13 | [Test C and Test G of the base](13-test-c.md) | soldering table and measuring table | 9 h 5 min | Base, carrier and program together for the first time. |

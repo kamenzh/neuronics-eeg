@@ -70,7 +70,7 @@ If the factory asks for more details, send this:
 3) The 1.10 mm holes: finished size not below 1.02 mm. They are not press-fit.
 4) Layer 2 (In1_Cu) is a solid ground plane. Do not add or cut copper.
 5) Narrow gaps between copper of the SAME net: leave them or fill them with copper. Do not shave pads, do not make tracks thinner, do not change the solder mask, do not delete vias.
-6) Four 1.00 mm holes (J12, J17): 0.95 to 1.05 mm finished, if possible. If not possible, tell us and use your standard tolerance.
+6) Four 1.00 mm holes (J12, J17): 0.95 to 1.05 mm finished, if possible. If not possible, tell us before etching and wait for our confirmation.
 7) Send the production file for confirmation before you start production.
 ```
 
@@ -92,7 +92,7 @@ If the factory asks for more details, send this:
 | Slots have no net. Remove the pads or make them unplated? | No. Keep them plated, with pads on both sides |
 | Vias are close to pads. Plug them? | No. Only cover them with solder mask |
 | Small gaps or slivers in the same net? | Leave or fill with copper. Nothing else |
-| `J12` and `J17` with 0.05 mm tolerance is not possible? | Try the connector `J12` in the bare board without force when it comes. Then accept the standard tolerance |
+| `J12` and `J17` with 0.05 mm tolerance is not possible? | Do not accept standard tolerance silently. The smallest standard hole (0.92 mm) leaves 0.015 mm clearance. Write down your decision before etching; when the bare boards arrive, try `J12` in the holes without force |
 | Any other change of copper, holes or mask? | Do not say yes. Ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues) |
 
 | Fact of the board | |

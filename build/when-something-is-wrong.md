@@ -2,7 +2,7 @@
 
 [All pages](README.md)
 
-Search by what you see.
+Find what you see in the list below.
 
 Find what you see in the list. Go through its lines from the top. Stop at the first cause that fits.
 
@@ -55,7 +55,7 @@ Find what you see in the list. Go through its lines from the top. Stop at the fi
 | USB-C cable that carries data | It writes the program onto the module. | Another one. Many cables only charge. |
 | Every other USB-C plug you own | The guard must stop all of them. | Not needed. |
 | Laptop with Windows | These pages, the program and the recordings. | Nothing. |
-| Folder `flash-kit` | The program for the module, with files to double-click. | Not needed. |
+| Folder `flash-kit` (Way A only, not yet available) | The program for the module, with files to double-click. | Not needed. |
 | the window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
 | ribbon with the plugs `EEG` and `HOST` | made by you in [Close hole 2 of one plug](06-carrier.md#cable-04) | |
 | dummy source | made by you in [Put the parts into the dummy source and close its box](12-base-u1.md#base-C0-02) | |
@@ -85,7 +85,7 @@ Most faults are a plug, a wire or a setting. A photo shows it later.
 - [ ] Write down what you saw, in which step, and at which voltage.
 - [ ] Take a photo of the table before you move anything.
 - [ ] Look at the plugs: is each one in the right place?
-- [ ] Then open the page here that fits.
+- [ ] Then jump to the section below that fits.
 
 **Look**
 
@@ -155,7 +155,7 @@ The supply does not reach the regulators. The list below goes from harmless and 
 
 **If it is not right**
 
-- `TP20` has voltage: go to the page "5 V or 3.3 V is wrong".
+- `TP20` has voltage: go to [5 V or 3.3 V is wrong](#trouble-rails).
 - `TP20` has none, the lead is good: `D10` turned round, the fuse `F1`, then the joints of `U23`.
 - It only stays off after a short break: raise the supply to 8.5 V. At 7.2 V a board may stay off. That is safe.
 
@@ -488,6 +488,7 @@ Only one window can talk to the module at a time.
 - [ ] Is the laptop in the network of the module?
 - [ ] Close all other windows of the program.
 - [ ] Wait 10 seconds.
+- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
 - [ ] Type `python -m neuronic_recorder doctor --tcp 192.168.4.1`.
 - [ ] Read what it says. It names the next thing to look at.
 - [ ] For a fault number type `python -m neuronic_recorder doctor --fault 3`, with your number at the end.
@@ -611,6 +612,7 @@ The data line makes a mistake. A probe on the clock can cause it by itself. The 
 - [ ] Take every probe off the clock lines.
 - [ ] Is it the short ribbon? It must never be longer than 175 mm.
 - [ ] Push both plugs of the ribbon in.
+- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
 - [ ] Base alone: type `python -m neuronic_recorder bench C4 --board "base 1"`.
 - [ ] Stack: type `python -m neuronic_recorder bench E4 --board "stack 1"`.
 - [ ] Switch both supplies off.
@@ -816,6 +818,7 @@ Some values look the same and do another thing.
 Either its 5 V breaks down, or the program has a mistake. The board switches itself off. That is safe.
 
 - [ ] Write down what you did last.
+- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
 - [ ] Type `python -m neuronic_recorder doctor --tcp 192.168.4.1`.
 - [ ] Read the line `Reason of the restart`.
 - [ ] Measure the 5 V of the carrier at the two ends of `DH2`: 4.75 to 5.25 V.

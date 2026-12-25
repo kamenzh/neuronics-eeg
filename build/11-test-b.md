@@ -1,6 +1,6 @@
 # 11. Test B of the base
 
-Before: [10. Base: stages 2 and 3](10-base-stages-2-3.md) | [All pages](README.md) | Next: [12. Base: U1 and stages 5 and 6](12-base-u1.md)
+Before: [10b. Base: stage 3 (top)](10b-base-stage-3.md) | [All pages](README.md) | Next: [12. Base: U1 and stages 5 and 6](12-base-u1.md)
 
 Clock and watchers, before `U1`.
 
@@ -8,7 +8,7 @@ Clock and watchers, before `U1`.
 | --- | --- |
 | Steps | 8 |
 | Time | 15 min at the soldering table and 1 h 35 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [10. Base: stages 2 and 3](10-base-stages-2-3.md) |
+| Before this page | [10b. Base: stage 3 (top)](10b-base-stage-3.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -82,7 +82,7 @@ For Test B.
 
 Test B is short. With good luck it fits into two hours.
 
-These steps must be done and good: [Measure stages 2 and 3](10-base-stages-2-3.md#base-3.7-03).
+These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#base-3.7-03).
 
 > [!WARNING]
 > - `U1` stays in its closed bag.
@@ -102,7 +102,7 @@ These steps must be done and good: [Measure stages 2 and 3](10-base-stages-2-3.m
 
 Upright you reach both sides. You need the underside for the stop test.
 
-These steps must be done and good: [Measure stages 2 and 3](10-base-stages-2-3.md#base-3.7-03).
+These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#base-3.7-03).
 
 <img src="pictures/base-B1-01.webp" width="700" alt="Base, top side, marked: J17, J12, SW1, TP1">
 
@@ -322,7 +322,7 @@ Meter: voltage, DC. Read the frequency. Read the current.
   - **Too low:** EEG supply off. Is the bridge at R107 good? Read "MOD stays low" on the page [When something is wrong](when-something-is-wrong.md).
 - `base-B4-clock`: The main clock runs.
   - **Too low:** Count again: 500 ns per division, ten waves are 9.8 divisions long. If it stays: EEG supply off. Look at Y1: is the dot at the filled triangle?
-  - **Too high:** Measure again with a short ground lead: 500 ns per division, ten waves are 9.8 divisions long. If it stays: EEG supply off, then ask.
+  - **Too high:** Measure again with a short ground lead: 500 ns per division, ten waves are 9.8 divisions long. If it stays: EEG supply off, then ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues).
 - `base-B4-current`: Nothing draws too much.
   - **Too high:** EEG supply off if it stays at the limit.
 
@@ -475,4 +475,4 @@ Meter: resistance, power off.
 
 ---
 
-Before: [10. Base: stages 2 and 3](10-base-stages-2-3.md) | [All pages](README.md) | Next: [12. Base: U1 and stages 5 and 6](12-base-u1.md)
+Before: [10b. Base: stage 3 (top)](10b-base-stage-3.md) | [All pages](README.md) | Next: [12. Base: U1 and stages 5 and 6](12-base-u1.md)

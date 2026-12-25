@@ -8,7 +8,7 @@ Only after Test A of the expansion and Test C of the base.
 | --- | --- |
 | Steps | 20 |
 | Time | 7 h 55 min at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [14. Expansion: stages 2 and 3](14-expansion-stages-2-3.md), [13. Test C and Test G of the base](13-test-c.md) |
+| Before this page | [5. Practice](05-practice.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md), [13. Test C and Test G of the base](13-test-c.md), [14. Expansion: stages 2 and 3](14-expansion-stages-2-3.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -71,7 +71,7 @@ Only after Test A of the expansion and Test C of the base.
 | Open spanner 5.5 mm | For the M3 nuts. | Fingers and flat pliers. |
 | Plastic or wooden stick | It moves wires and parts without a short. | A wooden skewer. |
 | Bare wire, about 0.5 mm | Links, hooks and thin wires for socket holes. | A stripped wire of the network cable. |
-| Pin header 2x12, 2.54 mm | The test plug for `J18` in Test D. | Cut it from the 2x40 strip. |
+| Pin header 2x12, 2.54 mm | The test plug for `J18` in Test D. | Cut it from any 2x40 pin strip with 0.64 mm square pins. |
 | 25 resistors 10 kohm | Dummy source, test plug and tests. | Nothing. |
 | Sticky labels and paper flags | For wires that look the same. | Paper and tape. |
 | Pen and a fine paint marker | For notes and marks. | Nail polish for the marks. |
@@ -82,6 +82,8 @@ Only after Test A of the expansion and Test C of the base.
 | Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 
 </details>
+
+## Stage 4: U1 (ADS1299-6)
 
 <a id="expansion-9a-01"></a>
 
@@ -94,7 +96,7 @@ The box may have stood for weeks. You also need a quiet hand again.
 > [!CAUTION]
 > **Stop. First this:** `U1` only after Test A of this same board.
 >
-> These steps must be done and good: [Stop here: store the expansion](14-expansion-stages-2-3.md#expansion-store-01), [Expansion: repeat the readings of the power section](09-test-a.md#expansion-A6-02), [Expansion: end of the test](09-test-a.md#expansion-A5-02), [Stop while it records](13-test-c.md#base-C6-01), [Switch off and store the base](13-test-c.md#base-end-01).
+> These steps must be done and good: [Stop here: store the expansion](14-expansion-stages-2-3.md#expansion-store-01), [Expansion: repeat the readings of the power section](09c-test-a-expansion.md#expansion-A6-02), [Expansion: end of the test](09c-test-a-expansion.md#expansion-A5-02), [Stop while it records](13-test-c.md#base-C6-01), [Switch off and store the base](13-test-c.md#base-end-01).
 
 <img src="pictures/expansion-9a-01.webp" width="700" alt="Expansion, top side, marked: TP5, TP6">
 
@@ -109,7 +111,7 @@ The box may have stood for weeks. You also need a quiet hand again.
 - [ ] Read the print on the chip through the bag.
 - [ ] More than two weeks since your last 64-pin chip? Then take a practice chip off with hot air.
 - [ ] Clean the pads.
-- [ ] Solder it again, as in chapter 3.
+- [ ] Solder it again, as in [Practice](05-practice.md#practice-07).
 - [ ] Repeat the two readings `TP5` and `TP6` to `TP1` of stage 3.
 
 **Look**
@@ -133,7 +135,7 @@ It is the measuring chip. It takes the tiny signals of six channels and turns th
 > [!CAUTION]
 > **Stop. First this:** `U1` only after Test A of this same board is GOOD, and after the second practice chip was good.
 >
-> These steps must be done and good: [Check that you may go on](#expansion-9a-01), [Expansion: end of the test](09-test-a.md#expansion-A5-02), [Expansion: repeat the readings of the power section](09-test-a.md#expansion-A6-02), [Measure stages 2 and 3](14-expansion-stages-2-3.md#expansion-3.7-03), [Solder the second 64-pin chip](05-practice.md#practice-08), [Decide: ready for the real board?](05-practice.md#practice-12).
+> These steps must be done and good: [Check that you may go on](#expansion-9a-01), [Expansion: end of the test](09c-test-a-expansion.md#expansion-A5-02), [Expansion: repeat the readings of the power section](09c-test-a-expansion.md#expansion-A6-02), [Measure stages 2 and 3](14-expansion-stages-2-3.md#expansion-3.7-03), [Solder the second 64-pin chip](05-practice.md#practice-08), [Decide: ready for the real board?](05-practice.md#practice-12).
 
 <img src="pictures/expansion-4.1-01.webp" width="700" alt="Expansion, top side, marked: U1">
 
@@ -183,6 +185,8 @@ How to do it: [The chip with 64 legs, U1](techniques.md#chip-64), [film](films/c
 - Crooked after two legs: melt one of the two joints, move the chip, solder it again.
 - A bridge that does not go: more flux, clean braid, one second longer. Then let it cool.
 - You are not sure about a leg: do the readings of stage 5. Do not heat it again without a reason.
+
+## Stage 5: capacitors beside U1 and cold readings
 
 <a id="expansion-5.1-01"></a>
 
@@ -504,6 +508,8 @@ Meter: resistance, power off.
 **If it is not right**
 
 - One STOP: no power. Look at `U1` with the magnifier, side by side.
+
+## Stage 6: jacks and short stacking sockets
 
 <a id="expansion-6.1-01"></a>
 
@@ -841,6 +847,8 @@ Meter: resistance, power off.
 **If it is not right**
 
 - One STOP: no power. Do what the reading says.
+
+## Test plug for J18 and extra dummy-source leads
 
 <a id="expansion-D0-01"></a>
 

@@ -14,23 +14,23 @@ Nothing is soldered here.
 <details><summary><b>The 18 steps of this page</b></summary>
 
 1. [Read the five safety rules](#prep-01)
-2. [Prepare the table](#prep-02)
-3. [Lay out the soldering tools](#prep-03)
-4. [Try the multimeter](#prep-07)
-5. [Look at the ESP32-S3-Zero](#module-01)
-6. [Measure the bare module](#module-02)
-7. [Get all parts together](#prep-04)
-8. [Get the USB guard printed](#prep-05)
-9. [Check that you can use the instruments](#prep-06)
-10. [Put the program on the module](#module-03)
-11. [Set up the PC program](#module-04)
-12. [Write down the Wi-Fi of the module](#module-05)
-13. [Talk to the module over Wi-Fi](#module-06)
-14. [Record invented data](#module-07)
-15. [Open the window for commands](#module-08)
-16. [Practise a test without a board](#module-09)
-17. [Practise Test C6, the stop](#module-10)
-18. [Start the record of your boards](#prep-09)
+2. [Check that you can use the instruments](#prep-06)
+3. [Prepare the table](#prep-02)
+4. [Lay out the soldering tools](#prep-03)
+5. [Try the multimeter](#prep-07)
+6. [Check that every part is ordered](#prep-04)
+7. [Get the USB guard printed](#prep-05)
+8. [Start the record of your boards](#prep-09)
+9. [Look at the ESP32-S3-Zero](#module-01)
+10. [Measure the bare module](#module-02)
+11. [Put the program on the module](#module-03)
+12. [Set up the PC program](#module-04)
+13. [Write down the Wi-Fi of the module](#module-05)
+14. [Talk to the module over Wi-Fi](#module-06)
+15. [Record invented data](#module-07)
+16. [Open the window for commands](#module-08)
+17. [Practise a test without a board](#module-09)
+18. [Practise Test C6, the stop](#module-10)
 
 </details>
 
@@ -69,16 +69,18 @@ Nothing is soldered here.
 | Notebook | Every reading and every surprise goes into it. | Not needed. |
 | Four nuts M3 | They hold the spacers. | Nothing. |
 | Three jumper wires with a socket on both ends, 20 cm | RUN_OK and the two wires of the pulse source. | A jumper wire and a short pin. |
-| USB stick | For scope files and copies. | Not needed. |
 | EEG supply: bench supply with a current limit, 8 to 9 V, output floats | It feeds the EEG board. | Nothing. No USB charger, no supply without a limit. |
 | Host supply: a second output, 8.5 V, limit 500 mA, output floats | It feeds the carrier. | The second output of one supply, if the manual says that the two are isolated. |
 | Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them | For Tests A to G. | Nothing for Test A4. Without Test A4 no `U1`. Without holders: a second person. |
 | Generator, sine and square wave | Only for the BIAS tests. | Without it you do not do Tests G6, G7 and G9. |
 | USB-C cable that carries data | It writes the program onto the module. | Another one. Many cables only charge. |
-| Folder `flash-kit` | The program for the module, with files to double-click. | Not needed. |
+| Folder `flash-kit` (Way A only, not yet available) | The program for the module, with files to double-click. | Not needed. |
 | Sticky labels and paper flags | For wires that look the same. | Paper and tape. |
+| PuTTY serial terminal (Way B only, https://www.putty.org/) | Serial terminal for the pulse source in Test A (Way B). | Install before Test A if you use Way B; Way A uses `PULSE SOURCE WINDOW.bat`. |
 
 </details>
+
+## Before the parts arrive
 
 <a id="prep-01"></a>
 
@@ -105,9 +107,40 @@ A tired person forgets rules. These five protect you and the chip `U1`.
 
 - [ ] You can say all five rules without looking.
 
+<a id="prep-06"></a>
+
+### 2. Check that you can use the instruments
+
+`prep-06` · about 30 min · soldering table
+
+Test A needs instruments that few people own. You should know now if one is missing.
+
+> [!WARNING]
+> - The two supply outputs must float. A meter alone cannot prove it. The manual must say it.
+> - Two outputs of one supply are fine only if the manual says that they are isolated from each other.
+
+- [ ] Look which instruments you own. For the others find a place where you can use them, for example a makerspace, a club or a university.
+- [ ] Check each instrument of the list below.
+- [ ] Plan two whole days for Test A, one after the other or a few days apart.
+- [ ] Take a photo of the page in the supply manual that says "floating" or "isolated" outputs.
+
+**Look**
+
+- [ ] Two supply outputs, 8 to 9 V, 0.5 A, each with an adjustable current limit.
+- [ ] Oscilloscope with two channels, 100 MHz, infinite persistence, peak detect, two 10:1 probes.
+- [ ] For a scope with the input "EXT TRIG": a third 10:1 probe, or a BNC cable with two clips at the end. Without this input Test A4 works too, but it takes twice as long.
+- [ ] Holders for two probes, or a second person for the second probe.
+- [ ] Generator for sine and square wave, only for Test G.
+- [ ] Multimeter with capacitance and a 10 Mohm range.
+- [ ] A small vise with plastic jaws, at most 40 mm wide.
+
+**If it is not right**
+
+- No scope with these functions: Test A4 cannot be done, and then no `U1` may be soldered. Look for another place that has one.
+
 <a id="prep-02"></a>
 
-### 2. Prepare the table
+### 3. Prepare the table
 
 `prep-02` · about 15 min · soldering table
 
@@ -129,7 +162,7 @@ Small parts disappear on a full table. The solder contains lead, so nothing you 
 
 <a id="prep-03"></a>
 
-### 3. Lay out the soldering tools
+### 4. Lay out the soldering tools
 
 `prep-03` · about 20 min · soldering table
 
@@ -154,7 +187,7 @@ Every tool of these pages is in the list "What lies on the table" at the top of 
 
 <a id="prep-07"></a>
 
-### 4. Try the multimeter
+### 5. Try the multimeter
 
 `prep-07` · about 10 min · soldering table
 
@@ -190,9 +223,83 @@ How to do it: [Measuring without power](techniques.md#measure), [film](films/mea
 - More than 1 ohm: clean the tips, or use other leads.
 - The number jumps: change the battery.
 
+<a id="prep-04"></a>
+
+### 6. Check that every part is ordered
+
+`prep-04` · about 40 min · soldering table
+
+You need more than the parts on the two boards: carrier, cables, test tools and practice parts. A missing one stops you for days.
+
+> [!WARNING]
+> - Easy to forget: eight 4 mm plugs, four red and four black.
+> - Easy to forget: four nuts M3 and four washers for the stack.
+> - Easy to forget: three jumper wires with a socket on both ends. One is for RUN_OK, two are for the pulse source.
+> - Easy to forget: flexible wire in red and black, about 22 AWG, for the host lead and the test lead of the expansion.
+> - You do not need solder paste.
+
+- [ ] Open [Order the parts](02-parts.md) (page 2).
+- [ ] Make sure everything in the tables of the boards and the carrier is ordered or on hand. Nothing can be built without it.
+- [ ] Look which test parts and tools you own or can borrow.
+- [ ] Order the rest.
+- [ ] Mark off each item you already have on your copy or printout.
+
+**Look**
+
+- [ ] Every required line on page 2 is ordered or on hand.
+
+<a id="prep-05"></a>
+
+### 7. Get the USB guard printed
+
+`prep-05` · about 20 min · soldering table
+
+The guard keeps a module with a USB plug out of the carrier. Without it you may not use the carrier.
+
+<img src="pictures/prep-05.webp" width="700" alt="The printed guard on its flat side, with the height 36 mm.">
+
+- [ ] Take the file [usb_guard.stl](../hardware-a0.8/harness/usb_guard.stl).
+- [ ] Print it on a 3D printer, or let somebody print it for you.
+- [ ] Use the settings from the next line.
+- [ ] Print it flat side down, without supports, in PLA or PETG, with 0.2 mm layers and at least 4 wall lines.
+
+**Look**
+
+- [ ] The printed guard is 36 mm high.
+
+**If it is not right**
+
+- No printer: a print service does it from this file.
+- No guard: do not use the carrier. Do not build a guard by hand. A gap of 2 mm more lets a plug in.
+
+<a id="prep-09"></a>
+
+### 8. Start the record of your boards
+
+`prep-09` · about 10 min · soldering table
+
+Every reading must be written down. The file [record/readings.csv](record/readings.csv) and the pages in [record](record/README.md) have a place for each one. The notebook is for everything else.
+
+> [!WARNING]
+> - For every test write: date, board, temperature, instruments, supply setting, reading, limit, pass or fail.
+
+- [ ] Take a new notebook.
+- [ ] Write the numbers 1 to 5 on five small labels, for the five bare boards.
+- [ ] Write on the first page: date, room temperature, the names of your instruments.
+- [ ] Write on the second page: BASE.
+- [ ] Write on a page further back: EXPANSION.
+
+**Look**
+
+- [ ] The notebook lies on the table, not in a drawer.
+
+## Once your ESP32-S3-Zero arrives
+
+Wait until your ESP32-S3-Zero delivery arrives before starting the steps below.
+
 <a id="module-01"></a>
 
-### 5. Look at the ESP32-S3-Zero
+### 9. Look at the ESP32-S3-Zero
 
 **MODULE** · `module-01` · about 10 min · soldering table
 
@@ -222,12 +329,12 @@ The carrier is made for exactly this module. Another one has other pins.
 
 **If it is not right**
 
-- Another name or another order of pins: stop. The pin map does not fit. Do not buy carrier parts.
-- No pins at all: go on. Order the parts of the next steps. Solder two pin strips 1x9 after the step "Solder a pin and cut its tail" of the practice, before the carrier.
+- Another name or another order of pins: stop. The pin map does not fit. Get the right Waveshare ESP32-S3-Zero before building the carrier.
+- No pins at all: go on. Solder two pin strips 1x9 after the step "Solder a pin and cut its tail" in [Practice](05-practice.md), before the carrier.
 
 <a id="module-02"></a>
 
-### 6. Measure the bare module
+### 10. Measure the bare module
 
 **MODULE** · `module-02` · about 10 min · soldering table
 
@@ -240,6 +347,7 @@ A module with a short would heat up on the first USB plug.
 
 - [ ] Lay the module on the mat with the pins up.
 - [ ] Take reading 1: the metal shell of the USB port against the pin GND.
+- [ ] Turn the knob to the beeper.
 - [ ] Take reading 2: the pin 5V against the pin GND.
 - [ ] Take reading 3: the pin 3V3 against the pin GND.
 
@@ -284,89 +392,9 @@ Meter: resistance, power off.
 
 - Any STOP: do not plug this module in. Use another one.
 
-<a id="prep-04"></a>
-
-### 7. Get all parts together
-
-`prep-04` · about 40 min · soldering table
-
-You need more than the parts on the two boards: carrier, cables, test tools and practice parts. A missing one stops you for days.
-
-> [!WARNING]
-> - Easy to forget: eight 4 mm plugs, four red and four black.
-> - Easy to forget: four nuts M3 and four washers for the stack.
-> - Easy to forget: three jumper wires with a socket on both ends. One is for RUN_OK, two are for the pulse source.
-> - Easy to forget: flexible wire in red and black, about 22 AWG, for the host lead and the EEG supply lead.
-> - You do not need solder paste.
-
-- [ ] Open the page [Parts](02-parts.md).
-- [ ] Order everything in the table of the boards and in the table of the carrier. Nothing can be built without it.
-- [ ] Look which test parts and tools you own or can borrow.
-- [ ] Order the rest.
-- [ ] Tick every line that you have.
-
-**Look**
-
-- [ ] Every line has a tick.
-
-<a id="prep-05"></a>
-
-### 8. Get the USB guard printed
-
-`prep-05` · about 20 min · soldering table
-
-The guard keeps a module with a USB plug out of the carrier. Without it you may not use the carrier.
-
-<img src="pictures/prep-05.webp" width="700" alt="The printed guard on its flat side, with the height 36 mm.">
-
-- [ ] Take the file [usb_guard.stl](../hardware-a0.8/harness/usb_guard.stl).
-- [ ] Print it on a 3D printer, or let somebody print it for you.
-- [ ] Use the settings from the next line.
-- [ ] Print it flat side down, without supports, in PLA or PETG, with 0.2 mm layers and at least 4 wall lines.
-
-**Look**
-
-- [ ] The printed guard is 36 mm high.
-
-**If it is not right**
-
-- No printer: a print service does it from this file.
-- No guard: do not use the carrier. Do not build a guard by hand. A gap of 2 mm more lets a plug in.
-
-<a id="prep-06"></a>
-
-### 9. Check that you can use the instruments
-
-`prep-06` · about 30 min · soldering table
-
-Test A needs instruments that few people own. You should know now if one is missing.
-
-> [!WARNING]
-> - The two supply outputs must float. A meter alone cannot prove it. The manual must say it.
-> - Two outputs of one supply are fine only if the manual says that they are isolated from each other.
-
-- [ ] Look which instruments you own. For the others find a place where you can use them, for example a makerspace, a club or a university.
-- [ ] Check each instrument of the list below.
-- [ ] Plan two whole days for Test A, one after the other or a few days apart.
-- [ ] Take a photo of the page in the supply manual that says "floating" or "isolated" outputs.
-
-**Look**
-
-- [ ] Two supply outputs, 8 to 9 V, 0.5 A, each with an adjustable current limit.
-- [ ] Oscilloscope with two channels, 100 MHz, infinite persistence, peak detect, two 10:1 probes.
-- [ ] For a scope with the input "EXT TRIG": a third 10:1 probe, or a BNC cable with two clips at the end. Without this input Test A4 works too, but it takes twice as long.
-- [ ] Holders for two probes, or a second person for the second probe.
-- [ ] Generator for sine and square wave, only for Test G.
-- [ ] Multimeter with capacitance and a 10 Mohm range.
-- [ ] A small vise with plastic jaws, at most 40 mm wide.
-
-**If it is not right**
-
-- No scope with these functions: Test A4 cannot be done, and then no `U1` may be soldered. Look for another place that has one.
-
 <a id="module-03"></a>
 
-### 10. Put the program on the module
+### 11. Put the program on the module
 
 **MODULE** · `module-03` · about 15 min · soldering table
 
@@ -386,7 +414,7 @@ These steps must be done and good: [Measure the bare module](#module-02).
 - [ ] Way B: build the program first: [EEG program with ESP-IDF](program-the-module.md#eeg-program-with-esp-idf), lines 1 to 3.
 - [ ] Check that nothing but USB can touch the module.
 - [ ] Way A: double-click `FLASH.bat`.
-- [ ] Way B: go on with the lines 4 to 7 there. They replace the next four lines here.
+- [ ] Way B: flash and reset the module using lines 4 to 6 there (do line 7 after the next step sets up the PC program). They replace the next four lines here.
 - [ ] Read the window.
 - [ ] Plug the USB cable into the module.
 - [ ] Press Enter.
@@ -397,7 +425,7 @@ How to do it: [Putting a program onto the module](techniques.md#flash), [film](f
 **Look**
 
 - [ ] Way A: the last lines say: `GOOD. The module has the new program and passed its self test.`
-- [ ] Way B: `Hash of data verified` and `Done`, and later `OK SELFTEST PASSED`.
+- [ ] Way B: `Hash of data verified` and `Done` (you run `HELLO` and `SELFTEST` in the next step).
 - [ ] `eeg_board NOT TESTED` is normal. No board is connected.
 
 **If it is not right**
@@ -409,7 +437,7 @@ How to do it: [Putting a program onto the module](techniques.md#flash), [film](f
 
 <a id="module-04"></a>
 
-### 11. Set up the PC program
+### 12. Set up the PC program
 
 **MODULE** · `module-04` · about 10 min · soldering table
 
@@ -422,7 +450,7 @@ These steps must be done and good: [Put the program on the module](#module-03).
 - [ ] Way A: wait for `SETUP DONE`.
 - [ ] Way B: install the program from the folder `software`: [PC program](program-the-module.md#pc-program).
 - [ ] Way A: double-click `1 Doctor over USB.bat`.
-- [ ] Way B: type `python -m neuronic_recorder doctor --port COM5`, with the number of your port.
+- [ ] Way B: run line 7 of [EEG program with ESP-IDF](program-the-module.md#eeg-program-with-esp-idf) (`HELLO` and `SELFTEST`), then type `python -m neuronic_recorder doctor --port COM5`, with the number of your port.
 
 How to do it: [Putting a program onto the module](techniques.md#flash), [film](films/flash.mp4).
 
@@ -439,7 +467,7 @@ How to do it: [Putting a program onto the module](techniques.md#flash), [film](f
 
 <a id="module-05"></a>
 
-### 12. Write down the Wi-Fi of the module
+### 13. Write down the Wi-Fi of the module
 
 **MODULE** · `module-05` · about 5 min · soldering table
 
@@ -463,7 +491,7 @@ These steps must be done and good: [Set up the PC program](#module-04).
 
 <a id="module-06"></a>
 
-### 13. Talk to the module over Wi-Fi
+### 14. Talk to the module over Wi-Fi
 
 **MODULE** · `module-06` · about 10 min · soldering table
 
@@ -493,7 +521,7 @@ These steps must be done and good: [Write down the Wi-Fi of the module](#module-
 
 <a id="module-07"></a>
 
-### 14. Record invented data
+### 15. Record invented data
 
 **MODULE** · `module-07` · about 10 min · soldering table
 
@@ -520,9 +548,11 @@ These steps must be done and good: [Talk to the module over Wi-Fi](#module-06).
 - Gaps: go closer to the module and repeat it.
 - No window: do the step before this one first.
 
+## Practise with the PC program
+
 <a id="module-08"></a>
 
-### 15. Open the window for commands
+### 16. Open the window for commands
 
 **MODULE** · `module-08` · about 10 min · soldering table
 
@@ -555,7 +585,7 @@ These steps must be done and good: [Set up the PC program](#module-04).
 
 <a id="module-09"></a>
 
-### 16. Practise a test without a board
+### 17. Practise a test without a board
 
 `module-09` · about 20 min · soldering table
 
@@ -587,7 +617,7 @@ These steps must be done and good: [Open the window for commands](#module-08).
 
 <a id="module-10"></a>
 
-### 17. Practise Test C6, the stop
+### 18. Practise Test C6, the stop
 
 `module-10` · about 10 min · soldering table
 
@@ -618,27 +648,6 @@ These steps must be done and good: [Practise a test without a board](#module-09)
 **If it is not right**
 
 - It waits and nothing happens: the first window runs without `--fault stop`.
-
-<a id="prep-09"></a>
-
-### 18. Start the record of your boards
-
-`prep-09` · about 10 min · soldering table
-
-Every reading must be written down. The file [record/readings.csv](record/readings.csv) and the pages in [record](record/README.md) have a place for each one. The notebook is for everything else.
-
-> [!WARNING]
-> - For every test write: date, board, temperature, instruments, supply setting, reading, limit, pass or fail.
-
-- [ ] Take a new notebook.
-- [ ] Write the numbers 1 to 5 on five small labels, for the five bare boards.
-- [ ] Write on the first page: date, room temperature, the names of your instruments.
-- [ ] Write on the second page: BASE.
-- [ ] Write on a page further back: EXPANSION.
-
-**Look**
-
-- [ ] The notebook lies on the table, not in a drawer.
 
 ---
 

@@ -72,7 +72,7 @@ Every mistake here is free. On the real board some mistakes cost weeks.
 - [ ] Put the real boards 1 and 2 away.
 - [ ] Lay out iron, solder, flux, braid, tweezers, magnifier and alcohol.
 - [ ] Open the box "practice".
-- [ ] Read in the page "bags" which other bags the steps of this block name.
+- [ ] Check the column "Practice and tests" in [parts/board-parts.csv](parts/board-parts.csv) to see which stage bags this page uses.
 - [ ] Take these bags out of the boxes of their stages.
 - [ ] Put them back at the end.
 
@@ -436,7 +436,7 @@ These steps must be done and good: [Solder the second 64-pin chip](#practice-08)
 
 **If it is not right**
 
-- One "no" for the 64-pin chip: stages 0 to 3 are still fine. Repeat this block before stage 4.
+- One "no" for the 64-pin chip: stages 0 to 3 are still fine. Repeat this page before stage 4.
 - One "no" for the crystal: stages 0 to 2 are still fine. Repeat it before stage 3.
 - One "no" for 0603 or for taking parts off: practise first, then go on.
 

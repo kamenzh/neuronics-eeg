@@ -8,7 +8,7 @@ Base, carrier and program together for the first time.
 | --- | --- |
 | Steps | 30 |
 | Time | 2 h 5 min at the soldering table and 7 h at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [12. Base: U1 and stages 5 and 6](12-base-u1.md), [6. Carrier and cables](06-carrier.md) |
+| Before this page | [6. Carrier and cables](06-carrier.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md), [11. Test B of the base](11-test-b.md), [12. Base: U1 and stages 5 and 6](12-base-u1.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -112,6 +112,8 @@ For Test C and Test G of the base.
 | Pack up | 20 min |
 
 </details>
+
+## Test C: base, carrier and firmware
 
 <a id="base-C1-01"></a>
 
@@ -473,7 +475,7 @@ The same way once more, now with the real module.
 > [!CAUTION]
 > **Stop. First this:** Docking only with the EEG program on the module. All readings of the ribbon, the carrier and the signals must be GOOD.
 >
-> These steps must be done and good: [Measure the resting levels](#base-C1-04), [Put the EEG program back on the module](09-test-a.md#test-a-08).
+> These steps must be done and good: [Measure the resting levels](#base-C1-04), [Put the EEG program back on the module](09c-test-a-expansion.md#test-a-08).
 
 <img src="pictures/base-C1-05.webp" width="700" alt="Module in the guard from above, pad names on both sides.">
 
@@ -1249,6 +1251,8 @@ These steps must be done and good: [Switching off while it runs](#base-C5-02).
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
 - `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
 - `INVALID`: samples were missing or something was not connected. Do it again.
+
+## Test G: noise, hum and BIAS of the base
 
 <a id="base-G1-01"></a>
 

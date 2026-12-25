@@ -8,7 +8,7 @@ Twelve channels.
 | --- | --- |
 | Steps | 32 |
 | Time | 55 min at the soldering table and 11 h 5 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [16. Test D of the expansion](16-test-d.md) |
+| Before this page | [6. Carrier and cables](06-carrier.md), [13. Test C and Test G of the base](13-test-c.md), [15. Expansion: U1 and stages 5 and 6](15-expansion-u1.md), [16. Test D of the expansion](16-test-d.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -117,6 +117,8 @@ For Tests D, E, F and G.
 | Pack up | 20 min |
 
 </details>
+
+## Join and connect the stack
 
 <a id="stack-1-01"></a>
 
@@ -394,6 +396,8 @@ These steps must be done and good: [Check the 5 V of the carrier before the stac
 - [ ] The wire in `J18` is OUT.
 - [ ] No USB cable is on the table.
 - [ ] You went from plug to plug with a finger.
+
+## Test E: twelve-channel bring-up
 
 <a id="stack-E1-01"></a>
 
@@ -806,6 +810,8 @@ These steps must be done and good: [Ten minutes with Wi-Fi off and on](#stack-E7
 - `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
 - `INVALID`: samples were missing or something was not connected. Do it again.
 
+## Test F: fault stops and reverse voltage
+
 <a id="stack-F1-01"></a>
 
 ### 14. The expansion stops both boards
@@ -1071,6 +1077,8 @@ These steps must be done and good: [The RUN_OK wire comes off](#stack-F5-01).
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
 - `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
 - `INVALID`: samples were missing or something was not connected. Do it again.
+
+## Test G: noise, hum and BIAS of the stack
 
 <a id="stack-G1-01"></a>
 
