@@ -1,6 +1,6 @@
 # Status
 
-Updated 2026-12-24. **The current design is A0.8, revision RC3.1: two stacked boards, 12 channels, an ESP32-S3-Zero. No board of it has been built and tested yet.** The first one is being built in January 2027. [How it is built](CONTEXT.md) · [Why](DECISIONS.md)
+Updated 2026-12-25. **The current design is A0.8, revision RC3.1: two stacked boards, 12 channels, an ESP32-S3-Zero. No board of it has been built and tested yet.** The first one is being built in January 2027. [How it is built](CONTEXT.md) · [Why](DECISIONS.md)
 
 Words used here: **checked** means by a program or a reviewer, on files. **Calculated** means from data sheets, with stated assumptions. **Measured** means on a real board. Nothing is measured yet.
 
@@ -10,12 +10,12 @@ Words used here: **checked** means by a program or a reviewer, on files. **Calcu
 | --- | --- | --- |
 | Board A0.8 RC3.1 | Checked: electrical and design rules without errors, netlist, pads, routing, factory files read back by a second program. Calculated: supply protection in the worst case | [Verification](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/VERIFICATION.md) on the branch `docs/build-yours` |
 | Carrier for the module, cables, USB guard | Checked as drawings, with the wiring compared to the schematic. Never built | [Harness](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/harness/HARNESS.md) |
-| Firmware | Checked: unit tests, faults at any moment against a separate model of the board, 24 simulated hours, random commands, planted mistakes, three sessions in the chip emulator | [Firmware](../firmware/neuronic_s3/README.md), [open points](../firmware/neuronic_s3/docs/OPEN_POINTS.md) |
+| Firmware | Checked: unit tests, faults at any moment against a separate model of the board, 24 simulated hours and 350 planted mistakes (local nightly set), random commands, three sessions in the chip emulator | [Firmware](../firmware/neuronic_s3/README.md), [open points](../firmware/neuronic_s3/docs/OPEN_POINTS.md) |
 | PC program | Checked against a simulated device and against the limits of the bench plan | [PC program](../software/README.md) |
 | Build guide | Written and compared with the design files. No person has built a board with it | [Guide](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build) |
 | Classifier, experiments | Plans only | [Experiments](../experiments/README.md), [evaluation](../ml/README.md) |
 
-GitHub repeats the tests of the firmware and the PC program on every pull request.
+GitHub repeats the fast set of the firmware and PC program tests on every pull request (unit tests, fault tests, emulator sessions, 2 simulated hours, 200k random steps, and 35 sampled planted mistakes); the full 24-hour and 350-mutant nightly set runs locally.
 
 ## What is open
 

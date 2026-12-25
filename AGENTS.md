@@ -1,6 +1,6 @@
 # Working on Neuronic
 
-Kamen is building an affordable, hand-assembled wireless EEG instrument for a TUES/VMKS school project in Bulgaria: A0.8, two stacked boards with 12 channels and an ESP32-S3-Zero. The goal is that it works on the first try, records repeatably and, later, runs task-specific BCI. Explain decisions plainly, give short Windows/KiCad steps where useful, and tie design claims to evidence.
+kamenzh is building an affordable, hand-assembled wireless EEG instrument for a school project in Bulgaria: A0.8, two stacked boards with 12 channels and an ESP32-S3-Zero. The goal is that it works on the first try, records repeatably and, later, runs task-specific BCI. Explain decisions plainly, give short Windows/KiCad steps where useful, and tie design claims to evidence.
 
 ## Start a task
 

@@ -1,16 +1,16 @@
 # How the instrument is built
 
-Neuronic is an EEG amplifier for hand soldering, made as a school project (TUES/VMKS, Bulgaria) by Kamen. It should be cheap, work at the first try, and record so honestly that later experiments with brain-computer interfaces can trust the data. This page describes A0.8 RC3.1. [Status](STATUS.md) · [Decisions](DECISIONS.md)
+Neuronic is an EEG amplifier for hand soldering, made as a school project in Bulgaria by [kamenzh](https://github.com/kamenzh). It should be cheap, work at the first try, and record so honestly that later experiments with brain-computer interfaces can trust the data. This page describes A0.8 RC3.1. [Status](STATUS.md) · [Decisions](DECISIONS.md)
 
 ## The parts
 
 **Two boards from one drawing.** The same four-layer board, 94 x 100 mm, is fitted in two ways. The **base** lies on top, makes the clock, buffers the signals to the module and drives BIAS. The **expansion** lies below it. Two sockets, `J18` and `J19`, join them. Each board has its own `ADS1299-6` with six channels, its own 5 V and 3.3 V, and its own watchers for them. The base also works alone.
 
-**Electrode side.** Six inputs on each board, one REF and one BIAS on the base. All channels are measured against REF, which goes through a buffer to both boards. Every input has two resistors of 100 kohm, a capacitor and a double diode. They limit currents of a fault. **They are no isolation.**
+**Electrode side.** Six inputs on each board, one REF and one BIAS on the base. All channels are measured against REF, which goes through a buffer to both boards. Each recording input and REF has two resistors of 100 kohm, filtering capacitance (two parallel capacitors on REF) and a double diode; BIAS is protected by two 499 kohm resistors. They limit currents of a fault. **They are no isolation.**
 
 **Clock and samples.** One oscillator of 2.048 MHz on the base runs both chips. Both work at 250 samples per second. SPI runs at 1 MHz, mode 1. The module stamps the edge of each chip with hardware. A sample counts only if it has exactly one edge of each chip at the right time.
 
-**Module.** A Waveshare ESP32-S3-Zero sits on a carrier made from perfboard. A ribbon cable of 14 wires goes from `JH1` to `J11` of the base, one more wire carries `RUN_OK`. The line `RUN_OK` is high only while all supplies of both boards are good. When it falls, the firmware switches all its outputs off at once, by interrupt.
+**Module.** A Waveshare ESP32-S3-Zero sits on a carrier made from perfboard. A ribbon cable of 14 wires goes from `JH1` to `J11` of the base, one more wire carries `RUN_OK`. The line `RUN_OK` is high only while `IF_EN` is high and all supplies of the fitted boards are good. When it falls, the firmware switches all its outputs off at once, by interrupt.
 
 **Two supplies.** The EEG boards get 8.0 to 9.0 V at `J12`. The module gets its own 8.5 V, and a regulator on the carrier makes 5 V from it. So the bursts of the radio do not load the analog supply. Grounds are joined through the ribbon cable. Both supplies must float.
 

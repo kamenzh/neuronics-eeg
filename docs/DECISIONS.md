@@ -10,7 +10,7 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | Everything can be soldered by hand: parts in 0805 and larger where possible, few in 0603, chips with legs | The owner builds it with an iron and hot air. The one exception is the oscillator `Y1` with four pads under its body |
 | `ESP32-S3-Zero` as the module, on a carrier of its own | Small, cheap, with Wi-Fi, and it has enough pins with real headers. The carrier can be repaired without touching the boards |
 | The module has its own floating supply. A regulator on the carrier makes 5 V from 8.5 V | The bursts of the radio stay away from the analog supply. Both supplies are set to 8.5 V, so exchanged plugs do no harm |
-| A printed guard keeps USB away while the module is docked | Else the ground of a PC could reach the electrodes. A guard made by hand is not allowed: 2 mm more room lets a plug in |
+| A printed guard keeps USB away while the module is docked | Else the ground of a PC could reach the electrodes. A guard made by hand is not allowed (`HARNESS.md` and `check_carrier_a08.py` rely on 0.6 mm play; 2 mm more room can let a plug in) |
 | 250 samples per second, gain 12, SPI at 1 MHz in mode 1 | Enough for EEG, and the clock line has a safe reserve. No faster speed is released |
 
 ## The circuit, RC3 and RC3.1
@@ -19,10 +19,10 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | --- | --- |
 | A supply switch on each board: `U23` `TPS25921A` with `C119` = 47 nF and two resistors of 3.3 ohm | After a short interruption of the supply the regulators can overshoot and destroy the ADC. Two properties of the real chip are not guaranteed, so Test A4 must pass before `U1` is soldered |
 | `R166` = 2.4 Mohm across `C119` | Without it the models still find dangerous cases |
-| `C120` = 4.7 nF C0G across `R157` (RC3.1) | If the supply came back within about 3 us, `U23` could start again before `C119` was empty: 133 of 288 hard cases failed in the model, 0 with `C120` |
+| `C120` = 4.7 nF C0G across `R157` (RC3.1) | Without `C120`, if the supply came back before `C119` had discharged, `U23` could start again too early: 133 of 288 hard cases failed in the model, 0 with `C120` (`VERIFICATION.md`) |
 | No other values for `C119`, `C120` and `R166` without a new calculation. A failed Test A4 stops the board | Nobody has checked other values with their tolerances |
-| `U24` with an RC filter cleans the SPI clock on each board. Texas Instruments only | The clock edge in the stack stepped back by up to 0.72 V in the model. Other makers do not guarantee the switching levels |
-| BIAS with `R20` = 220 kohm and `C10` = 100 pF | The older values left too little stability. The price is about 11.5 dB less suppression of 50 Hz. Test G decides |
+| `U24` with an RC filter cleans the SPI clock on each board. Texas Instruments only | The clock edge in the stack stepped back in the pre-`U24` design model (`VERIFICATION.md` records the remaining step-back at 0.57 V with `U24`). Other makers do not guarantee the switching levels |
+| BIAS with `R20` = 220 kohm and `C10` = 100 pF | The older values left too little stability. The price is lower 50 Hz suppression from the smaller feedback impedance. Test G decides |
 | Samtec `SSQ` sockets, holes of 1.10 mm, spacers of 12 mm | They may be soldered by hand. The older `ESQ` sockets are made for wave soldering |
 | `J17`, `R58`, `R72`, `R98` and `R113` stay empty on every board | `J17` has the same connector as the supply. `R113` could imitate an expansion |
 | Vias covered with solder mask ("tented"), never open | An open via beside a pad can make a bridge during hand soldering |

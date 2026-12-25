@@ -19,7 +19,7 @@
 - **Two equal boards, one on top of the other.** Each has a Texas Instruments `ADS1299-6`: six channels, 24 bits. One board alone records 6 channels, the stack records 12.
 - **Made for hand soldering.** 94 x 100 mm, four layers, most parts in size 0805. 219 parts on the upper board, 148 on the lower one.
 - **Wireless.** An `ESP32-S3-Zero` reads both chips 250 times per second and sends every sample over Wi-Fi to a PC.
-- **Nothing gets lost in silence.** Every sample has a number and a time stamp made by hardware. A gap, a wrong status word or a weak supply ends the recording with a reason. It never repeats or guesses a sample.
+- **Nothing gets lost in silence.** Every sample has a number and a time stamp made by hardware. A lost clock edge, a wrong status word or a weak supply ends the recording with a reason; samples dropped over Wi-Fi or a full queue are counted as explicit gaps. The firmware never repeats or guesses a sample.
 - **Free.** Hardware, firmware and PC program are here, under the MIT license.
 
 ## How it works
@@ -56,6 +56,8 @@ Leave this window open. In a second window, in the same folder:
 .\.venv\Scripts\python.exe -m neuronic_recorder live --tcp 127.0.0.1
 ```
 
+A window with 12 lines opens after about 12 seconds.
+
 ![Live view with 12 lines, marked as bench only and synthetic](docs/images/live-view-simulated.png)
 
 *Invented data from the simulator, not a measurement.*
@@ -64,19 +66,19 @@ Leave this window open. In a second window, in the same folder:
 
 ## Build your own
 
-The design files and a guide with 482 steps, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
+The design files and a guide with 453 steps, 29 troubleshooting entries, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
 
-They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 120 hours, a hot air tool, and for the tests an oscilloscope with two channels.
+They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 120 hours, a hot air tool, a 3D-printed USB guard, and for the tests two floating current-limited bench supplies and a 100 MHz two-channel oscilloscope with peak detect and infinite persistence.
 
 ## What was checked
 
 | Part | Checked | Not checked |
 | --- | --- | --- |
 | Board | Design rules, connections, footprints, factory files, worst case of the supply protection | Anything on a real board: noise, currents, heat, fit |
-| Firmware | Against a separate model of the board: faults at any moment, 24 simulated hours, planted mistakes that the tests must find | [What only the board can show](firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
+| Firmware | Against a separate model of the board: faults at any moment, 24 simulated hours (local nightly set), 350 planted mistakes (local), emulator sessions | [What only the board can show](firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
 | PC program | Against a simulated device, with the limits of the bench plan | A real recording |
 
-GitHub runs the tests of the firmware and the PC program on every pull request.
+GitHub runs the fast set of the firmware and PC program tests on every pull request (unit tests, fault tests, emulator sessions, 2 simulated hours across 32-bit timer wraps, 200k random steps, and 35 sampled planted mistakes); the full 24-hour and 350-mutant nightly set runs locally.
 
 ## Where to find what
 
