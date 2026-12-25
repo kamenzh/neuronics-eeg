@@ -1,35 +1,47 @@
-# Project context
+# How the instrument is built
 
-Neuronic is an eight-channel, battery-powered wireless EEG project for TUES/VMKS. Kamen plans to buy a bare board, hand solder it, record on a PC, then use repeatable experiments for BCI. Cost and delivered availability in Bulgaria matter. The current design is A0.5. [Status and next work](STATUS.md) · [Decision history](DECISIONS.md)
+Neuronic is an EEG amplifier for hand soldering, made as a school project in Bulgaria by [kamenzh](https://github.com/kamenzh). It should be cheap, work at the first try, and record so honestly that later experiments with brain-computer interfaces can trust the data. This page describes A0.8 RC3.1. [Status](STATUS.md) · [Decisions](DECISIONS.md)
 
-## Signal and power paths
+## The parts
 
-Eight recording contacts and one shared REF feed protected inputs on a single TI ADS1299. All eight negative inputs join `REF_FILTERED`. REF is the measurement reference. BIAS, the tenth contact, is a driven output. The ADC supplies the gain and simultaneous conversion. The external controller receives digital frames.
+**Two boards from one drawing.** The same four-layer board, 94 x 100 mm, is fitted in two ways. The **base** lies on top, makes the clock, buffers the signals to the module and drives BIAS. The **expansion** lies below it. Two sockets, `J18` and `J19`, join them. Each board has its own `ADS1299-6` with six channels, its own 5 V and 3.3 V, and its own watchers for them. The base also works alone.
 
-**Planned acquisition:** ADS1299 → buffered 3.3 V SPI → Waveshare ESP32-P4-WIFI6-DB → onboard ESP32-C5 Wi-Fi → raw PC recorder. Initial settings are gain 12 and 250 samples/s/channel. Each frame has three status bytes and eight signed 24-bit samples, totaling 6,750 bytes/s before metadata. Milestone-1 drafts of the device firmware (`firmware/neuronic_p4`, ESP-IDF 5.5.6) and the PC recorder (`software/neuronic_recorder`) share the CRC-framed [protocol v1](../firmware/PROTOCOL.md). Neither has run on hardware. [Firmware register and timing contract](../firmware/README.md) · [Recorder](../software/README.md)
+**Electrode side.** Six inputs on each board, one REF and one BIAS on the base. All channels are measured against REF, which goes through a buffer to both boards. Each recording input and REF has two resistors of 100 kohm, filtering capacitance (two parallel capacitors on REF) and a double diode; BIAS is protected by two 499 kohm resistors. They limit currents of a fault. **They are no isolation.**
 
-**A0.8 (from 2026-12-24):** Two stacked boards with one ADS1299-6 each and a Waveshare ESP32-S3-Zero record 12 channels. The [firmware](../firmware/neuronic_s3/README.md) has a portable core in C that knows the board and its rules, and a thin layer for the chip. The [PC program](../software/README.md) records, shows and tests over Wi-Fi or USB with [protocol 4](../firmware/neuronic_s3/PROTOCOL.md). [How it works](../firmware/neuronic_s3/docs/ARCHITECTURE.md) · [What only hardware can show](../firmware/neuronic_s3/docs/HARDWARE_ONLY.md)
+**Clock and samples.** One oscillator of 2.048 MHz on the base runs both chips. Both work at 250 samples per second. SPI runs at 1 MHz, mode 1. The module stamps the edge of each chip with hardware. A sample counts only if it has exactly one edge of each chip at the right time.
 
-**Power:** Six AA alkaline cells provide a nominal 9 V. J12 pin 1 is positive and pin 2 is the return. PCB regulators U2 and U3 supply 5 V analog and 3.3 V digital. The controller needs its own protected branch to avoid loading the analog supply with radio bursts. Its input voltage, regulator, fuses and cable remain open. The 7.2–10.2 V pack range is an engineering assumption for the AFE calculations. [Controller and power interfaces](CONTROLLER_AND_ELECTRODES.md)
+**Module.** A Waveshare ESP32-S3-Zero sits on a carrier made from perfboard. A ribbon cable of 14 wires goes from `JH1` to `J11` of the base, one more wire carries `RUN_OK`. The line `RUN_OK` is high only while `IF_EN` is high and all supplies of the fitted boards are good. When it falls, the firmware switches all its outputs off at once, by interrupt.
 
-**Overview diagram:** The [whole-system diagram](diagrams/neuronic-system-a0.5.png) ([SVG](diagrams/neuronic-system-a0.5.svg)) labels the A0.5 parts and nets, the J11 pinout, the proposed P4 GPIOs, the protocol and the safety limits. `tools/render_system_diagram.py` draws it from values copied by hand from the netlist and firmware. The [netlist](../hardware/validation/neuronic.net.xml) and the [KiCad sheet exports](../hardware/validation/schematics/) remain authoritative.
+**Two supplies.** The EEG boards get 8.0 to 9.0 V at `J12`. The module gets its own 8.5 V, and a regulator on the carrier makes 5 V from it. So the bursts of the radio do not load the analog supply. Grounds are joined through the ribbon cable. Both supplies must float.
 
-## Where the engineering evidence lives
+**USB.** The module has USB only outside of the carrier. A printed guard blocks the plug while it is docked.
 
-| Question | Authoritative source |
+**PC.** The module makes its own Wi-Fi. The [PC program](../software/README.md) stores the raw bytes first and decodes them after that. It has a live view, a simulator and guided bench tests with limits.
+
+## Which file is right
+
+When two files disagree, the first one of this list wins:
+
+| Question | Source |
 | --- | --- |
-| What copper, pads and connections exist? | [KiCad project](../hardware/kicad/neuronic.kicad_pro), [saved PCB](../hardware/kicad/neuronic.kicad_pcb), and revision-matched [exported netlist](../hardware/validation/neuronic.net.xml). Use KiCad 9 with the bundled libraries. |
-| Which components were designed in? | [Editable catalog](../hardware/parts.json), [component and net record](../hardware/design.json), [per-reference BOM](../hardware/bom/bom-review.csv). The [cart handoff](PROCUREMENT.md) records purchasing candidates separately. |
-| Which side of the connector is settled? | The [A0.5 interface JSON](../hardware/interface.json) records EEG-side nets and the old Nano host. Use the [P4 record](CONTROLLER_AND_ELECTRODES.md) for the selected controller. |
-| What has been checked and at what revision? | [Recorded validation](../hardware/validation/STATUS.md), [electrical assumptions](A0_5_PROTECTION.md), [fabrication manifest](../hardware/fabrication/A0.5/manifest.json) and [hardware commands](../hardware/README.md). |
-| What is the twelve-channel A0.6 candidate? | `hardware-a0.6/` (KiCad 10, its own netlist, BOM, checks and fabrication package) with [handoff](A0_6_HANDOFF.md), [architecture](A0_6_ARCHITECTURE.md), [routing](A0_6_ROUTING.md), [bench plan](A0_6_BENCH_PLAN.md) and [board review](A0_6_BOARD_REVIEW.md). `hardware-a0.6/tools/handroute_a06.py` is the only supported way to edit its copper. |
-| What is the stackable A0.7 proposal? | [Architecture proposal](A0_7_STACK_ARCHITECTURE.md), [implementation prompt](A0_7_STACK_PROMPT.md) and the calculator `hardware-a0.7/tools/stack_calcs_a07.py`. No A0.7 CAD exists yet. |
-| What counts as a working system? | [Acceptance plan](SYSTEM_ACCEPTANCE_PLAN.md), [bench test plan](BENCH_TEST_PLAN.md), [recorder](../software/README.md) and [measurement archive requirements](../hardware/validation/measurements/README.md). |
+| Which copper, pads and connections exist? | The [saved board](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/kicad/neuronic_a08.kicad_pcb) and the netlist that KiCad exports from the schematic |
+| Which part belongs where? | [design-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/design-a08.json) and [parts-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/parts-a08.json). The part lists are made from them |
+| Which pin of the module does what? | [interface-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/interface-a08.json) and the [wiring table](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/harness/wiring_table.csv) |
+| In which order do I solder? | [ASSEMBLY.md](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/ASSEMBLY.md) |
+| Which reading is good? | [BENCH.md](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/BENCH.md). The PC program uses a [copy](../software/tests/contract/BENCH.md) and tests its limits against it |
+| How must the firmware behave? | [SPEC.md](../firmware/neuronic_s3/docs/SPEC.md) and [PROTOCOL.md](../firmware/neuronic_s3/PROTOCOL.md) |
+| How does a board really behave? | Measured values of that board. There are none yet |
 
-## Experiments and provenance
+The A0.8 files are on the branch `docs/build-yours` until the first board has passed its tests.
 
-The earlier school discussion of software roles does not establish implementation credit. Attribute firmware and recorder work when commits or equivalent evidence exist. GitHub Copilot delegates drafted the milestone-1 firmware and recorder (commit `4dd38f7`), and the [code review](reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md) records the corrections. The PlatformIO/MQTT choices from Kamen's unrelated Vouch project do not set Neuronic's toolchain or transport.
+## What comes after the board
 
-The first physiological milestone after complete-system qualification is repeatable eyes-open/closed alpha with artifact checks. SSVEP, motor imagery, P300 and later robotic control were discussed. No montage, classifier or control scheme is frozen. The [experiment plan](../experiments/README.md) and [ML evaluation plan](../ml/README.md) cover trial/session separation and held-out evaluation. Training is planned on the PC.
+The first aim is a clean recording of the alpha rhythm with eyes open and closed. After that simple tasks: flickering light (SSVEP), imagined movement, P300. No electrode positions and no classifier are fixed. [Experiments](../experiments/README.md) · [Evaluation](../ml/README.md)
 
-The December 1 handover used the repository, a repository pointer and available excerpts from an earlier ChatGPT Work conversation. The December 6 update incorporates the later Codex chat, including Kamen's controller and sourcing corrections. Earlier Work history and supplier correspondence were only partially available. The [previous detailed context](https://github.com/kamenzh/neuronics-eeg/blob/207644c6861b81567ae1ba0854afe0e5a8d1773a/docs/CONTEXT.md) remains available by commit.
+Recordings of persons are private and never go into Git. [Rule](../data/README.md)
+
+## How this repository was made
+
+Programs and reviews were made with several AI assistants. Commits and reports name them. Important findings were checked by a second assistant, by a program or in the data sheet. Mistakes that were found are in the reports, for example `U18` in A0.7 and the missing capacitor `C120` in RC3.
+
+[This page before A0.8](https://github.com/kamenzh/neuronics-eeg/blob/6bd3bac/docs/CONTEXT.md) · [All old documents](README.md#history)
