@@ -8,7 +8,7 @@ Clock and watchers, before `U1`.
 | --- | --- |
 | Steps | 8 |
 | Time | 15 min at the soldering table and 1 h 35 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [10b. Base: stage 3 (top)](10b-base-stage-3.md) |
+| Before this page | [10a. Base: stage 2 (underside)](10a-base-stage-2.md), [10b. Base: stage 3 (top)](10b-base-stage-3.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -88,11 +88,11 @@ These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#
 > - `U1` stays in its closed bag.
 
 - [ ] Open the lists "What lies on the table" and "If your instruments are in another place" at the top of this page.
-- [ ] Tick each thing.
+- [ ] Mark each thing off on your copy or printout.
 
 **Look**
 
-- [ ] Every line has a tick.
+- [ ] Every item on the list is ready.
 
 <a id="base-B1-01"></a>
 

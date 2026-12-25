@@ -2,8 +2,6 @@
 
 [All pages](README.md)
 
-Find what you see in the list below.
-
 Find what you see in the list. Go through its lines from the top. Stop at the first cause that fits.
 
 > [!CAUTION]
@@ -488,7 +486,7 @@ Only one window can talk to the module at a time.
 - [ ] Is the laptop in the network of the module?
 - [ ] Close all other windows of the program.
 - [ ] Wait 10 seconds.
-- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
+- [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
 - [ ] Type `python -m neuronic_recorder doctor --tcp 192.168.4.1`.
 - [ ] Read what it says. It names the next thing to look at.
 - [ ] For a fault number type `python -m neuronic_recorder doctor --fault 3`, with your number at the end.
@@ -612,7 +610,7 @@ The data line makes a mistake. A probe on the clock can cause it by itself. The 
 - [ ] Take every probe off the clock lines.
 - [ ] Is it the short ribbon? It must never be longer than 175 mm.
 - [ ] Push both plugs of the ribbon in.
-- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
+- [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
 - [ ] Base alone: type `python -m neuronic_recorder bench C4 --board "base 1"`.
 - [ ] Stack: type `python -m neuronic_recorder bench E4 --board "stack 1"`.
 - [ ] Switch both supplies off.
@@ -818,7 +816,7 @@ Some values look the same and do another thing.
 Either its 5 V breaks down, or the program has a mistake. The board switches itself off. That is safe.
 
 - [ ] Write down what you did last.
-- [ ] Open the window for commands ([Open the window for commands](03-prepare.md#module-08)).
+- [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
 - [ ] Type `python -m neuronic_recorder doctor --tcp 192.168.4.1`.
 - [ ] Read the line `Reason of the restart`.
 - [ ] Measure the 5 V of the carrier at the two ends of `DH2`: 4.75 to 5.25 V.

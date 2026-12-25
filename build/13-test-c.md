@@ -685,11 +685,11 @@ These steps must be done and good: [Put in the wire that lets the base run alone
 - [ ] Unplug the RUN_OK wire at `TP10` of the base.
 - [ ] Leave the wire in `J18`.
 - [ ] Open the lists "What lies on the table" and "If your instruments are in another place" at the top of this page.
-- [ ] Tick each thing.
+- [ ] Mark each thing off on your copy or printout.
 
 **Look**
 
-- [ ] Every line has a tick.
+- [ ] Every item on the list is ready.
 
 <a id="base-C1-08"></a>
 

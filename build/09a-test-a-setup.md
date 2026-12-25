@@ -8,7 +8,7 @@ Set up the table and prove the supplies, pulse source, scope and interrupter bef
 | --- | --- |
 | Steps | 7 |
 | Time | 30 min at the soldering table and 1 h 50 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [7. Tools for the tests](07-test-tools.md) |
+| Before this page | [7. Tools for the tests](07-test-tools.md), [8a. Base: stages 0 and 1](08a-base-power-section.md), [8b. Expansion: stages 0 and 1](08b-expansion-power-section.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -70,9 +70,9 @@ For Test A.
 
 | Plan | Time |
 | --- | --- |
-| Set up and check the tools | 2 h 10 min |
-| Test A of the base | 9 h 10 min |
-| Test A of the expansion | 8 h 30 min |
+| [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) | 1 h 50 min at the measuring table (2 h 20 min total with 30 min at the soldering table) |
+| [9b. Base: Test A](09b-test-a-base.md) | 9 h 10 min at the measuring table |
+| [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | 8 h 50 min at the measuring table (10 h 20 min total with 1 h 30 min at the soldering table) |
 
 </details>
 
@@ -95,7 +95,7 @@ One forgotten adapter ends the day.
 
 **Look**
 
-- [ ] Every line of the list has a tick.
+- [ ] Every item on the list is ready.
 
 <a id="test-a-02"></a>
 
@@ -212,6 +212,7 @@ These steps must be done and good: [Learn the pulse source](07-test-tools.md#too
 - [ ] Trigger on the rising edge of probe 1, level 1.5 V, single picture.
 - [ ] Press SINGLE on the scope.
 - [ ] Press the RESET button of the module once.
+- [ ] After RESET, reconnect the pulse source before the next step: way A, press Enter in the window. Way B, open the terminal again.
 
 **Look**
 

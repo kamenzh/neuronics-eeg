@@ -8,7 +8,7 @@ Test A of the expansion, then removing the probe hooks from both boards and putt
 | --- | --- |
 | Steps | 29 |
 | Time | 1 h 30 min at the soldering table and 8 h 50 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [8b. Expansion: stages 0 and 1](08b-expansion-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md), [9b. Base: Test A](09b-test-a-base.md) |
+| Before this page | [7. Tools for the tests](07-test-tools.md), [8b. Expansion: stages 0 and 1](08b-expansion-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md), [9b. Base: Test A](09b-test-a-base.md) |
 
 > [!CAUTION]
 > **Stops on this page:**

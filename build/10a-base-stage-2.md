@@ -8,7 +8,7 @@ Only after Test A of the base. All parts on the underside.
 | --- | --- |
 | Steps | 24 |
 | Time | 3 h 57 min at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) |
+| Before this page | [9b. Base: Test A](09b-test-a-base.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) |
 
 > [!CAUTION]
 > **Stops on this page:**

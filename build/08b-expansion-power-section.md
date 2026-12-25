@@ -8,7 +8,7 @@ Supply parts and probe hooks of the expansion, before Test A.
 | --- | --- |
 | Steps | 30 |
 | Time | 5 h at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [4. Check the parts and choose the boards](04-check-parts.md) |
+| Before this page | [4. Check the parts and choose the boards](04-check-parts.md), [5. Practice](05-practice.md) |
 
 > [!CAUTION]
 > **Stops on this page:**

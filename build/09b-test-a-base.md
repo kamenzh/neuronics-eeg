@@ -8,7 +8,7 @@ Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage che
 | --- | --- |
 | Steps | 24 |
 | Time | 9 h 10 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [8a. Base: stages 0 and 1](08a-base-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) |
+| Before this page | [7. Tools for the tests](07-test-tools.md), [8a. Base: stages 0 and 1](08a-base-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) |
 
 > [!CAUTION]
 > **Stops on this page:**

@@ -39,7 +39,7 @@ The results are in [VERIFICATION.md](../hardware-a0.8/VERIFICATION.md). Four poi
 
 **Computer and 3D print.** You need a **Windows PC** with Python 3.11 or newer (and until the flash kit exists, ESP-IDF v5.5.7 and [PuTTY](https://www.putty.org/)). You also need a **3D printer or 3D-print service** to print the mandatory USB guard ([usb_guard.stl](../hardware-a0.8/harness/usb_guard.stl)) before using the carrier.
 
-**Tools for the soldering table.** Iron with a set temperature, hot air, flux, magnifier, multimeter. [The full list](03-prepare.md) is at the top of page 3 (Prepare).
+**Tools for the soldering table.** Iron with a set temperature, hot air, flux, magnifier, multimeter. The full list is in [parts/tools.csv](parts/tools.csv) (also shown on [Order the parts](02-parts.md)).
 
 **Instruments for the measuring table.** You can borrow them:
 

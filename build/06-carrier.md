@@ -8,7 +8,7 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | --- | --- |
 | Steps | 41 |
 | Time | 9 h 49 min at the soldering table and 20 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [3. Prepare: tools, safety, module and program](03-prepare.md) |
+| Before this page | [3. Prepare: tools, safety, module and program](03-prepare.md), [5. Practice](05-practice.md) |
 
 > [!CAUTION]
 > **Stops on this page:**

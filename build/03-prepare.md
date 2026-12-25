@@ -99,7 +99,7 @@ A tired person forgets rules. These five protect you and the chip `U1`.
 > - Rule 4: a USB cable goes only into the bare module, never while it sits in the carrier.
 > - Rule 5: if a reading says STOP, you stop. You do not try "just once".
 
-- [ ] Read the five rules below aloud, once.
+- [ ] Read the five rules above aloud, once.
 - [ ] Write rule 1 on a piece of paper.
 - [ ] Put the paper where you can see it from your chair.
 
@@ -166,13 +166,13 @@ Small parts disappear on a full table. The solder contains lead, so nothing you 
 
 `prep-03` · about 20 min · soldering table
 
-Every tool of these pages is in the list "What lies on the table" at the top of this page. A missing one stops you in the middle of a chip.
+Every soldering-table tool of this stage is in "What lies on the table" above, and the full tool list is in [parts/tools.csv](parts/tools.csv) on [Order the parts](02-parts.md). A missing one stops you in the middle of a chip.
 
 > [!WARNING]
 > - Solder paste is not needed. These pages use solder wire and flux for the crystal, too.
 
 - [ ] Lay every tool of the list beside the mat.
-- [ ] Tick each one that you have.
+- [ ] Mark each one that you have on your copy or printout.
 - [ ] Write down each one that is missing.
 
 **Look**
@@ -183,7 +183,7 @@ Every tool of these pages is in the list "What lies on the table" at the top of 
 
 **If it is not right**
 
-- Buy or borrow what is missing in the step "Get all parts together", later on this page.
+- Buy or borrow what is missing in [Check that every part is ordered](#prep-04), later on this page.
 
 <a id="prep-07"></a>
 

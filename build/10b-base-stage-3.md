@@ -8,7 +8,7 @@ Only after stage 2 of the base. Oscillator, logic, filters and reference on the 
 | --- | --- |
 | Steps | 50 |
 | Time | 9 h 8 min at the soldering table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [5. Practice](05-practice.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) |
+| Before this page | [5. Practice](05-practice.md), [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md), [10a. Base: stage 2 (underside)](10a-base-stage-2.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
