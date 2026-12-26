@@ -61,15 +61,15 @@ The results are in [VERIFICATION.md](../hardware-a0.8/VERIFICATION.md). Four poi
 | 1 | [Order the boards](01-boards.md) | | | Settings of the order form, answers for the factory |
 | 2 | [Order the parts](02-parts.md) | | | Lists with part numbers |
 | 3 | [Prepare: tools, safety, module and program](03-prepare.md) | soldering table | 4 h 20 min | Nothing is soldered here. |
-| 4 | [Check the parts and choose the boards](04-check-parts.md) | soldering table | 3 h 10 min | A wrong bag found now is easy to change. |
+| 4 | [Check the parts and choose the boards](04-check-parts.md) | soldering table | 3 h 20 min | A wrong bag found now is easy to change. |
 | 5 | [Practice](05-practice.md) | soldering table | 4 h 40 min | Do not skip it. `U1` has 64 legs, and `Y1` has its pads under the body. |
-| 6 | [Carrier and cables](06-carrier.md) | soldering table and measuring table | 10 h 9 min | The last step needs a supply with a current limit. You may do it on the day of Test A. |
+| 6 | [Carrier and cables](06-carrier.md) | soldering table and measuring table | 10 h 19 min | The last step needs a supply with a current limit. You may do it on the day of Test A. |
 | 7 | [Tools for the tests](07-test-tools.md) | soldering table | 3 h 10 min | Interrupter, leads and loads for Test A. |
-| 8a | [Base: stages 0 and 1](08a-base-power-section.md) | soldering table | 5 h 37 min | Supply parts and probe hooks of the base, before Test A. |
-| 8b | [Expansion: stages 0 and 1](08b-expansion-power-section.md) | soldering table | 5 h | Supply parts and probe hooks of the expansion, before Test A. |
+| 8a | [Base: stages 0 and 1](08a-base-power-section.md) | soldering table | 5 h 42 min | Supply parts and probe hooks of the base, before Test A. |
+| 8b | [Expansion: stages 0 and 1](08b-expansion-power-section.md) | soldering table | 5 h 5 min | Supply parts and probe hooks of the expansion, before Test A. |
 | 9a | [Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) | soldering table and measuring table | 2 h 20 min | Set up the table and prove the supplies, pulse source, scope and interrupter before powering a board. |
-| 9b | [Base: Test A](09b-test-a-base.md) | measuring table | 9 h 10 min | Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage checks for the base. |
-| 9c | [Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | soldering table and measuring table | 10 h 20 min | Test A of the expansion, then removing the probe hooks from both boards and putting the EEG program back on the module. |
+| 9b | [Base: Test A](09b-test-a-base.md) | measuring table | 9 h 15 min | Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage checks for the base. |
+| 9c | [Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | soldering table and measuring table | 10 h 25 min | Test A of the expansion, then removing the probe hooks from both boards and putting the EEG program back on the module. |
 | 10a | [Base: stage 2 (underside)](10a-base-stage-2.md) | soldering table | 3 h 57 min | Only after Test A of the base. All parts on the underside. |
 | 10b | [Base: stage 3 (top)](10b-base-stage-3.md) | soldering table | 9 h 8 min | Only after stage 2 of the base. Oscillator, logic, filters and reference on the top side. |
 | 11 | [Test B of the base](11-test-b.md) | soldering table and measuring table | 1 h 50 min | Clock and watchers, before `U1`. |

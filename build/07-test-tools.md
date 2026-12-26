@@ -34,7 +34,7 @@ Interrupter, leads and loads for Test A.
 | Magnifier 10x | You check every joint and read the prints with it. | The camera of a phone, very close. |
 | Transistor AO3401A | The switch of the interrupter. | Nothing. |
 | Two adapters for the case SOT-23 | They hold the two transistors of the interrupter. | Three stiff wires. That is hard to do. |
-| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the seven single pins. | Single pins `61300111121`. |
+| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the single pins for boards, carrier and adapters. | Single pins `61300111121`. |
 | Wrist strap against static charge | It protects the chips from sparks. | Touch bare metal of a heater often. That is worse. |
 | Multimeter with capacitance and 10 Mohm range | For about 400 readings. | Nothing. |
 | Two tweezers, one straight, one bent | They hold the small parts. | One fine pair. |
@@ -118,7 +118,7 @@ A short break of the supply is the most dangerous moment for `U1`. This tool mak
 > - The capacitor sits BEFORE the switch, at PLUS IN. Its stripe goes to MINUS.
 > - The ground of the pulse source does NOT come here. It goes to the ground pin of the board.
 > - Do not confuse 100 ohm and 100 kohm. Measure each one first.
-> - The wire comes from the network cable. The red and black flexible wire is for the two supply leads, nothing of it is left.
+> - The wire comes from the network cable. Crimp the clip tabs firmly over the wire insulation so solid wire does not snap when bent.
 
 - [ ] Put both adapters on a small perfboard, about 2 cm apart.
 - [ ] Make a line PLUS IN: source of P, one end of 1 kohm, plus of the 100 uF capacitor.
@@ -127,7 +127,9 @@ A short break of the supply is the most dangerous moment for `U1`. This tool mak
 - [ ] Make a line MINUS: source of N, minus of the 100 uF capacitor, one end of 100 kohm.
 - [ ] Join the other end of 100 kohm with the gate of N.
 - [ ] Solder one end of 100 ohm to the gate of N.
-- [ ] Bring the other end of 100 ohm to a pin with the label PULSE.
+- [ ] Break one single pin off the 1x40 strip.
+- [ ] Solder it into the board as the pin with the label PULSE.
+- [ ] Bring the other end of 100 ohm to the pin PULSE.
 - [ ] Cut four pieces of insulated wire, 15 cm long.
 - [ ] Push red sleeve onto two of them. These two are for plus.
 - [ ] Fit a red 4 mm plug to the first red one.
@@ -238,6 +240,7 @@ The loads draw about as much current as a running `U1`. Test A is done without a
 
 > [!WARNING]
 > - 330 ohm belongs to `TP5`, 680 ohm to `TP6`. Exchanged they are wrong.
+> - Crimp the clip tabs over the wire insulation so solid wire does not snap when flexed.
 
 - [ ] Push sleeve onto both wires of a 330 ohm resistor, 0.5 W. Only the ends stay bare.
 - [ ] Solder a small clip to each end.

@@ -121,7 +121,7 @@ It is the clock of the whole instrument: 2.048 MHz.
 - [ ] Put on the wrist strap.
 - [ ] Tin the four pads of `Y1` thinly with your solder wire.
 - [ ] Put flux on them.
-- [ ] Take `Y1` out of its bag.
+- [ ] Take 1 piece out of the bag `SIT8008BIF11-33E-2.048000G`.
 - [ ] Find the dot. It can be on the side only.
 - [ ] Lay it down: dot at the lower left.
 - [ ] Heat it with your air setting until it sinks and moves into place.

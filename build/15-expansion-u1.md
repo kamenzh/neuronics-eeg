@@ -73,13 +73,13 @@ Only after Test A of the expansion and Test C of the base.
 | Bare wire, about 0.5 mm | Links, hooks and thin wires for socket holes. | A stripped wire of the network cable. |
 | Pin header 2x12, 2.54 mm | The test plug for `J18` in Test D. | Cut it from any 2x40 pin strip with 0.64 mm square pins. |
 | 25 resistors 10 kohm | Dummy source, test plug and tests. | Nothing. |
+| Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 | Sticky labels and paper flags | For wires that look the same. | Paper and tape. |
 | Pen and a fine paint marker | For notes and marks. | Nail polish for the marks. |
 | dummy source | made by you in [Put the parts into the dummy source and close its box](12-base-u1.md#base-C0-02) | |
 | bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm | made by you in [Make three small test parts](12-base-u1.md#base-C0-03) | |
 | Electrode leads with a 1.5 mm plug: 8 for the base, 14 for the stack | They join the dummy source and the jacks. They never touch a person. | Nothing. |
 | Thin insulated wire | Connections and the wire at `SW1`. | One wire of the network cable. |
-| Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 
 </details>
 
@@ -154,7 +154,7 @@ It is the measuring chip. It takes the tiny signals of six channels and turns th
 > - NO POWER after this step. The capacitors of `U1` are still missing.
 
 - [ ] Put on the wrist strap.
-- [ ] Clip it to the mat.
+- [ ] Clip it to bare earthed metal or an ESD ground snap, never to an insulating mat.
 - [ ] Put flux on all 64 pads.
 - [ ] Open the closed bag `ADS1299-6PAG`.
 - [ ] Take the chip out with the tweezers at two corners of its body.
@@ -543,6 +543,7 @@ These steps must be done and good: [Measure stage 5](#expansion-5.3-03).
 - [ ] Take the ruler off.
 - [ ] Look from the side: do they stand straight in one line?
 - [ ] Solder the other tabs and pins.
+- [ ] Measure both side tabs of each jack against `TP1`, `TP5` and the middle pin.
 
 How to do it: [The jacks in one line](techniques.md#jacks-ruler), [film](films/jacks-ruler.mp4).
 
@@ -581,6 +582,7 @@ The sockets must find their exact place on the pins of the base. So only four jo
 
 - [ ] Take the sockets SSQ-112-01-G-D and SSQ-106-01-G-D. They have SHORT pins.
 - [ ] Put both into the expansion from the top.
+- [ ] Hold both sockets against the board.
 - [ ] Turn the board over.
 - [ ] Solder one pin at each end of `J18`.
 - [ ] Solder one pin at each end of `J19`.
@@ -668,7 +670,7 @@ These steps must be done and good: [Prepare both boards for joining](#expansion-
 - [ ] Squeeze it at the other end.
 - [ ] Do the same at `J19`.
 - [ ] Go on in turns until the base lies on all four spacers.
-- [ ] Put a nut on each stud, hand tight. The nuts only hold, they never pull the boards together.
+- [ ] Put a washer and a nut on each stud, hand tight. The nuts only hold, they never pull the boards together.
 - [ ] Measure the gap between the boards beside both ends of `J18` and `J19`.
 
 How to do it: [Joining and separating the two boards](techniques.md#stacking), [film](films/stacking.mp4).
@@ -696,7 +698,7 @@ These steps must be done and good: [Join the boards for soldering](#expansion-6.
 > [!WARNING]
 > - Never cut these pins.
 > - The pins of the base are inside the sockets. Use little solder, so that nothing runs up.
-> - About 350 °C and 3 s for each pin.
+> - About 350 °C and 3 s for each pin. Ground pins sit on wide copper and need the full 3 s to flow cleanly.
 
 - [ ] Turn the stack over onto soft foam.
 - [ ] Look: the fuse and the jacks do not carry the weight.
@@ -775,7 +777,7 @@ Meter: resistance, power off.
 | Reading | Red (+) | Black (-) | Good from | Good to | I read |
 | --- | --- | --- | --- | --- | --- |
 | `expansion-6.3-01` | J18.13 | R80.2 | 1 Mohm | open (OL) | |
-| `expansion-6.3-02` | J18.14 | R81.2 | no lower limit | 1 ohm | |
+| `expansion-6.3-02` | J18.14 | R81.2 | no lower limit | less than 1 ohm | |
 | `expansion-6.3-03` | J18.8 | TP6 | 32.21 kohm | 33.66 kohm | |
 | `expansion-6.3-04` | J18.5 | TP9 | 97.81 ohm | 102.2 ohm | |
 | `expansion-6.3-05` | J18.15 | TP3 | 978.1 ohm | 1.022 kohm | |
@@ -863,10 +865,10 @@ Alone, the expansion has seven open logic inputs. The plug holds them at 0 V.
 
 > [!WARNING]
 > - The common wire goes to 18 and 21. Not to 24, 3 or 4.
-> - Seen from the solder side, pin 1 is at the UPPER LEFT, as in `J18`. Turned over, with the pins towards you, it is at the UPPER RIGHT.
+> - Seen from the solder side, pin 1 is at the UPPER LEFT, as in `J18`. Turned over left-to-right like a book page, with the pins towards you, it is at the UPPER RIGHT.
 > - Always count from your dot at pin 1.
 
-- [ ] Take a pin header with 2x12 pins.
+- [ ] Cut a 2x12 piece off the 2x40 pin header.
 - [ ] Mark pin 1 with a dot of paint.
 - [ ] Count: the odd pins are in one row, the even pins in the other.
 - [ ] Pull out all pins except 9, 10, 11, 12, 17, 18, 20, 21 and 23.

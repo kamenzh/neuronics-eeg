@@ -54,7 +54,7 @@ Find what you see in the list. Go through its lines from the top. Stop at the fi
 | Every other USB-C plug you own | The guard must stop all of them. | Not needed. |
 | Laptop with Windows | These pages, the program and the recordings. | Nothing. |
 | Folder `flash-kit` (Way A only, not yet available) | The program for the module, with files to double-click. | Not needed. |
-| the window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
+| The window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
 | ribbon with the plugs `EEG` and `HOST` | made by you in [Close hole 2 of one plug](06-carrier.md#cable-04) | |
 | dummy source | made by you in [Put the parts into the dummy source and close its box](12-base-u1.md#base-C0-02) | |
 | Soldering iron with a set temperature, fine chisel tip and a thinner tip | All joints. | Nothing. An iron without a set temperature is too hot. |
@@ -243,7 +243,10 @@ When the supply goes off, the output of a regulator can stay higher than its inp
 - [ ] For `C42`: is probe 1 on its LEFT pad and probe 2 on `TP5`?
 - [ ] Put both probes on `TP5`.
 - [ ] Write down their difference.
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put the probes back on the two points of your step.
+- [ ] Switch the EEG supply on again if you are in Test A5.
 - [ ] Do the same measurement again, in Test C5, E8 and F3 with the same command.
 - [ ] Read only where both lines are in the picture.
 - [ ] Subtract the difference you wrote down.
@@ -252,7 +255,7 @@ When the supply goes off, the output of a regulator can stay higher than its inp
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Look at the bars of `D19` to `D22`: at the closed end of the outline.
 - [ ] Look at their joints with the magnifier.
-- [ ] Take the readings of `D19` and `D20` in diode mode again.
+- [ ] Take the readings of `D19` to `D22` in diode mode again.
 
 **Look**
 
@@ -310,7 +313,9 @@ One of the watchers sees a wrong voltage or is mounted wrongly. The list below g
 - [ ] Measure `TP6`: 3.224 to 3.376 V.
 - [ ] Measure the reference at `C106`, left pad on the underside: 1.2444 to 1.2556 V.
 - [ ] Look for a tool or a resistor that still touches `R103`, `R128` or `TP8`.
-- [ ] Switch off.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Look at the dot of `U9`.
 - [ ] Look for the dot of `U13`. It belongs at the LOWER RIGHT.
 - [ ] Read the prints of `U18` (`330A`) and `U19` (`R33A`).
@@ -343,7 +348,9 @@ One of the watchers sees a wrong voltage or is mounted wrongly. The list below g
 - [ ] The expansion alone in Test D: low is RIGHT. The test plug in `J18` holds it low.
 - [ ] The stack: is the wire OUT of `J18`?
 - [ ] The stack: measure the gap at the four places again.
-- [ ] Switch off.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Look at the dot of `U21` on the underside.
 
 **Look**
@@ -368,8 +375,12 @@ The clock runs only when everything else is good. The list below goes from harml
 > - `Y1` stands 260 °C for at most 10 s. Heat it again only once, with flux.
 
 - [ ] Is `TP9` high? Without it no clock is right.
-- [ ] Set the scope to 1 V per division and 500 ns per division, trigger level 1.5 V, mode AUTO.
-- [ ] Switch off.
+- [ ] Clip the ground of probe 1 to `TP1`.
+- [ ] Put probe 1 on `TP2`.
+- [ ] Set the scope to 1 V per division and 500 ns per division, trigger on probe 1, level 1.5 V, mode AUTO.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Look at `Y1` from the side: does it lie flat?
 - [ ] Look at the solder at the four pad ends of `Y1`.
 - [ ] Look at the dot of `U10`.
@@ -580,7 +591,9 @@ The base is on TOP, the expansion BELOW. The list below goes from harmless and l
 - [ ] One board alone: did you type the step for one board?
 - [ ] The stack: is the wire OUT of `J18`?
 - [ ] Look at the links: the base has `R80`, the expansion has `R81`.
-- [ ] Switch both supplies off.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Measure the gap at the four places.
 - [ ] Separate the boards.
 - [ ] Look at the 36 pins.
@@ -609,14 +622,17 @@ The data line makes a mistake. A probe on the clock can cause it by itself. The 
 
 - [ ] Take every probe off the clock lines.
 - [ ] Is it the short ribbon? It must never be longer than 175 mm.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Push both plugs of the ribbon in.
-- [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
-- [ ] Base alone: type `python -m neuronic_recorder bench C4 --board "base 1"`.
-- [ ] Stack: type `python -m neuronic_recorder bench E4 --board "stack 1"`.
-- [ ] Switch both supplies off.
 - [ ] Look at the joints of `R153` on top.
 - [ ] Look at `R144` on the underside.
 - [ ] Look at `U24`: its print begins with `C17`.
+- [ ] Switch the host supply on, then the EEG supply on.
+- [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
+- [ ] Base alone: type `python -m neuronic_recorder bench C4 --board "base 1"`.
+- [ ] Stack: type `python -m neuronic_recorder bench E4 --board "stack 1"`.
 
 **Look**
 
@@ -643,8 +659,13 @@ A clock pulse was lost or added, or a wire is loose. The list below goes from ha
 - [ ] Read which board the message names.
 - [ ] Look for a clock at `TP2` of this board.
 - [ ] Look for a signal at `TP3` of this board, every 4 ms. This is DRDY.
+- [ ] Switch the EEG supply off.
+- [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Take all probes off the clock lines.
 - [ ] Check the ribbon.
 - [ ] Look at `R153` on top and at `R144` on the underside.
+- [ ] Switch the host supply on, then the EEG supply on.
 - [ ] Repeat the test once.
 
 **Look**
@@ -701,8 +722,10 @@ BIAS is a control circuit. With a missing lead it runs away. The list below goes
 > - Overshoot above 10 %: fit `R20` = 150 kohm and repeat from Test G6. Ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues) first.
 > - If it swings without end: BIAS stays off.
 
+- [ ] Switch the output of the generator off.
 - [ ] Switch the EEG supply off AT ONCE.
 - [ ] Switch the host supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Is the divider off S? Both 100 kohm and the 1 uF must be gone.
 - [ ] Is the BIAS lead in `J10`?
 - [ ] Is the REF lead in `J9`?
@@ -733,7 +756,7 @@ Most wrong readings are a wrong point. The rest is a joint of the last stage.
 - [ ] Is every supply and every cable away?
 - [ ] Join the two probes: the meter shows below 1 ohm.
 - [ ] Look at the picture again: are you on the right two points?
-- [ ] Swap red and black. The higher reading counts.
+- [ ] For resistance readings, swap red and black: the higher reading counts. For diode checks, keep red and black as shown.
 - [ ] Wait until the number is steady. Capacitors need time.
 - [ ] Open "If a reading is not good" below the table of that step. Read what it says for "too low", "too high" or "open".
 - [ ] Look at the parts of the LAST stage with the magnifier.
@@ -882,6 +905,7 @@ The program of the module makes these pauses. A bad solder joint cannot make the
 - [ ] Are the ground clips of both probes on `TP1` of the base?
 - [ ] Is probe 1 on `TP17`, and for the pause between the two chips on `RH5` (CS1)?
 - [ ] Is probe 2 on `RH5` (CS1), `RH11` (CS2) or `TP3` (DRDY), as the question says?
+- [ ] Set 1 V per division for both probes.
 - [ ] Trigger on probe 2, level 1.5 V, mode NORMAL.
 - [ ] Take the rising edge for the first two questions, the falling edge for the last two.
 - [ ] Set 2 us per division.

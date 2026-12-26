@@ -238,7 +238,7 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 | Temperature | 340 °C |
 | Time | At most 3 s for each touch. The same leg at most 2 times. Let the chip cool after each side. |
 
-- [ ] Put on the wrist strap. Clip it to the mat.
+- [ ] Put on the wrist strap. Clip it to bare earthed metal or an ESD ground snap, never to an insulating mat.
 - [ ] Clean the pads with alcohol.
 - [ ] Put flux on all four rows of pads.
 - [ ] Take the chip at two corners of its body, never at the legs.
@@ -377,6 +377,7 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 | Temperature | 340 °C |
 | Time | At most 3 s for each touch. |
 
+- [ ] Push the ribbon plug into the loose header once to check the fit and notch, then pull it out.
 - [ ] Hold it with the opening UP and the notch to the left. Pin 1 with its triangle is at the UPPER LEFT.
 - [ ] Do not turn it over while you count.
 - [ ] Find pin 2: beside pin 1, in the row away from the notch.
@@ -537,8 +538,8 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 | --- | --- |
 | Tools | Four spacers 12 mm, four feet 10 mm, four washers, four nuts, spanner |
 
-- [ ] Screw one foot onto each spacer.
-- [ ] Put the four studs through the corner holes from the TOP side.
+- [ ] Screw the stud of each 10 mm foot into a 12 mm spacer.
+- [ ] Put the studs of the four 12 mm spacers through the corner holes from the TOP side.
 - [ ] Put a washer and a nut on each stud, from the underside.
 - [ ] Turn the board over.
 - [ ] Press gently on each corner.
@@ -577,7 +578,7 @@ Each technique has a short film without sound. Click its picture. GitHub shows t
 - [ ] Do not touch the metal of BOTH tips with your fingers.
 - [ ] Wait.
 - [ ] Write the number into your record ([record/readings.csv](record/readings.csv) or printed sheet).
-- [ ] A number too low: swap red and black. The higher reading counts.
+- [ ] A resistance reading too low: swap red and black. The higher reading counts. For diode tests, keep red and black as shown.
 
 **Good**
 

@@ -81,7 +81,7 @@ Twelve channels.
 | EEG supply: bench supply with a current limit, 8 to 9 V, output floats | It feeds the EEG board. | Nothing. No USB charger, no supply without a limit. |
 | Jumper wires with a pin on both ends | One lets the base run alone (`J18`, holes 5 and 8). One is the probe point of the dummy source. | Nothing with thicker pins. |
 | Laptop with Windows | These pages, the program and the recordings. | Nothing. |
-| the window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
+| The window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
 | Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them | For Tests A to G. | Nothing for Test A4. Without Test A4 no `U1`. Without holders: a second person. |
 | bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm | made by you in [Make three small test parts](12-base-u1.md#base-C0-03) | |
 | Notebook | Every reading and every surprise goes into it. | Not needed. |
@@ -98,7 +98,7 @@ For Tests D, E, F and G.
 | | |
 | --- | --- |
 | Boards | expansion, in its box<br>base, in its box |
-| Made by you | supply lead `EXPANSION TEST ONLY`<br>test plug for `J18`<br>the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source with 14 leads<br>EEG lead with the plug XHP-2<br>the window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm<br>gauge board (a bare board) |
+| Made by you | supply lead `EXPANSION TEST ONLY`<br>test plug for `J18`<br>the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source with 14 leads<br>EEG lead with the plug XHP-2<br>The window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm<br>gauge board (a bare board) |
 | Take with you | Multimeter with capacitance and 10 Mohm range<br>Two resistors 330 ohm, 0.5 W<br>Open spanner 5.5 mm<br>Resistor 22 kohm<br>Notebook<br>ESP32-S3-Zero with pins<br>Shunt `60900213621`<br>Jumper wires with a pin on both ends<br>Laptop with Windows<br>Bare wire, about 0.5 mm<br>Bags for electronics and stiff boxes<br>USB stick<br>Four spacers M3 x 12 mm with a stud<br>Four feet M3 x 10 mm with a stud<br>Two rubber erasers<br>Caliper<br>Four nuts M3 and four washers<br>Pen and a fine paint marker<br>Magnifier 10x<br>Insulating mat<br>Wrist strap against static charge<br>Two tweezers, one straight, one bent<br>Soft foam |
 | Must be there | EEG supply: bench supply with a current limit, 8 to 9 V, output floats<br>Small vise with plastic jaws, at most 40 mm wide<br>Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them<br>Host supply: a second output, 8.5 V, limit 500 mA, output floats<br>Generator, sine and square wave |
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
@@ -442,15 +442,23 @@ Read the current. Meter: voltage, DC.
 | `stack-E1-tp8-expansion` | TP8 of the expansion | TP1 of the expansion | more than 3.0 V | no upper limit | |
 | `stack-E1-tp9-expansion` | TP9 of the expansion | TP1 of the expansion | more than 3.0 V | no upper limit | |
 
-<details><summary>Where to hold the probes: 4 pictures</summary>
+<details><summary>Where to hold the probes: 8 pictures</summary>
 
-`stack-E1-tp5-base`, `stack-E1-tp5-expansion`<br><img src="pictures/reading-stack-E1-tp5-base.webp" width="460" alt="stack-E1-tp5-base, stack-E1-tp5-expansion: red on TP5 of the base, black on TP1 of the base">
+`stack-E1-tp5-base`<br><img src="pictures/reading-stack-E1-tp5-base.webp" width="460" alt="stack-E1-tp5-base: red on TP5 of the base, black on TP1 of the base">
 
-`stack-E1-tp6-base`, `stack-E1-tp6-expansion`<br><img src="pictures/reading-stack-E1-tp6-base.webp" width="460" alt="stack-E1-tp6-base, stack-E1-tp6-expansion: red on TP6 of the base, black on TP1 of the base">
+`stack-E1-tp6-base`<br><img src="pictures/reading-stack-E1-tp6-base.webp" width="460" alt="stack-E1-tp6-base: red on TP6 of the base, black on TP1 of the base">
 
-`stack-E1-tp8-base`, `stack-E1-tp8-expansion`<br><img src="pictures/reading-stack-E1-tp8-base.webp" width="460" alt="stack-E1-tp8-base, stack-E1-tp8-expansion: red on TP8 of the base, black on TP1 of the base">
+`stack-E1-tp8-base`<br><img src="pictures/reading-stack-E1-tp8-base.webp" width="460" alt="stack-E1-tp8-base: red on TP8 of the base, black on TP1 of the base">
 
-`stack-E1-tp9-base`, `stack-E1-tp9-expansion`<br><img src="pictures/reading-stack-E1-tp9-base.webp" width="460" alt="stack-E1-tp9-base, stack-E1-tp9-expansion: red on TP9 of the base, black on TP1 of the base">
+`stack-E1-tp9-base`<br><img src="pictures/reading-stack-E1-tp9-base.webp" width="460" alt="stack-E1-tp9-base: red on TP9 of the base, black on TP1 of the base">
+
+`stack-E1-tp5-expansion`<br><img src="pictures/reading-stack-E1-tp5-expansion.webp" width="460" alt="stack-E1-tp5-expansion: red on TP5 of the expansion, black on TP1 of the expansion">
+
+`stack-E1-tp6-expansion`<br><img src="pictures/reading-stack-E1-tp6-expansion.webp" width="460" alt="stack-E1-tp6-expansion: red on TP6 of the expansion, black on TP1 of the expansion">
+
+`stack-E1-tp8-expansion`<br><img src="pictures/reading-stack-E1-tp8-expansion.webp" width="460" alt="stack-E1-tp8-expansion: red on TP8 of the expansion, black on TP1 of the expansion">
+
+`stack-E1-tp9-expansion`<br><img src="pictures/reading-stack-E1-tp9-expansion.webp" width="460" alt="stack-E1-tp9-expansion: red on TP9 of the expansion, black on TP1 of the expansion">
 
 </details>
 
@@ -536,9 +544,11 @@ Meter: voltage, DC.
 | `stack-E2-base` | TP7 of the base<br><sub>Measure straight between the two points: red on `TP7`, black on the wire at S. Not one after the other against TP1.</sub> | star point S | -10 mV | 10 mV | |
 | `stack-E2-expansion` | TP7 of the expansion<br><sub>Measure straight between the two points: red on `TP7`, black on the wire at S. Not one after the other against TP1.</sub> | star point S | -10 mV | 10 mV | |
 
-<details><summary>Where to hold the probes: 1 picture</summary>
+<details><summary>Where to hold the probes: 2 pictures</summary>
 
-`stack-E2-base`, `stack-E2-expansion`<br><img src="pictures/reading-stack-E2-base.webp" width="460" alt="stack-E2-base, stack-E2-expansion: red on TP7 of the base, black on star point S">
+`stack-E2-base`<br><img src="pictures/reading-stack-E2-base.webp" width="460" alt="stack-E2-base: red on TP7 of the base, black on star point S">
+
+`stack-E2-expansion`<br><img src="pictures/reading-stack-E2-expansion.webp" width="460" alt="stack-E2-expansion: red on TP7 of the expansion, black on star point S">
 
 </details>
 
@@ -624,6 +634,7 @@ These steps must be done and good: [Start both chips](#stack-E3-01).
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Set the EEG supply back to 8.5 V.
 - [ ] Read the last line.
 
 **Look**
@@ -655,6 +666,7 @@ These steps must be done and good: [The data line at 8.0 V and at 9.0 V](#stack-
 > [!WARNING]
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Check that the EEG supply is set to 8.5 V.
 - [ ] Type `python -m neuronic_recorder bench E5 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
@@ -694,19 +706,24 @@ These steps must be done and good: [Both chips at the same time](#stack-E5-01).
 > - Take all probes off afterwards. A probe on the clock can cause wrong clocks.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Press Default Setup on the scope, or switch off Math, persistence, peak detect and bandwidth limit.
+- [ ] Set the slide switch on both probes to 10x.
+- [ ] Set both scope channels to 10:1 and DC coupling.
 - [ ] Take two probes. Both ground clips go to `TP1` of the base.
 - [ ] Put probe 1 on `TP17` of the base.
 - [ ] Put probe 2 on the point that the question needs: `RH5`, `RH11` or `TP3`.
-- [ ] Set 1 V per division for both probes.
+- [ ] Set 1 V per division for both probes, both zero lines at the bottom edge.
 - [ ] Trigger on probe 2, level 1.5 V, mode NORMAL.
 - [ ] Take the rising edge for the first two questions, the falling edge for the last two.
 - [ ] Set 2 us per division.
 - [ ] Put the trigger point in the middle of the picture.
 - [ ] For the pause between the two chips: probe 1 on `RH5`, probe 2 on `RH11`.
+- [ ] For the last question (DRDY): put probe 1 back on `TP17` and probe 2 on `TP3`.
 - [ ] Type `python -m neuronic_recorder bench E6 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Take all probes and ground clips off the board.
 - [ ] Read the last line.
 
 **Look**
@@ -740,6 +757,7 @@ These steps must be done and good: [The pauses on the data line](#stack-E6-01).
 > - The Wi-Fi goes away for ten minutes. That is part of the test.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Make sure that no probe is on the clock lines.
 - [ ] Switch off "Connect automatically" for the other networks in Windows.
 - [ ] Make sure that 5 GB of the disk are free.
 - [ ] Type `python -m neuronic_recorder bench E7 --board "stack 1"`.
@@ -785,16 +803,17 @@ These steps must be done and good: [Ten minutes with Wi-Fi off and on](#stack-E7
 
 - [ ] Put the meter on `TP5` of the base.
 - [ ] Keep the scope ready for the second half: both ground clips on `TP1` of the base.
-- [ ] Set 1 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
+- [ ] Set 2 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
 - [ ] Let the scope subtract: probe 1 minus probe 2.
 - [ ] Set 0.2 V per division for the difference, its zero in the middle.
 - [ ] Set 20 ms per division.
 - [ ] Put the trigger point in the middle of the picture.
-- [ ] Set the trigger level to 4 V for `TP5`, later to 2.3 V for `TP6` and to 3.5 V for `C42`.
+- [ ] Trigger on probe 1, falling edge, level 4 V for `TP5`, later 2.3 V for `TP6` and 3.5 V for `C42`.
 - [ ] Type `python -m neuronic_recorder bench E8 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Hide the line of the difference.
 - [ ] Read the last line.
 
 **Look**
@@ -828,9 +847,9 @@ These steps must be done and good: [Twenty starts of the stack](#stack-E8-01).
 <img src="pictures/stack-F1-01.webp" width="700" alt="Base, top side, marked: TP8, TP1, TP2, TP10">
 
 > [!WARNING]
-> - Touch with the free end of the resistor only when the program says NOW.
+> - Touch `TP8` with the free end of the resistor only when the program says NOW.
 > - "Arm the scope" means: press SINGLE. From then on it waits for the fall.
-> - Reach `TP8` and `TP1` of the expansion from the side. The next point is `TP6` with 3.3 V.
+> - Reach `TP8` and `TP1` of the expansion from the side. `TP8` only: the next point is `TP6` with 3.3 V.
 > - Never without the 100 ohm.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
@@ -841,7 +860,7 @@ These steps must be done and good: [Twenty starts of the stack](#stack-E8-01).
 - [ ] Set 1 V per division for both probes.
 - [ ] Set 5 us per division.
 - [ ] Move the trigger point to the first division at the left.
-- [ ] Set the trigger level to 1.5 V.
+- [ ] Trigger on probe 1, falling edge, level 1.5 V, single shot.
 - [ ] Type `python -m neuronic_recorder bench F1 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
@@ -878,17 +897,20 @@ These steps must be done and good: [The expansion stops both boards](#stack-F1-0
 <img src="pictures/stack-F1-01.webp" width="700" alt="Base, top side, marked: TP8, TP1, TP2, TP10">
 
 > [!WARNING]
-> - Touch with the free end of the resistor only when the program says NOW.
+> - Touch `TP8` with the free end of the resistor only when the program says NOW.
 > - "Arm the scope" means: press SINGLE. From then on it waits for the fall.
+> - Touch `TP8` of the base only. The next point is `TP6` with 3.3 V.
+> - Never without the 100 ohm.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
 - [ ] Clip the 100 ohm test part to `TP1` of the base. Its other end stays free.
+- [ ] Put both ground clips on `TP1` of the base.
 - [ ] Put probe 1 on `TP8` of the base.
 - [ ] Put probe 2 on `TP2` of the base, later on `TP10`.
 - [ ] Set 1 V per division for both probes.
 - [ ] Set 5 us per division.
 - [ ] Move the trigger point to the first division at the left.
-- [ ] Set the trigger level to 1.5 V.
+- [ ] Trigger on probe 1, falling edge, level 1.5 V, single shot.
 - [ ] Type `python -m neuronic_recorder bench F2 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
@@ -929,26 +951,29 @@ These steps must be done and good: [The base stops the stack](#stack-F2-01).
 > - Only the points on the base.
 > - The ground clip of a probe goes to `TP1` only, never to a supply or signal pin. There it makes a short.
 > - "Arm the scope" means: press SINGLE. From then on it waits for the fall.
+> - Move probes onto `C20`, `C22` and `C42` only with the EEG supply off and below 0.1 V.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
 - [ ] Take the resistor off.
-- [ ] Set 1 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
+- [ ] Set 2 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
 - [ ] Put both ground clips on `TP1`.
 - [ ] Let the scope subtract: probe 1 minus probe 2.
 - [ ] Set 0.2 V per division for the difference, its zero in the middle.
 - [ ] Put both probes on `TP5`.
-- [ ] Write down the difference.
-- [ ] Subtract it from every result.
-- [ ] Leave probe 1 on `TP5`.
+- [ ] Write down the difference (subtract it from every result).
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 2 on `C20`, lower pad.
-- [ ] Later: probe 1 on `TP6`, probe 2 on `C22`, also the LOWER pad. At the end: probe 1 on `C42`, LEFT pad, probe 2 on `TP5`.
+- [ ] Switch the EEG supply on.
+- [ ] Later, only with the EEG supply off and below 0.1 V: probe 1 on `TP6`, probe 2 on `C22`, also the LOWER pad. At the end: probe 1 on `C42`, LEFT pad, probe 2 on `TP5`.
 - [ ] Set 20 ms per division.
 - [ ] Put the trigger point in the middle of the picture.
-- [ ] Set the trigger level to 4 V for `TP5`, later to 2.3 V for `TP6` and to 3.5 V for `C42`.
+- [ ] Trigger on probe 1, falling edge, level 4 V for `TP5`, later 2.3 V for `TP6` and 3.5 V for `C42`.
 - [ ] Type `python -m neuronic_recorder bench F3 --board "stack 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Hide the line of the difference.
 - [ ] Read the last line.
 
 **Look**
@@ -1157,6 +1182,7 @@ These steps must be done and good: [Noise with quiet inputs](#stack-G1-01).
 - [ ] Switch the EEG supply on.
 - [ ] Do the same for every channel that it names. The 10 kohm goes back each time.
 - [ ] After the last channel switch both supplies off again, EEG first.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put the last 10 kohm back.
 - [ ] Close the box.
 - [ ] Switch the host supply on.
@@ -1346,12 +1372,14 @@ These steps must be done and good: [BIAS on, at rest](#stack-G5-02).
 - [ ] If not: switch the host supply on, then the EEG supply on.
 - [ ] Set the generator to a 5 Hz square wave, 2 V peak to peak, offset 0 V.
 - [ ] Switch its output on.
+- [ ] Put both ground clips on `TP1`.
 - [ ] Put probe 1 on `R20`, left pad.
 - [ ] Clip probe 2 to the output of the generator, before the 10 Mohm.
 - [ ] Trigger on probe 2, rising edge, level 0 V, mode NORMAL.
 - [ ] Set 2 ms per division.
 - [ ] Move the trigger point to the first division at the left.
 - [ ] Set 50 mV per division for probe 1 and 1 V for probe 2.
+- [ ] Put the zero line of probe 2 in the middle of the picture.
 - [ ] Move the line of probe 1 into the picture.
 - [ ] Type `python -m neuronic_recorder bench G6 --board "stack 1" --setup stack`.
 - [ ] Read what it wants connected.
@@ -1595,6 +1623,8 @@ These steps must be done and good: [50 Hz with and without BIAS](#stack-G9-01).
 - [ ] Switch the EEG supply off.
 - [ ] Switch the host supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Unplug the generator from `GEN`.
+- [ ] Take the ground clip of the generator off `TP1`.
 - [ ] Open the metal box.
 - [ ] Pull the 200 kohm at `J1` out.
 - [ ] Put the 10 kohm back.

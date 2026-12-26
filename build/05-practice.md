@@ -51,7 +51,7 @@ Do not skip it. `U1` has 64 legs, and `Y1` has its pads under the body.
 | Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 | Caliper | It measures lengths and the gap of the stack. | Nothing for the gap. |
 | Goggles | Cut leads fly into the eyes. | Your own glasses. |
-| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the seven single pins. | Single pins `61300111121`. |
+| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the single pins for boards, carrier and adapters. | Single pins `61300111121`. |
 | Pen and a fine paint marker | For notes and marks. | Nail polish for the marks. |
 
 </details>
@@ -330,6 +330,8 @@ The number on a hot air tool is not the temperature at the part. Only a try show
 > [!WARNING]
 > - Never above 300 °C. `Y1` stands 260 °C at its body for at most 10 s.
 > - Set the air flow low. Strong air blows the part away.
+> - The practice crystal has a metal lid, while the real `Y1` is plastic. Watch the solder melt and self-centre, and on the real `Y1` pull the air away at once.
+> - The practice crystal may mark pin 1 with a notch or corner cut on the underside instead of a dot.
 > - Paste is not needed. If you own leaded paste, it is the second way in the technique.
 
 - [ ] Take one crystal ECS-160-8-36CKM-TR. It has the same case as `Y1`.

@@ -61,10 +61,11 @@ Do `U1` in the morning.
 | Goggles | Cut leads fly into the eyes. | Your own glasses. |
 | ribbon with the plugs `EEG` and `HOST` | made by you in [Close hole 2 of one plug](06-carrier.md#cable-04) | |
 | Pen and a fine paint marker | For notes and marks. | Nail polish for the marks. |
-| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the seven single pins. | Single pins `61300111121`. |
+| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the single pins for boards, carrier and adapters. | Single pins `61300111121`. |
 | gauge board (a bare board) | made by you in [Choose the two flattest boards](04-check-parts.md#board-02) | |
 | Insulating mat | It lies under every board. | A dry wooden board with a sheet of paper. Never metal. |
 | Bare wire, about 0.5 mm | Links, hooks and thin wires for socket holes. | A stripped wire of the network cable. |
+| Soft foam | It lies under a board that has parts below. | A folded towel without loose threads. |
 | Two perfboards 50 x 70 mm | Interrupter and dummy source. | A rest of any perfboard. |
 | Two more socket strips 1x20 | The dummy source: every resistor goes in and out without an iron. | Two socket strips 1x20 of any height. |
 | Thin insulated wire | Connections and the wire at `SW1`. | One wire of the network cable. |
@@ -117,7 +118,7 @@ It is the measuring chip. It takes the tiny signals of six channels and turns th
 > - NO POWER after this step. The capacitors of `U1` are still missing.
 
 - [ ] Put on the wrist strap.
-- [ ] Clip it to the mat.
+- [ ] Clip it to bare earthed metal or an ESD ground snap, never to an insulating mat.
 - [ ] Put flux on all 64 pads.
 - [ ] Open the closed bag `ADS1299-6PAG`.
 - [ ] Take the chip out with the tweezers at two corners of its body.
@@ -506,6 +507,7 @@ These steps must be done and good: [Measure stage 5](#base-5.3-03).
 - [ ] Take the ruler off.
 - [ ] Look from the side: do they stand straight in one line?
 - [ ] Solder the other tabs and pins.
+- [ ] Measure both side tabs of each jack against `TP1`, `TP5` and the middle pin.
 
 How to do it: [The jacks in one line](techniques.md#jacks-ruler), [film](films/jacks-ruler.mp4).
 
@@ -543,6 +545,9 @@ These steps must be done and good: [Measure stage 5](#base-5.3-03).
 > - Turned round, all signals are wrong and 3.3 V meets a signal.
 
 - [ ] Take the second box header.
+- [ ] Push the `HOST` plug of the ribbon into the loose header once to test the fit.
+- [ ] Check that the bump fits the notch and the red stripe lands on pin 1.
+- [ ] Pull the ribbon plug out again.
 - [ ] Hold it with the opening UP and the notch to the LEFT, as in the picture.
 - [ ] Find the small triangle on the plastic. It marks pin 1, at the UPPER LEFT.
 - [ ] Find pin 2 straight across from pin 1: the UPPER RIGHT pin.
@@ -622,7 +627,7 @@ These steps must be done and good: [Measure stage 5](#base-5.3-03).
 > - A socket cannot be repaired. Work slowly.
 > - No legs here: they are longer than the sockets, and the sockets would fall out.
 > - NEVER cut these pins.
-> - About 350 °C and 3 s for each pin.
+> - About 350 °C and 3 s for each pin. Ground pins sit on wide copper and need the full 3 s to flow cleanly.
 > - Keep solder and flux off the outer 6 mm of the pins.
 
 - [ ] Take the sockets SSQ-112-03-G-D and SSQ-106-03-G-D. They have LONG pins.
@@ -702,7 +707,7 @@ Meter: resistance, power off.
 
 | Reading | Red (+) | Black (-) | Good from | Good to | I read |
 | --- | --- | --- | --- | --- | --- |
-| `base-6.3-01` | J18.13 | R80.2 | no lower limit | 1 ohm | |
+| `base-6.3-01` | J18.13 | R80.2 | no lower limit | less than 1 ohm | |
 | `base-6.3-02` | J18.14 | R81.2 | 5.212 kohm | 5.447 kohm | |
 | `base-6.3-03` | J18.8 | TP6 | 957.9 ohm | 1.001 kohm | |
 | `base-6.3-04` | J18.5 | TP9 | 106.7 kohm | 111.5 kohm | |

@@ -99,7 +99,7 @@ A tired person forgets rules. These five protect you and the chip `U1`.
 > - Rule 4: a USB cable goes only into the bare module, never while it sits in the carrier.
 > - Rule 5: if a reading says STOP, you stop. You do not try "just once".
 
-- [ ] Read the five rules above aloud, once.
+- [ ] Read the five rules aloud, once.
 - [ ] Write rule 1 on a piece of paper.
 - [ ] Put the paper where you can see it from your chair.
 
@@ -601,14 +601,15 @@ These steps must be done and good: [Open the window for commands](#module-08).
 - [ ] Open a second window for commands in the same way.
 - [ ] Type there: `python -m neuronic_recorder bench C3 --board "practice" --tcp 127.0.0.1`
 - [ ] Answer with good numbers: 1.2 for `C24`, 4.5 for `C42`, 45 for the current.
-- [ ] Answer once with a wrong number and look what happens.
+- [ ] Run the same `bench C3` command a second time.
+- [ ] This time type a wrong number, for example 5 for `C42`, and look what happens.
 - [ ] Click into the first window.
 - [ ] Press Ctrl+C there.
 
 **Look**
 
-- [ ] A good number says SIMULATED.
-- [ ] The wrong number says FAIL.
+- [ ] The first run says SIMULATED.
+- [ ] The second run with the wrong number says FAIL.
 - [ ] The last line names a file `report.md`.
 
 **If it is not right**
@@ -636,6 +637,10 @@ These steps must be done and good: [Practise a test without a board](#module-09)
 - [ ] Read each question aloud and point at the place on the picture of the base.
 - [ ] Answer the two times with 4.
 - [ ] Wait when it says NOW. The simulator stops by itself after 8 s.
+- [ ] Press Enter when it asks you to take the 100 ohm resistor away.
+- [ ] Wait for the second NOW in the same way.
+- [ ] Type `yes` when it asks if `TP9` is low now.
+- [ ] Press Enter once more to finish the second part.
 - [ ] Read the last line.
 - [ ] Click into the first window.
 - [ ] Press Ctrl+C there.

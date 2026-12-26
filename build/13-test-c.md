@@ -80,7 +80,7 @@ Base, carrier and program together for the first time.
 | Shunt `60900213621` | The main switch, on `SW1`. | The second one. Never a toggle switch. |
 | EEG lead with the plug XHP-2 | made by you in [Make the supply lead for the EEG board](06-carrier.md#cable-01) | |
 | EEG supply: bench supply with a current limit, 8 to 9 V, output floats | It feeds the EEG board. | Nothing. No USB charger, no supply without a limit. |
-| the window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
+| The window for commands on the laptop | made by you in [Open the window for commands](03-prepare.md#module-08) | |
 | Notebook | Every reading and every surprise goes into it. | Not needed. |
 | Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them | For Tests A to G. | Nothing for Test A4. Without Test A4 no `U1`. Without holders: a second person. |
 | bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm | made by you in [Make three small test parts](12-base-u1.md#base-C0-03) | |
@@ -96,7 +96,7 @@ For Test C and Test G of the base.
 | | |
 | --- | --- |
 | Boards | base with its wire in `J18`, on its spacers, in its box |
-| Made by you | the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source<br>EEG lead with the plug XHP-2<br>the window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm |
+| Made by you | the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source<br>EEG lead with the plug XHP-2<br>The window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm |
 | Take with you | Two resistors 330 ohm, 0.5 W<br>Multimeter with capacitance and 10 Mohm range<br>ESP32-S3-Zero with pins<br>Shunt `60900213621`<br>Laptop with Windows<br>Notebook<br>Bare wire, about 0.5 mm<br>Bags for electronics and stiff boxes<br>USB stick<br>Pen and a fine paint marker<br>Magnifier 10x<br>Insulating mat<br>Wrist strap against static charge<br>Two tweezers, one straight, one bent<br>Soft foam |
 | Must be there | Host supply: a second output, 8.5 V, limit 500 mA, output floats<br>EEG supply: bench supply with a current limit, 8 to 9 V, output floats<br>Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them<br>Generator, sine and square wave |
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
@@ -631,7 +631,7 @@ Meter: resistance, power off.
 
 | Reading | Red (+) | Black (-) | Good from | Good to | I read |
 | --- | --- | --- | --- | --- | --- |
-| `base-wire-01` | J18.5 | J18.8 | no lower limit | 1 ohm | |
+| `base-wire-01` | J18.5 | J18.8 | no lower limit | less than 1 ohm | |
 | `base-wire-02` | J18.1 | J18.5 | 43.94 kohm | 45.55 kohm | |
 | `base-wire-03` | J18.1 | J18.8 | 43.94 kohm | 45.55 kohm | |
 | `base-wire-04` | SW1.2 | TP1 | 42.74 kohm | 44.3 kohm | |
@@ -682,7 +682,9 @@ These steps must be done and good: [Put in the wire that lets the base run alone
 
 - [ ] Take the module out of the carrier.
 - [ ] Unplug the ribbon at `J11` of the base.
+- [ ] Unplug the ribbon at `JH1` of the carrier.
 - [ ] Unplug the RUN_OK wire at `TP10` of the base.
+- [ ] Unplug the RUN_OK wire at `JH2` of the carrier.
 - [ ] Leave the wire in `J18`.
 - [ ] Open the lists "What lies on the table" and "If your instruments are in another place" at the top of this page.
 - [ ] Mark each thing off on your copy or printout.
@@ -1167,26 +1169,32 @@ These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 > - The ground clip of a probe goes to `TP1` only, never to a supply or signal pin. There it makes a short.
 > - Two hands are not enough. Use holders for the probes, or ask a second person.
 > - "Arm the scope" means: press SINGLE. From then on it waits for the fall.
+> - Move probes onto `C20`, `C22` and `C42` only with the EEG supply off and below 0.1 V.
 > - Do not slip at `C20` and `C22`.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
-- [ ] Set 1 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
+- [ ] Press Default Setup on the scope, or switch off Math, persistence, peak detect and bandwidth limit.
+- [ ] Set the slide switch on both probes to 10x.
+- [ ] Set both scope channels to 10:1 and DC coupling.
+- [ ] Set 2 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
 - [ ] Put both ground clips on `TP1`.
 - [ ] Let the scope subtract: probe 1 minus probe 2.
 - [ ] Set 0.2 V per division for the difference, its zero in the middle.
 - [ ] Put both probes on `TP5`.
-- [ ] Write down the difference.
-- [ ] Subtract it from every result.
-- [ ] Leave probe 1 on `TP5`.
+- [ ] Write down the difference (subtract it from every result).
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 2 on `C20`, lower pad.
-- [ ] Later: probe 1 on `TP6`, probe 2 on `C22`, also the LOWER pad. At the end: probe 1 on `C42`, LEFT pad, probe 2 on `TP5`.
+- [ ] Switch the EEG supply on.
+- [ ] Later, only with the EEG supply off and below 0.1 V: probe 1 on `TP6`, probe 2 on `C22`, also the LOWER pad. At the end: probe 1 on `C42`, LEFT pad, probe 2 on `TP5`.
 - [ ] Set 20 ms per division.
 - [ ] Put the trigger point in the middle of the picture.
-- [ ] Set the trigger level to 4 V for `TP5`, later to 2.3 V for `TP6` and to 3.5 V for `C42`.
+- [ ] Trigger on probe 1, falling edge, level 4 V for `TP5`, later 2.3 V for `TP6` and 3.5 V for `C42`.
 - [ ] Type `python -m neuronic_recorder bench C5.2 --board "base 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Hide the line of the difference.
 - [ ] Read the last line.
 
 **Look**
@@ -1223,12 +1231,13 @@ These steps must be done and good: [Switching off while it runs](#base-C5-02).
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
 - [ ] Clip the 100 ohm test part to `TP1`. Its other end stays free.
+- [ ] Put both ground clips on `TP1`.
 - [ ] Put probe 1 on `TP8`.
 - [ ] Put probe 2 on `TP18`, later on `TP10`.
 - [ ] Set 1 V per division for both probes.
 - [ ] Set 5 us per division.
 - [ ] Move the trigger point to the first division at the left.
-- [ ] Set the trigger level to 1.5 V.
+- [ ] Trigger on probe 1, falling edge, level 1.5 V, single shot.
 - [ ] Type `python -m neuronic_recorder bench C6 --board "base 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
@@ -1331,6 +1340,7 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 - [ ] Switch the EEG supply on.
 - [ ] Do the same for every channel that it names. The 10 kohm goes back each time.
 - [ ] After the last channel switch both supplies off again, EEG first.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put the last 10 kohm back.
 - [ ] Close the box.
 - [ ] Switch the host supply on.
@@ -1487,12 +1497,14 @@ These steps must be done and good: [BIAS on, at rest](#base-G5-02).
 - [ ] If not: switch the host supply on, then the EEG supply on.
 - [ ] Set the generator to a 5 Hz square wave, 2 V peak to peak, offset 0 V.
 - [ ] Switch its output on.
+- [ ] Put both ground clips on `TP1`.
 - [ ] Put probe 1 on `R20`, left pad.
 - [ ] Clip probe 2 to the output of the generator, before the 10 Mohm.
 - [ ] Trigger on probe 2, rising edge, level 0 V, mode NORMAL.
 - [ ] Set 2 ms per division.
 - [ ] Move the trigger point to the first division at the left.
 - [ ] Set 50 mV per division for probe 1 and 1 V for probe 2.
+- [ ] Put the zero line of probe 2 in the middle of the picture.
 - [ ] Move the line of probe 1 into the picture.
 - [ ] Type `python -m neuronic_recorder bench G6 --board "base 1" --setup base`.
 - [ ] Read what it wants connected.
@@ -1736,6 +1748,8 @@ These steps must be done and good: [50 Hz with and without BIAS](#base-G9-01).
 - [ ] Switch the EEG supply off.
 - [ ] Switch the host supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Unplug the generator from `GEN`.
+- [ ] Take the ground clip of the generator off `TP1`.
 - [ ] Open the metal box.
 - [ ] Pull the 200 kohm at `J1` out.
 - [ ] Put the 10 kohm back.

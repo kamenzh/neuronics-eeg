@@ -7,7 +7,7 @@ Supply parts and probe hooks of the base, before Test A.
 | | |
 | --- | --- |
 | Steps | 34 |
-| Time | 5 h 37 min at the soldering table. Estimated, not measured. Take more time if you need it. |
+| Time | 5 h 42 min at the soldering table. Estimated, not measured. Take more time if you need it. |
 | Before this page | [4. Check the parts and choose the boards](04-check-parts.md), [5. Practice](05-practice.md) |
 
 > [!CAUTION]
@@ -72,8 +72,9 @@ Supply parts and probe hooks of the base, before Test A.
 | Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 | Caliper | It measures lengths and the gap of the stack. | Nothing for the gap. |
 | Goggles | Cut leads fly into the eyes. | Your own glasses. |
-| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the seven single pins. | Single pins `61300111121`. |
+| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the single pins for boards, carrier and adapters. | Single pins `61300111121`. |
 | Bare wire, about 0.5 mm | Links, hooks and thin wires for socket holes. | A stripped wire of the network cable. |
+| Two flexible wires, red and black, about 22 AWG, 1 m each | The host lead and the lead of the expansion, 50 cm each. | Your own test leads, cut in the middle. |
 | Shrink sleeve or insulating sleeve | It covers bare wires. | The empty insulation of a wire. |
 | Thin insulated wire | Connections and the wire at `SW1`. | One wire of the network cable. |
 | Bags for electronics and stiff boxes | For moving and storing the boards. | The bags of the chips and a lunch box. |
@@ -833,6 +834,8 @@ These diodes keep the current from flowing backwards through the regulators.
 
 - [ ] Close every other bag.
 - [ ] Take 4 pieces out of the bag `PMEG2010ER,115`.
+- [ ] Read the print with the magnifier: B5.
+- [ ] Find the cathode bar on each diode.
 - [ ] Solder them to `D21`, `D22`, `D19` and `D20`.
 - [ ] Close the bag.
 
@@ -841,6 +844,7 @@ How to do it: [Bigger part with two ends (1206, 1210, diode, tantalum)](techniqu
 **Look**
 
 - [ ] Every part lies flat and straight. Both ends have a hollow curve of solder.
+- [ ] The cathode bar on each diode faces the closed end of its printed outline.
 
 **If it is not right**
 
@@ -1111,6 +1115,8 @@ It blocks the supply if plus and minus are exchanged.
 
 - [ ] Close every other bag.
 - [ ] Take 1 piece out of the bag `SS14-E3/61T`.
+- [ ] Read the print with the magnifier: S4.
+- [ ] Find the cathode bar on each diode.
 - [ ] Solder it to `D10`.
 - [ ] Close the bag.
 
@@ -1119,6 +1125,7 @@ How to do it: [Bigger part with two ends (1206, 1210, diode, tantalum)](techniqu
 **Look**
 
 - [ ] It lies flat and straight. Both ends have a hollow curve of solder.
+- [ ] The cathode bar on each diode faces the closed end of its printed outline.
 
 **If it is not right**
 
@@ -1145,6 +1152,7 @@ The shunt on it is the main switch. It is moved only with the supply off.
 
 - [ ] Take the two-pin header, or break two pins off the strip in one piece.
 - [ ] Put the short ends into `SW1`, from the top.
+- [ ] Turn the board over.
 - [ ] Solder one pin.
 - [ ] Press the header down while you melt this joint again.
 - [ ] Solder the second pin.
@@ -1175,8 +1183,10 @@ The supply lead goes in here.
 
 > [!WARNING]
 > - The place `J17` beside it looks the same. `J17` STAYS EMPTY on both boards. If you solder it there, a plug fits in the wrong place.
+> - The second `B2B-XH-A` is a spare only, NOT for `J17` and NOT for the expansion.
 
 - [ ] Take one connector B2B-XH-A.
+- [ ] Put the closed bag with the spare connector away.
 - [ ] Turn the two slots in its wall UP, to the printed `+` and `-`.
 - [ ] Put it into `J12`, from the top.
 - [ ] Turn the board over.
@@ -1250,7 +1260,7 @@ Old flux can conduct a little and hides bad joints.
 
 ### 31. Measure the power section
 
-**BASE** · `base-1.5-06` · about 20 min · soldering table
+**BASE** · `base-1.5-06` · about 25 min · soldering table
 
 No power before every one of these is GOOD.
 
@@ -1264,8 +1274,8 @@ These steps must be done and good: [The most important readings: the empty pads 
 
 - [ ] Lay the board on the mat.
 - [ ] Take off the shunt of `SW1`, if one is on it.
-- [ ] Take the 12 readings in their order.
-- [ ] Set the knob to diode mode for the last four.
+- [ ] Take the 14 readings in their order.
+- [ ] Set the knob to diode mode for the last six.
 
 How to do it: [Measuring without power](techniques.md#measure), [film](films/measure.mp4).
 
@@ -1287,8 +1297,10 @@ Meter: resistance, power off. Meter: diode test, power off.
 | `base-1.5-10` | SW1.1<br><sub>Diode mode.</sub> | J12.1 | open (OL) | no number | |
 | `base-1.5-D19` | TP5<br><sub>Diode mode. Black goes to the LOWER pad of `C20`.</sub> | C20.1 | 0.05 V | 0.45 V | |
 | `base-1.5-D20` | TP6<br><sub>Diode mode. Black goes to the LOWER pad of `C22`.</sub> | C22.1 | 0.05 V | 0.45 V | |
+| `base-1.5-D21` | TP20<br><sub>Diode mode. Black goes to the LOWER pad of `C20`.</sub> | C20.1 | 0.05 V | 0.45 V | |
+| `base-1.5-D22` | TP20<br><sub>Diode mode. Black goes to the LOWER pad of `C22`.</sub> | C22.1 | 0.05 V | 0.45 V | |
 
-<details><summary>Where to hold the probes: 18 pictures</summary>
+<details><summary>Where to hold the probes: 20 pictures</summary>
 
 `base-1.5-01`<br><img src="pictures/reading-base-1.5-01.webp" width="460" alt="base-1.5-01: red on U23.3, black on TP1">
 
@@ -1325,6 +1337,10 @@ Meter: resistance, power off. Meter: diode test, power off.
 `base-1.5-D20`<br><img src="pictures/reading-base-1.5-D20.webp" width="460" alt="base-1.5-D20: red on TP6, black on C22.1">
 
 `base-1.5-D20`<br><img src="pictures/reading-base-1.5-D20-2.webp" width="460" alt="base-1.5-D20: red on TP6, black on C22.1">
+
+`base-1.5-D21`<br><img src="pictures/reading-base-1.5-D21.webp" width="460" alt="base-1.5-D21: red on TP20, black on C20.1">
+
+`base-1.5-D22`<br><img src="pictures/reading-base-1.5-D22.webp" width="460" alt="base-1.5-D22: red on TP20, black on C22.1">
 
 </details>
 
@@ -1374,6 +1390,14 @@ Meter: resistance, power off. Meter: diode test, power off.
   - **Too low:** A solder bridge at `D20` or `U3`. Look with the magnifier. No power.
   - **Too high:** No power. `D20` is turned round, or one of its joints is open. You see the inside of `U3` instead. Compare its bar with the closed end of the printed outline.
   - **Open:** No power. `D20` is turned round, or a joint is open. Compare its bar with the closed end of the printed outline.
+- `base-1.5-D21`: `D21` is the right way round.
+  - **Too low:** A solder bridge at `D21` or `U2`. Look with the magnifier. No power.
+  - **Too high:** No power. `D21` is turned round, or one of its joints is open. Compare its bar with the closed end of the printed outline.
+  - **Open:** No power. `D21` is turned round, or a joint is open. Compare its bar with the closed end of the printed outline.
+- `base-1.5-D22`: `D22` is the right way round.
+  - **Too low:** A solder bridge at `D22` or `U3`. Look with the magnifier. No power.
+  - **Too high:** No power. `D22` is turned round, or one of its joints is open. Compare its bar with the closed end of the printed outline.
+  - **Open:** No power. `D22` is turned round, or a joint is open. Compare its bar with the closed end of the printed outline.
 
 </details>
 
@@ -1398,16 +1422,18 @@ These steps must be done and good: [Measure the power section](#base-1.5-06).
 
 > [!WARNING]
 > - `TP5` and `TP6` are only 3.3 mm apart. A clip that touches both puts 5 V on the 3.3 V supply.
+> - Do not use the 3 mm red shrink sleeve on these thin hooks: it is too wide and slides off. Use empty insulation pulled off a 24 AWG network wire.
 > - One second of heat on `C119` and `R157` is enough. Do not move them.
 > - The hooks come off again after Test A.
 
-- [ ] Cut five pieces of bare wire, about 10 mm long.
+- [ ] Cut three pieces of bare wire, about 10 mm long.
 - [ ] Solder one upright on `TP5`.
 - [ ] Solder one upright on `TP6`.
 - [ ] Solder one upright on `TP20`.
-- [ ] Solder a thinner one to `C119`, right pad.
-- [ ] Solder a thinner one to `R157`, left pad.
-- [ ] Put sleeve over the wires on `TP5` and `TP6`. Only the tips stay bare.
+- [ ] Pull two single thin copper strands out of a short cut piece of flexible wire.
+- [ ] Solder one thin strand to `C119`, right pad.
+- [ ] Solder the second thin strand to `R157`, left pad.
+- [ ] Slide empty insulation stripped from a network wire over the wires on `TP5` and `TP6`. Only the tips stay bare.
 
 **Look**
 
@@ -1428,13 +1454,14 @@ These steps must be done and good: [Measure the power section](#base-1.5-06).
 
 > [!WARNING]
 > - This wire carries the full supply voltage. Its end stays in the sleeve while you do not use it.
+> - Do not use loose 3 mm shrink sleeve here: empty network-wire insulation grips the thin wire.
 
 - [ ] Cut 60 mm of insulated wire.
 - [ ] Turn the board over.
 - [ ] Find pin 2 of `SW1`: the round pad, near the print POWER SW on the top side.
 - [ ] Solder the wire to its tail.
 - [ ] Lead the wire out at the side of the board.
-- [ ] Put a piece of sleeve over the bare end.
+- [ ] Slide a snug piece of empty network-wire insulation over the bare end.
 
 **Look**
 

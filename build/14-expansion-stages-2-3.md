@@ -116,8 +116,8 @@ These steps must be done and good: [Expansion: repeat the readings of the power 
 > - Hand tight only.
 
 - [ ] Take the four 12 mm spacers and the four 10 mm feet.
-- [ ] Screw one foot onto each spacer.
-- [ ] Put the four studs through the corner holes from the TOP side of the board.
+- [ ] Screw the stud of each 10 mm foot into a 12 mm spacer.
+- [ ] Put the studs of the four 12 mm spacers through the corner holes from the TOP side of the board.
 - [ ] Put a washer and a nut on each stud, from the underside.
 - [ ] Turn the board over: the underside is up.
 - [ ] Press gently on each corner.

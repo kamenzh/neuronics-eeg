@@ -54,7 +54,7 @@ For Tests D, E, F and G.
 | | |
 | --- | --- |
 | Boards | expansion, in its box<br>base, in its box |
-| Made by you | supply lead `EXPANSION TEST ONLY`<br>test plug for `J18`<br>the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source with 14 leads<br>EEG lead with the plug XHP-2<br>the window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm<br>gauge board (a bare board) |
+| Made by you | supply lead `EXPANSION TEST ONLY`<br>test plug for `J18`<br>the finished carrier with the guard<br>host lead<br>ribbon with the plugs `EEG` and `HOST`<br>RUN_OK wire<br>dummy source with 14 leads<br>EEG lead with the plug XHP-2<br>The window for commands on the laptop<br>bag of test parts: 100 ohm, `PULL`, 1 nF, 100 pF and three of 200 kohm<br>gauge board (a bare board) |
 | Take with you | Multimeter with capacitance and 10 Mohm range<br>Two resistors 330 ohm, 0.5 W<br>Open spanner 5.5 mm<br>Resistor 22 kohm<br>Notebook<br>ESP32-S3-Zero with pins<br>Shunt `60900213621`<br>Jumper wires with a pin on both ends<br>Laptop with Windows<br>Bare wire, about 0.5 mm<br>Bags for electronics and stiff boxes<br>USB stick<br>Four spacers M3 x 12 mm with a stud<br>Four feet M3 x 10 mm with a stud<br>Two rubber erasers<br>Caliper<br>Four nuts M3 and four washers<br>Pen and a fine paint marker<br>Magnifier 10x<br>Insulating mat<br>Wrist strap against static charge<br>Two tweezers, one straight, one bent<br>Soft foam |
 | Must be there | EEG supply: bench supply with a current limit, 8 to 9 V, output floats<br>Small vise with plastic jaws, at most 40 mm wide<br>Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them<br>Host supply: a second output, 8.5 V, limit 500 mA, output floats<br>Generator, sine and square wave |
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
@@ -286,9 +286,12 @@ These steps must be done and good: [First power with U1](#expansion-D2-02).
 > - Hold the resistor by its body, with dry fingers. Never with metal tweezers.
 > - No metal tool near the board while a clip is on `SW1`.
 
+- [ ] Press Default Setup on the scope, or switch off Math, persistence, peak detect and bandwidth limit.
+- [ ] Set the slide switch on both probes to 10x.
+- [ ] Set both scope channels to 10:1 and DC coupling.
 - [ ] Clip the ground of probe 1 to `TP1`.
 - [ ] Put probe 1 on `TP8`.
-- [ ] Set 1 V per division, trigger mode AUTO.
+- [ ] Set 1 V per division, zero line at the bottom edge, 10 ms per division, trigger mode AUTO.
 - [ ] Switch the EEG supply on.
 - [ ] Look: `TP8` is above 3.0 V.
 - [ ] Hold a 22 kohm resistor across `R103` on the underside.
@@ -324,7 +327,7 @@ These steps must be done and good: [The stop test](#expansion-D3-01).
 - [ ] Switch the EEG supply off.
 - [ ] Wait 5 s.
 - [ ] Switch it on.
-- [ ] Look at `TP8`: it must come up.
+- [ ] Watch `TP8` on probe 1: it must come up.
 - [ ] Do this 20 times.
 - [ ] Make a line in the notebook for each start.
 
@@ -353,8 +356,9 @@ These steps must be done and good: [Twenty starts](#expansion-D4-01).
 
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Take probe 1 and its ground clip off the board.
 - [ ] Pull the test plug out of `J18`.
-- [ ] Take both clips off.
+- [ ] Take both supply clips off.
 - [ ] Take the board out of the vise.
 - [ ] Leave the single pin in `SW1`. It stays.
 - [ ] Write into the notebook: Test D PASSED or NOT PASSED.

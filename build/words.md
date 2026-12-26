@@ -4,6 +4,7 @@
 
 | Word | What it means |
 | --- | --- |
+| AC coupling | A setting of the scope that hides the steady DC voltage and shows only changes. Do not use it in this guide. |
 | adapter | A small board that gives a tiny part three normal pins. |
 | ADC | The part inside `U1` that turns a voltage into a number. |
 | ADS1299-6 | The big chip `U1`. It measures six channels very exactly. |
@@ -11,6 +12,7 @@
 | arm the scope | Press SINGLE. From then on the scope waits for one event and draws one picture. |
 | AVDD | The 5 V supply of the analog side of `U1`. Test point `TP5`. |
 | AWG | A number for the thickness of a wire. A bigger number means a thinner wire. |
+| bandwidth limit | A filter setting on a scope that hides fast peaks. Keep it off in this guide. |
 | bare module | The ESP32-S3-Zero alone, out of the carrier. |
 | base | The upper board of the stack. It can also work alone with six channels. |
 | bench supply | A supply for the table with a voltage you can set and a current limit. |
@@ -21,6 +23,7 @@
 | braid | Copper braid. It sucks up solder. |
 | bridge | Solder that joins two places by mistake. In Test B you make one on purpose. |
 | buffer | A chip that passes a signal on and keeps two sides apart. |
+| C0G | A steady kind of ceramic capacitor whose value barely changes with voltage or heat. |
 | calculated | Nobody has measured this number. It comes from a calculation. |
 | caliper | A tool that measures lengths to a hundredth of a millimetre. |
 | capacitance | The size of a capacitor. Most meters can measure it. |
@@ -36,12 +39,13 @@
 | controller | The computer on the module. It gives the commands to the board. |
 | crimping | Pressing a metal contact onto a wire with a special tool. You do not need it here. |
 | crystal | A part that makes a clock. Here the word also stands for the two practice parts. |
+| CS1, CS2 | Chip select of the base (`CS1`, at `RH5`) and of the expansion (`CS2`, at `RH11`). Low means the module talks to that chip. |
 | current | How much electricity flows. It is measured in mA. |
 | current limit | The most current that the supply gives. You set it before you connect a board. |
 | cursors | Two lines on the picture of the scope that you move. It shows the time between them. |
 | dB | A way to say how much smaller something is. 20 dB less means ten times smaller. |
 | DC coupling | A setting of the scope. It shows the true voltage, not only the changes. |
-| diode | A part that lets current through in one direction only. The bar marks the side where it comes out. |
+| diode | A part that lets current through in one direction only. The cathode bar marks the side where it comes out. |
 | diode test | A setting of the meter for diodes. It shows a number in one direction and open in the other. |
 | divider | Two resistors in a row that make a smaller voltage. |
 | docked | The module sits in the carrier. |
@@ -53,6 +57,7 @@
 | EEG | The recording of very small voltages from the head. |
 | electrode | The small cup at the end of a lead. In these pages it only touches the dummy source. |
 | expansion | The lower board of the stack. It adds six channels. |
+| EXT TRIG | A third input on many scopes. It triggers the picture from the pulse line while both probes stay free. |
 | fault | Something is wrong. The program gives each fault a number. |
 | FLASH | Writing a program onto the module. |
 | float | The output of a supply has no connection to earth. |
@@ -77,6 +82,8 @@
 | logic | Chips that know only two levels: high and low. |
 | low, high | Low is near 0 V. High is near 3.3 V. |
 | magnifier | A lens to see small things. |
+| mains earth | The protective earth contact of the wall socket and of the green terminal on a bench supply. |
+| Math (scope) | A setting on a scope that adds or subtracts two channels, for example probe 1 minus probe 2. |
 | mirrored | Seen from the other side, left and right are exchanged. |
 | module | The ESP32-S3-Zero. |
 | MOSFET | A transistor that works as an electronic switch. N-channel and P-channel are two kinds. |
@@ -122,8 +129,11 @@
 | shunt | The small cap that joins two pins. |
 | simulator | A program that acts like the board. It is for practice only. |
 | sine | A smooth, round wave. |
+| single shot | Trigger mode SINGLE: the scope waits for one event, draws one picture, and stops. |
 | sleeve | A thin tube of plastic over a wire. Shrink sleeve gets tight when it is warm. |
 | slot code | A number that says which board answers: 01 is the base, 10 is the expansion. |
+| SOT | A small plastic chip case with three to six legs, such as SOT-23. |
+| spacer | A metal hex pillar with a threaded stud and hole. Used as feet and to hold the two boards 12 mm apart. |
 | SPI | The four lines on which the module and `U1` talk. |
 | square wave | A signal that jumps between two levels. |
 | stack | Both boards on top of each other. |
@@ -142,7 +152,10 @@
 | unpowered | Without any supply. |
 | USB guard | The printed wall around the module. It keeps a USB plug away while the module is docked. |
 | VBAT | The supply line that comes from the lead, 8 to 9 V. It is at `SW1` pin 2. |
+| venv | A small private Python folder made by `SETUP.bat` so the PC program has its own packages. |
 | vise | A tool on the table that holds a board. |
 | voltage | The pressure of electricity, in volts. |
 | watcher | A chip that looks at the supplies and stops the board if one is wrong. |
+| wrist strap | A band for your wrist with a built-in safety resistor. Clip it to bare earthed metal or an ESD ground snap, never to an insulating mat. |
+| XHP-2 | The white two-pin plug at the board end of the EEG supply lead. It fits `J12`. |
 | Zener diode | A diode that opens at a fixed voltage. Here it protects the module. |

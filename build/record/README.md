@@ -2,12 +2,12 @@
 
 [All pages](../README.md)
 
-433 readings (422 unique IDs; `carrier-rh` has 12 rows), in the order of the steps. Write every one down, also the good ones.
+447 readings (436 unique IDs; `carrier-rh` has 12 rows), in the order of the steps. Write every one down, also the good ones.
 
 | File | Use |
 | --- | --- |
 | [readings.csv](readings.csv) | To fill in on the computer. The column "I read" is empty |
-| [record-sheet.pdf](record-sheet.pdf) | To print, 19 pages A4 |
+| [record-sheet.pdf](record-sheet.pdf) | To print, 20 pages A4 |
 
 - A reading outside its limits: **stop**. The step tells what to look at.
 - One file for each instrument. Write date, room temperature, your meter and your scope at the top.
@@ -18,11 +18,11 @@
 | --- | --- |
 | [Prepare: tools, safety, module and program](../03-prepare.md) | 3 |
 | [Carrier and cables](../06-carrier.md) | 116 |
-| [Base: stages 0 and 1](../08a-base-power-section.md) | 27 |
-| [Expansion: stages 0 and 1](../08b-expansion-power-section.md) | 25 |
+| [Base: stages 0 and 1](../08a-base-power-section.md) | 29 |
+| [Expansion: stages 0 and 1](../08b-expansion-power-section.md) | 27 |
 | [Test A: table, supplies, pulse source and scope check](../09a-test-a-setup.md) | 9 |
-| [Base: Test A](../09b-test-a-base.md) | 49 |
-| [Expansion: Test A, hooks off and reflash](../09c-test-a-expansion.md) | 69 |
+| [Base: Test A](../09b-test-a-base.md) | 52 |
+| [Expansion: Test A, hooks off and reflash](../09c-test-a-expansion.md) | 76 |
 | [Base: stage 3 (top)](../10b-base-stage-3.md) | 10 |
 | [Test B of the base](../11-test-b.md) | 12 |
 | [Base: U1 and stages 5 and 6](../12-base-u1.md) | 11 |

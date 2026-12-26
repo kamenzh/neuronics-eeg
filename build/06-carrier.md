@@ -7,7 +7,7 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | | |
 | --- | --- |
 | Steps | 41 |
-| Time | 9 h 49 min at the soldering table and 20 min at the measuring table. Estimated, not measured. Take more time if you need it. |
+| Time | 9 h 59 min at the soldering table and 20 min at the measuring table. Estimated, not measured. Take more time if you need it. |
 | Before this page | [3. Prepare: tools, safety, module and program](03-prepare.md), [5. Practice](05-practice.md) |
 
 > [!CAUTION]
@@ -21,7 +21,7 @@ The last step needs a supply with a current limit. You may do it on the day of T
 1. [Mark the carrier board, part side](#carrier-01)
 2. [Mark the carrier board, solder side](#carrier-02)
 3. [Try the thickest parts without solder](#carrier-03)
-4. [Drill two holes](#carrier-04)
+4. [Drill the mounting holes](#carrier-04)
 5. [Fit the resistors RH1 to RH6](#carrier-05)
 6. [Fit the resistors RH7 to RH12](#carrier-06)
 7. [Fit the diode DH1](#carrier-07)
@@ -73,6 +73,7 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | Small side cutters | They cut wires. | Sharp nail clippers for thin wire. |
 | Hand drill, 3.2 mm | For two holes of the carrier and for the box of the dummy source. | A sharp round file. |
 | Goggles | Cut leads fly into the eyes. | Your own glasses. |
+| Screws M3 and one nut M3 | For the feet and the guard of the carrier. | Nothing. |
 | Soldering iron with a set temperature, fine chisel tip and a thinner tip | All joints. | Nothing. An iron without a set temperature is too hot. |
 | Solder wire Chip Quik SMD2SW.015, 60/40, 0.38 mm | All joints. | Another thin 60/40 wire with flux inside. No lead-free wire. |
 | Magnifier 10x | You check every joint and read the prints with it. | The camera of a phone, very close. |
@@ -82,12 +83,14 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | Two diodes 1N5819 | One on the carrier, one in the test lead of the expansion. | Nothing. |
 | Zener diode 5.6 V, 1.3 W (BZX85C5V6) | It protects the module. | Nothing. |
 | Two capacitors 100 nF with wires, at most 7 mm high | On the carrier. | Nothing. |
+| Two tweezers, one straight, one bent | They hold the small parts. | One fine pair. |
 | Caliper | It measures lengths and the gap of the stack. | Nothing for the gap. |
 | Fuse MF-R050 | On the carrier. It heals itself when it is cold. | Nothing. |
 | Capacitor 10 uF, 50 V | On the carrier. | Nothing. |
 | Two capacitors 100 uF, 25 V, 6.3 mm | One on the carrier, one in the interrupter. | Nothing. |
 | Regulator 7805 | It makes 5 V on the carrier. | Nothing. |
-| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the seven single pins. | Single pins `61300111121`. |
+| Ribbon cable, 14 wires, 15 cm, with two plugs 2x7 | It joins the carrier and the base. | A ribbon of at most 17.5 cm. Never longer. |
+| Pin strip 1x40, 2.54 mm, pins 0.64 mm square | It gives the single pins for boards, carrier and adapters. | Single pins `61300111121`. |
 | Wrist strap against static charge | It protects the chips from sparks. | Touch bare metal of a heater often. That is worse. |
 | ESP32-S3-Zero with pins | The controller. In Test A it is the pulse source. | Nothing. No other ESP32 fits. |
 | Glue | It holds the key pin. | Epoxy or super glue, both work. |
@@ -99,14 +102,12 @@ The last step needs a supply with a current limit. You may do it on the day of T
 | 4 mm plugs, four red and four black | For the EEG lead, the host lead, the interrupter and the lead of the expansion. | Eight of one colour. Then the red sleeve and a label mark plus. |
 | Red shrink sleeve, 3 mm | It marks plus. | Red tape. |
 | USB guard, printed | made by you in [Get the USB guard printed](03-prepare.md#prep-05) | |
-| Screws M3 and one nut M3 | For the feet and the guard of the carrier. | Nothing. |
 | Four spacers M3 x 10 mm | The feet of the carrier. | Longer spacers. |
 | Small screwdriver | For the M3 screws. | Not needed. |
 | Small file | It cleans the guard and smooths cut edges. | Sand paper. |
 | Alcohol (isopropyl), brush and cloth without fluff | It takes the flux away. | Nothing. No petrol, no perfume. |
 | Plug XHP-2 | The end of the EEG lead. | Nothing. |
 | Wire ASXHSXH22K305 with a contact at both ends | You cut it in the middle for the EEG lead. | Nothing. |
-| Ribbon cable, 14 wires, 15 cm, with two plugs 2x7 | It joins the carrier and the base. | A ribbon of at most 17.5 cm. Never longer. |
 | Bare wire, about 0.5 mm | Links, hooks and thin wires for socket holes. | A stripped wire of the network cable. |
 | Three jumper wires with a socket on both ends, 20 cm | RUN_OK and the two wires of the pulse source. | A jumper wire and a short pin. |
 | Wooden toothpick | It closes hole 2 of the ribbon plug. | A thin plastic stick. |
@@ -201,27 +202,29 @@ The holes of this board were counted on a photo. Today you learn if the pins fit
 
 <a id="carrier-04"></a>
 
-### 4. Drill two holes
+### 4. Drill the mounting holes
 
-**CARRIER** · `carrier-04` · about 10 min · soldering table
+**CARRIER** · `carrier-04` · about 15 min · soldering table
 
-24/7 is for the guard screw, 4/3 for the cable tie of the host lead.
+24/7 is for the guard screw, 4/3 for the cable tie, and the four corners hold the feet. Drilling before soldering protects the parts.
 
-<img src="pictures/carrier-04.webp" width="700" alt="Drill two holes">
+<img src="pictures/carrier-04.webp" width="700" alt="Drill the mounting holes">
 
 > [!WARNING]
-> - Only these two. The four large holes in the corners are already there.
+> - Do not drill any signal pad.
 > - Wear goggles. Put wood below the board.
 
 - [ ] Find hole 24/7.
 - [ ] Drill it to 3.2 mm.
 - [ ] Find hole 4/3.
 - [ ] Drill it to 3.2 mm.
+- [ ] Try an M3 screw in each of the four corner holes.
+- [ ] Drill any tight corner hole to 3.2 mm now, while the board is bare.
 - [ ] Remove the dust and the loose copper.
 
 **Look**
 
-- [ ] An M3 screw goes through 24/7.
+- [ ] An M3 screw goes through 24/7 and through all four corner holes.
 
 ## Fit the parts
 
@@ -288,6 +291,7 @@ Places in the drawing: `RH7`, `RH8`, `RH9`, `RH10`, `RH11`, `RH12`.
 - [ ] Bend the leads a little on the solder side.
 - [ ] Solder both ends of each one.
 - [ ] Cut the ends.
+- [ ] Type all twelve numbers below: first `RH1` to `RH6` from your notebook, then `RH7` to `RH12`.
 
 How to do it: [Part with wires or pins through the board](techniques.md#through-hole), [film](films/through-hole.mp4).
 
@@ -553,7 +557,7 @@ How to do it: [Part with wires or pins through the board](techniques.md#through-
 
 ### 15. Fit the box header JH1
 
-**CARRIER** · `carrier-15` · about 10 min · soldering table
+**CARRIER** · `carrier-15` · about 15 min · soldering table
 
 The ribbon to the EEG board goes in here.
 
@@ -566,9 +570,13 @@ Place in the drawing: `JH1`.
 > [!WARNING]
 > - Pin 2 stays in this one. It gets no wire.
 > - Turned round, every signal goes to a wrong pin.
+> - Leave the pins of `JH1` untrimmed: they are about 3 mm long, well shorter than the 10 mm feet.
 
 - [ ] Take one box header.
 - [ ] Leave the other one in its bag. It is for the base board.
+- [ ] Push one plug of the ribbon into the loose header once to test the fit.
+- [ ] Check that the bump fits the notch and the red stripe lands on pin 1.
+- [ ] Pull the ribbon plug out again.
 - [ ] Turn its notch to the left.
 - [ ] Put it in: pin 1 at 10/11, pin 14 at 11/17.
 - [ ] Solder pin 1 and pin 14.
@@ -579,6 +587,7 @@ How to do it: [Part with wires or pins through the board](techniques.md#through-
 
 **Look**
 
+- [ ] The ribbon plug fitted the notch before soldering.
 - [ ] The notch faces left, away from the resistors.
 - [ ] It lies flat.
 
@@ -750,6 +759,7 @@ These carry 5 V and ground to the module.
 > [!WARNING]
 > - The pads of this board are not joined to each other. A bare wire that only lies over a joint has no contact. Solder it at every hole that the lines name.
 > - A bare wire must not touch any other joint.
+> - Keep the centre holes of 6/4 and 6/3 open for the host lead wires later: solder the bare wire to the ring edge of those pads.
 > - The lengths are from hole to hole. Cut each wire 10 mm longer.
 
 - [ ] Turn the solder side up.
@@ -793,6 +803,7 @@ These bring the supply to the regulator and close the signal path at the header.
 > [!WARNING]
 > - The pads of this board are not joined to each other. A bare wire that only lies over a joint has no contact. Solder it at every hole that the lines name.
 > - A bare wire must not touch any other joint.
+> - Keep the centre holes of 6/4 and 6/3 open for the host lead wires later: solder the bare wire to the ring edge of those pads.
 > - The lengths are from hole to hole. Cut each wire 10 mm longer.
 
 - [ ] Turn the solder side up.
@@ -1056,11 +1067,15 @@ Places in the drawing: `LEAD+`, `LEAD-`.
 
 > [!WARNING]
 > - Red is plus, at 6/3. Exchanged, the carrier gets no power, but nothing breaks: `DH1` blocks.
+> - 6/3 and 6/4 sit right next to each other before the fuse `FH1`. If a hole is filled by a link, flow the tinned wire flat onto its pad and check for loose strands.
 
 - [ ] Cut 50 cm off the red and off the black flexible wire. The other halves are for the lead of the expansion.
 - [ ] Push two pieces of red sleeve onto the red wire.
+- [ ] Strip 3 mm off the board ends.
+- [ ] Tin the bare ends tightly so no loose strand sticks out.
 - [ ] Solder red into 6/3.
 - [ ] Solder black into 6/4.
+- [ ] Look between 6/3 and 6/4 with the magnifier.
 - [ ] Slide one red sleeve down to the board.
 - [ ] Put a cable tie through hole 4/3.
 - [ ] Pull the tie tight around both wires.
@@ -1072,6 +1087,7 @@ Places in the drawing: `LEAD+`, `LEAD-`.
 **Look**
 
 - [ ] You can lift the carrier by the lead and the joints do not move.
+- [ ] No stray copper strand bridges 6/3 and 6/4.
 
 <a id="carrier-30"></a>
 
@@ -1091,8 +1107,6 @@ Place in the drawing: `GUARD`.
 > - Never use the carrier without the guard.
 > - If the hole at 30/18 is a little off, file the hole. Do not bend the guard.
 
-- [ ] Try an M3 screw in the four large holes.
-- [ ] Drill a hole to 3.2 mm if the screw does not go through.
 - [ ] Put the module into the sockets, without any cable.
 - [ ] Put the guard over it from above. The closed front wall points to row 1.
 - [ ] Take the module out again.
@@ -1287,7 +1301,7 @@ Meter: resistance, power off.
 
 **If it is not right**
 
-- One wire open: use another ribbon.
+- One wire open: replace the ribbon before going on.
 
 <a id="cable-03"></a>
 
@@ -1374,7 +1388,7 @@ Meter: resistance, power off.
 
 **If it is not right**
 
-- Two neighbours are not open: use another ribbon.
+- Two neighbours are not open: replace the ribbon before going on.
 
 <a id="cable-04"></a>
 
@@ -1405,7 +1419,7 @@ These steps must be done and good: [Check the ribbon: every wire](#cable-02), [C
 
 **If it is not right**
 
-- Wrong hole: pull the wood out with a needle. If it breaks, use another ribbon.
+- Wrong hole: pull the wood out with a needle. If it breaks, replace the ribbon before going on.
 
 ## Continuity, guard and 5 V checks
 
@@ -1660,7 +1674,7 @@ In the sockets the 5 V, ground and 3.3 V are neighbours.
 > [!WARNING]
 > - The two wires must not touch each other.
 > - One reading is a capacitance: `CH3` between pin 11 and pin 1 of `JH1`.
-> - L6 holds the key. A wire does not go in: touch the metal of the key.
+> - L6 holds the key. Touch the metal of the key, or its solder pad 21/16 on the underside if glue covers the top.
 
 - [ ] Put a thin wire into each of the two holes that the reading names.
 - [ ] Hold one probe on each wire.

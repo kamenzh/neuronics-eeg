@@ -58,8 +58,8 @@ For Test A.
 | | |
 | --- | --- |
 | Boards | base with hooks, on its spacers, in its box<br>expansion with hooks, in its box<br>printed page with the readings of stage 1 |
-| Made by you | the two wires of the pulse source<br>divider `SCOPE CHECK`<br>supply interrupter<br>EEG lead with the plug XHP-2<br>the two loads, 330 ohm and 680 ohm<br>two clip leads, a clip at both ends<br>supply lead `EXPANSION TEST ONLY`<br>the finished carrier with the guard |
-| Take with you | Insulating mat<br>Laptop with Windows<br>Multimeter with capacitance and 10 Mohm range<br>ESP32-S3-Zero with pins<br>USB-C cable that carries data<br>Folder `flash-kit` (Way A only, not yet available)<br>Notebook<br>Two resistors 330 ohm, 0.5 W<br>Shunt `60900213621`<br>Four spacers M3 x 12 mm with a stud<br>Four nuts M3 and four washers<br>Heat tape (Kapton)<br>Two capacitors 1 uF, 25 V or more, without plus and minus<br>25 resistors 10 kohm<br>Soldering iron with a set temperature, fine chisel tip and a thinner tip<br>Solder wire Chip Quik SMD2SW.015, 60/40, 0.38 mm<br>Flux gel, no-clean<br>Solder braid, 1.5 to 2.5 mm<br>Shrink sleeve or insulating sleeve<br>USB stick<br>Pen and a fine paint marker<br>Magnifier 10x<br>Wrist strap against static charge<br>Two tweezers, one straight, one bent<br>Soft foam<br>PuTTY installed on the laptop (Way B only, https://www.putty.org/) |
+| Made by you | the two wires of the pulse source<br>divider `SCOPE CHECK`<br>supply interrupter<br>EEG lead with the plug XHP-2<br>the two loads, 330 ohm and 680 ohm<br>two clip leads, a clip at both ends<br>supply lead `EXPANSION TEST ONLY`<br>the finished carrier with the guard<br>host lead |
+| Take with you | Insulating mat<br>Laptop with Windows<br>Multimeter with capacitance and 10 Mohm range<br>ESP32-S3-Zero with pins<br>USB-C cable that carries data<br>Folder `flash-kit` (Way A only, not yet available)<br>Notebook<br>Two resistors 330 ohm, 0.5 W<br>Shunt `60900213621`<br>Four spacers M3 x 12 mm with a stud<br>Four nuts M3 and four washers<br>Heat tape (Kapton)<br>Two capacitors 1 uF, 25 V or more, without plus and minus<br>25 resistors 10 kohm<br>Soldering iron with a set temperature, fine chisel tip and a thinner tip<br>Solder wire Chip Quik SMD2SW.015, 60/40, 0.38 mm<br>Flux gel, no-clean<br>Solder braid, 1.5 to 2.5 mm<br>Shrink sleeve or insulating sleeve<br>USB stick<br>Open spanner 5.5 mm<br>Pen and a fine paint marker<br>Magnifier 10x<br>Wrist strap against static charge<br>Two tweezers, one straight, one bent<br>Soft foam<br>PuTTY installed on the laptop (Way B only, https://www.putty.org/) |
 | Must be there | EEG supply: bench supply with a current limit, 8 to 9 V, output floats<br>Host supply: a second output, 8.5 V, limit 500 mA, output floats<br>Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them<br>Third probe, or a cable from BNC to clips, for the input `EXT TRIG` of the scope |
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
 
@@ -71,8 +71,8 @@ For Test A.
 | Plan | Time |
 | --- | --- |
 | [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) | 1 h 50 min at the measuring table (2 h 20 min total with 30 min at the soldering table) |
-| [9b. Base: Test A](09b-test-a-base.md) | 9 h 10 min at the measuring table |
-| [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | 8 h 50 min at the measuring table (10 h 20 min total with 1 h 30 min at the soldering table) |
+| [9b. Base: Test A](09b-test-a-base.md) | 9 h 15 min at the measuring table |
+| [9c. Expansion: Test A, hooks off and reflash](09c-test-a-expansion.md) | 8 h 55 min at the measuring table (10 h 25 min total with 1 h 30 min at the soldering table) |
 
 </details>
 
@@ -190,6 +190,9 @@ These steps must be done and good: [Learn the pulse source](07-test-tools.md#too
 > - A new time base can push the trigger point out of the picture. So the lines name its place every time.
 > - Half a microsecond is too fine for the grid. Let the scope measure the width of the pulse, or use the cursors.
 
+- [ ] Press Default Setup on the scope, or switch off Math, persistence, peak detect and bandwidth limit.
+- [ ] Set the slide switch on both probes to 10x.
+- [ ] Set both scope channels to 10:1 and DC coupling.
 - [ ] Make sure that the module is bare.
 - [ ] Plug the module into the laptop with USB.
 - [ ] Way A: double-click `PULSE SOURCE WINDOW.bat`.
@@ -213,6 +216,7 @@ These steps must be done and good: [Learn the pulse source](07-test-tools.md#too
 - [ ] Press SINGLE on the scope.
 - [ ] Press the RESET button of the module once.
 - [ ] After RESET, reconnect the pulse source before the next step: way A, press Enter in the window. Way B, open the terminal again.
+- [ ] Press Enter in the pulse window so it connects again.
 
 **Look**
 
@@ -239,6 +243,7 @@ These steps must be done and good: [Check the pulse source on the scope](#test-a
 > - **A 10:1 probe gives `EXT TRIG` only a tenth of the voltage.** Then the level is 0.15 V and not 1.5 V, if the scope does not know about the probe.
 > - No input `EXT TRIG` at your scope? Skip this step and go on. In Test A4 the pulse then goes to one of the two probes.
 
+- [ ] If the pulse window lost the module after RESET, press Enter there first.
 - [ ] Look: probe 1 is still on GPIO4, in one of the holders, its ground clip on GND.
 - [ ] Connect GPIO4 to the input `EXT TRIG` of the scope, with the third probe or the BNC cable.
 - [ ] Clip its ground to GND, too.

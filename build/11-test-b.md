@@ -152,8 +152,11 @@ A base without an expansion must not run. This proves it.
 > [!WARNING]
 > - Stop at once if the supply stays at its limit.
 
+- [ ] Press Default Setup on the scope, or switch off Math, persistence, peak detect and bandwidth limit.
+- [ ] Set the slide switch on both probes to 10x.
+- [ ] Set both scope channels to 10:1 and DC coupling.
 - [ ] Switch the EEG supply on.
-- [ ] Set the scope to 1 V per division and 500 ns per division.
+- [ ] Set the scope to 1 V per division, zero line at the bottom edge, and 500 ns per division.
 - [ ] Trigger on probe 1, level 1.5 V, mode AUTO.
 - [ ] Take the three readings. `TP2` with probe 1.
 - [ ] Switch the EEG supply off.
@@ -434,6 +437,8 @@ These steps must be done and good: [Twenty starts](#base-B6-01).
 > - A forgotten bridge reads about 0.9 kohm.
 
 - [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Take all scope probes and ground clips off the board.
 - [ ] Unplug the EEG lead.
 - [ ] Heat the bridge.
 - [ ] Lift it off.

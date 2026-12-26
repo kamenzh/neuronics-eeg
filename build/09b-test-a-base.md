@@ -7,7 +7,7 @@ Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage che
 | | |
 | --- | --- |
 | Steps | 24 |
-| Time | 9 h 10 min at the measuring table. Estimated, not measured. Take more time if you need it. |
+| Time | 9 h 15 min at the measuring table. Estimated, not measured. Take more time if you need it. |
 | Before this page | [7. Tools for the tests](07-test-tools.md), [8a. Base: stages 0 and 1](08a-base-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) |
 
 > [!CAUTION]
@@ -149,6 +149,9 @@ It shows that `U23` switches at the right voltage.
 > - If `TP20` comes on near 4.3 V: stop. `R155` and `R156` are exchanged, or pins 3 and 4 of `U23` are bridged.
 > - Read probe 1 at the moment of the jump, not the display of the supply.
 
+- [ ] Set both probes to DC coupling, 10:1, 2 V per division, both zero lines at the bottom edge.
+- [ ] Set 50 ms per division, trigger mode AUTO.
+- [ ] Stop infinite persistence, peak detect and Math subtraction.
 - [ ] Clip both probe grounds to `TP1`.
 - [ ] Take the sleeve off the wire of `SW1`.
 - [ ] Put probe 1 on the wire of `SW1` pin 2.
@@ -284,6 +287,7 @@ These steps must be done and good: [Base: the voltages at 8.5 V and 9.0 V](#base
 <img src="pictures/base-A3-01.webp" width="700" alt="Supply, interrupter, board, module and scope with the single ground point TP1.">
 
 > [!WARNING]
+> - USB goes only into the bare module, out of the carrier.
 > - All grounds go to ONE pin of the board: `TP1`. That is the clips of all probes, also of the one at `EXT TRIG`, and the GND wire of the pulse source.
 > - The GND wire goes to `TP1`, not to the interrupter.
 > - The clips BOARD + and BOARD - lie apart. Fix them to the mat with tape, so that they can never touch.
@@ -422,8 +426,11 @@ These steps must be done and good: [Base: the ramp](#base-A3-02).
 > - No jump in the first picture: look for it in the second one before you write down a fault.
 > - The jump may also come together with the start of `TP20`, after 18 to 32 ms. That is allowed. Write it down and go on: Test A4 decides.
 
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 1 on the hook of `R157`.
 - [ ] Put probe 2 on the wire of `SW1` pin 2.
+- [ ] Switch the EEG supply on.
 - [ ] Set 0.5 V per division for probe 1 and 2 V for probe 2, both zero lines at the bottom edge.
 - [ ] Set 20 us per division.
 - [ ] Move the trigger point to the first division at the left.
@@ -509,8 +516,11 @@ These steps must be done and good: [Base: the fault pin of U23](#base-A3-03).
 > - Read a peak like this: quiet level from the meter, plus the height of the peak on the scope. Add the errors of both and half of the noise band.
 > - DC coupling, 0.1 V per division, the quiet line in the middle. AC coupling gives wrong peaks.
 
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 1 on the hook of `TP5`.
 - [ ] Put probe 2 on the hook of `TP6`.
+- [ ] Switch the EEG supply on.
 - [ ] Set 1 V per division for both probes, both zero lines at the bottom edge.
 - [ ] Let the scope subtract: `TP5` minus `TP6`.
 - [ ] Set 1 V per division for the difference, its zero in the middle.
@@ -603,8 +613,11 @@ These steps must be done and good: [Base: the 5 V against the 3.3 V](#base-A3-04
 > - The probe lowers the level of `C119` to about 1.7 to 2.4 V. That is normal.
 > - How fast `C119` falls only helps to find a cause. A fast fall is no pass, a slow one is no failure.
 
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 1 on the hook of `C119`.
 - [ ] Put probe 2 on the hook of `R157`.
+- [ ] Switch the EEG supply on.
 - [ ] Set 0.5 V per division for both probes, both zero lines at the bottom edge.
 - [ ] Trigger on the falling edge of probe 2, level 0.8 V, single picture.
 - [ ] Set 2 us per division.
@@ -734,6 +747,7 @@ These steps must be done and good: [Base: find t0 at three voltages](#base-A4-02
 <img src="pictures/base-A4-01-2.webp" width="700" alt="Base, top side, marked: C119, R157, picture 2 of 2">
 
 > [!WARNING]
+> - Without `EXT TRIG`: switch the EEG supply off and wait until `TP5` and `TP6` are below 0.1 V before putting probe 1 back on `C119`.
 > - The time grows along the sweep. That is normal.
 > - Each time `U23` switches off, `R157` falls below 0.3 V within 3 us.
 > - If the shortest and the longest are both inside the limits, write down the one nearer to a limit.
@@ -872,10 +886,37 @@ These steps must be done and good: [Base: take the probe off C119](#base-A4-04).
 - [ ] Set 0.1 V per division for both probes, trigger mode AUTO.
 - [ ] Move both lines until their quiet levels lie in the middle of the picture.
 
-**Look**
+**Readings**
 
-- [ ] Three new numbers stand in the notebook, with their voltages.
-- [ ] Each one is close to the number of step A4-02.
+Read the time.
+
+| Reading | Red (+) | Black (-) | Good from | Good to | I read |
+| --- | --- | --- | --- | --- | --- |
+| `base-A4-t0-80B` | R157.1 | TP1 | 70 us | 1.8 ms | |
+| `base-A4-t0-85B` | R157.1 | TP1 | 70 us | 1.8 ms | |
+| `base-A4-t0-90B` | R157.1 | TP1 | 70 us | 1.8 ms | |
+
+<details><summary>Where to hold the probes: 2 pictures</summary>
+
+`base-A4-t0-80B`, `base-A4-t0-85B`, `base-A4-t0-90B`<br><img src="pictures/reading-base-A3-jump.webp" width="460" alt="base-A4-t0-80B, base-A4-t0-85B, base-A4-t0-90B: red on R157.1, black on TP1">
+
+`base-A4-t0-80B`, `base-A4-t0-85B`, `base-A4-t0-90B`<br><img src="pictures/reading-base-A3-jump-2.webp" width="460" alt="base-A4-t0-80B, base-A4-t0-85B, base-A4-t0-90B: red on R157.1, black on TP1">
+
+</details>
+
+<details><summary>If a reading is not good, and what each one shows</summary>
+
+- `base-A4-t0-80B`: t0 at 8.0 V without load, probe off C119.
+  - **Too low:** Stop. EEG supply off. Less than 70 us is not expected, and the pulse source does not take it. Look for the cause.
+  - **Too high:** You cannot see so much in this picture. Look at the 200 us per division and at the trigger. Measure again. If it stays: stop and ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues).
+- `base-A4-t0-85B`: t0 at 8.5 V without load, probe off C119.
+  - **Too low:** Stop. EEG supply off. Less than 70 us is not expected, and the pulse source does not take it. Look for the cause.
+  - **Too high:** You cannot see so much in this picture. Look at the 200 us per division and at the trigger. Measure again. If it stays: stop and ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues).
+- `base-A4-t0-90B`: t0 at 9.0 V without load, probe off C119.
+  - **Too low:** Stop. EEG supply off. Less than 70 us is not expected, and the pulse source does not take it. Look for the cause.
+  - **Too high:** You cannot see so much in this picture. Look at the 200 us per division and at the trigger. Measure again. If it stays: stop and ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues).
+
+</details>
 
 **If it is not right**
 
@@ -1520,7 +1561,7 @@ Meter and scope: the quiet level of the meter plus the height of the peak on the
 
 ### 20. Base: real contacts
 
-**BASE** · `base-A4-11` · about 25 min · measuring table
+**BASE** · `base-A4-11` · about 30 min · measuring table
 
 A real plug bounces in its own way.
 
@@ -1533,8 +1574,8 @@ These steps must be done and good: [Base: all sweeps at 9.0 V, with load](#base-
 
 > [!WARNING]
 > - The pulse is gone: with `EXT TRIG` the scope shows nothing now.
-> - The trigger is `TP5` itself. `TP6` is up before it, so the trigger point stays in the middle here.
-> - Every time you push the plug in, a new picture must appear. Only the last five times it may stay empty: then no peak stood more than 0.10 V above the quiet line.
+> - The trigger is `TP5` itself. `TP6` rises 14 to 34 ms earlier, so at 1 ms per division its start-up peak is caught in the 20 ms per division round.
+> - Every time you push the plug in, a new picture must appear. Only the last ten times (five on `TP5`, five on `TP6`) it may stay empty: then no peak stood more than 0.10 V above the quiet line.
 > - Write the peaks down before you change the time base. The highest value counts.
 > - Touch only the plastic of the plug.
 > - Only the red plug moves.
@@ -1570,6 +1611,13 @@ These steps must be done and good: [Base: all sweeps at 9.0 V, with load](#base-
 - [ ] Push it in again.
 - [ ] Do this five times.
 - [ ] Look: a picture that appears now is a peak.
+- [ ] Read its height.
+- [ ] Set the trigger to probe 2 (`TP6`), rising edge, level 0.10 V above the quiet line of `TP6`.
+- [ ] Clear the screen.
+- [ ] Pull the red plug.
+- [ ] Push it in again.
+- [ ] Do this five times for `TP6`.
+- [ ] Look: any picture that appears now is a peak on `TP6`.
 - [ ] Read its height.
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
@@ -1621,8 +1669,9 @@ These steps must be done and good: [Base: real contacts](#base-A4-11).
 
 > [!WARNING]
 > - Take the level for `EXT TRIG` that you found in the step "Try the input EXT TRIG".
-> - Without `EXT TRIG`: put probe 2 on the pulse, 1 V per division, zero line at the bottom edge, and trigger on it. Do the whole round for `TP5`. Then put probe 2 back on `TP6` and probe 1 on the pulse in the same way, and do the round again. It takes twice as long. The clip leads and the 1 uF stay on until the second round is done.
+> - Without `EXT TRIG`: put probe 2 on the pulse, 1 V per division, zero line at the bottom edge, and trigger on it. Do the whole round for `TP5`. Then put probe 2 back on `TP6` and probe 1 on the pulse in the same way, and do the round again. It takes twice as long. **At the end probe 1 goes back on `TP5`.** The clip leads and the 1 uF stay on until the second round is done.
 > - Each time a probe goes back on `TP5` or `TP6`: EEG supply on, mode AUTO, 0.1 V per division, quiet line in the middle. Then clear the screen and set mode NORMAL again.
+> - Unplug the module wires before touching the interrupter with a soldering iron.
 > - The wire of `SW1` carries the full supply voltage. Take its sleeve off only with the supply off.
 > - No clip touches a neighbour. The clip leads carry the full supply voltage, too.
 > - This wiring is only for this step. The highest value of both rounds counts.
@@ -1631,10 +1680,13 @@ These steps must be done and good: [Base: real contacts](#base-A4-11).
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Leave the EEG lead straight in the supply.
+- [ ] Unplug the GPIO4 wire from PULSE and the GND wire of the module from `TP1`.
 - [ ] Take the 100 uF capacitor off the interrupter with the iron.
 - [ ] Take the sleeve off the wire of `SW1`.
 - [ ] Join PLUS IN of the interrupter and the wire of `SW1` pin 2 with a clip lead.
 - [ ] Join MINUS and `TP1` with a second clip lead.
+- [ ] Connect the GPIO4 wire back to PULSE.
+- [ ] Clip the GND wire of the module back to `TP1`.
 - [ ] Look: the GPIO4 wire is at PULSE, the GND wire of the module is at `TP1`.
 - [ ] Trigger on the pulse again, rising edge, level 1.5 V, mode NORMAL.
 - [ ] Set 1 ms per division.
@@ -1648,6 +1700,7 @@ These steps must be done and good: [Base: real contacts](#base-A4-11).
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Clip on both loads.
+- [ ] Clear the screen.
 - [ ] Switch the supply on.
 - [ ] Type `CONTACT` again.
 - [ ] Write down peaks 2 of `TP5` and `TP6`.
@@ -1707,24 +1760,31 @@ These steps must be done and good: [Base: an expansion that connects](#base-A4-1
 
 > [!WARNING]
 > - Both clips stay on `TP1`. Subtract the two channels in the scope.
-> - At first `C20` stands at the top edge or above it. Only the time counts in which both lines are in the picture.
+> - 2 V per division keeps the full 8.5 V inside an 8-division screen without clipping.
 > - With `EXT TRIG`: the level from your notebook. Without it: trigger on probe 2, falling edge, level 7 V.
 > - Subtract the first difference from your result. Add the error of the scope.
+> - Move probes onto `C20` and `C22` only with the EEG supply off and below 0.1 V.
 > - Do not slip with the probe on `C20` and `C22`. They carry the supply.
 > - The capacitor of the interrupter: stripe to MINUS.
 
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Unplug the GPIO4 wire from PULSE and the GND wire of the module from `TP1`.
 - [ ] Solder the 100 uF capacitor back onto the interrupter.
 - [ ] Put the interrupter back into the red lead, as in step A3-01.
+- [ ] Connect the GPIO4 wire back to PULSE.
+- [ ] Clip the GND wire of the module back to `TP1`.
 - [ ] Stop infinite persistence and peak detect.
-- [ ] Set trigger mode AUTO, 1 V per division, both zero lines at the bottom edge.
+- [ ] Set trigger mode AUTO, 2 V per division, both zero lines at the bottom edge.
 - [ ] Let the scope subtract: probe 1 minus probe 2.
 - [ ] Set 0.2 V per division for the difference, its zero in the middle.
 - [ ] Switch the supply on, 8.5 V.
 - [ ] Put both probes on `TP5`.
 - [ ] Write down their difference.
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Move probe 2 to `C20`, lower pad.
+- [ ] Switch the EEG supply on.
 - [ ] Round 1: trigger on the falling edge of the pulse, level 1.5 V, mode NORMAL.
 - [ ] Set 20 ms per division.
 - [ ] Move the trigger point to the first division at the left.
@@ -1734,6 +1794,8 @@ These steps must be done and good: [Base: an expansion that connects](#base-A4-1
 - [ ] Press SINGLE on the scope.
 - [ ] Switch the EEG supply off once.
 - [ ] Read the largest value again: the bigger one of the two counts.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Put probe 1 on `TP6` and probe 2 on `C22`, lower pad.
 - [ ] Switch the EEG supply on.
 - [ ] Do both rounds with probe 1 on `TP6` and probe 2 on `C22`, lower pad.
 - [ ] Switch the EEG supply off.
@@ -1808,6 +1870,8 @@ These steps must be done and good: [Base: no current flows backwards](#base-A5-0
 - [ ] Press SINGLE on the scope.
 - [ ] Switch the EEG supply off once.
 - [ ] Read the largest value again: the bigger one of the two counts.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Put probe 1 on `TP6` and probe 2 on `C22`, lower pad.
 - [ ] Switch the EEG supply on.
 - [ ] Do both rounds with probe 1 on `TP6` and probe 2 on `C22`, lower pad.
 - [ ] Hide the line of the difference.
