@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # SHA-256 of BENCH.md with LF line ends. The report names it, so it is clear which plan was used.
-BENCH_SHA256 = "8ef49b4e9c875bac3786bcbaa7efd3bde0709a76c4fb30fa5753b803c7c8595e"
+BENCH_SHA256 = "c15ef7d2a6489b21217d14896a40d6e8bf4bd461d841a7d050c0d6e5fd38a0d6"
 _WORDS = {"no": 0.0, "three": 3.0, "ten": 10.0}
 
 

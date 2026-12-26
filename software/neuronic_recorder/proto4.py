@@ -237,6 +237,29 @@ def _decode_data(packet: Packet) -> Data:
                 frames["t2"] if boards == 3 else None, status, codes - ((codes & 0x800000) << 1))
 
 
+def end_consistent(end: dict) -> bool:
+    """PROTOCOL section END. Lost frames count as good, but were never sent."""
+    good = end["samples_good"]
+    return (end["samples_read"] == good + end["samples_discarded"] and end["samples_lost"] <= good
+            and end["last_good"] == (good - 1 if good else NONE32))
+
+
+BAD_PREFIX, BAD_SLOT, LOW_POWER = 1, 2, 4
+
+
+def status_faults(status: np.ndarray, *, synthetic: bool = False) -> np.ndarray:
+    """One bit mask per sample and ADC. GPIO1 is an event marker, GPIO2 must stay high."""
+    if status.ndim != 2 or status.shape[1] not in (1, 2):
+        raise ValueError("one or two status words per sample required")
+    slots = [1, 2][:status.shape[1]]
+    flags = (((status >> 20) != 0xC).astype(np.uint8) * BAD_PREFIX
+             | ((status >> 2 & 3) != slots).astype(np.uint8) * BAD_SLOT
+             | ((status & 2) == 0).astype(np.uint8) * LOW_POWER)
+    if synthetic:
+        flags[status == SYN] = 0  # only the explicit simulator sentinel bypasses the ADS checks
+    return flags
+
+
 def repeated_frames(data: Data, before: tuple[int, np.ndarray] | None = None) -> np.ndarray:
     """How often each board sent the same six codes twice in a row.
 

@@ -1,6 +1,6 @@
 # PC program for the Neuronic A0.8 board
 
-It records, shows and tests the A0.8 board with the ESP32-S3-Zero over Wi-Fi or USB.
+Use Wi-Fi to record, display and test a docked ESP32-S3-Zero. USB is for an undocked module, setup and synthetic practice only. Keep the module out of the carrier whenever a USB plug is present.
 
 **No electrodes on people or animals: the boards have no isolation. Dummy sources only.**
 
@@ -61,6 +61,20 @@ If Windows does not allow the last line, write `.\.venv\Scripts\python.exe` inst
 
    Steps where the recording must stop (C5.2, C6, E8, F1, F2, F3) wait for you to cause a fault. For them start the pretended device with `--fault stop`: it stops 8 s after the recording begins. F4, F5 and F6 need real supplies and wires and cannot be practised.
 
+## Find the fault in a classroom
+
+After installation, run this offline. Pick a fresh folder each time.
+
+```powershell
+$lab = Join-Path $HOME "Neuronic-lab"
+python -m neuronic_recorder demo --out "$lab"
+Start-Process "$lab\index.html"
+```
+
+Choose **a mystery**, inspect the two traces and submit a guess. A dropped packet and a corrupt packet produce the same 64 ms gap. The CRC count distinguishes them. Try the slot and power-good cases where every sample arrived. The last challenge tests why 2.10 µV RMS cannot pass against a failed 2.00 µV G1 reference, even though the increase is only 5%.
+
+The program creates an eight-second, 12-channel protocol-4 triangle, checks every code and timestamp, saves and replays the original streams, and lists outcomes in `results.json`. All data is synthetic. The firmware contract requires the flag and the `SYN` status bytes together. Slot, GPIO2 and rail errors are added **after** decoding to separate exercise copies. The failed-reference case uses a fictional report. None can count as a bench pass. The HTML works offline on its own.
+
 ## First session with the bare module on USB
 
 The module must be out of the carrier. Its firmware is described in `firmware/neuronic_s3`.
@@ -99,7 +113,7 @@ python -m neuronic_recorder bench
 
 The last line lists all steps in their order. If `doctor` shows a fault, repair it and run the same line again: it starts the board anew.
 
-Before long measurements put the laptop on its charger and leave the lid open. The program keeps Windows awake, but it cannot stop the lid or an empty battery.
+Check battery life and leave the lid open. Follow the specific test setup. The noise test requires the laptop charger unplugged. The program requests that Windows stay awake.
 
 Afterwards: EEG supply off, host supply off, wait until TP5 and TP6 are below 0.1 V.
 
@@ -111,6 +125,10 @@ Afterwards: EEG supply off, host supply off, wait until TP5 and TP6 are below 0.
 | `live` | The same with a window, until you close it |
 | `replay FOLDER` | Makes the decoded files again from the raw bytes and compares them |
 | `bench STEP` | Guided tests C3 to G10 with a report |
+| `demo --out NEW` | Runs and checks the seven synthetic challenges |
+| `dashboard EPOCH --out NEW` | A portable HTML review, optionally with `--compare EPOCH2` and `--start-index N` |
+| `export EPOCH --out NEW` | Writes the TSV files and reads them back for verification |
+| `verify-export EPOCH --out TABLES` | Rechecks an existing export against its decoded source |
 | `doctor` | Finds setup problems. `--fault 3` explains one fault code, `--faults` all of them |
 | `wifi` | `show`, `join`, `ap`, `status`, over USB only |
 | `send "STATS"` | One command of the protocol |
@@ -137,13 +155,37 @@ In the folder of a recording:
 | `samples.csv` | Index, times in ticks (80 per us), status words, raw codes. Microvolt = code x `uv_per_code` |
 | `gaps.csv` | Missing samples and missing packets |
 | `stats.csv` | Counters of the device, once per second |
-| `recording.json` | Verdict, settings, registers, END, firmware, repeated frames |
+| `issues.csv` | Index, board, exact status, prefix and slot errors, GPIO2 low and mask of near-rail channels |
+| `recording.json` | Settings, registers, END, firmware, repeat counts, quality flags and SHA-256 of each CSV |
 
 Synthetic samples are in `samples_SYNTHETIC.csv`. If the device says that the start of a fault is unknown, the file is called `samples_INVALID.csv`. **Do not use it.** After a fault the device may start again by itself. That is a new recording in its own folder, and the program never joins two.
 
-A crash, a pulled plug or a full disk costs at most the last second. The bytes before that are in `raw.bin`. Then run `replay`.
+A crash or a full disk can interrupt the last write. Keep `raw.bin` and run `replay` to a fresh folder. Compare with the received bytes. An absent END or a missing sample remains a real gap. A raw log can contain credentials. Keep all capture folders, reports and derived pages private.
+
+The legacy `complete` field only records receipt of END. Use `transport_complete` for delivery and `quality_issues` for specific failures. `signal_usable` requires a non-synthetic epoch with no recorded problems. This is a conservative software screen. Physical qualification and step-specific acceptance remain separate. A successful export or CLI recording means the operation finished. It grants no automatic PASS.
+
+The channel mask in `issues.csv` uses bit 0 for the first input of that board, bit 5 for its sixth. Any absolute code at least 8,388,592 is flagged. GPIO1 is an event marker. GPIO2 must be high, even when the marker is low. The live view marks flagged blocks and retains the warning to the end of that epoch. If its queue fills, rely on the saved tables.
 
 **Repeated frames.** The ADS1299 sends no checksum. A frame that it sends twice looks right to the firmware. So the program counts samples whose six codes are all the same as in the sample before. Shorted inputs, synthetic data and boards with all channels at the end of their range are not counted. One wrong bit inside a channel value cannot be found by anyone.
+
+## Inspect a capture or export it
+
+Use the `boot...` folder inside a capture. For an older recording, replay the original `raw.bin` with the current recorder first. These examples use the first two cases from the classroom exercise.
+
+```powershell
+$r = Get-Content -Raw "$lab\results.json" | ConvertFrom-Json
+$a = Join-Path $lab $r.cases[0].decoded
+$b = Join-Path $lab $r.cases[1].decoded
+python -m neuronic_recorder dashboard "$a" --compare "$b" --out "$lab\compare"
+python -m neuronic_recorder export "$b" --out "$lab\tables"
+python -m neuronic_recorder verify-export "$b" --out "$lab\tables"
+```
+
+The dashboard embeds up to eight seconds starting at `--start-index` and counts for the entire epoch. A trace stops at a missing sample. The frequency estimate and AC RMS use the longest contiguous interval in the chosen eight seconds that excludes marked status or rail faults. This quick view uses a Hann taper for the spectrum. For the actual noise test use G1.
+
+The bench export stores `samples.tsv` in original channel order, `channels.tsv` with ADC input, board, gain and nominal conversion, `events.tsv` with missing sample ranges and observed changes of GPIO1, plus separate issues, gaps, statistics and `session.json`. Status is hexadecimal. Timestamps are integer DRDY ticks. A marker change is first observed on that board's sample, with no inferred transitions across gaps or invalid status. No sample is interpolated. The microvolt multiplier is `4,500,000 / gain / 8,388,608` and assumes the nominal reference. Preserve the integer columns when importing into other tools.
+
+The export reads each field back and checks its source, including channel order, units and tick values. The checks detect accidental changes. They cannot authenticate the original recording. This is a project-specific format. A BIDS release would need explicit acquisition metadata and independent validation.
 
 ## Bench tests
 
@@ -159,9 +201,15 @@ Each step says what to connect, where to put the probe, what the program does, a
 
 A scope shows two points at a time. So C5.2, C6, E8 and F1 to F3 make one fault for each pair of points. Each pair is saved on its own.
 
-Type `stop` at any question. The same command goes on later where you stopped. The report is in `data/bench/board_<name>`, as `report.md` and `report.json`. Steps G1 to G10 are done twice: `--setup base` and `--setup stack`.
+Type `stop` at any question. Follow the shutdown instructions. If SLEEP is unconfirmed, stop, switch the EEG supply off first and then the host supply, verify TP5 and TP6 below 0.1 V and investigate before continuing. Follow the guide for safe removal of generator output and leads. A batch stops on the first result other than PASS.
 
-All limits are in `neuronic_recorder/limits.py`, each with its line in BENCH.md. A test compares every one with a copy of the plan in `tests/contract`. If BENCH.md changes, replace the copy, and the tests show which lines to correct.
+The report is in `data/bench/board_<name>` as `report.md` and `report.json`. Keep a distinct label for each base or stack. For example, use `--board "stack 1" --base-id B01 --expansion-id E02`. The program asks for missing physical labels, conditions, instruments and settings. Each part records its context, firmware, attempt ID and byte range within the raw log. Start a fresh folder with `--out` when the board identity or bench plan changes. Preserve any previous records.
+
+A change of date opens a new visit. Use `--new-visit` for a change of apparatus or conditions on the same day. Resume a partial step only in an unchanged setup after reviewing the record. Use `--again` to repeat it. For G steps specify `--setup base` or `--setup stack` where applicable. G2, G3 and G10 need the successful G1 from the same visit, setup and firmware. A repeated G1 makes those old results stale. Re-establish the G1 fixture with power off before repeating the applicable sequence. Simulation can never pass as a physical measurement.
+
+For C5.2, E8 and F3 save each signed zero reading and scope trace. Enter the corrected peak and positive remaining uncertainty separately. The upper bound must be at most +0.25 V. A peak of +0.24 V with 0.02 V remaining error fails at +0.26 V. An unknown bound cannot pass. During this specific host-on procedure, switch the EEG supply off and verify **both** TP5 and TP6 below 0.1 V before moving probes.
+
+The [current plan](../hardware-a0.8/BENCH.md) and [recorder copy](tests/contract/BENCH.md) must match after line endings are normalized. The report records their SHA-256. Review any changes to limits, stop rules and methods before updating `neuronic_recorder/limits.py`, the frozen copy and tests.
 
 ### How noise is calculated
 
@@ -174,9 +222,9 @@ There is no filter that has to settle. Known signals prove it in `tests/test_noi
 
 **G3 with the radio off.** The board cannot send then, and its memory holds only a few seconds. So the program switches the radio off for 10 s again and again. It uses only samples that lie fully inside the quiet time, until 60 s are together. It averages the noise power of the blocks and never joins them.
 
-Then Windows looks for another network and may stay there. Before E7 and G3, switch off "Connect automatically" for the other networks nearby. If the program asks, join the Wi-Fi of the board again by hand. It waits up to 5 minutes, and no sample of the quiet time is lost, because the board keeps them. With `wifi join` (the board in your own network) the computer does not lose its network at all.
+Then Windows looks for another network and may stay there. Before E7 and G3, switch off "Connect automatically" for the other networks nearby. If the program asks, join the Wi-Fi of the board again by hand. It waits up to 5 minutes. The queue is finite. Check for losses and for enough uninterrupted blocks. With `wifi join` (the board in your own network) the computer does not lose its network at all.
 
-**Room on the disk.** In E7 and G3 the board keeps the radio busy with filler. It goes into `raw.bin` like every other byte: up to 1.3 GB for the ten minutes of E7 and 0.2 GB for G3. Have 5 GB free. When the report is good, `raw.bin` of these two steps may be deleted.
+**Room on the disk.** In E7 and G3 the board keeps the radio busy with filler. It goes into `raw.bin` like every other byte: up to 1.3 GB for the ten minutes of E7 and 0.2 GB for G3. Have at least 5 GB free for these tests. Retain the original logs with a second checked copy. A normal fully packed stack DATA stream alone needs at least 57.825 MB per hour at 250 samples/s, before control packets, decoded text and backup copies.
 
 **G9.** The power within 1 Hz of 50 Hz on channel 1 with 0 pairs, divided by the same with 6 pairs, in dB.
 

@@ -339,3 +339,30 @@ def test_old_control_words_work_with_the_new_device_too(capsys):
         assert app.main(["mode", "test", "--tcp", address]) == 0 and "OK MODE" in capsys.readouterr().out
         assert app.main(["stats", "--tcp", address]) == 0 and "samples_read" in capsys.readouterr().out
         assert app.main(["hello", "--tcp", address]) == 0 and '"synthetic": true' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("failed_call", [1, 2])
+def test_doctor_never_reports_success_if_off_was_not_confirmed(monkeypatch, failed_call):
+    original = Device.sleep
+    calls = []
+
+    def interrupted(self):
+        calls.append(True)
+        if len(calls) == failed_call:
+            raise DeviceError("no response")
+        original(self)
+
+    monkeypatch.setattr(Device, "sleep", interrupted)
+    with Simulator(speed=60) as sim:
+        fine, text = examine(tcp(sim.port), wake=True)
+    assert not fine and "SLEEP was not confirmed" in text
+    assert "has passed its start" not in text and "EEG supply off now" in text
+    assert ("Starting the EEG" in text) == (failed_call == 2)
+
+
+def test_docked_operations_do_not_use_a_usb_port(monkeypatch, capsys):
+    monkeypatch.setattr(app, "_open", lambda args: (lambda: type("USB", (), {"close": lambda self: None})(), None))
+    for command in (["doctor", "--wake"], ["send", "  WAKE 2"], ["record"], ["live"]):
+        assert app.main([*command, "--port", "COM250"]) != 0
+        captured = capsys.readouterr()
+        assert "USB" in captured.out + captured.err

@@ -32,7 +32,13 @@ def test_a_million_samples(tmp_path):
     c.close()
     folder = c.folder / "bootAAAA0001_session1_epoch0"
     info = json.loads((folder / "recording.json").read_text())
-    assert (info["verdict"], info["samples_stored"], info["samples_missing"]) == ("COMPLETE", N, 0)
+    assert (info["transport_complete"], info["samples_stored"], info["samples_missing"]) == (True, N, 0)
+    # This generator exercises the entire signed 24-bit range. Extreme codes are faithfully stored and flagged.
+    near = np.flatnonzero(((codes <= -8388592) | (codes >= 8388592)).any(axis=1)).tolist()
+    assert info["samples_near_rail"] == len(near) == 21
+    assert info["quality_issues"] == ["near_rail"] and not info["signal_usable"]
+    with (folder / "issues.csv").open(newline="") as handle:
+        assert sorted({int(row["index"]) for row in csv.DictReader(handle)}) == near
     at = 0
     with (folder / "samples.csv").open(newline="") as handle:
         rows = csv.reader(handle)

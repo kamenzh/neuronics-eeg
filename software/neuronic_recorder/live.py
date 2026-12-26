@@ -29,14 +29,35 @@ class Picture:
         self.index = np.empty(0, np.int64)
         self.uv = np.empty((0, 6))
         self.note = "waiting for samples"
+        self.flagged = 0
+        self.last_warning = ""
+        self.alerts: list[int] = []
 
     def add(self, block: tuple) -> None:
-        key, synthetic, index, uv, note = block
+        key, synthetic, index, uv, note, *extra = block
         if key != self.key:  # a new recording starts with an empty picture, nothing is joined
             self.key, self.gaps, self.missing = key, 0, 0
             self.index, self.uv = np.empty(0, np.int64), np.empty((0, uv.shape[1]))
+            self.flagged, self.last_warning, self.alerts = 0, "", []
         self.synthetic, self.note = synthetic, note
-        joined = np.concatenate([self.index[-1:], index])
+        # Classify in the display process. The receive thread never waits for this.
+        if extra and extra[0] is not None:
+            status, limit = extra
+            masks = p.status_faults(status, synthetic=synthetic)
+            rail = (np.abs(uv) >= limit).any(axis=1)
+            bad = masks.any(axis=1) | rail
+            if bad.any():
+                self.flagged += int(bad.sum())
+                self.alerts.extend(index[bad].tolist())
+                bits = int(np.bitwise_or.reduce(masks.ravel()))
+                reasons = [name for flag, name in ((p.LOW_POWER, "GPIO2 power-good low"),
+                                                   (p.BAD_SLOT, "wrong slot"), (p.BAD_PREFIX, "status prefix"))
+                           if bits & flag]
+                if rail.any():
+                    reasons.append("near ADC rail")
+                self.last_warning = f"#{self.alerts[-1]}: " + ", ".join(reasons)
+        self.alerts = [at for at in self.alerts if at > index[-1] - WINDOW_S * p.SPS]
+        joined = np.concatenate([self.index[-1:] if len(self.index) else [-1], index])
         jumps = np.diff(joined)
         self.gaps += int((jumps > 1).sum())
         self.missing += int((jumps[jumps > 1] - 1).sum())
@@ -48,6 +69,11 @@ class Picture:
     @property
     def signs(self) -> list[str]:
         return ["BENCH ONLY - NO ELECTRODES ON PEOPLE"] + ["SYNTHETIC - NOT A MEASUREMENT"] * self.synthetic
+
+    @property
+    def warning(self) -> str:
+        return (f"{self.flagged} flagged samples. Latest flagged block through {self.last_warning}. "
+                "Check issues.csv before use.") if self.flagged else ""
 
     def pieces(self) -> list[slice]:
         """Stretches without a gap. Between them the line is broken."""
@@ -69,6 +95,8 @@ def _window(blocks) -> None:
     root.geometry("1100x720")
     signs = tk.Label(root, font=("Segoe UI", 20, "bold"), fg="white", bg="#b71c1c")
     signs.pack(fill="x")
+    warning = tk.Label(root, anchor="w", font=("Segoe UI", 11, "bold"), fg="#a11c13")
+    warning.pack(fill="x")
     bar = tk.Frame(root)
     bar.pack(fill="x")
     status = tk.Label(bar, anchor="w", font=("Segoe UI", 11))
@@ -90,6 +118,7 @@ def _window(blocks) -> None:
             root.destroy()
             return
         signs.config(text="      ".join(picture.signs))
+        warning.config(text=picture.warning)
         status.config(text=f"  {picture.note}    gaps: {picture.gaps}, missing samples: {picture.missing}",
                       fg="#b71c1c" if picture.gaps else "black")
         canvas.delete("all")
@@ -101,6 +130,9 @@ def _window(blocks) -> None:
             for before, after in picture.gap_spans():
                 a, b = (70 + (i - left) * width / (WINDOW_S * p.SPS) for i in (before, after))
                 canvas.create_rectangle(a, 0, max(b, a + 2), height, fill="#5d1515", outline="")
+            for at in picture.alerts:
+                xx = 70 + (at - left) * width / (WINDOW_S * p.SPS)
+                canvas.create_line(xx, 0, xx, height, fill="#983a19", width=2)
             for c in range(channels):
                 middle, offset = row * (c + 0.5), float(np.median(picture.uv[:, c]))
                 y = middle - np.clip((picture.uv[:, c] - offset) / scale.get(), -1, 1) * row / 2
@@ -133,7 +165,8 @@ class LiveView:
                 f"BIAS {'off' if content.bias == p.BIAS_OFF else content.bias}")
         try:
             self._blocks.put_nowait((packet.key, packet.synthetic, content.index.astype(np.int64),
-                                     content.codes * p.uv_per_code(content.gain), note))
+                                     content.codes * p.uv_per_code(content.gain), note, content.status,
+                                     (2**23 - 16) * p.uv_per_code(content.gain)))
         except (queue.Full, ValueError, OSError):
             self.left_out += 1
 

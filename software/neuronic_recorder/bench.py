@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
+from uuid import uuid4
 import json
 import os
 from pathlib import Path
@@ -80,18 +82,39 @@ class Step:
         return self.parts + (self.stack_parts if setup == "stack" else ())
 
 
+RUNTIME_FIELDS = ("firmware", "git", "dirty", "build")
+DEPENDENT_NOISE = ("G2", "G3", "G10")
+
+
 class Bench:
-    def __init__(self, folder: Path, board: str, setup: str, connect, ask=input, say=print) -> None:
+    def __init__(self, folder: Path, board: str, setup: str, connect, ask=input, say=print,
+                 *, base_id: str | None = None, expansion_id: str | None = None, new_visit: bool = False) -> None:
         self.folder, self.setup, self._connect = Path(folder), setup, connect
         self.ask_line, self.say = ask, say
+        board = board.strip()
+        if not board or setup not in ("base", "stack") or (setup == "base" and expansion_id is not None):
+            raise ValueError("Choose a board name and a valid base or stack setup.")
         self.boards = 1 if setup == "base" else 2
         self.folder.mkdir(parents=True, exist_ok=True)
         self._file = self.folder / "report.json"
         if self._file.exists():
             self.state = json.loads(self._file.read_text(encoding="utf-8"))
+            if self.state.get("board") != board or self.state.get("setup") != setup:
+                raise ValueError("This folder belongs to a different board or setup, or lacks IDs. Keep it and use a new --board name.")
+            if self.state.get("bench_plan_sha256") != BENCH_SHA256:
+                raise ValueError("The bench plan changed. Preserve the old report and choose a new --out folder.")
         else:
             self.state = {"notice": p.BENCH_ONLY, "board": board, "bench_plan_sha256": BENCH_SHA256,
-                          "conditions": {}, "steps": {}}
+                          "setup": setup, "serials": {}, "conditions": {}, "steps": {}}
+        serials = self.state["serials"]
+        for key, value in (("base", base_id), ("expansion", expansion_id)):
+            if value is not None:
+                if not value.strip() or serials.get(key, value.strip()) != value.strip():
+                    raise ValueError(f"{key} ID does not match the report. Choose a separate folder.")
+                serials[key] = value.strip()
+        if setup == "base":
+            serials.setdefault("base", board)
+        self.new_visit = new_visit
         self.device: Device | None = None
         self.hello: dict = {}
         self.checks: list[dict] = []
@@ -203,12 +226,14 @@ class Bench:
         raise NoAnswer("No connection to the board.")
 
     def make_safe(self) -> None:
-        """BIAS off, START low, IF_EN low."""
+        """Continue to operator actions only after confirmed SLEEP."""
         if self.device:
             try:
-                self.device.sleep()  # without a connection this waits for a new one for some seconds
-            except DeviceError as error:
-                self.say(f"  SLEEP was not confirmed: {error}\n  Switch the EEG supply off now.")
+                self.device.sleep()
+            except (DeviceError, OSError) as error:
+                self.say(f"  SLEEP was not confirmed: {error}\n  Stop. Switch the EEG supply off now, then the host supply."
+                         " Verify TP5 and TP6 below 0.1 V. Do not reconnect until the failure has been reviewed.")
+                raise
 
     def wake(self) -> None:
         self.device.sleep()
@@ -240,6 +265,19 @@ class Bench:
         samples = self.device.samples(key)
         if samples.data is None:
             raise Unusable("not one sample arrived")
+        if end["flags"] & 1:
+            raise Unusable("END invalidated the entire recording")
+        if (not p.end_consistent(end) or len(samples.data.index) > end["samples_good"] - end["samples_lost"]
+                or samples.data.index[-1] >= end["samples_good"]):
+            raise Unusable("END counts disagree with the samples. Keep raw.bin and review the recording")
+        if (not samples.begin or samples.begin["sps"] != p.SPS or
+                tuple(samples.begin[k] for k in ("boards", "mode", "gain", "bias")) != samples.data[:4]):
+            raise Unusable("missing BEGIN or the recording settings changed")
+        if any(t is not None and np.any(t[1:] <= t[:-1]) for t in (samples.data.t1, samples.data.t2)):
+            raise Unusable("sample timestamps did not increase")
+        if p.status_faults(samples.data.status, synthetic=samples.synthetic).any():
+            self.check_status(samples)
+            raise Unusable("bad ADC status, slot or GPIO2 power-good. Keep the raw file and check the supplies")
         lost = self.missing(samples)
         if lost and complete:
             raise Unusable(f"{lost} samples did not arrive. Go nearer to the board or use a free Wi-Fi channel, then repeat")
@@ -313,10 +351,11 @@ class Bench:
 
     def check_status(self, samples: Samples, key: str = "status") -> None:
         status = samples.data.status
-        wrong = int((((status >> 20) != 0xC) | ((status >> 2 & 3) != [1, 2][: status.shape[1]])).any(axis=1).sum())
-        if samples.synthetic and (status == p.SYN).all():
-            wrong = 0  # synthetic words have no status. The verdict is SIMULATED anyway
-        self.judge(key, "samples with a wrong status word or slot code", wrong, wrong == 0, f"of {len(status)}", "samples")
+        flags = p.status_faults(status, synthetic=samples.synthetic)
+        wrong = int(flags.any(axis=1).sum())
+        low = int(((flags & p.LOW_POWER) != 0).any(axis=1).sum())
+        self.judge(key, "samples with a wrong status word or slot code", wrong, wrong == 0,
+                   f"of {len(status)}, GPIO2 power-good low on {low}", "samples")
 
     def check_periods(self, samples: Samples) -> None:
         data = samples.data
@@ -427,7 +466,7 @@ class Bench:
     def one_start(self, number: int) -> None:
         if number > 1:
             self.make_safe()
-        self.enter(f"Start {number}: EEG supply off, wait until TP5 is below 0.1 V, EEG supply on again.")
+        self.enter(f"Start {number}: EEG supply off, wait until TP5 and TP6 are both below 0.1 V, EEG supply on again.")
         mark = self.device.mark()
         self.start_checked()
         self.record(1)
@@ -456,15 +495,29 @@ class Bench:
         """One switch-off while the ADC runs, for one pair of points: a scope has only two probes."""
         self.make_safe()
         self.say(TWO_HANDS)
-        self.enter(f"EEG supply off, wait until TP5 is below 0.1 V. Probe 1 on {first}, probe 2 on {second}, both on the "
+        self.enter("Host stays on. Switch the EEG supply off. Check TP5 and TP6 are both below 0.1 V."
+                   " With both clips on TP1, put both tips on TP5. Switch only the EEG supply on again."
+                   " Save the signed zero difference with the same scope settings.")
+        self.enter(f"EEG supply off, wait until TP5 and TP6 are both below 0.1 V. Probe 1 on {first}, probe 2 on {second}, both on the "
                    f"base, both clips on the same ground pin. Scope: one single picture, trigger on the fall of {first}. "
                    "Then EEG supply on again.")
         self.wait_for_stop("arm the scope, then switch the EEG supply off. Host supply stays on.", (1,), end_key)
-        self.reading(key, f"Largest value of {first} minus {second}")
+        self.say("  Leave the host on. Keep the EEG supply off until TP5 and TP6 are both below 0.1 V."
+                 " Subtract the measured zero offset. Save the trace. Include the remaining instrument and probe error.")
+        peak = self.ask_number(f"Largest corrected signed value of {first} minus {second}", "V")
+        error = self.ask_number("Remaining positive uncertainty bound (Enter if unknown)", "V")
+        while error is not None and error <= 0:
+            self.say("  Use a positive error bound. An unknown bound cannot establish a pass.")
+            error = self.ask_number("Remaining positive uncertainty bound (Enter if unknown)", "V")
+        self.data.update(corrected_peak_v=peak, uncertainty_v=error)
+        # Input is decimal to nine places. Do not turn exactly 0.25 V into a failure through binary roundoff.
+        upper = None if peak is None or error is None else float(Decimal(str(peak)) + Decimal(str(error)))
+        self.judge(key, f"Upper bound of {first} minus {second}", upper,
+                   note=f"corrected peak {peak} V, remaining error {error} V")
         self.device.sleep()
 
     def start_after_supply_off(self) -> None:
-        self.enter("EEG supply off, wait until TP5 is below 0.1 V. Take the probes off. Then EEG supply on again.")
+        self.enter("EEG supply off, wait until TP5 and TP6 are both below 0.1 V. Take the probes off. Then EEG supply on again.")
         self.clean_start("clean_start")
 
     # ---- C6, F1 to F5: the recording must stop ----
@@ -490,6 +543,7 @@ class Bench:
         elif samples.data is None or samples.data.index[-1] != end["last_good"]:
             raise Unusable("the last samples before the fault did not arrive")
         else:
+            self.check_status(samples)
             self.mention_missing(samples)
             kept = (end["end_ticks"] - int(samples.data.t1[-1])) / 80_000
             self.judge("hold_back", "time between the last kept sample and the fault", kept)
@@ -539,7 +593,7 @@ class Bench:
         self.seen("f4_safe", "Are all buffers off (U4, U5, U7 outputs at their resting levels)?")
         self.seen("f4_safe", "Are both chip selects high after the buffers (CS1 and CS2)?")
         self.seen("f4_safe", "Is the board free of damage: normal current, nothing warm?")
-        self.enter("EEG supply off as well, wait until TP5 is below 0.1 V. Then host supply on, EEG supply on.")
+        self.enter("EEG supply off as well, wait until TP5 and TP6 are both below 0.1 V. Then host supply on, EEG supply on.")
         self.need_connection()
         self.has_restarted("f4_start", boot)
         self.clean_start("f4_start", recording)
@@ -659,6 +713,27 @@ class Bench:
             self.judge("missing_samples", "samples that did not arrive", lost)
         self.check_counters(before)
 
+        self.capture_health()
+
+    def capture_health(self) -> None:
+        """Save hardware counters for review. Counters alone cannot establish memory margins."""
+        mark = self.device.mark()
+        self.device.command("WIFI STATUS")
+        packet = self.device.wait(p.APP, 2, mark, lambda _, fields: isinstance(fields.get("health"), dict))
+        fields = packet[1]["health"] if packet else {}
+        expected = ("heap", "heap_lowest", "heap_block", "stack_sampling", "stack_connection",
+                    "edge_late_ticks", "flash_writes_refused", "run_ok_off_ns", "run_ok_off_longest_ns")
+        self.data["health"] = {name: fields.get(name) for name in expected}
+        missing = [name for name in expected if fields.get(name) is None]
+        self.data["health_review"] = "incomplete" if missing else "pending hardware review"
+        if missing:
+            self.say("  Pending hardware evidence. WIFI STATUS omitted " + ", ".join(missing))
+        else:
+            self.say("  Saved memory and timing counters. Review margins on the hardware worksheet.")
+        if fields.get("flash_writes_refused"):
+            self._check("writes attempted with the board on", FAIL, fields["flash_writes_refused"],
+                        source="PROTOCOL.md, health", limit="0")
+
     # ---- Wi-Fi patterns ----
 
     def wifi_window(self, mode: str, seconds: int) -> tuple[int, int]:
@@ -751,15 +826,39 @@ class Bench:
         self.data[name] = [round(float(v), 5) for v in values]
         return self.data[name]
 
+    def context(self) -> dict:
+        """Freeze the measurement conditions. A report can span several visits."""
+        return {"board": self.state["board"], "setup": self.setup, "serials": dict(self.state["serials"]),
+                "visit_id": self.state.get("visit_id"), "conditions": dict(self.state["conditions"]),
+                "bench_plan_sha256": self.state["bench_plan_sha256"]}
+
     def base_noise(self) -> np.ndarray:
-        """Noise of step G1 with the same setup."""
+        """Accept only a passing G1 for this apparatus, visit, firmware and bench plan."""
         result = self.state["steps"].get(f"G1 ({self.setup})", {})
         part = result.get("parts", {}).get("noise", {})
-        if "noise_uv" not in part.get("data", {}):
-            raise Unusable(f"step G1 with the setup {self.setup} must be done first")
-        if part["synthetic"] != self.is_synthetic():
-            raise Unusable("step G1 is simulated and this one is not, or the other way round")
-        return np.array(part["data"]["noise_uv"])
+        synthetic = self.is_synthetic()
+        expected = SIMULATED if synthetic else PASS
+        attempt = result.get("attempt_id")
+        if (not attempt or part.get("attempt_id") != attempt or part.get("synthetic") is not synthetic
+                or part.get("verdict") != expected or step_verdict(result) != expected
+                or not part.get("checks") or any(c["verdict"] != expected for c in part["checks"])):
+            raise Unusable(f"step G1 must have a successful {self.setup} result of the same kind first")
+        ctx = self.context()
+        if (ctx["bench_plan_sha256"] != BENCH_SHA256 or not ctx["visit_id"] or part.get("context") != ctx
+                or any(not ctx["conditions"].get(k) for k in ("room temperature", "instruments", "EEG supply"))
+                or any(not ctx["serials"].get(k) for k in ("base", "expansion")[:self.boards])
+                or len(set(ctx["serials"].values())) != self.boards
+                or any(self.hello.get(k) is None or self.hello[k] != part.get(k) for k in RUNTIME_FIELDS)):
+            raise Unusable("step G1 belongs to a different board, visit, conditions, firmware or plan. Repeat G1")
+        values = part.get("data", {}).get("noise_uv")
+        if (not isinstance(values, list) or len(values) != self.boards * 6
+                or any(type(v) not in (int, float) or not np.isfinite(v) or v <= 0 for v in values)):
+            raise Unusable("step G1 has missing or invalid per-channel noise values. Repeat G1")
+        nominal = float(LIMITS["noise"].low)
+        if any(not nominal / ABOUT <= v <= nominal * ABOUT for v in values):
+            raise Unusable("step G1 values are outside its accepted noise range. Repeat G1")
+        self.data["g1_attempt_id"] = attempt
+        return np.asarray(values, dtype=float)
 
     def noise_g1(self) -> None:
         self.wake()
@@ -865,7 +964,6 @@ class Bench:
         finally:  # also after "stop" and after a fault
             self.say("  DO NOT FORGET, also if you stop here: with the supplies off take the 1 nF off and put the 10 kohm back "
                      "for REF and BIAS.")
-        self.make_safe()
         self.switch_off_and("Take the 1 nF off. Put the 10 kohm back for REF and BIAS.")
         self.seen("stress_off", "Is the 1 nF off and are both 10 kohm resistors back?")
 
@@ -904,7 +1002,7 @@ class Bench:
     # ---- running and saving ----
 
     def is_synthetic(self) -> bool:
-        return bool(self.device.synthetic_seen or self.hello.get("synthetic") is not False
+        return bool(self.device is None or self.device.synthetic_seen or self.hello.get("synthetic") is not False
                     or "simulator" in str(self.hello.get("firmware", "")).lower())
 
     def save(self) -> None:
@@ -914,11 +1012,46 @@ class Bench:
         (self.folder / "report.md").write_text(markdown(self.state), encoding="utf-8", newline="\n")
 
     def conditions(self) -> None:
-        """What BENCH.md line 72 wants written down. Asked once."""
-        for name, question in (("room temperature", "Room temperature"), ("instruments", "Instruments and their accuracy"),
+        """Start a new visit after a change of date or equipment. Never infer the two stack serials."""
+        serials = self.state["serials"]
+        for key in ("base", "expansion")[:self.boards]:
+            if not serials.get(key):
+                serials[key] = self._line(f"  Serial or physical label of the {key} board: ").strip()
+                if not serials[key]:
+                    raise StopStep("Board ID required")
+        if serials["base"] == serials.get("expansion"):
+            raise ValueError("Use distinct physical IDs for the base and expansion.")
+        today = datetime.now().astimezone().date().isoformat()
+        if self.new_visit or self.state.get("visit_date") != today:
+            self.state.update(visit_date=today, visit_id=uuid4().hex, conditions={})
+            self.new_visit = False
+        for name, question in (("room temperature", "Room temperature"),
+                               ("instruments", "Instruments, settings, fixture and accuracy or the settings filename"),
                                ("EEG supply", "Voltage and current limit of the EEG supply")):
             if not self.state["conditions"].get(name):
-                self.state["conditions"][name] = self._line(f"  {question} (Enter = not written down): ").strip()
+                answer = self._line(f"  {question} (Enter = stop): ").strip()
+                if not answer:
+                    self.say("  Record the conditions before measuring.")
+                    raise StopStep("Missing measurement conditions")
+                self.state["conditions"][name] = answer
+
+    def begin_attempt(self, result: dict, step: Step, again: bool) -> None:
+        previous = step_verdict(result)
+        if result["parts"] and (again or result.get("shutdown_unconfirmed") or previous in (FAIL, PASS, SIMULATED, INVALID)
+                                or any(v.get("context") != self.context() for v in result["parts"].values())):
+            result["old_attempts"].append({"verdict": previous, "parts": result["parts"],
+                                           "attempt_id": result.get("attempt_id"), "reason": result.pop("stale", ""),
+                                           "shutdown_unconfirmed": bool(result.get("shutdown_unconfirmed"))})
+            result["parts"] = {}
+        if result["parts"]:
+            return
+        result.pop("shutdown_unconfirmed", None)
+        result["attempt_id"] = uuid4().hex
+        if step.id == "G1":
+            for name in DEPENDENT_NOISE:
+                other = self.state["steps"].get(f"{name} ({self.setup})")
+                if other and other["parts"]:
+                    other["stale"] = "G1 was repeated. Repeat this step with the new reference."
 
     def run(self, step: Step, again: bool = False) -> str:
         """Runs what is still missing of a step. Returns its verdict."""
@@ -926,12 +1059,10 @@ class Bench:
         result = self.state["steps"].setdefault(name, {"title": step.title, "all_parts": [], "parts": {}, "old_attempts": []})
         parts = step.parts_for(self.setup)
         result["all_parts"] = [part for part, _ in parts]
-        verdict = step_verdict(result)
-        # "Find the cause, then repeat the whole test": after a FAIL nothing of the old attempt counts.
-        if result["parts"] and (again or verdict in (FAIL, PASS, SIMULATED) or firmware_changed(result)):
-            result["old_attempts"].append({"verdict": verdict, "parts": result["parts"]})
-            result["parts"] = {}
-        self.save()
+        previous = self.state.get("conditions", {})
+        if previous and not self.new_visit:
+            self.say(f"  Saved visit {self.state.get('visit_date')}, boards {self.state['serials']}: {previous}")
+            self.say("  If instruments, fixtures or conditions changed, stop and run again with --new-visit.")
         self.say(f"\n=== {name}: {step.title}\n\nConnect:")
         for line in step.connect:
             self.say(f"  - {line}")
@@ -942,8 +1073,9 @@ class Bench:
         try:
             if not self.ask_yes("Is everything connected like this, and is every safety line true?"):
                 self.say("  Then nothing is switched on. The step is NOT DONE.")
-                return step_verdict(result)
+                return NOT_DONE
             self.conditions()
+            self.begin_attempt(result, step, again)
             self.save()
             for part, function in parts:
                 old = result["parts"].get(part)
@@ -953,13 +1085,20 @@ class Bench:
                 if old:
                     result["old_attempts"].append({"verdict": old["verdict"], "parts": {part: old}})
                 self.run_part(result, part, function)
-                if result["parts"][part]["verdict"] == FAIL:
-                    self.say("  FAIL. Write it down, find the cause, then repeat the whole step.")
+                if result["parts"][part]["verdict"] not in (PASS, SIMULATED) or firmware_changed(result):
+                    self.say("  Stop here. Review the result and correct the cause before continuing.")
                     break
         except StopStep:
             self.say("  Stopped. What is done is saved. Start the same step again to go on.")
+            return NOT_DONE
         finally:
-            self.make_safe()
+            try:
+                self.make_safe()
+            except (DeviceError, OSError):
+                # A disconnected device has not acknowledged IF_EN low. Never green-light a next step.
+                if result["parts"]:
+                    result["shutdown_unconfirmed"] = True
+                    self.save()
         verdict = step_verdict(result)
         self.say(f"=== {name}: {verdict}. Report: {self.folder / 'report.md'}")
         return verdict
@@ -968,6 +1107,7 @@ class Bench:
         self.say(f"\n  --- {part}")
         self.checks, self.data = [], {}
         self.hello = {}
+        raw_start = self.device.capture.received if self.device and self.device.capture else 0
         try:
             self.need_connection()
             self.device.synthetic_seen = False
@@ -994,9 +1134,18 @@ class Bench:
             "verdict": overall([check["verdict"] for check in self.checks]),
             "date": datetime.now().astimezone().isoformat(timespec="seconds"),
             "synthetic": synthetic,
-            **{name: self.hello.get(name) for name in ("firmware", "git", "dirty", "build")},
+            "attempt_id": result["attempt_id"], "context": self.context(),
+            "raw": self.raw_span(raw_start),
+            **{name: self.hello.get(name) for name in RUNTIME_FIELDS},
             "checks": self.checks, "data": self.data}
         self.save()
+
+    def raw_span(self, start: int) -> dict | None:
+        capture = self.device.capture if self.device else None
+        if not capture:
+            return None
+        return {"file": (capture.folder / "raw.bin").relative_to(self.folder).as_posix(),
+                "start_byte": start, "end_byte_exclusive": capture.received}
 
     def close(self) -> None:
         if self.device:
@@ -1005,12 +1154,16 @@ class Bench:
 
 def firmware_changed(result: dict) -> bool:
     """Parts of one step that ran on different firmware do not belong together."""
-    return len({(part["git"], part["dirty"], part["build"]) for part in result["parts"].values() if part["git"]}) > 1
+    return len({tuple(part.get(k) for k in (*RUNTIME_FIELDS, "synthetic"))
+                for part in result["parts"].values() if part.get("git")}) > 1
 
 
 def step_verdict(result: dict) -> str:
     parts = result["parts"]
-    if firmware_changed(result):
+    if result.get("shutdown_unconfirmed"):
+        prior = overall([part["verdict"] for part in parts.values()])
+        return prior if prior in (FAIL, NOT_DONE) else INVALID
+    if result.get("stale") or firmware_changed(result):
         return INVALID
     return overall([parts[name]["verdict"] if name in parts else NOT_DONE for name in result["all_parts"]])
 
@@ -1029,6 +1182,7 @@ def markdown(state: dict) -> str:
         lines += ["**SIMULATED: this report contains data that did not come from a board. It proves nothing about "
                   "hardware.**", ""]
     lines += [f"Limits from BENCH.md, SHA-256 `{state['bench_plan_sha256']}`.", ""]
+    lines += [f"Setup: {_cell(state['setup'])}. Board IDs: {_cell(state['serials'])}.", ""]
     lines += [f"- {name}: {_cell(value) or 'not written down'}" for name, value in state["conditions"].items()]
     lines += ["", "| Step | Verdict | Date | Firmware git | Dirty | Build |", "| --- | --- | --- | --- | --- | --- |"]
     names = [s.id if len(s.setups) == 1 else f"{s.id} ({setup})" for s in STEPS for setup in s.setups]
@@ -1043,12 +1197,21 @@ def markdown(state: dict) -> str:
             continue
         result = results[name]
         lines += ["", f"## {name}: {result['title']}", "", f"Verdict: **{step_verdict(result)}**"]
+        if result.get("shutdown_unconfirmed"):
+            lines += ["", "**STOP** · Shutdown was not acknowledged. Check both rails and the failure before retrying."]
+        if result.get("stale"):
+            lines += ["", f"**Stale** · {result['stale']}"]
         if firmware_changed(result):
             lines += ["", "The firmware changed in the middle of this step. Repeat it."]
         for part, content in result["parts"].items():
             lines += ["", f"### {part}: {content['verdict']}", "",
                       f"{content['date']}, firmware {_cell(content['firmware'])}, git {_cell(content['git'])}, "
                       f"dirty {_cell(content['dirty'])}, build {_cell(content['build'])}", "",
+                      f"Attempt `{content['attempt_id']}`. Visit `{content['context']['visit_id']}`.",
+                      f"Conditions: {_cell(content['context']['conditions'])}. Raw: {_cell(content['raw'])}.",
+                      *([f"Health ({content['data']['health_review']}): {_cell(content['data']['health'])}."]
+                        if "health" in content["data"] else []),
+                      *([f"G1 reference `{content['data']['g1_attempt_id']}`."] if content['data'].get('g1_attempt_id') else []), "",
                       "| Check | Value | Limit | Source | Verdict | Note |", "| --- | --- | --- | --- | --- | --- |"]
             lines += [f"| {_cell(c['what'])} | {_cell(c['value'])} {c['unit']} | {_cell(c['limit'])} | {c['source']} | "
                       f"{c['verdict']} | {_cell(c['note'])} |" for c in content["checks"]]
