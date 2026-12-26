@@ -1,4 +1,6 @@
-# Hardware workflow
+# Hardware workflow of A0.5
+
+**History. A0.5 was never built. The current board is A0.8, see the [front page](../README.md).** This page explains how to read and check the old files.
 
 Open [neuronic.kicad_pro](kicad/neuronic.kicad_pro) with KiCad 9 and its bundled libraries. The project includes the root sheet and the inputs, power and interface sheets. Use the saved [routed PCB](kicad/neuronic.kicad_pcb) for copper, the exported netlist for pin connectivity and the grouped/per-reference [BOM](bom/README.md) for fitted parts. The [P4 host selection](../docs/CONTROLLER_AND_ELECTRODES.md) supersedes the Nano host assumptions in `interface.json`.
 

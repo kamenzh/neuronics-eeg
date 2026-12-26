@@ -1,27 +1,45 @@
-# Current status and handoff
+# Status
 
-Updated 2026-12-06. Neuronic has a routed A0.5 EEG PCB, candidate parts and fabrication files. Assembly, working acquisition and person-connected qualification are pending. The selected host is the **Waveshare ESP32-P4-WIFI6-DB**. The first engineering task for the new host is to resolve its protected power input and nine J11 signals. The immediate purchasing questions are one traceable ADS1299 and ten affordable, mechanically compatible jacks.
+Updated 2026-12-25. **The current design is A0.8, revision RC3.1: two stacked boards, 12 channels, an ESP32-S3-Zero. No board of it has been built and tested yet.** The first one is being built in January 2027. [How it is built](CONTEXT.md) · [Why](DECISIONS.md)
 
-## Evidence at this handoff
+Words used here: **checked** means by a program or a reviewer, on files. **Calculated** means from data sheets, with stated assumptions. **Measured** means on a real board. Nothing is measured yet.
 
-| Evidence | What it establishes |
+## What exists
+
+| Part | State | Evidence |
+| --- | --- | --- |
+| Board A0.8 RC3.1 | Checked: electrical and design rules without errors, netlist, pads, routing, factory files read back by a second program. Calculated: supply protection in the worst case | [Verification](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/VERIFICATION.md) on the branch `docs/build-yours` |
+| Carrier for the module, cables, USB guard | Checked as drawings, with the wiring compared to the schematic. Never built | [Harness](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/harness/HARNESS.md) |
+| Firmware | Checked: unit tests, faults at any moment against a separate model of the board, 24 simulated hours and 350 planted mistakes (local nightly set), random commands, three sessions in the chip emulator | [Firmware](../firmware/neuronic_s3/README.md), [open points](../firmware/neuronic_s3/docs/OPEN_POINTS.md) |
+| PC program | Checked against a simulated device and against the limits of the bench plan | [PC program](../software/README.md) |
+| Build guide | Written and compared with the design files. No person has built a board with it | [Guide](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build) |
+| Classifier, experiments | Plans only | [Experiments](../experiments/README.md), [evaluation](../ml/README.md) |
+
+GitHub repeats the fast set of the firmware and PC program tests on every pull request (unit tests, fault tests, emulator sessions, 2 simulated hours, 200k random steps, and 35 sampled planted mistakes); the full 24-hour and 350-mutant nightly set runs locally.
+
+## What is open
+
+| Point | What closes it |
 | --- | --- |
-| Repository-verified | At documentation baseline `207644c6861b81567ae1ba0854afe0e5a8d1773a`, the six Git-stored KiCad source files and two on-disk ZIPs match the SHA-256 values in the [A0.5 manifest](../hardware/fabrication/A0.5/manifest.json). Hardware baseline is `77c3dc5cde632337d13722d3eafaf4a7848c5183`. |
-| Previously run | KiCad 9.0.2 ERC and full schematic-parity DRC passed. The [validation record](../hardware/validation/STATUS.md) reports zero unconnected items, 613 netlist checks, 451 pad/footprint checks, 1,187 segments, 124 vias, two filled zones and nine passing workflow tests. These results belong to the saved EEG design and historical host contract. |
-| Calculated/assumed | The positive DC rail-injection model covers 138 cases and gives at most 0.2381 V unpowered AVDD under its assumptions. The AFE load budget is 66 mA. The model omits fast transients, many faults and conductive paths through the complete instrument. [Model and limits](A0_5_PROTECTION.md) |
-| Conversation-reported | The December 5 DigiKey export omitted U1 and all ten jacks. Kamen later reported C37 available, removed the spare DevKit and selected the P4. See [parts and supplier follow-up](PROCUREMENT.md) for the capacitor decisions, prices and connector alternatives. |
-| Independent review | The [d7856b6 review](reviews/independent-d7856b6-2026-12-06/REPORT.md) gives five verdicts and a pre-order checklist. Its [code review](reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md) covers the GitHub Copilot milestone-1 drafts and their fixes. **Erratum (F-03):** the hand-assembly ZIP `Read-first.txt` and the `bom-review.csv` J11 row say "GPIO6/IF_EN". That applies only to the historical Nano. On the P4 board, GPIO6 is the C5 wake line, and IF_EN needs a free P4 GPIO (firmware default GPIO32). |
-| Software-tested | Milestone-1 [firmware](../firmware/README.md) and [recorder](../software/README.md) drafts exist. The portable firmware core passes gcc host tests. The recorder passes 22 pytest tests against a simulator that follows the [protocol](../firmware/PROTOCOL.md). The ESP-IDF build has not been run. |
-| A0.6 candidate (2026-12-07) | A routed twelve-channel board with two ADS1299-6 is in `hardware-a0.6/`; A0.5 is unchanged. On 2026-12-07 Kamen reported that it looked wrong in KiCad. The [board review](A0_6_BOARD_REVIEW.md) found and fixed six detoured electrode links, three mirrored parts, two vias in pads, stray copper and missing labels. It also commissioned an independent electrical review that found no wiring error but corrected the start-up order and ten bench-plan items, and changed R32 to 3.3 kΩ. A copper re-review (R3) then led to clearer label placement, a wider mask margin at one via, and R32's start-up low being described as typical rather than guaranteed. ERC, parity DRC, netlist, BOM, routing, JLC and CAM checks pass. The fabricator still has to confirm 15 tight via-to-mask margins. Nothing is built, and no A0.6 firmware exists. [Handoff](A0_6_HANDOFF.md) |
-| A0.7 proposal (2026-12-07) | Kamen asked for a stackable board: one ADS1299-6 per board, identical boards stacked through built-in connectors, sharing one REF and one BIAS electrode. The [architecture proposal](A0_7_STACK_ARCHITECTURE.md) finds it a good and feasible idea. It covers base and expansion variants of one PCB, Samtec ESQ stack connectors, up to three modules (18 channels) on the A0.6 harness, a buffered shared reference whose matching does not change with stack height, base-only bias, and a stack-wide power-good line (`STACK_PG`) that holds the clock off until DVDD, the battery and every module's AVDD are good. A Copilot review of the reference and power changes found two major and three minor issues; all are fixed in the record. It also covers the A0.6 fixes: E2-02, E2-07 and R3-02. An [implementation prompt](A0_7_STACK_PROMPT.md) sets the design run's gates and checks. Documentation only: no CAD, review or measurement yet. |
-| A0.8 firmware (2026-12-24) | [Firmware](../firmware/neuronic_s3/README.md) and [PC program](../software/README.md) for the twelve-channel board. Checked by software only: unit tests, faults at every moment against a model of the board, 24 hours of simulated recording, random commands, planted mistakes that the tests must find, and three sessions in the chip emulator. GitHub repeats most of this on every pull request. Pins, SPI, time stamps, Wi-Fi and memory under load still need the real module: [list](../firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
-| Physically measured | No assembled board, lead-fit result, raw acquisition or leakage/noise measurement is recorded. The [ML](../ml/README.md) directory contains specifications. Manufacturing release and person-use approval remain open. |
+| **F-01** A short interruption of the supply must never push the 5 V rail above its limit. Calculated only | Bench Test A4 on each board, before its `ADS1299-6` is soldered |
+| **V-08** Long sockets between the boards: fit and hand soldering | Dry fit without force, then the tests of the stack |
+| **V-09** The USB guard must block a cable while the module is docked | The real printed part |
+| **V-10** Height of the stack | Measured gap on the real stack |
+| Pins, SPI, time stamps, Wi-Fi under load | The real module and board, [list](../firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
+| Noise, hum, leakage, the BIAS circuit | Bench Test G with a dummy source |
+| Batteries instead of a bench supply | A decision of its own, later |
+| **Electrodes on a person** | Not allowed. It needs a safety review of the complete system by a qualified person, and measurements of faults and leakage |
 
-## Open work in dependency order
+## Next steps, in this order
 
-1. **Controller and harness.** Confirm the P4 revision and power entry from its schematic. Map nine free 3.3 V GPIOs to J11, reserving the C5 bus and wake/reset pins. Check disabled startup and DRDY interrupt support. Size the regulator and fuses over the pack range and radio peaks. Design the keyed cable, strain relief and USB service exclusion. [P4 integration record](CONTROLLER_AND_ELECTRODES.md)
-2. **Order preparation.** Obtain a delivered ADC quote and establish lead/jack fit. Review the cart against fitted quantities, off-board items and exact substitutions. Confirm plated slots, hole tolerances, mask, stack-up and CAM with the fabricator before releasing a board order. [Parts handoff](PROCUREMENT.md) · [Shop notes](../hardware/fabrication/A0.5/Shop-notes.txt)
-3. **Acquisition.** Install ESP-IDF 5.5.6 and build `firmware/neuronic_p4`. Confirm the C5 hosted image. Check the proposed J11 GPIOs (SCLK 20, MOSI 21, MISO 22, CS 23, DRDY 28, RESET 29, START 30, PWDN 31, IF_EN 32) against the board and carrier. Then bring up startup/readback, TEST/SHORT/MVDD modes and loss reporting on the bench with the recorder. [Firmware](../firmware/README.md) · [Recorder](../software/README.md) · [Open items](reviews/independent-d7856b6-2026-12-06/SUBAGENT_CODE_REVIEW.md#open-needs-esp-idf-or-hardware)
-4. **Qualification.** On an electrode-disconnected fixture, measure rail sequencing/brownout, reference startup, all-channel gain, noise, CMRR, bias stability and radio timing. Archive raw evidence with revision and test conditions. The ten-minute integrity run and noise/CMRR targets are planned tests. Qualified complete-system review and physical fault/leakage evidence precede any person connection. [Bench plan](BENCH_TEST_PLAN.md) · [Acceptance plan](SYSTEM_ACCEPTANCE_PLAN.md)
+1. Solder the supply part of both boards, then Test A. No `ADS1299-6` before Test A4 has passed.
+2. Finish the base alone: Tests B, C and G.
+3. Finish the expansion: Test D. Then the stack: Tests E, F and G.
+4. Write the measured values into this file, correct the guide, and merge `docs/build-yours`.
+5. Decide about batteries, housing and the safety review.
 
-The [earlier detailed status](https://github.com/kamenzh/neuronics-eeg/blob/207644c6861b81567ae1ba0854afe0e5a8d1773a/docs/STATUS.md) preserves the revision comparisons and original migration scope.
+The tests are in the [bench plan](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/BENCH.md).
+
+## Older boards
+
+A0.5, A0.6 and A0.7 were never built and must not be built. A0.7 and the first A0.8 have a wrong pin map at `U18`. [All old documents](README.md#history) · [Status page before this one](https://github.com/kamenzh/neuronics-eeg/blob/6bd3bac/docs/STATUS.md)
