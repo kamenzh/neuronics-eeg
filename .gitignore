@@ -23,6 +23,8 @@ docs/reviews/independent-577aad8-2026-11-17/*
 node_modules/
 data/*
 !data/README.md
+*.mat
+*.gdf
 *.xdf
 *.fif
 *.edf

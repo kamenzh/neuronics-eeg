@@ -1,0 +1,133 @@
+{
+  "source": "BNCI 001-2014 (Graz), public data only",
+  "input": "six EEG channels, no Neuronic hardware",
+  "rows_and_columns": [
+    "idle proxy",
+    "left",
+    "right"
+  ],
+  "decision_seconds_after_cue": 3.8,
+  "pairs": 9,
+  "spectral": {
+    "confusion": [
+      [
+        2484,
+        44,
+        64
+      ],
+      [
+        561,
+        57,
+        30
+      ],
+      [
+        575,
+        19,
+        54
+      ]
+    ],
+    "task_trials": 1296,
+    "forced_accuracy": 0.566358024691358,
+    "unflagged_accuracy": 0.5739644970414202,
+    "eog_screened_accuracy": 0.5738684884713919,
+    "eog_screened_trials": 1171,
+    "forced_confusion": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        306,
+        342
+      ],
+      [
+        0,
+        220,
+        428
+      ]
+    ],
+    "vetoed_idle": 417,
+    "vetoed_task": 179,
+    "flagged_task_trials": 113,
+    "correct_command_rate": 0.08564814814814815,
+    "abstention_rate": 0.8765432098765432,
+    "wrong_command_rate": 0.03780864197530864,
+    "idle_windows": 2592,
+    "idle_proxy_minutes": 69.11999999999999,
+    "false_commands": 108,
+    "false_commands_per_idle_proxy_minute": 1.5625000000000002,
+    "forced_accuracy_min_median_max": [
+      0.4722222222222222,
+      0.5486111111111112,
+      0.6666666666666666
+    ],
+    "idle_false_counts_min_median_max": [
+      0.0,
+      6.0,
+      34.0
+    ]
+  },
+  "exploratory_csp": {
+    "confusion": [
+      [
+        2501,
+        40,
+        51
+      ],
+      [
+        511,
+        59,
+        78
+      ],
+      [
+        518,
+        25,
+        105
+      ]
+    ],
+    "task_trials": 1296,
+    "forced_accuracy": 0.6157407407407407,
+    "unflagged_accuracy": 0.6221470836855453,
+    "eog_screened_accuracy": 0.6242527754056362,
+    "eog_screened_trials": 1171,
+    "forced_confusion": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        357,
+        291
+      ],
+      [
+        0,
+        207,
+        441
+      ]
+    ],
+    "vetoed_idle": 417,
+    "vetoed_task": 179,
+    "flagged_task_trials": 113,
+    "correct_command_rate": 0.12654320987654322,
+    "abstention_rate": 0.7939814814814815,
+    "wrong_command_rate": 0.07947530864197531,
+    "idle_windows": 2592,
+    "idle_proxy_minutes": 69.11999999999999,
+    "false_commands": 91,
+    "false_commands_per_idle_proxy_minute": 1.316550925925926,
+    "forced_accuracy_min_median_max": [
+      0.5,
+      0.5763888888888888,
+      0.7777777777777778
+    ],
+    "idle_false_counts_min_median_max": [
+      0.0,
+      7.0,
+      35.0
+    ]
+  }
+}
