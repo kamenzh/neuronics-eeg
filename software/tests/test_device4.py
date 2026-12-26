@@ -258,7 +258,7 @@ def test_one_board_has_six_channels(tmp_path):
 
 @pytest.mark.parametrize("seconds, cause", [(5, 0), (12, 1)])
 def test_the_practice_fault_stops_only_a_recording_over_8_seconds(seconds, cause):
-    with Simulator(speed=60, faults=["stop"]) as sim:
+    with Simulator(speed=15, faults=["stop"]) as sim:
         device = Device(connect(sim.port), say=lambda text: None)
         try:
             device.wake(2)

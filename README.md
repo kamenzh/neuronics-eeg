@@ -66,9 +66,9 @@ A window with 12 lines opens after about 12 seconds.
 
 ## Build your own
 
-The design files and a guide with 453 steps, 29 troubleshooting entries, pictures and 21 short films are on the branch **[docs/build-yours](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build)**. It explains how to order the boards, solder, program and test them, and what each reading must be.
+The **[A0.8 RC3.1 design files](hardware-a0.8/README.md)** and the **[step-by-step build guide](build/README.md)** (453 build steps, 29 troubleshooting entries, 436 checked readings, pictures and 21 short films) are on `main`. The guide explains how to order the boards, solder, program and test them, and what each reading must be.
 
-They stay on that branch until the first board has passed its tests. If you build before that, you are a tester. You need about 120 hours, a hot air tool, a 3D-printed USB guard, and for the tests two floating current-limited bench supplies and a 100 MHz two-channel oscilloscope with peak detect and infinite persistence.
+No board of this design has been built and tested yet, so if you build before the first board passes its tests, you are a tester. You need about 120 hours, a hot air tool, a 3D-printed USB guard, and for the tests two floating current-limited bench supplies and a 100 MHz two-channel oscilloscope with peak detect and infinite persistence.
 
 ## What was checked
 
@@ -84,6 +84,8 @@ GitHub runs the fast set of the firmware and PC program tests on every pull requ
 
 | Folder | Content |
 | --- | --- |
+| [hardware-a0.8](hardware-a0.8/README.md) | **Current board A0.8 RC3.1:** KiCad 10 schematic and routed PCB, Gerber/drill order ZIP, BOM, harness, assembly and bench plans |
+| [build](build/README.md) | Step-by-step public build guide, parts CSVs, printable reading sheet, pictures and 21 short films |
 | [firmware/neuronic_s3](firmware/neuronic_s3/README.md) | Firmware of the module, for this design |
 | [firmware/bench_pulser](firmware/bench_pulser/README.md) | A tool for one bench test: it interrupts the supply for an exact time |
 | [software](software/README.md) | PC program: recorder, live view, guided bench tests, simulator |
@@ -95,9 +97,9 @@ GitHub runs the fast set of the firmware and PC program tests on every pull requ
 
 - [x] Design of the stackable board A0.8, checked by independent reviews
 - [x] Firmware and PC program, tested with a simulated board
+- [x] Publish A0.8 RC3.1 hardware files and public build guide on `main`
 - [ ] Build the first two boards and test them step by step
 - [ ] Measure noise, hum and the BIAS circuit with a dummy source
-- [ ] Merge the build guide
 - [ ] Safety review of the complete system. Before that, no recording of a person
 - [ ] First EEG: eyes open and closed. Then simple brain-computer interfaces
 

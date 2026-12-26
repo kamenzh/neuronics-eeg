@@ -10,7 +10,7 @@
 | How is the instrument built, and which file is right when two disagree? | [CONTEXT.md](CONTEXT.md) |
 | Why is it like this? | [DECISIONS.md](DECISIONS.md) |
 | How do I open the board in KiCad, or run the programs? | [START_HERE.md](START_HERE.md) |
-| How do I build one? | [Build guide](https://github.com/kamenzh/neuronics-eeg/tree/docs/build-yours/build), on its own branch |
+| How do I build one? | [Build guide](../build/README.md) and [hardware-a0.8](../hardware-a0.8/README.md) |
 | Firmware: how it works, its rules, its open points | [Architecture](../firmware/neuronic_s3/docs/ARCHITECTURE.md), [specification](../firmware/neuronic_s3/docs/SPEC.md), [decisions](../firmware/neuronic_s3/docs/DECISIONS.md), [open points](../firmware/neuronic_s3/docs/OPEN_POINTS.md), [only on hardware](../firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
 | Language between module and PC | [Protocol 4](../firmware/neuronic_s3/PROTOCOL.md) |
 | How do AI assistants work in this repository? | [T3_CODE.md](T3_CODE.md), [AGENTS.md](../AGENTS.md) |

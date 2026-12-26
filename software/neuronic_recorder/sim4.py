@@ -49,6 +49,7 @@ class Simulator:
         self.speed, self.faults, self.usb, self.real = speed, set(faults), usb, pretend_real
         self.signal = signal or (lambda index, channels: np.zeros((len(index), channels), int))
         self.queue_seconds = queue_seconds
+        self.stop_after_s = 8.0
         self.start_fault = 0  # the next starts end with this fault
         self.hello_extra: dict = {}
         self.spi_wrong_bits = 0
@@ -368,7 +369,7 @@ class Simulator:
             self._send_samples()
         if {"restart", "invalid"} & self.faults and self.epoch == 0 and self._mine["good"] > 500:
             self._break(2 if "invalid" in self.faults else 1)
-        if "stop" in self.faults and self.epoch == 0 and self._mine["good"] > 2000:
+        if "stop" in self.faults and self.epoch == 0 and self._mine["good"] > int(self.stop_after_s * 250):
             self._break(1)
 
     def _send_samples(self) -> None:

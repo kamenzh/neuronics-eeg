@@ -8,13 +8,11 @@ kamenzh is building an affordable, hand-assembled wireless EEG instrument for a 
 2. Use the user's latest decision for intent, saved CAD for as-designed copper, the design data and BOM for intended MPNs, and revision-matched measurements for actual performance. Distinguish **repository-verified**, **conversation-reported**, **calculated/assumed**, **physically measured** and **pending** when they could be confused. Resolve conflicts explicitly.
 3. Match the deliverable to the current request. A prior migration, push or purchase discussion grants no standing authority to publish changes or order parts. Attribute contributions to evidence in commits, files or named reports.
 
-The A0.8 board files are on the branch `docs/build-yours` until the first board has passed its tests.
-
 | Task | Start here |
 | --- | --- |
-| Schematic, PCB, KiCad checks or fabrication of A0.8 | [Overview](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/README.md), [verification](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/VERIFICATION.md) |
-| Building and testing A0.8 | [Assembly](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/ASSEMBLY.md), [bench plan](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/BENCH.md), [build guide](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/build/README.md) |
-| Controller, carrier and cables | [Harness](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/harness/HARNESS.md) |
+| Schematic, PCB, KiCad checks or fabrication of A0.8 | [Overview](hardware-a0.8/README.md), [verification](hardware-a0.8/VERIFICATION.md) |
+| Building and testing A0.8 | [Assembly](hardware-a0.8/ASSEMBLY.md), [bench plan](hardware-a0.8/BENCH.md), [build guide](build/README.md) |
+| Controller, carrier and cables | [Harness](hardware-a0.8/harness/HARNESS.md) |
 | Firmware | [Overview](firmware/neuronic_s3/README.md), [specification](firmware/neuronic_s3/docs/SPEC.md), [protocol](firmware/neuronic_s3/PROTOCOL.md) |
 | PC program | [Overview](software/README.md) |
 | Experiments and ML | [Experiment sequence](experiments/README.md), [evaluation](ml/README.md), [private data](data/README.md) |

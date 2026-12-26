@@ -24,15 +24,13 @@ When two files disagree, the first one of this list wins:
 
 | Question | Source |
 | --- | --- |
-| Which copper, pads and connections exist? | The [saved board](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/kicad/neuronic_a08.kicad_pcb) and the netlist that KiCad exports from the schematic |
-| Which part belongs where? | [design-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/design-a08.json) and [parts-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/parts-a08.json). The part lists are made from them |
-| Which pin of the module does what? | [interface-a08.json](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/interface-a08.json) and the [wiring table](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/harness/wiring_table.csv) |
-| In which order do I solder? | [ASSEMBLY.md](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/ASSEMBLY.md) |
-| Which reading is good? | [BENCH.md](https://github.com/kamenzh/neuronics-eeg/blob/docs/build-yours/hardware-a0.8/BENCH.md). The PC program uses a [copy](../software/tests/contract/BENCH.md) and tests its limits against it |
+| Which copper, pads and connections exist? | The [saved board](../hardware-a0.8/kicad/neuronic_a08.kicad_pcb) and the netlist that KiCad exports from the schematic |
+| Which part belongs where? | [design-a08.json](../hardware-a0.8/design-a08.json) and [parts-a08.json](../hardware-a0.8/parts-a08.json). The part lists are made from them |
+| Which pin of the module does what? | [interface-a08.json](../hardware-a0.8/interface-a08.json) and the [wiring table](../hardware-a0.8/harness/wiring_table.csv) |
+| In which order do I solder? | [ASSEMBLY.md](../hardware-a0.8/ASSEMBLY.md) |
+| Which reading is good? | [BENCH.md](../hardware-a0.8/BENCH.md). The PC program uses a [copy](../software/tests/contract/BENCH.md) and tests its limits against it |
 | How must the firmware behave? | [SPEC.md](../firmware/neuronic_s3/docs/SPEC.md) and [PROTOCOL.md](../firmware/neuronic_s3/PROTOCOL.md) |
 | How does a board really behave? | Measured values of that board. There are none yet |
-
-The A0.8 files are on the branch `docs/build-yours` until the first board has passed its tests.
 
 ## What comes after the board
 
