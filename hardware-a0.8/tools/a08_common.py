@@ -3,6 +3,7 @@
 Read-only except export_netlist(), which writes only the path it is given.
 """
 import json
+import os
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -11,7 +12,7 @@ from pathlib import Path
 
 A08 = Path(__file__).resolve().parents[1]
 ROOT = A08.parent
-KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+KICAD_CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe' if os.name == 'nt' else 'kicad-cli')
 SCH = A08 / 'kicad/neuronic_a08.kicad_sch'
 SLOTS = ('SLOT1', 'SLOT2', 'SOLO')
 

@@ -18,6 +18,8 @@ The review records of the design are not part of this repository. Where this pag
 | Commit of the design files, in the private history of the project, not in this repository | `f78166cf7318118612fbeea0a00af4b35e11620e` |
 | Each of the 51 source files | [manifest](fabrication/A0.8/manifest.json) |
 
+**Carrier instruction correction, 2026-12-26.** One release input has a newer working copy. The [original interface](validation/release-sources/interface-a08.json) retains the hash in the 51-file manifest. The [active interface](interface-a08.json) changes only the USB exclusion text. Use the printed guard and keyed L6 socket in [HARNESS](harness/HARNESS.md). Check both directions of exclusion on the real unpowered assembly. `check_fab_a08.py` verifies both files against disk and Git. The routed board and all three archives are unchanged. The manifest records the original release gates at the time of export.
+
 The board file has CRLF line ends. Its exact bytes count, so Git must not convert it. `.gitattributes` takes care of that.
 
 ## What was checked

@@ -4,7 +4,7 @@ It starts one or two EEG boards safely, records 6 or 12 channels at 250 samples 
 
 > **Bench use only. Never connect electrodes to people or animals: the boards have no isolation. Use dummy sources.**
 >
-> **This firmware has never run on real hardware.** It was tested on a PC and in an emulator, with a software model of the board. The first real steps are in the bench plan. Here is a [copy of BENCH.md](../../software/tests/contract/BENCH.md). Its links work once the files of the A0.8 board are in this repository too.
+> **This firmware has never run on real hardware.** It was tested on a PC and in an emulator, with a software model of the board. Start with the [A0.8 bench plan](../../hardware-a0.8/BENCH.md) and save the [hardware-only evidence](docs/HARDWARE_ONLY.md). The [PC test copy](../../software/tests/contract/BENCH.md) must match the plan after line-ending normalization.
 
 ## 1. Two rules before you touch anything
 

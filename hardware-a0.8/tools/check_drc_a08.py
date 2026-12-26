@@ -12,6 +12,7 @@ Writes validation/drc-a08.json only when it checks the saved board.
 Usage:  python hardware-a0.8/tools/check_drc_a08.py [board.kicad_pcb]
 """
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ A08 = Path(__file__).resolve().parents[1]
 SAVED = A08 / 'kicad' / 'neuronic_a08.kicad_pcb'
 PCB = Path(sys.argv[1]) if len(sys.argv) > 1 else SAVED
 OUT = A08 / 'validation' / 'drc-a08.json'
-KICAD_CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+KICAD_CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe' if os.name == 'nt' else 'kicad-cli')
 # KiCad 10's default "ignore" severities, audited in Phase 2D:
 # 5/7 fire 0 violations; track_not_centered_on_via has 11 benign sub-pad router offsets;
 # footprint_filters_mismatch masks GB-001 (C1-C6 Device:R) + D19-D22 Nexperia naming (covered by padmap).

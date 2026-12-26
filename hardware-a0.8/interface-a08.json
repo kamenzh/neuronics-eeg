@@ -42,7 +42,7 @@
       "series_resistors": "RH1 to RH12, one in every signal",
       "ribbon": "Assmann H3CCH-1406G, 14-way, 152 mm, never longer than 175 mm",
       "run_ok_wire": "TP10 to JH2, one 200 mm female-to-female wire tied to the ribbon",
-      "usb_exclusion": "25 mm brass post and blocked GPIO3 socket hole",
+      "usb_exclusion": "Printed USB guard (harness/usb_guard.stl) and keyed socket L6. Docking must block USB insertion. An inserted USB plug must block docking. Remove the entire module before USB.",
       "documents": "hardware-a0.8/harness/HARNESS.md"
     },
     "unused_gpio": "GPIO0, 3, 45, 46 straps. GPIO14, 15, 16 bare pads beside the antenna. GPIO19, 20 USB. GPIO21 LED. GPIO43, 44 UART."
