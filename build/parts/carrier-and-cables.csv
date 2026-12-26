@@ -1,0 +1,29 @@
+Part number,Maker,What,Where it goes,Needed,Buy,Critical,Why,Accepted replacement,Note
+ESP32-S3-Zero,Waveshare,"Controller module with pins, chip ESP32-S3FH4R2 or ESP32-S3 N8R8","controller, pulse source of Test A",1,2,yes,"Pin map, carrier and program fit only this module. Not ESP32-C3-Zero and not ESP32-C6-Zero.",,One pin is cut off by hand. A second module saves days if it is the wrong one.
+EXP2 58 x 86 mm,,"Perfboard, 2.54 mm, single pads on one side, 31 columns and 22 rows",carrier,1,2,yes,The drawings of the carrier are made for this board. The holes must take the pins of the box header (0.64 mm square).,"BusBoard PAD1, 50 x 80 mm: the board of the first drawing in hardware-a0.8/harness","With PAD1 the row of the board is the row of the drawing. The feet go into its four corner holes, see HARNESS.md section 2."
+BHR-14-VUA,Adam Tech,"Box header 2x7, 2.54 mm",JH1,1,1,yes,Same type as J11.,612014235121 (Wurth Elektronik),J11 is in the list of the boards.
+"1x20 socket strip, 8.5 mm high",any,"Socket strip 2.54 mm for square pins, cut into two rows of 9","XH-L, XH-R",1,2,yes,The USB guard is made for a height of 8.51 mm.,"two SSW-109-01-G-S (Samtec), 1x9, 8.51 mm high",
+"1x40 pin strip, 2.54 mm",any,Pins 0.64 mm square,"JH2, TP1, TP10, TP16, SW1 and the adapters",1,2,no,,61300111121 (Wurth Elektronik) as single pins,
+MFR-25FRF52-470R,Yageo,"Resistor 470 ohm, 1 %, 0.25 W, with wires",RH1 to RH12,12,15,no,,"any 470 ohm, 1 %, 0.25 W",
+1N5819,any,"Schottky diode 1 A, 40 V, DO-41",DH1 and the test lead of the expansion,2,4,no,,1N5819RLG (onsemi),
+BZX85C5V6,any,"Zener diode 5.6 V, 1.3 W, DO-41",DH2,1,2,no,,"1N5919B, 3 W: the type of the design",Only a backup behind the regulator. A 5 W type has wires that are too thick for the holes.
+C315C104K1R5TA,KEMET,"Capacitor 100 nF, X7R, 2.54 mm between the wires","CH2, CH3",2,4,no,,C315C104K5R5TA7301 (KEMET) or any 100 nF X7R,CH2 lies under the module: at most 7 mm high.
+MF-R050,Bourns,"Fuse that heals itself, 0.5 A, with wires",FH1,1,2,no,,RXEF050 (Littelfuse),
+"10 uF, 50 V",any,"Electrolytic capacitor, at most 5.5 mm wide",CH4,1,2,no,,"1 uF to 22 uF, 50 V, not wider than 5.5 mm",
+EEU-FR1E101,Panasonic,"Electrolytic capacitor 100 uF, 25 V, 6.3 mm wide",CH1 and the supply interrupter,2,3,no,,"EEU-FM1E101 (Panasonic) or any 100 uF, 25 V, 6.3 mm",
+L7805CV,STMicroelectronics,"Regulator 5 V, TO-220, input up to 35 V",UH1,1,2,no,,"any 7805 in TO-220 with the order IN, GND, OUT",
+"Cat5e network cable, solid copper, 24 AWG, 1 m",any,Eight stiff wires with colours,the 38 links of the carrier,1,1,no,,other stiff wire of 22 to 26 AWG with your own colours,Not the soft cable for patching.
+"Flexible wire, red and black, 22 AWG, 1 m each",any,,host lead and lead of the expansion,1,1,no,,,
+Cable tie 2.5 x 100 mm,any,,host lead and RUN_OK wire,3,5,no,,,
+"4 mm plug, four red and four black",any,Plug for the bench supply,"EEG lead, host lead, supply interrupter, lead of the expansion",8,8,no,,,
+"Red heat-shrink sleeve, 3 mm, 20 cm",any,,marks plus,1,1,no,,,
+Screw M3 x 5 mm,any,,three feet of the carrier,3,6,no,,M3 x 6 mm,
+Screw M3 x 10 mm with one nut M3,any,,USB guard,2,4,no,,,
+R30-1001002,Harwin,"Spacer M3 x 10 mm, thread inside at both ends",feet of the carrier,4,4,no,,any M3 x 10 mm,
+usb_guard.stl,your 3D print,"USB guard, 36 mm high, PLA or PETG",carrier,1,1,yes,Never use the carrier without it: a module with a USB cable could be plugged in.,no part made by hand: a gap of 2 mm more lets a plug in,File: hardware-a0.8/harness/usb_guard.stl
+"Ribbon cable with two sockets 2x7, 14 wires, 15 cm",any,Pitch of the sockets 2.54 mm,J11 to JH1,1,2,yes,At most 17.5 cm long. A longer one disturbs the signals.,"M3AAA-1406J (3M) or H3CCH-1406G (Assmann WSW), 152 mm",
+"Jumper wire, socket at both ends, 200 mm",any,,RUN_OK wire and the two wires of the pulse source,3,5,no,,,
+"Jumper wire, pin at both ends, pins 0.64 mm",any,,"base alone: J18 hole 5 to hole 8, probe point of the dummy source",2,3,yes,Thicker pins widen the socket.,,It must come out before the boards are joined.
+XHP-2,JST,"Plug housing, 2 places",EEG lead,1,2,yes,It belongs to J12.,,
+ASXHSXH22K305,JST,"Wire 22 AWG, 305 mm, with a contact at both ends",EEG lead,1,2,no,,,You cut it in the middle.
+60900213621,Wurth Elektronik,Shunt 2.54 mm,"SW1, the main switch",1,2,no,,any 2.54 mm shunt for 1 A,

@@ -1,0 +1,2343 @@
+{
+ "tool": "hardware-a0.8/tools/check_a08_netlist.py",
+ "netlist": "hardware-a0.8/validation/neuronic_a08.net.xml",
+ "assertions": 467,
+ "failed": 0,
+ "results": [
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.1: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.2: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.3: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.4: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.5: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.6: expected EEG6, netlist EEG6"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.7: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.8: expected EEG5, netlist EEG5"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.9: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.10: expected EEG4, netlist EEG4"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.11: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.12: expected EEG3, netlist EEG3"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.13: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.14: expected EEG2, netlist EEG2"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.15: expected REF_MOD, netlist REF_MOD"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.16: expected EEG1, netlist EEG1"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.17: expected None, netlist None"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.18: expected None, netlist None"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.19: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.20: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.21: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.22: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.23: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.24: expected VREFP, netlist VREFP"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.25: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.26: expected VCAP4, netlist VCAP4"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.27: expected None, netlist None"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.28: expected VCAP1, netlist VCAP1"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.29: expected None, netlist None"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.30: expected VCAP2, netlist VCAP2"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.31: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.32: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.33: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.34: expected ADC_MOSI, netlist ADC_MOSI"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.35: expected ADC_PWDN_N, netlist ADC_PWDN_N"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.36: expected ADC_RESET_N, netlist ADC_RESET_N"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.37: expected ADC_CLK, netlist ADC_CLK"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.38: expected ADC_START, netlist ADC_START"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.39: expected ADC_CS_N, netlist ADC_CS_N"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.40: expected ADC_SCLK, netlist ADC_SCLK"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.41: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.42: expected GPIO1_MARK, netlist GPIO1_MARK"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.43: expected ADS_DOUT, netlist ADS_DOUT"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.44: expected GPIO2_PG, netlist GPIO2_PG"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.45: expected GPIO3_SLOT, netlist GPIO3_SLOT"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.46: expected GPIO4_SLOT, netlist GPIO4_SLOT"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.47: expected ADS_DRDY_N, netlist ADS_DRDY_N"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.48: expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.49: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.50: expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.51: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.52: expected CLKSEL, netlist CLKSEL"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.53: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.54: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.55: expected VCAP3, netlist VCAP3"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.56: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.57: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.58: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.59: expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.60: expected None, netlist None"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.61: expected BIASINV, netlist BIASINV"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.62: expected GND, netlist GND"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.63: expected BIASOUT, netlist BIASOUT"
+  },
+  {
+   "section": "U1 pins (Appendix A)",
+   "ok": true,
+   "what": "U1.64: expected None, netlist None"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18: section 3.2 lists 24 of 24 pads"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.1: section 3.2 VBAT, netlist VBAT"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.2: section 3.2 VBAT, netlist VBAT"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.3: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.4: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.5: section 3.2 SLOT2_OK, netlist SLOT2_OK"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.6: section 3.2 None, netlist None"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.7: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.8: section 3.2 BASE_PRESENT, netlist BASE_PRESENT"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.9: section 3.2 ADS_START, netlist ADS_START"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.10: section 3.2 ADS_RESET_N, netlist ADS_RESET_N"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.11: section 3.2 ADS_PWDN_N, netlist ADS_PWDN_N"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.12: section 3.2 MARK, netlist MARK"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.13: section 3.2 ADS_CS1_N, netlist ADS_CS1_N"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.14: section 3.2 ADS_CS2_N, netlist ADS_CS2_N"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.15: section 3.2 DRDY2_STACK_N, netlist DRDY2_STACK_N"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.16: section 3.2 SPI_MISO, netlist SPI_MISO"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.17: section 3.2 SPI_MOSI, netlist SPI_MOSI"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.18: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.19: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.20: section 3.2 SPI_SCLK, netlist SPI_SCLK"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.21: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.22: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.23: section 3.2 ADS_CLK, netlist ADS_CLK"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J18.24: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19: section 3.2 lists 12 of 12 pads"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.1: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.2: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.3: section 3.2 REF_BUF, netlist REF_BUF"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.4: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.5: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.6: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.7: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.8: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.9: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.10: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.11: section 3.2 BIASINV_OPT, netlist BIASINV_OPT"
+  },
+  {
+   "section": "J18/J19 pin map (3.2)",
+   "ok": true,
+   "what": "J19.12: section 3.2 GND, netlist GND"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.1: section 4.6 GND, netlist GND"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.2: section 4.6 None, netlist None"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.3: section 4.6 HOST_SPI_SCLK, netlist HOST_SPI_SCLK"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.4: section 4.6 HOST_SPI_MOSI, netlist HOST_SPI_MOSI"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.5: section 4.6 HOST_SPI_MISO, netlist HOST_SPI_MISO"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.6: section 4.6 HOST_ADS_CS1_N, netlist HOST_ADS_CS1_N"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.7: section 4.6 HOST_ADS_DRDY_N, netlist HOST_ADS_DRDY_N"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.8: section 4.6 HOST_ADS_RESET_N, netlist HOST_ADS_RESET_N"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.9: section 4.6 HOST_ADS_START, netlist HOST_ADS_START"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.10: section 4.6 HOST_ADS_PWDN_N, netlist HOST_ADS_PWDN_N"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.11: section 4.6 HOST_3V3, netlist HOST_3V3"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.12: section 4.6 IF_EN, netlist IF_EN"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.13: section 4.6 HOST_ADS_CS2_N, netlist HOST_ADS_CS2_N"
+  },
+  {
+   "section": "J11 (4.6)",
+   "ok": true,
+   "what": "J11.14: section 4.6 HOST_ADS_DRDY2_N, netlist HOST_ADS_DRDY2_N"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_FILTERED: 6 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_BUF: 5 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_BRANCH: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_DRIVE_SW: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_MOD: 8 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "BIASINV_OPT: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "MODULE_OK: 8 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "ROLE_IN: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "Y1_OE: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "Y1_OUT: 3 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "CLK_DRV: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "DVDD_SENSE_FAST: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "AVDD_SENSE_FAST: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "MON_1V25: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "PG_LOCAL: 12 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "BASE_PRESENT: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "SLOT2_OK: 5 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "DRDY2_STACK_N: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "BUF_HOST_DRDY2_N: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "HOST_ADS_DRDY2_N: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "HOST_RUN_OK: 3 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT_RAW: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT_FUSED: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT_DIODE: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT: 7 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT_SW: 5 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "U2_FEED: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "U3_FEED: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "EF_UV: 5 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "EF_FLT_N: 3 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "EF_SS: 3 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "EF_ILIM: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "SPI_SCLK: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "SCLK_FILT: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "SCLK_BUF: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "SPI_SCLK_U14: 2 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "BIASINV: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "BIASOUT: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "U2_VIN: 4 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "U3_VIN: 5 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "VBAT_SENSE: 3 members"
+  },
+  {
+   "section": "exact lists (21, 23)",
+   "ok": true,
+   "what": "REF_BUF_DRV: 3 members"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "SPI_MOSI through U14 channel 1 (direct / R146) to U1.34"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_PWDN_N through U14 channel 2 (direct / R147) to U1.35"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_RESET_N through U14 channel 3 (direct / R148) to U1.36"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_CLK through U14 channel 4 (R151 / R145) to U1.37"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_START through U14 channel 5 (direct / R149) to U1.38"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_CS1_N through U14 channel 6 (R80 / R150) to U1.39"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "ADS_CS2_N through U14 channel 6 (R81 / R150) to U1.39"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "SPI_SCLK_U14 through U14 channel 7 (direct / R144) to U1.40"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "MARK through U14 channel 8 (direct / R76) to U1.42"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "R152 and R153 in series order, pin 1 on the source side"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "U24: 1 open, 2 input, 3 ground, 4 output, 5 local DVDD"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SPI_SCLK and SCLK_FILT: ['R152'], expected ['R152']"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SPI_SCLK and SCLK_BUF: none, expected none"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SPI_SCLK and SPI_SCLK_U14: none, expected none"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SCLK_FILT and SCLK_BUF: ['U24'], expected ['U24']"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SCLK_FILT and SPI_SCLK_U14: none, expected none"
+  },
+  {
+   "section": "SPI clock receiver (RC3)",
+   "ok": true,
+   "what": "parts joining SCLK_BUF and SPI_SCLK_U14: ['R153'], expected ['R153']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and VBAT_SW: ['U23'], expected ['U23']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and U2_FEED: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and U3_FEED: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and U2_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and U3_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and AVDD_5V: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT and DVDD_3V3: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and U2_FEED: ['R159'], expected ['R159']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and U3_FEED: ['R165'], expected ['R165']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and U2_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and U3_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and AVDD_5V: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining VBAT_SW and DVDD_3V3: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_FEED and U3_FEED: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_FEED and U2_VIN: ['D21'], expected ['D21']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_FEED and U3_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_FEED and AVDD_5V: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_FEED and DVDD_3V3: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_FEED and U2_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_FEED and U3_VIN: ['D22'], expected ['D22']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_FEED and AVDD_5V: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_FEED and DVDD_3V3: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_VIN and U3_VIN: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_VIN and AVDD_5V: ['D19', 'U2'], expected ['D19', 'U2']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U2_VIN and DVDD_3V3: ['U2'], expected ['U2']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_VIN and AVDD_5V: none, expected none"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining U3_VIN and DVDD_3V3: ['D20', 'U3'], expected ['D20', 'U3']"
+  },
+  {
+   "section": "supply switch (RC3)",
+   "ok": true,
+   "what": "parts joining AVDD_5V and DVDD_3V3: ['U1', 'U2', 'U9'], expected ['U1', 'U2', 'U9']"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "U23: TPS25921ADR / TPS25921ADR / ALL; netlist ('TPS25921ADR', 'TPS25921ADR', 'Neuronic:SOIC-8_3.9x4.9mm_P1.27mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R155: 47k / RC0805FR-0747KL / ALL; netlist ('47k', 'RC0805FR-0747KL', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R156: 14.3k / RT0805BRD0714K3L / ALL; netlist ('14.3k', 'RT0805BRD0714K3L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R157: 100k / RC0805FR-13100KL / ALL; netlist ('100k', 'RC0805FR-13100KL', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R158: 95.3k / RC0805FR-0795K3L / ALL; netlist ('95.3k', 'RC0805FR-0795K3L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R159: 3R3 / ERJ-P08J3R3V / ALL; netlist ('3R3', 'ERJ-P08J3R3V', 'Neuronic:R_1206_3216Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R165: 3R3 / ERJ-P08J3R3V / ALL; netlist ('3R3', 'ERJ-P08J3R3V', 'Neuronic:R_1206_3216Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R166: 2.4M / RC0805FR-072M4L / ALL; netlist ('2.4M', 'RC0805FR-072M4L', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C117: 1uF 25V / C0805C105K3RACTU / ALL; netlist ('1uF 25V', 'C0805C105K3RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C118: 220nF 50V / C0805C224K5RACTU / ALL; netlist ('220nF 50V', 'C0805C224K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C119: 47nF 50V / C0805C473K5RACTU / ALL; netlist ('47nF 50V', 'C0805C473K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C120: 4.7nF 50V C0G / C0805C472J5GACTU / ALL; netlist ('4.7nF 50V C0G', 'C0805C472J5GACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R152: 499R / CRCW0805499RFKEA / ALL; netlist ('499R', 'CRCW0805499RFKEA', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "U24: SN74LVC1G17DBVR / SN74LVC1G17DBVR / ALL; netlist ('SN74LVC1G17DBVR', 'SN74LVC1G17DBVR', 'Neuronic:SOT-23-5', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R153: 82R / RC0805FR-0782RL / ALL; netlist ('82R', 'RC0805FR-0782RL', 'Neuronic:R_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C114: 100nF 50V / C0805C104K5RACTU / ALL; netlist ('100nF 50V', 'C0805C104K5RACTU', 'Neuronic:C_0805_2012Metric', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R20: 220k / RC0805FR-07220KL / BASE; netlist ('220k', 'RC0805FR-07220KL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "C10: 100pF C0G / C0805C101J5GACTU / BASE; netlist ('100pF C0G', 'C0805C101J5GACTU', 'Neuronic:C_0805_2012Metric', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R41: 100R / RC0805FR-13100RL / BASE; netlist ('100R', 'RC0805FR-13100RL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R47: 100R / RC0805FR-13100RL / BASE; netlist ('100R', 'RC0805FR-13100RL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R48: 100R / RC0805FR-13100RL / BASE; netlist ('100R', 'RC0805FR-13100RL', 'Neuronic:R_0805_2012Metric', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R58: 0R DNP / RC0805JR-070RL / DNP; netlist ('0R DNP', 'RC0805JR-070RL', 'Neuronic:R_0805_2012Metric', 'DNP') dnp=True"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "R113: 1k DNP / RC0805FR-071KL / DNP; netlist ('1k DNP', 'RC0805FR-071KL', 'Neuronic:R_0805_2012Metric', 'DNP') dnp=True"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "J17: MARKER DNP / B2B-XH-A / DNP; netlist ('MARKER DNP', 'B2B-XH-A', 'Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', 'DNP') dnp=True"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "J12: EEG_SUPPLY / B2B-XH-A / BASE; netlist ('EEG_SUPPLY', 'B2B-XH-A', 'Neuronic:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "F1: 200mA_HOLD / MF-R020 / BASE; netlist ('200mA_HOLD', 'MF-R020', 'Neuronic:Fuse_Radial_MF-R020_P5.08mm', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP1: 1 PIN / 61300111121 / ALL; netlist ('1 PIN', '61300111121', 'Neuronic:TestPin_1x01_P2.54mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP16: 1 PIN / 61300111121 / ALL; netlist ('1 PIN', '61300111121', 'Neuronic:TestPin_1x01_P2.54mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP10: 1 PIN / 61300111121 / BASE; netlist ('1 PIN', '61300111121', 'Neuronic:TestPin_1x01_P2.54mm', 'BASE') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP17: TP / no MPN / ALL; netlist ('TP', '', 'Neuronic:TestPoint_Pad_D1.5mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP18: TP / no MPN / ALL; netlist ('TP', '', 'Neuronic:TestPoint_Pad_D1.5mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP20: TP / no MPN / ALL; netlist ('TP', '', 'Neuronic:TestPoint_Pad_D1.5mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "TP21: TP / no MPN / ALL; netlist ('TP', '', 'Neuronic:TestPoint_Pad_D1.5mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "J18: SSQ-112 / SSQ-112-03-G-D / ALL; netlist ('SSQ-112', 'SSQ-112-03-G-D', 'Neuronic:Samtec_SSQ-112-G-D_2x12_P2.54mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "J19: SSQ-106 / SSQ-106-03-G-D / ALL; netlist ('SSQ-106', 'SSQ-106-03-G-D', 'Neuronic:Samtec_SSQ-106-G-D_2x06_P2.54mm', 'ALL') dnp=False"
+  },
+  {
+   "section": "RC3 parts",
+   "ok": true,
+   "what": "parts with their own expansion MPN: {'J18': 'SSQ-112-01-G-D', 'J19': 'SSQ-106-01-G-D'}"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0805FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144: pin1=ADC_SCLK_DRV (want ADC_SCLK_DRV), pin2=ADC_SCLK (want ADC_SCLK)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144 driver net ADC_SCLK_DRV: got [('R144', '1'), ('U14', '12')], want [('R144', '1'), ('U14', '12')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R144 load net ADC_SCLK: got [('R123', '1'), ('R144', '2'), ('TP17', '1'), ('U1', '40')], want [('R123', '1'), ('R144', '2'), ('TP17', '1'), ('U1', '40')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145: Device:R 2-pin 82R Neuronic:R_0805_2012Metric RC0805FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0805_2012Metric', 'mpn': 'RC0805FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145: pin1=ADC_CLK_DRV (want ADC_CLK_DRV), pin2=ADC_CLK (want ADC_CLK)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145 driver net ADC_CLK_DRV: got [('R145', '1'), ('U14', '15')], want [('R145', '1'), ('U14', '15')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R145 load net ADC_CLK: got [('R121', '1'), ('R145', '2'), ('TP11', '1'), ('TP18', '1'), ('U1', '37')], want [('R121', '1'), ('R145', '2'), ('TP11', '1'), ('TP18', '1'), ('U1', '37')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146: pin1=ADC_MOSI_DRV (want ADC_MOSI_DRV), pin2=ADC_MOSI (want ADC_MOSI)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146 driver net ADC_MOSI_DRV: got [('R146', '1'), ('U14', '18')], want [('R146', '1'), ('U14', '18')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R146 load net ADC_MOSI: got [('R118', '1'), ('R146', '2'), ('U1', '34')], want [('R118', '1'), ('R146', '2'), ('U1', '34')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147: pin1=ADC_PWDN_N_DRV (want ADC_PWDN_N_DRV), pin2=ADC_PWDN_N (want ADC_PWDN_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147 driver net ADC_PWDN_N_DRV: got [('R147', '1'), ('U14', '17')], want [('R147', '1'), ('U14', '17')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R147 load net ADC_PWDN_N: got [('R119', '1'), ('R147', '2'), ('U1', '35')], want [('R119', '1'), ('R147', '2'), ('U1', '35')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148: Device:R 2-pin 120R Neuronic:R_0603_1608Metric RC0603FR-07120RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '120R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-07120RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148: pin1=ADC_RESET_N_DRV (want ADC_RESET_N_DRV), pin2=ADC_RESET_N (want ADC_RESET_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148 driver net ADC_RESET_N_DRV: got [('R148', '1'), ('U14', '16')], want [('R148', '1'), ('U14', '16')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R148 load net ADC_RESET_N: got [('R120', '1'), ('R148', '2'), ('U1', '36')], want [('R120', '1'), ('R148', '2'), ('U1', '36')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149: Device:R 2-pin 82R Neuronic:R_0603_1608Metric RC0603FR-0782RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '82R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0782RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149: pin1=ADC_START_DRV (want ADC_START_DRV), pin2=ADC_START (want ADC_START)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149 driver net ADC_START_DRV: got [('R149', '1'), ('U14', '14')], want [('R149', '1'), ('U14', '14')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R149 load net ADC_START: got [('R122', '1'), ('R149', '2'), ('U1', '38')], want [('R122', '1'), ('R149', '2'), ('U1', '38')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150: Device:R 2-pin 73R2 Neuronic:R_0603_1608Metric RC0603FR-0773R2L variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '73R2', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0773R2L', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150: pin1=ADC_CS_N_DRV (want ADC_CS_N_DRV), pin2=ADC_CS_N (want ADC_CS_N)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150 driver net ADC_CS_N_DRV: got [('R150', '1'), ('U14', '13')], want [('R150', '1'), ('U14', '13')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R150 load net ADC_CS_N: got [('R150', '2'), ('R86', '1'), ('U1', '39'), ('U15', '1')], want [('R150', '2'), ('R86', '1'), ('U1', '39'), ('U15', '1')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151: Device:R 2-pin 47R Neuronic:R_0603_1608Metric RC0603FR-0747RL variant=ALL fitted (got lib=('Device', 'R') pins=['1', '2'] comp={'value': '47R', 'footprint': 'Neuronic:R_0603_1608Metric', 'mpn': 'RC0603FR-0747RL', 'variant': 'ALL', 'mpn_slot2': '', 'dnp': False, 'exclude_bom': False})"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151: pin1=ADS_CLK (want ADS_CLK), pin2=ADS_CLK_U14 (want ADS_CLK_U14)"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151 U14 branch net ADS_CLK_U14: got [('R151', '2'), ('U14', '5')], want [('R151', '2'), ('U14', '5')]"
+  },
+  {
+   "section": "series damping (RC2)",
+   "ok": true,
+   "what": "R151 trunk net ADS_CLK: got [('J18', '23'), ('R151', '1'), ('R70', '2'), ('R71', '1'), ('TP2', '1')], want [('J18', '23'), ('R151', '1'), ('R70', '2'), ('R71', '1'), ('TP2', '1')]"
+  },
+  {
+   "section": "never fitted (RC3)",
+   "ok": true,
+   "what": "R58 must never be fitted (netlist='DNP' dnp=True, data='DNP')"
+  },
+  {
+   "section": "never fitted (RC3)",
+   "ok": true,
+   "what": "R113 must never be fitted (netlist='DNP' dnp=True, data='DNP')"
+  },
+  {
+   "section": "never fitted (RC3)",
+   "ok": true,
+   "what": "J17 must never be fitted (netlist='DNP' dnp=True, data='DNP')"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U14.1 expects BUF_DISABLE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U14.10 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U14.19 expects BUF_DISABLE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U14.20 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U15.1 expects ADC_CS_N"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U15.2 expects ADS_DOUT"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U15.3 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U15.4 expects ADC_DOUT_BUF"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U15.5 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U16.2 expects MODULE_OK"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U16.4 expects BUF_DISABLE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U16.5 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.1 expects MODULE_OK"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.2 expects REF_BRANCH"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.3 expects REF_BUF"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.4 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.5 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.13 expects AVDD_5V"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.14 expects REF_DRIVE_SW"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.15 expects REF_BUF"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U17.16 expects MODULE_OK"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.1 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.2 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.3 expects ROLE_IN"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.4 expects MODULE_OK"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.5 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U21.6 expects PG_LOCAL"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U22.1 expects None"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U22.2 expects Y1_OUT"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U22.3 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U22.4 expects CLK_DRV"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U22.5 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.1 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.2 expects EF_SS"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.3 expects EF_UV"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.4 expects VBAT"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.5 expects VBAT_SW"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.6 expects EF_FLT_N"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.7 expects EF_ILIM"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U23.8 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U18.1 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U18.2 expects PG_LOCAL"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U18.3 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.1 expects PG_LOCAL"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.2 expects MON_1V25"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.3 expects AVDD_SENSE_FAST"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.4 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.5 expects DVDD_SENSE_FAST"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.6 expects MON_1V25"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.7 expects PG_LOCAL"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U13.8 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U19.1 expects DVDD_3V3"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U19.2 expects MON_1V25"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "U19.3 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q1.1 expects DUMP_GATE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q1.2 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q1.3 expects VREF_DUMP"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q2.1 expects PG_LOCAL"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q2.2 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Q2.3 expects DUMP_GATE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Y1.1 expects Y1_OE"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Y1.2 expects GND"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Y1.3 expects Y1_OUT"
+  },
+  {
+   "section": "guard wiring",
+   "ok": true,
+   "what": "Y1.4 expects DVDD_3V3"
+  },
+  {
+   "section": "bus reach",
+   "ok": true,
+   "what": "Optional passive BIAS feedback branch"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "SPI_SCLK: R41 far side BUF_SPI_SCLK = driver [('U4', '13')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "SPI_SCLK: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "SPI_MOSI: R42 far side BUF_SPI_MOSI = driver [('U4', '12')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "SPI_MOSI: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CS1_N: R43 far side BUF_ADS_CS1_N = driver [('U4', '11')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CS1_N: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_RESET_N: R44 far side BUF_ADS_RESET_N = driver [('U5', '13')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_RESET_N: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_START: R45 far side BUF_ADS_START = driver [('U5', '12')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_START: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_PWDN_N: R46 far side BUF_ADS_PWDN_N = driver [('U5', '11')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_PWDN_N: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CS2_N: R141 far side BUF_ADS_CS2_N = driver [('U7', '13')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CS2_N: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "HOST_ADS_DRDY2_N: R142 far side BUF_HOST_DRDY2_N = driver [('U7', '4')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "HOST_ADS_DRDY2_N: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "MARK: R95 far side MARK_OUT = driver [('U8', '4')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "MARK: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CLK: R70 far side CLK_DRV = driver [('U22', '4')]"
+  },
+  {
+   "section": "source resistors (22)",
+   "ok": true,
+   "what": "ADS_CLK: no driver pin directly on the bus net (none)"
+  },
+  {
+   "section": "CS pulls (4.2, 4.6)",
+   "ok": true,
+   "what": "ADS_CS1_N: R30 to DVDD_3V3: True"
+  },
+  {
+   "section": "CS pulls (4.2, 4.6)",
+   "ok": true,
+   "what": "ADS_CS2_N: R130 to DVDD_3V3: True"
+  },
+  {
+   "section": "CS pulls (4.2, 4.6)",
+   "ok": true,
+   "what": "HOST_ADS_CS1_N: R56 to HOST_3V3: True"
+  },
+  {
+   "section": "CS pulls (4.2, 4.6)",
+   "ok": true,
+   "what": "HOST_ADS_CS2_N: R57 to HOST_3V3: True"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 UV (pin 1): expected PG_LOCAL, netlist PG_LOCAL"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 OV (pin 6): expected PG_LOCAL, netlist PG_LOCAL"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 SENSE (pin 3): expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 SET (pin 4): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 VDD (pin 5): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U9 GND (pin 2): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 ~{RESET} (pin 1): expected Y1_OE, netlist Y1_OE"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 SENSE (pin 5): expected VBAT_SENSE, netlist VBAT_SENSE"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 VDD (pin 6): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 GND (pin 2): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 ~{MR} (pin 3): expected MODULE_OK, netlist MODULE_OK"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U10 CT (pin 4): expected None, netlist None"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 A2 (pin 3): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 A3Y (pin 4): expected BUF_HOST_DRDY2_N, netlist BUF_HOST_DRDY2_N"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 B3 (pin 11): expected DRDY2_STACK_N, netlist DRDY2_STACK_N"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 A4Y (pin 5): expected HOST_RUN_OK, netlist HOST_RUN_OK"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 B4 (pin 10): expected Y1_OE, netlist Y1_OE"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 OE (pin 8): expected IF_EN, netlist IF_EN"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U7 B2Y (pin 12): expected None, netlist None"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U11 +IN (pin 3): expected REF_FILTERED, netlist REF_FILTERED"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U11 -IN (pin 4): expected REF_BUF_DRV, netlist REF_BUF_DRV"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U11 OUT (pin 1): expected REF_BUF_DRV, netlist REF_BUF_DRV"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U11 V+ (pin 5): expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U11 V- (pin 2): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "Y1 OE (pin 1): expected Y1_OE, netlist Y1_OE"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "Y1 OUT (pin 3): expected Y1_OUT, netlist Y1_OUT"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "Y1 VDD (pin 4): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "Y1 GND (pin 2): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D17 A (pin 1): expected VREFP, netlist VREFP"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D17 K (pin 3): expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D19 A (pin 2): expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D19 K (pin 1): expected U2_VIN, netlist U2_VIN"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D20 A (pin 2): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D20 K (pin 1): expected U3_VIN, netlist U3_VIN"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D21 A (pin 2): expected U2_FEED, netlist U2_FEED"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D21 K (pin 1): expected U2_VIN, netlist U2_VIN"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D22 A (pin 2): expected U3_FEED, netlist U3_FEED"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D22 K (pin 1): expected U3_VIN, netlist U3_VIN"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 GND (pin 1): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 SS (pin 2): expected EF_SS, netlist EF_SS"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 ENUV (pin 3): expected EF_UV, netlist EF_UV"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 IN (pin 4): expected VBAT, netlist VBAT"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 OUT (pin 5): expected VBAT_SW, netlist VBAT_SW"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 ~{FLT} (pin 6): expected EF_FLT_N, netlist EF_FLT_N"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 ILIM (pin 7): expected EF_ILIM, netlist EF_ILIM"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "U23 OVP (pin 8): expected GND, netlist GND"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D23 A (pin 1): expected AVDD_5V, netlist AVDD_5V"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D23 K (pin 3): expected DUMP_HOLD, netlist DUMP_HOLD"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D15 A (pin 1): expected DVDD_3V3, netlist DVDD_3V3"
+  },
+  {
+   "section": "pin-name wiring",
+   "ok": true,
+   "what": "D15 K (pin 3): expected MARK_PU, netlist MARK_PU"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R143: expected ['GND', 'Y1_OUT'], netlist ['GND', 'Y1_OUT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R71: expected ['ADS_CLK', 'GND'], netlist ['ADS_CLK', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R70: expected ['ADS_CLK', 'CLK_DRV'], netlist ['ADS_CLK', 'CLK_DRV']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C113: expected ['DVDD_3V3', 'GND'], netlist ['DVDD_3V3', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R127: expected ['DVDD_3V3', 'DVDD_SENSE_FAST'], netlist ['DVDD_3V3', 'DVDD_SENSE_FAST']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R128: expected ['DVDD_SENSE_FAST', 'GND'], netlist ['DVDD_SENSE_FAST', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R129: expected ['DVDD_SENSE_FAST', 'PG_LOCAL'], netlist ['DVDD_SENSE_FAST', 'PG_LOCAL']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R102: expected ['AVDD_5V', 'AVDD_SENSE_FAST'], netlist ['AVDD_5V', 'AVDD_SENSE_FAST']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R103: expected ['AVDD_SENSE_FAST', 'GND'], netlist ['AVDD_SENSE_FAST', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R104: expected ['AVDD_SENSE_FAST', 'PG_LOCAL'], netlist ['AVDD_SENSE_FAST', 'PG_LOCAL']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R99: expected ['VBAT', 'VBAT_SENSE'], netlist ['VBAT', 'VBAT_SENSE']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R100: expected ['GND', 'VBAT_SENSE'], netlist ['GND', 'VBAT_SENSE']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R92: expected ['BASE_PRESENT', 'DVDD_3V3'], netlist ['BASE_PRESENT', 'DVDD_3V3']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R101: expected ['DVDD_3V3', 'Y1_OE'], netlist ['DVDD_3V3', 'Y1_OE']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R87: expected ['DVDD_3V3', 'PG_LOCAL'], netlist ['DVDD_3V3', 'PG_LOCAL']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R85: expected ['GPIO2_PG', 'PG_LOCAL'], netlist ['GPIO2_PG', 'PG_LOCAL']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R86: expected ['ADC_CS_N', 'DVDD_3V3'], netlist ['ADC_CS_N', 'DVDD_3V3']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R97: expected ['REF_BRANCH', 'REF_MOD'], netlist ['REF_BRANCH', 'REF_MOD']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C90: expected ['GND', 'REF_MOD'], netlist ['GND', 'REF_MOD']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R96: expected ['REF_BUF_DRV', 'REF_DRIVE_SW'], netlist ['REF_BUF_DRV', 'REF_DRIVE_SW']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R58: expected ['BIASINV', 'BIASINV_OPT'], netlist ['BIASINV', 'BIASINV_OPT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R98: expected ['REF_BUF', 'REF_FILTERED'], netlist ['REF_BUF', 'REF_FILTERED']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R54: expected ['ADC_DOUT_BUF', 'SPI_MISO'], netlist ['ADC_DOUT_BUF', 'SPI_MISO']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R82: expected ['ADS_DRDY_N', 'DRDY2_STACK_N'], netlist ['ADS_DRDY_N', 'DRDY2_STACK_N']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R112: expected ['DRDY2_STACK_N', 'GND'], netlist ['DRDY2_STACK_N', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R126: expected ['GND', 'ROLE_IN'], netlist ['GND', 'ROLE_IN']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R106: expected ['MODULE_OK', 'SLOT2_OK'], netlist ['MODULE_OK', 'SLOT2_OK']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R107: expected ['BASE_PRESENT', 'ROLE_IN'], netlist ['BASE_PRESENT', 'ROLE_IN']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R114: expected ['ROLE_IN', 'SLOT2_OK'], netlist ['ROLE_IN', 'SLOT2_OK']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R113: expected ['DVDD_3V3', 'SLOT2_OK'], netlist ['DVDD_3V3', 'SLOT2_OK']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R116: expected ['VREFP', 'VREF_DUMP'], netlist ['VREFP', 'VREF_DUMP']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R20: expected ['BIASINV', 'BIASOUT'], netlist ['BIASINV', 'BIASOUT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C10: expected ['BIASINV', 'BIASOUT'], netlist ['BIASINV', 'BIASOUT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R155: expected ['EF_UV', 'VBAT'], netlist ['EF_UV', 'VBAT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R156: expected ['EF_UV', 'GND'], netlist ['EF_UV', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R157: expected ['EF_FLT_N', 'EF_UV'], netlist ['EF_FLT_N', 'EF_UV']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R158: expected ['EF_ILIM', 'GND'], netlist ['EF_ILIM', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R159: expected ['U2_FEED', 'VBAT_SW'], netlist ['U2_FEED', 'VBAT_SW']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R165: expected ['U3_FEED', 'VBAT_SW'], netlist ['U3_FEED', 'VBAT_SW']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R166: expected ['EF_SS', 'GND'], netlist ['EF_SS', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C117: expected ['GND', 'VBAT'], netlist ['GND', 'VBAT']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C118: expected ['GND', 'VBAT_SW'], netlist ['GND', 'VBAT_SW']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C119: expected ['EF_SS', 'GND'], netlist ['EF_SS', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C120: expected ['EF_FLT_N', 'EF_UV'], netlist ['EF_FLT_N', 'EF_UV']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "C114: expected ['DVDD_3V3', 'GND'], netlist ['DVDD_3V3', 'GND']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R152: expected ['SCLK_FILT', 'SPI_SCLK'], netlist ['SCLK_FILT', 'SPI_SCLK']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R153: expected ['SCLK_BUF', 'SPI_SCLK_U14'], netlist ['SCLK_BUF', 'SPI_SCLK_U14']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R47: expected ['BUF_HOST_SPI_MISO', 'HOST_SPI_MISO'], netlist ['BUF_HOST_SPI_MISO', 'HOST_SPI_MISO']"
+  },
+  {
+   "section": "two-pin parts",
+   "ok": true,
+   "what": "R48: expected ['BUF_HOST_ADS_DRDY_N', 'HOST_ADS_DRDY_N'], netlist ['BUF_HOST_ADS_DRDY_N', 'HOST_ADS_DRDY_N']"
+  },
+  {
+   "section": "hygiene",
+   "ok": true,
+   "what": "named nets with fewer than 2 pins: none"
+  },
+  {
+   "section": "hygiene",
+   "ok": true,
+   "what": "sheet-local nets (should be global labels): none"
+  },
+  {
+   "section": "data equivalence",
+   "ok": true,
+   "what": "components: data 241, netlist 241; only data [], only netlist []"
+  },
+  {
+   "section": "data equivalence",
+   "ok": true,
+   "what": "pin mismatches data vs netlist: 0"
+  },
+  {
+   "section": "data equivalence",
+   "ok": true,
+   "what": "unconnected pins: data 28, netlist 28; differ none"
+  }
+ ]
+}

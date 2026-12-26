@@ -221,6 +221,7 @@ def test_synthetic_is_never_pass(world):
 def test_a_step_that_waits_for_a_fault_can_be_practised(world, monkeypatch, step, setup):
     monkeypatch.setattr(bench_module, "PERSON_S", 10)  # without the fault this test fails soon
     bench, person, sim = world(setup, pretend_real=False, faults=["stop"], speed=60)
+    sim.stop_after_s = 60.0  # 1 s real at speed=60: avoids premature fault during 1-2 s starts on slow CI runners
     person.make_fault = sim.repair = sim.power_cycle = lambda: None  # only answers, the pretended device stops by itself
     assert bench.run(STEP[step]) == SIMULATED, [c for c in checks(bench, step) if c["verdict"] != SIMULATED]
 

@@ -1,0 +1,1122 @@
+{
+ "revision": "A0.8 RC3.1",
+ "purpose": "Hand assembly order, never-fitted parts, package markings and unpowered meter checks for A0.8 RC3.1. tools/assembly_data_a08.py turns this file, the design data and the part catalogue into the lists in assembly/. Nothing here is measured.",
+ "builds": {
+  "base": {
+   "slots": [
+    "SLOT1",
+    "SOLO"
+   ],
+   "note": "The top board of the stack and the base used alone are the same build. Only the plug-in wire differs."
+  },
+  "expansion": {
+   "slots": [
+    "SLOT2"
+   ],
+   "note": "The lower board of the stack."
+  }
+ },
+ "never_fitted": {
+  "J17": "Same connector as J12. The supply plug would fit it.",
+  "R58": "Would join the expansion BIAS amplifier to the base.",
+  "R72": "Unused GPIO3 strap.",
+  "R98": "Would add the RLD path of the expansion.",
+  "R113": "Old standalone link. The removable wire from J18.5 to J18.8 replaces it."
+ },
+ "stages": [
+  {
+   "stage": 1,
+   "name": "Power section, top side",
+   "side": "F",
+   "steps": [
+    {
+     "step": "1.1",
+     "name": "Small parts around U23, with U23 still off the board",
+     "refs": [
+      "C117",
+      "C120",
+      "R155",
+      "R156",
+      "R157",
+      "R158",
+      "R166",
+      "C118",
+      "C119"
+     ],
+     "note": "Solder C117 and C120 first and measure each alone: the resistors beside them can falsify the reading. Then the rest. C120 is 4.7 nF and C119 is 47 nF. They look the same and must never be swapped. Measure on the empty U23 pads before U23 goes on. A fault here is invisible later: without C119, C120 or R166 the board still runs, but the overshoot protection is weaker or gone."
+    },
+    {
+     "step": "1.2",
+     "name": "U23",
+     "refs": [
+      "U23"
+     ],
+     "note": "Pin 1 triangle is upper left. Repeat the U23 readings afterwards: a solder bridge shows as a reading near zero."
+    },
+    {
+     "step": "1.3",
+     "name": "Regulators and rail parts",
+     "refs": [
+      "U2",
+      "U3",
+      "D21",
+      "D22",
+      "D19",
+      "D20",
+      "R159",
+      "R165",
+      "C20",
+      "C22",
+      "C21",
+      "C23",
+      "C37",
+      "C104",
+      "R50",
+      "R52",
+      "R51",
+      "R109"
+     ],
+     "note": "U2 is marked 1XGF (5 V), U3 is marked 1XHF (3.3 V). R51 is base only, R109 is on both boards."
+    },
+    {
+     "step": "1.4",
+     "name": "Ground pins",
+     "refs": [
+      "TP1",
+      "TP16"
+     ],
+     "note": "Black meter or scope lead. Trim the tails below the board to 1.5 mm. Expansion only: the single pin of the extras list goes into the lower hole of SW1, which is pin 2. It is the plus contact for the tests."
+    },
+    {
+     "step": "1.5",
+     "name": "Supply input, base only",
+     "refs": [
+      "D10",
+      "SW1",
+      "J12",
+      "F1"
+     ],
+     "note": "F1 is the tallest part, so it goes last. Trim the leads of F1, J12 and SW1 to 1.5 mm."
+    }
+   ]
+  },
+  {
+   "stage": 2,
+   "name": "Whole underside",
+   "side": "B",
+   "steps": [
+    {
+     "step": "2.1",
+     "name": "Chips, finest pitch first",
+     "refs": [
+      "U13",
+      "U14",
+      "U17",
+      "U15",
+      "U16",
+      "U18",
+      "U19",
+      "U21"
+     ],
+     "note": "U13 pin 1 is lower right in the underside view, at the filled triangle."
+    },
+    {
+     "step": "2.2",
+     "name": "Capacitors",
+     "refs": [
+      "C106",
+      "C107",
+      "C108",
+      "C109",
+      "C110"
+     ]
+    },
+    {
+     "step": "2.3",
+     "name": "Resistors, one value at a time",
+     "refs": [
+      "R92",
+      "R54",
+      "R114",
+      "R103",
+      "R128",
+      "R127",
+      "R102",
+      "R118",
+      "R119",
+      "R120",
+      "R121",
+      "R122",
+      "R123",
+      "R110",
+      "R144",
+      "R145",
+      "R106",
+      "R142",
+      "R86",
+      "R108",
+      "R117",
+      "R126",
+      "R104",
+      "R129"
+     ],
+     "note": "R92, R114 and R142 are base only. R106 is expansion only."
+    }
+   ]
+  },
+  {
+   "stage": 3,
+   "name": "Rest of the top side, clear of U1",
+   "side": "F",
+   "steps": [
+    {
+     "step": "3.1",
+     "name": "Clock oscillator, base only",
+     "refs": [
+      "Y1"
+     ],
+     "note": "No leads. Solder paste and hot air first, then a light touch on the long pad ends. Pin 1 is lower left, at the filled triangle."
+    },
+    {
+     "step": "3.2",
+     "name": "0603 resistors, one value at a time",
+     "refs": [
+      "R151",
+      "R150",
+      "R146",
+      "R147",
+      "R149",
+      "R148"
+     ],
+     "note": "R148 is the only 120 ohm part. R150 is 73.2 ohm, R151 is 47 ohm, the other three are 82 ohm."
+    },
+    {
+     "step": "3.3",
+     "name": "Chips",
+     "refs": [
+      "U24",
+      "U4",
+      "U5",
+      "U7",
+      "U8",
+      "U9",
+      "U10",
+      "U11",
+      "U22"
+     ],
+     "note": "U4, U5 and U7 have pin 1 lower right. U24 and U9 are on both boards, the others are base only."
+    },
+    {
+     "step": "3.4",
+     "name": "Transistors and small diodes",
+     "refs": [
+      "Q1",
+      "Q2",
+      "D1",
+      "D2",
+      "D3",
+      "D4",
+      "D5",
+      "D6",
+      "D9",
+      "D16",
+      "D15",
+      "D17",
+      "D23"
+     ],
+     "note": "BAV199 and BAT54 look the same and have different pins. One bag on the table at a time."
+    },
+    {
+     "step": "3.5",
+     "name": "Capacitors, one value at a time",
+     "refs": [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5",
+      "C6",
+      "C9",
+      "C10",
+      "C15",
+      "C27",
+      "C38",
+      "C41",
+      "C43",
+      "C44",
+      "C45",
+      "C46",
+      "C47",
+      "C48",
+      "C70",
+      "C71",
+      "C91",
+      "C93",
+      "C112",
+      "C113",
+      "C114",
+      "C28",
+      "C32",
+      "C35",
+      "C40",
+      "C92",
+      "C105",
+      "C42"
+     ],
+     "note": "Ceramic capacitors carry no marking. Measure one from every strip."
+    },
+    {
+     "step": "3.6",
+     "name": "Resistors, one value at a time",
+     "refs": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12",
+      "R17",
+      "R18",
+      "R41",
+      "R42",
+      "R43",
+      "R44",
+      "R45",
+      "R46",
+      "R47",
+      "R48",
+      "R70",
+      "R95",
+      "R141",
+      "R153",
+      "R152",
+      "R96",
+      "R116",
+      "R76",
+      "R82",
+      "R83",
+      "R84",
+      "R85",
+      "R107",
+      "R115",
+      "R30",
+      "R130",
+      "R31",
+      "R32",
+      "R33",
+      "R34",
+      "R35",
+      "R36",
+      "R39",
+      "R40",
+      "R49",
+      "R71",
+      "R87",
+      "R101",
+      "R111",
+      "R112",
+      "R143",
+      "R100",
+      "R37",
+      "R74",
+      "R75",
+      "R56",
+      "R57",
+      "R88",
+      "R124",
+      "R99",
+      "R20",
+      "R21",
+      "R22"
+     ],
+     "note": "R82, R84 and R107 are expansion only. R83 is base only. R20 is 220 kohm."
+    },
+    {
+     "step": "3.7",
+     "name": "Tantalum capacitor",
+     "refs": [
+      "C24"
+     ],
+     "note": "The band is plus and goes to the + mark. Photograph it. A reversed one is destroyed at power-on."
+    }
+   ]
+  },
+  {
+   "stage": 4,
+   "name": "U1",
+   "side": "F",
+   "steps": [
+    {
+     "step": "4.1",
+     "name": "ADS1299-6",
+     "refs": [
+      "U1"
+     ],
+     "note": "Only after the interruption tests of stage 1 have passed on this board. Triangle upper left. No power until stage 5 is done."
+    }
+   ]
+  },
+  {
+   "stage": 5,
+   "name": "Parts beside U1",
+   "side": "F",
+   "steps": [
+    {
+     "step": "5.1",
+     "name": "Capacitors and resistors",
+     "refs": [
+      "C31",
+      "C30",
+      "C25",
+      "C26",
+      "C33",
+      "C34",
+      "C36",
+      "C39",
+      "C90",
+      "R97"
+     ]
+    },
+    {
+     "step": "5.2",
+     "name": "Chip select link",
+     "refs": [
+      "R80",
+      "R81"
+     ],
+     "note": "Exactly one: R80 on the base, R81 on the expansion."
+    },
+    {
+     "step": "5.3",
+     "name": "Tall reference capacitor",
+     "refs": [
+      "C29"
+     ]
+    }
+   ]
+  },
+  {
+   "stage": 6,
+   "name": "Jacks, connectors and stack sockets",
+   "side": "F",
+   "steps": [
+    {
+     "step": "6.1",
+     "name": "Electrode jacks",
+     "refs": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6",
+      "J9",
+      "J10"
+     ],
+     "note": "Clamp all front faces to a steel ruler. The two side tabs of every jack stay isolated from everything."
+    },
+    {
+     "step": "6.2",
+     "name": "Host connector and RUN_OK pin, base only",
+     "refs": [
+      "J11",
+      "TP10"
+     ],
+     "note": "The J11 notch faces left, at the printed notch. Pull post 2 out first. Trim the tails to 1.5 mm."
+    },
+    {
+     "step": "6.3",
+     "name": "Stack sockets, last",
+     "refs": [
+      "J19",
+      "J18"
+     ],
+     "note": "Base: long tails, never trimmed, no solder on the outer 6 mm. Expansion: short tails, soldered while the finished base sits on top. Separate the boards afterwards."
+    }
+   ]
+  }
+ ],
+ "ring": {
+  "part": "U1",
+  "mm": 3.0,
+  "stage": 5,
+  "note": "Top parts closer than this to a pad of U1 wait until U1 is soldered."
+ },
+ "meter": {
+  "resistance_pct": 1.0,
+  "capacitance_pct": 5.0,
+  "temperature_pct": 0.2,
+  "note": "Limits allow for part tolerance, 1 % meter error and 10 K temperature difference. A capacitance range is allowed 5 %. Chips count as open. If a reading is low, swap the leads: the higher reading counts."
+ },
+ "checks": [
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP5",
+   "black": "TP1",
+   "kind": "open",
+   "proves": "AVDD copper free of shorts on the bare board"
+  },
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP6",
+   "black": "TP1",
+   "kind": "open",
+   "proves": "DVDD copper free of shorts on the bare board"
+  },
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP20",
+   "black": "TP1",
+   "kind": "open",
+   "proves": "Switched supply free of shorts on the bare board"
+  },
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "SW1.2",
+   "black": "TP1",
+   "kind": "open",
+   "proves": "VBAT free of shorts on the bare board"
+  },
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP5",
+   "black": "TP6",
+   "kind": "open",
+   "proves": "The two supply rails do not touch"
+  },
+  {
+   "after": "0",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP20",
+   "black": "SW1.2",
+   "kind": "open",
+   "proves": "No copper around U23"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "U23.4",
+   "kind": "ohm",
+   "proves": "R155 = 47 kohm"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "U23.1",
+   "kind": "ohm",
+   "proves": "R156 = 14.3 kohm, not swapped with R155"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "U23.6",
+   "kind": "ohm",
+   "proves": "R157 = 100 kohm"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.7",
+   "black": "U23.8",
+   "kind": "ohm",
+   "proves": "R158 = 95.3 kohm, not 95.3 ohm"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.2",
+   "black": "U23.1",
+   "kind": "ohm",
+   "proves": "R166 = 2.4 Mohm.",
+   "chip": "Needs a meter range above 2.4 Mohm. Wait until C119 has charged."
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.2",
+   "black": "U23.1",
+   "kind": "cap",
+   "proves": "C119 = 47 nF",
+   "value": "C119"
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.4",
+   "black": "U23.1",
+   "kind": "cap",
+   "proves": "C117 = 1 uF",
+   "value": "C117",
+   "chip": "Measure it before R155 and R156 go on. Beside them some meters read too high."
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "U23.6",
+   "kind": "cap",
+   "proves": "C120 = 4.7 nF, not 47 nF",
+   "value": "C120",
+   "chip": "Measure it before R157 goes on. Beside 100 kohm many meters read too high."
+  },
+  {
+   "after": "1.1",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.5",
+   "black": "U23.8",
+   "kind": "cap",
+   "proves": "C118 = 220 nF",
+   "value": "C118"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "R156 with U23 fitted, pins 2 to 3 not bridged"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "SW1.2",
+   "kind": "ohm",
+   "proves": "R155 with U23 fitted, pins 3 to 4 not bridged"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.7",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "R158 with U23 fitted, pins 7 to 8 not bridged"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.2",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "R166 with U23 fitted, pins 1 to 2 not bridged",
+   "chip": "The unpowered chip may lower this one. Compare with step 1.1 and with the second board."
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "SW1.2",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "No short on VBAT"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP5",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "R50 and R52, no short on AVDD"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP6",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "R109, plus R51 on the base, no short on DVDD"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP20",
+   "black": "TP1",
+   "kind": "noshort",
+   "proves": "No short after U23",
+   "chip": "Not steady: C118 charges and the chips draw a little."
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base"
+   ],
+   "red": "J12.1",
+   "black": "SW1.1",
+   "kind": "diode",
+   "proves": "F1 and D10 in the right direction"
+  },
+  {
+   "after": "1.5",
+   "builds": [
+    "base"
+   ],
+   "red": "SW1.1",
+   "black": "J12.1",
+   "kind": "blocked",
+   "proves": "D10 blocks a reversed supply"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "SW1.2",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "VBAT, with the U10 divider on the base"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "U23 threshold divider on the finished board"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "U23.3",
+   "black": "SW1.2",
+   "kind": "ohm",
+   "proves": "U23 threshold divider on the finished board"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP5",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "No short on AVDD before U1"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP6",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "No short on DVDD before U1"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R58.1",
+   "black": "R58.2",
+   "kind": "open",
+   "proves": "R58 empty"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R98.1",
+   "black": "R98.2",
+   "kind": "open",
+   "proves": "R98 empty"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R72.1",
+   "black": "R72.2",
+   "kind": "ohm",
+   "proves": "R72 empty, only the parts around it are read"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R113.1",
+   "black": "R113.2",
+   "kind": "ohm",
+   "proves": "R113 empty, only the parts around it are read"
+  },
+  {
+   "after": "3.7",
+   "builds": [
+    "base"
+   ],
+   "red": "J18.5",
+   "black": "J18.8",
+   "kind": "ohm",
+   "proves": "No bridge at R107",
+   "chip": "Read it again after Test B. A forgotten bridge reads about 0.9 kohm."
+  },
+  {
+   "after": "5.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP5",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "No bridge at the U1 supply pins"
+  },
+  {
+   "after": "5.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "TP6",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "No bridge at the U1 supply pins"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.13",
+   "black": "R80.2",
+   "kind": "ohm",
+   "proves": "Base: R80 fitted. Expansion: R80 empty."
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.14",
+   "black": "R81.2",
+   "kind": "ohm",
+   "proves": "Expansion: R81 fitted. Base: R81 empty."
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.8",
+   "black": "TP6",
+   "kind": "ohm",
+   "proves": "Base presence line (R92 on the base, R107 on the expansion)"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.5",
+   "black": "TP9",
+   "kind": "ohm",
+   "proves": "Ready return (R106 on the expansion)"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.15",
+   "black": "TP3",
+   "kind": "ohm",
+   "proves": "DRDY to the stack (R82 on the expansion)"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R83.2",
+   "black": "TP6",
+   "kind": "ohm",
+   "proves": "Slot code link R83"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "R84.2",
+   "black": "TP6",
+   "kind": "ohm",
+   "proves": "Slot code link R84"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.1",
+   "black": "J18.3",
+   "kind": "ohm",
+   "proves": "VBAT to ground at the stack socket, no bridge"
+  },
+  {
+   "after": "6.3",
+   "builds": [
+    "base",
+    "expansion"
+   ],
+   "red": "J18.5",
+   "black": "J18.8",
+   "kind": "ohm",
+   "proves": "Wire for the base used alone is not left in"
+  },
+  {
+   "after": "wire",
+   "builds": [
+    "base"
+   ],
+   "red": "J18.5",
+   "black": "J18.8",
+   "kind": "ohm",
+   "proves": "The J18.5 to J18.8 wire is in the right holes"
+  },
+  {
+   "after": "wire",
+   "builds": [
+    "base"
+   ],
+   "red": "J18.1",
+   "black": "J18.5",
+   "kind": "ohm",
+   "proves": "The wire does not touch VBAT"
+  },
+  {
+   "after": "wire",
+   "builds": [
+    "base"
+   ],
+   "red": "J18.1",
+   "black": "J18.8",
+   "kind": "ohm",
+   "proves": "The wire does not touch VBAT"
+  },
+  {
+   "after": "wire",
+   "builds": [
+    "base"
+   ],
+   "red": "SW1.2",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "The wire does not short VBAT"
+  },
+  {
+   "after": "stack",
+   "builds": [
+    "stack"
+   ],
+   "red": "SW1.2",
+   "black": "TP1",
+   "kind": "ohm",
+   "proves": "Both boards joined, no short on VBAT"
+  },
+  {
+   "after": "stack",
+   "builds": [
+    "stack"
+   ],
+   "red": "J18.5",
+   "black": "J18.8",
+   "kind": "ohm",
+   "proves": "The wire is out before the stack is powered"
+  }
+ ],
+ "markings": {
+  "TPS25921ADR": {
+   "marking": "25921A (25921L is the wrong, latching type)",
+   "source": "TI package option addendum"
+  },
+  "TPS7A2450DBVR": {
+   "marking": "1XGF",
+   "source": "TI package option addendum"
+  },
+  "TPS7A2433DBVR": {
+   "marking": "1XHF",
+   "source": "TI package option addendum"
+  },
+  "TPS3702CX50DDCR": {
+   "marking": "ZASO",
+   "source": "TI package option addendum"
+  },
+  "TLV9022DDFR": {
+   "marking": "2H3F",
+   "source": "TI package option addendum"
+  },
+  "TPS3808G01DBVR": {
+   "marking": "AVW",
+   "source": "TI package option addendum"
+  },
+  "SN74LVC1G17DBVR": {
+   "marking": "C17 and one character",
+   "source": "TI package option addendum"
+  },
+  "SN74LVC1G04DBVR": {
+   "marking": "3VHF, or C04 and one character",
+   "source": "TI package option addendum"
+  },
+  "SN74LVC1G97DBVR": {
+   "marking": "C97 and one character",
+   "source": "TI package option addendum"
+  },
+  "SN74AUP1G125DBVR": {
+   "marking": "H25R",
+   "source": "TI package option addendum"
+  },
+  "TXU0304PWR": {
+   "marking": "TXU0304",
+   "source": "TI package option addendum"
+  },
+  "TXU0204PWR": {
+   "marking": "TXU0204",
+   "source": "TI package option addendum"
+  },
+  "TLV803EA30DBZR": {
+   "marking": "330A",
+   "source": "TI package option addendum"
+  },
+  "REF3312AIDBZT": {
+   "marking": "R33A",
+   "source": "TI package option addendum"
+  },
+  "OPA388IDBVT": {
+   "marking": "14KV",
+   "source": "TI package option addendum"
+  },
+  "ADS1299-6PAG": {
+   "marking": "ADS1299-6",
+   "source": "TI package option addendum"
+  },
+  "BAV199,215": {
+   "marking": "JY and one letter",
+   "source": "Nexperia data sheet"
+  },
+  "BAT54,235": {
+   "marking": "L4 and one letter",
+   "source": "Nexperia data sheet"
+  },
+  "PMEG2010ER,115": {
+   "marking": "B5",
+   "source": "Nexperia data sheet"
+  },
+  "74LVC541APW-Q100J": {
+   "marking": "LVC541A",
+   "source": "Nexperia data sheet"
+  },
+  "ADG4612BRUZ": {
+   "marking": "ADG4612BRUZ",
+   "source": "Analog Devices data sheet"
+  },
+  "SS14-E3/61T": {
+   "marking": "S4",
+   "source": "Vishay data sheet"
+  }
+ }
+}

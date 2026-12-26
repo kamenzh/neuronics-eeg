@@ -1,0 +1,143 @@
+NEURONIC A0.8 RC3.1 BENCH REVIEW CANDIDATE   2026-12-23
+The legend on the board reads NEURONIC A0.8 RC3. This is intended.
+Bare PCB for instrumented bench evaluation with dummy signals only.
+Electrodes stay off people (no galvanic isolation).
+ORDER HOLD (NO-GO): do NOT fabricate, upload, or release without explicit
+authorization. Preserve this held archive and its hash; never strip this
+hold notice to reuse held-archive validation.
+
+V-07 (Sinelink 81000000040 / 850002-05 jack and H88222-1.5 electrode-lead
+compatibility) is CLOSED -- OWNER-CONFIRMED COMPATIBILITY (retaining
+mandatory incoming inspection, jack mounting, soldering, floating-tab
+isolation, and assembled-board fit verification; no claim of independent
+physical measurements). Open release gates keeping ORDER HOLD in force:
+V-08 (Samtec SSQ dry-fit, soldering and five mating cycles), V-09/USB-01
+(full disconnect & two-way USB exclusion), V-10 (stack mechanics, local
+gaps & bow), fabricator Confirm Production File CAM approval,
+P-03/P-05/P-09 power qualification, the F-01 supply interruption tests
+before U1, and GB-004 provenance for any future release.
+
+Outline 94.00 x 100.00 mm at Edge_Cuts profile centerline (KiCad .gbrjob
+reports 94.05 x 100.05 mm stroked bounding box due to 0.05 mm Edge_Cuts
+stroke; fabricate to 94.00 x 100.00 mm centerline; confirm final outline
+and pricing tier directly -- no pricing tier is guaranteed).
+Thickness 1.60 mm +/-10% nominal (1.44-1.76 mm). 4 copper layers, JLCPCB
+stackup JLC04161H-7628:
+  L1 F_Cu:       0.0350 mm (1 oz finished)
+  L1-L2 Prepreg: 0.2104 mm 7628 x 1 (FR-4, Er ~ 4.4)
+  L2 In1_Cu:     0.0152 mm (0.5 oz finished / 0.0175 mm raw foil) - solid GND
+  L2-L3 Core:    1.0650 mm FR-4 NP-155F (Er ~ 4.6)
+  L3 In2_Cu:     0.0152 mm (0.5 oz finished / 0.0175 mm raw foil) - route+GND
+  L3-L4 Prepreg: 0.2104 mm 7628 x 1 (FR-4, Er ~ 4.4)
+  L4 B_Cu:       0.0350 mm (1 oz finished)
+Require confirmed JLC04161H-7628 stackup in Confirm Production File preview.
+Keep In1_Cu continuous solid ground plane with zero added tracks or cuts.
+Surface finish: ENIG-RoHS (1 microinch / 0.025 um gold over nickel; .gbrjob
+reports standardized "ENIG"). Green LPI solder mask (1:1 / 0 mm expansion),
+white silkscreen legend. Single PCB design, bare board only (no stencil or
+assembly). Select Confirm Production File. Remove fab order number where
+offered.
+
+X2 Gerbers (9 layers + .gbrjob) and separate metric PTH/NPTH Excellon
+drills share one absolute origin (y_drl = -y_kicad). All drill diameters
+are FINISHED bores (standard PTH tol +0.13/-0.08 mm; hole pos +/-0.075 mm):
+  - T6 = 2.10 mm, Sinelink 81000000040 jacks J1-J6, J9, J10 (11.00 mm pitch):
+    preserve 8 plated round 2.10 mm signal holes (2.00 mm min finished) at
+    X=67.026 mm and 16 plated oblong G85 4.20 x 2.10 mm slots (L/W=2.00,
+    4.10 x 2.00 mm min finished, floating 5.00 x 2.90 mm pads on F.Cu & B.Cu)
+    at X=56.866 mm.
+    KEEP ALL 16 SLOTS COPPER-PLATED (PTH) AND RETAIN FLOATING PADS -- do NOT
+    convert to NPTH or strip unconnected pads. Preserve signal-to-slot
+    registration within +/-0.15 mm per axis (dx=10.160 mm, dy=+/-2.540 mm).
+  - T5 = 1.10 mm, 55 plated round holes, 1.70 mm pads, STANDARD tolerance
+    (1.02-1.23 mm): J18 (24) and J19 (12) Samtec SSQ sockets on an exact
+    2.54 mm grid, J11 (14), SW1 (2), pins TP1, TP10, TP16 (1 each). Samtec
+    recommends a 1.02 mm finished hole. With this drill the smallest standard
+    hole is 1.02 mm. Do NOT reduce the drill and do NOT treat them as
+    press-fit holes. No special tolerance is requested for T5.
+  - T4 = 1.00 mm, 4 plated round holes: JST XH B2B-XH-A pattern (2.50 mm
+    pitch). J12 is the EEG supply input (pin 1 VBAT_RAW, pin 2 GND). J17 uses
+    the same pattern and stays empty. The JST post is 0.64 mm square, 0.905 mm
+    across the corners.
+    * Primary request: +/-0.05 mm finished (0.95-1.05 mm) on these 4 holes if
+      it is available and accepted in writing. Soldered, NOT press-fit.
+    * If declined, do NOT silently accept +0.13/-0.08 mm (0.92-1.13 mm). The
+      smallest such hole clears the post corners by 0.015 mm. It needs a
+      written engineering decision before etch and an unforced dry fit of J12.
+  - T3 = 0.90 mm, 2 plated round holes, 1.80 mm pads: F1, leaded MF-R020 fuse.
+    Standard tolerance.
+  - T1 = 0.30 mm (500) and T2 = 0.40 mm (5): vias, see below.
+  - NPTH T1 = 3.20 mm nominal: 4 unplated round mounting holes (0 NPTH slots)
+    at KiCad (61,54), (140,54), (140,146), (63,146) mm (front keying).
+
+Via covering MUST be TENTED both sides (0 via mask openings on F_Mask/B_Mask).
+505 vias: 500 with 0.30 mm drill and 0.50-0.60 mm pads, 5 supply vias with
+0.40 mm drill and 0.80 mm pads. Least radial annular ring 0.100 mm, on 23 vias.
+Standard ink-PLUGGED vias are PROHIBITED: the drill edge of 106 vias and the
+pad edge of 250 vias lie closer than the JLCPCB 0.35 mm rule to a mask opening.
+Do NOT convert vias to UNTENTED without engineering review (tightest
+drill-to-mask 0.170 mm at B.Mask R106.2 and F.Mask R115.1; pad-to-mask 0.020 mm).
+Verify intact green mask dams >= 0.200 mm at U1 (TQFP-64) and U13 (DDF-8),
+>= 0.250 mm at U4/U5/U7/U14/U17, 0.350 mm at U8/U9/U22/U24, 0.500 mm at Y1
+(2520) and 0.670 mm at U23 (SOIC-8).
+Minimum track 0.15 mm; nominal different-net clearance 0.20 mm.
+
+Report ALL CAM/DFM edits for written engineering approval and production-file
+comparison. Nothing has been submitted. Every item below was measured on the
+RC3 copper and is unchanged from RC2. RC3.1 adds only the part C120 at
+(116.0, 53.9) mm and two short tracks, more than 20 mm from every item. For all same-net items confirm
+accept-as-is OR benign same-net fill/bridge
+ONLY -- ZERO pad shaving, ZERO track thinning, ZERO solder-mask expansion,
+ZERO different-net alteration, and ZERO removal of essential interconnects.
+
+A. Eight primary same-net CAM confirmation features:
+  1. P1-A1: In2.Cu (0.5 oz) PG_LOCAL 25 um x 770 um parallel slit at KiCad
+     (92.68, 123.29) mm (preserve >=0.20 mm clearance to J19.11/12).
+  2. P1-A3: B.Cu (1 oz) DVDD_3V3 45 um x 478 um enclosed slit beside U16.5
+     at (112.47, 108.44) mm (fill same-net B.Cu ONLY; zero U16.5 B.Mask
+     change; review whole junction alongside N-2).
+  3. P1-A4: F.Cu (1 oz) VREFP (protected analog net) 75 um x 1100 um parallel
+     trench beside C29.1 at (99.41, 109.11) mm (zero C29.1 F.Mask change,
+     zero track thinning).
+  4. P1-A5: F.Cu (1 oz) PG_LOCAL 0 um tangent kiss / 27 um (29 x 141 um)
+     enclosed acute sliver at (108.51, 133.12) mm (confirm same-net fill).
+  5. P1-C1: F.Cu & B.Cu (1 oz) GND 0.52 um circular via-pad kiss at
+     (115.09, 116.70) mm (In1/In2 solid GND; do NOT shave via pads).
+  6. P1-C2: All 4L AVDD_5V (protected power net) 2.08 um circular via-pad
+     kiss at (113.03, 75.20) mm -- PRESERVE BOTH VIAS (482715b0 at
+     (113.00, 75.50) and 629f4705 at (113.05, 74.90); do NOT delete either
+     via, do NOT shave pads on any layer; confirm F/B accept/merge and state
+     In1/In2 inner NFP handling without cutting In1_Cu GND plane; review
+     alongside N-1).
+  7. P1-C3a: F.Cu ONLY (1 oz) GND 2.08 um circular via-pad kiss at
+     (99.03, 103.80) mm (B.Cu/In1/In2 already merged; do NOT shave F.Cu pads).
+  8. PWDN_POCKET: In2.Cu (0.5 oz) ADS_PWDN_N enclosed pocket (~32 um dia,
+     ~2600-2665 um^2, 13.6 deg) at (124.31, 109.38) mm (accept or fill).
+  (Note: R145/ADC_CLK F.Cu (116.75, 103.85) and B.Cu (116.32, 104.35) are
+  open exterior junctions with 0 enclosed voids; leave both unchanged.)
+
+B. Separate additional local CAM review sites:
+  - N-1: F.Cu (1 oz) AVDD_5V (protected) via 629f4705 to D19.2 50 um gap at
+    (113.375, 74.90) mm; review alongside P1-C2 (preserve both vias & mask).
+  - N-2: B.Cu (1 oz) DVDD_3V3 U16.5 and via 5bd64039 junction near (112.10,
+    108.14) mm; copper bridges nominal 30 um center gap while flanking clear
+    regions remain -- review whole junction alongside P1-A3 (zero mask edit).
+  - P1-C3b: F.Cu & B.Cu (external; In1/In2 covered) GND ~40 um (40.3 um)
+    uncovered centerline via gap at (98.55, 103.80) mm (preserve GND pads).
+  - P1-C4: F.Cu & B.Cu (external; In1/In2 covered) GND ~33 um (32.6 um)
+    uncovered centerline via gap at (105.53, 88.86) mm (preserve GND pads).
+  - P1-C5: All 4L AVDD_5V (protected) ~58 um (57.7 um) uncovered centerline
+    via gap at (113.43, 78.05) mm (preserve AVDD pads & solid In1_Cu plane).
+  - P1-D1: F.Cu & B.Cu AVDD_5V (protected) enclosed same-net triangles at
+    F.Cu (96.53, 119.70) and B.Cu (96.93, 119.55) mm (preserve power copper).
+  - P1-D2: F.Cu AVDD_5V (protected) enclosed same-net trapezoid beside C31.1
+    at (96.79, 106.97) mm (preserve C31.1 F.Mask & power-path cross section).
+
+C. Class-level same-net near-contact sweep (single class question). The copper
+  added in RC3 has only small notches where a track enters a pad, the largest
+  0.0034 mm2, and belongs to this class:
+  Confirm once as a class that any remaining same-net near contacts on this
+  board are accepted as-is or handled by benign same-net fill/merge ONLY,
+  with NO pad shaving, NO track thinning, NO different-net encroachment, NO
+  solder-mask change, and NO removal of essential interconnects. Close only
+  by written disposition plus comparison against actual production files.

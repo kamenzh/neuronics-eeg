@@ -1,0 +1,49 @@
+Tool,What for,If you have none,First needed in
+Insulating mat,It lies under every board.,A dry wooden board with a sheet of paper. Never metal.,prep-02
+Bright lamp,You must see every leg.,The light of a phone.,prep-02
+Goggles,Cut leads fly into the eyes.,Your own glasses.,prep-02
+"Soldering iron with a set temperature, fine chisel tip and a thinner tip",All joints.,Nothing. An iron without a set temperature is too hot.,prep-03
+"Solder wire Chip Quik SMD2SW.015, 60/40, 0.38 mm",All joints.,Another thin 60/40 wire with flux inside. No lead-free wire.,prep-03
+"Flux gel, no-clean",It makes solder flow. Without it the 64 legs do not work.,Nothing.,prep-03
+"Solder braid, 1.5 to 2.5 mm",It takes bridges away.,Nothing.,prep-03
+Hot air tool with a set temperature,For the oscillator Y1 and to take off chips.,"Borrow one. A hair dryer is too cold, a paint stripper is too hot.",prep-03
+"Two tweezers, one straight, one bent",They hold the small parts.,One fine pair.,prep-03
+Magnifier 10x,You check every joint and read the prints with it.,"The camera of a phone, very close.",prep-03
+"Alcohol (isopropyl), brush and cloth without fluff",It takes the flux away.,"Nothing. No petrol, no perfume.",prep-03
+Wrist strap against static charge,It protects the chips from sparks.,Touch bare metal of a heater often. That is worse.,prep-03
+Small side cutters,They cut wires.,Sharp nail clippers for thin wire.,prep-03
+Caliper,It measures lengths and the gap of the stack.,Nothing for the gap.,prep-03
+Steel ruler,It lines up the jacks.,Any straight metal edge.,prep-03
+Piece of flat glass,You see on it if a board is bent.,A mirror.,prep-03
+Open spanner 5.5 mm,For the M3 nuts.,Fingers and flat pliers.,prep-03
+Soft foam,It lies under a board that has parts below.,A folded towel without loose threads.,prep-03
+Two rubber erasers,You hold one under a socket while you squeeze the boards together. Cut them 5 mm wide.,Folded cardboard of the same height.,prep-03
+Heat tape (Kapton),It holds the ruler at the jacks. It covers plastic when you use hot air near it.,"Aluminium foil for the hot air, paper tape for holding.",prep-03
+"Small vise with plastic jaws, at most 40 mm wide",It holds a board upright for Tests B and D.,A helper with dry hands. A vise is better.,prep-03
+Plastic or wooden stick,It moves wires and parts without a short.,A wooden skewer.,prep-03
+Pen and a fine paint marker,For notes and marks.,Nail polish for the marks.,prep-03
+Laptop with Windows,"These pages, the program and the recordings.",Nothing.,prep-04
+"EEG supply: bench supply with a current limit, 8 to 9 V, output floats",It feeds the EEG board.,"Nothing. No USB charger, no supply without a limit.",prep-06
+"Host supply: a second output, 8.5 V, limit 500 mA, output floats",It feeds the carrier.,"The second output of one supply, if the manual says that the two are isolated.",prep-06
+"Oscilloscope, two channels, 100 MHz, with peak detect, infinite persistence, two 10:1 probes and holders for them",For Tests A to G.,Nothing for Test A4. Without Test A4 no U1. Without holders: a second person.,prep-06
+"Third probe, or a cable from BNC to clips, for the input EXT TRIG of the scope",It tells the scope in Test A4 when the supply opens.,"Test A4 works without it, but takes twice as long.",test-a-04b
+"Generator, sine and square wave",Only for the BIAS tests.,"Without it you do not do Tests G6, G7 and G9.",prep-06
+Multimeter with capacitance and 10 Mohm range,For about 400 readings.,Nothing.,prep-07
+USB-C cable that carries data,It writes the program onto the module.,Another one. Many cables only charge.,module-03
+Every other USB-C plug you own,The guard must stop all of them.,Not needed.,carrier-36
+"Folder flash-kit (Way A only, not yet available)","The program for the module, with files to double-click.",Not needed.,module-03
+Sticky labels and paper flags,For wires that look the same.,Paper and tape.,module-05
+Notebook,Every reading and every surprise goes into it.,Not needed.,prep-04
+"Small boxes, one for each stage",They keep the bags in order.,Envelopes.,check-parts-06
+"Hand drill, 3.2 mm",For two holes of the carrier and for the box of the dummy source.,A sharp round file.,carrier-04
+Glue,It holds the key pin.,"Epoxy or super glue, both work.",carrier-19
+Small screwdriver,For the M3 screws.,Not needed.,carrier-30
+Small file,It cleans the guard and smooths cut edges.,Sand paper.,carrier-30
+Wooden toothpick,It closes hole 2 of the ribbon plug.,A thin plastic stick.,cable-04
+Thin paper,For the test of the USB guard.,Not needed.,carrier-36
+Shrink sleeve or insulating sleeve,It covers bare wires.,The empty insulation of a wire.,prep-03
+Four nuts M3,They hold the spacers.,Nothing.,prep-04
+Bags for electronics and stiff boxes,For moving and storing the boards.,The bags of the chips and a lunch box.,base-A1-03
+USB stick,For scope files and copies.,Not needed.,test-a-01
+Small flat pliers,They pull single pins out.,Nothing.,base-6.2-01
+"PuTTY serial terminal (Way B only, https://www.putty.org/)",Serial terminal for the pulse source in Test A (Way B).,Install before Test A if you use Way B; Way A uses PULSE SOURCE WINDOW.bat.,tool-07

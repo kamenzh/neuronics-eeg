@@ -1,0 +1,166 @@
+{
+ "tool": "hardware-a0.8/tools/check_consistency_a08.py",
+ "results": [
+  {
+   "check": "board and schematic list the same parts",
+   "ok": true,
+   "compared": 1205,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "every pad has the net of its schematic pin",
+   "ok": true,
+   "compared": 698,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "board and source data list the same parts",
+   "ok": true,
+   "compared": 1446,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "population: 219 on the base, 148 on the expansion",
+   "ok": true,
+   "compared": 229,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "board legend equals the design data",
+   "ok": true,
+   "compared": 295,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "project: slot BOMs equal the board, both ways",
+   "ok": true,
+   "compared": 687,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "project: placement files equal the board, both ways",
+   "ok": true,
+   "compared": 586,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "project: stage lists equal the board, both ways, in a safe order",
+   "ok": true,
+   "compared": 367,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "project: purchasing list equals the slot BOMs",
+   "ok": true,
+   "compared": 76,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "harness: wiring table equals the schematic and the interface data",
+   "ok": true,
+   "compared": 19,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "harness: the carrier wires join exactly what the wiring table asks for",
+   "ok": true,
+   "compared": 114,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "harness: the test list measures every connection",
+   "ok": true,
+   "compared": 131,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "buying lists equal the purchasing list and the printed sums",
+   "ok": true,
+   "compared": 154,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "every lead that must be cut is named in its soldering step",
+   "ok": true,
+   "compared": 4,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "bench plan: nothing lies under the jaws of the vise",
+   "ok": true,
+   "compared": 6694,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "hand-assembly ZIP: every compared file is there",
+   "ok": true,
+   "compared": 12,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "hand-assembly ZIP: slot BOMs equal the board, both ways",
+   "ok": true,
+   "compared": 687,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "hand-assembly ZIP: placement files equal the board, both ways",
+   "ok": true,
+   "compared": 586,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "hand-assembly ZIP: stage lists equal the board, both ways, in a safe order",
+   "ok": true,
+   "compared": 367,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "hand-assembly ZIP: purchasing list equals the slot BOMs",
+   "ok": true,
+   "compared": 76,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "assembly PDF: labels and NOT FITTED marks equal the board",
+   "ok": true,
+   "compared": 824,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "build sheets: parts per stage equal the stage lists",
+   "ok": true,
+   "compared": 367,
+   "problems": [],
+   "problem_count": 0
+  },
+  {
+   "check": "build sheets: they ask only for readings of the archived list",
+   "ok": true,
+   "compared": 16,
+   "problems": [],
+   "problem_count": 0
+  }
+ ]
+}

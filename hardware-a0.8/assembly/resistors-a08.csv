@@ -1,0 +1,110 @@
+Reference,Side,Step,Marked value,"Base, after its stage","Base, finished","Expansion, after its stage","Expansion, finished"
+R1,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R2,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R3,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R4,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R5,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R6,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R7,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R8,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R9,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R10,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R11,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R12,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R17,top,3.6,100k,100 kohm,100 kohm,empty,empty
+R18,top,3.6,100k,100 kohm,100 kohm,empty,empty
+R20,top,3.6,220k,220 kohm,220 kohm,empty,empty
+R21,top,3.6,499k,499 kohm,499 kohm,empty,empty
+R22,top,3.6,499k,499 kohm,499 kohm,empty,empty
+R30,top,3.6,2.7k,2.7 kohm,2.629 kohm,empty,empty
+R31,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R32,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R33,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R34,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R35,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R36,top,3.6,10k,10 kohm,10 kohm,10 kohm,10 kohm
+R37,top,3.6,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R39,top,3.6,10k,1.286 kohm,1.286 kohm,10 kohm,10 kohm
+R40,top,3.6,10k,10 kohm,10 kohm,1.615 kohm,1.615 kohm
+R41,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R42,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R43,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R44,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R45,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R46,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R47,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R48,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R49,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R50,top,1.3,499R,249.5 ohm,246.3 ohm,249.5 ohm,246.3 ohm
+R51,top,1.3,1k,500 ohm,456.2 ohm,empty,empty
+R52,top,1.3,499R,249.5 ohm,246.3 ohm,249.5 ohm,246.3 ohm
+R54,bottom,2.3,1k,1 kohm,1 kohm,1 kohm,1 kohm
+R56,top,3.6,100k,100 kohm,100 kohm,empty,empty
+R57,top,3.6,100k,100 kohm,100 kohm,empty,empty
+R70,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R71,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R74,top,3.6,47k,47 kohm,47 kohm,empty,empty
+R75,top,3.6,47k,47 kohm,47 kohm,empty,empty
+R76,top,3.6,1k,1 kohm,1 kohm,1 kohm,1 kohm
+R80,top,5.2,0R link,0 ohm,0 ohm,empty,empty
+R81,top,5.2,0R link,empty,empty,0 ohm,0 ohm
+R82,top,3.6,1k,empty,empty,1 kohm,1 kohm
+R83,top,3.6,1k,912.9 ohm,912.9 ohm,empty,empty
+R84,top,3.6,1k,empty,empty,916.1 ohm,916.1 ohm
+R85,top,3.6,1k,1 kohm,1 kohm,1 kohm,1 kohm
+R86,bottom,2.3,2.7k,2.7 kohm,2.7 kohm,2.7 kohm,2.7 kohm
+R87,top,3.6,10k,9.958 kohm,9.958 kohm,9.958 kohm,9.958 kohm
+R88,top,3.6,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R92,bottom,2.3,1k,979.4 ohm,979.4 ohm,empty,empty
+R95,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R96,top,3.6,680R 1206,680 ohm,680 ohm,empty,empty
+R97,top,5.1,10k 0.1%,10 kohm,10 kohm,10 kohm,10 kohm
+R99,top,3.6,140k,47.24 kohm,47.24 kohm,empty,empty
+R100,top,3.6,10k 0.1%,9.527 kohm,9.527 kohm,empty,empty
+R101,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R102,bottom,2.3,14.3k,3.833 kohm,3.832 kohm,3.833 kohm,3.832 kohm
+R103,bottom,2.3,4.99k,3.714 kohm,3.713 kohm,3.714 kohm,3.713 kohm
+R104,bottom,2.3,4.7M,2.352 Mohm,14.11 kohm,2.352 Mohm,14.5 kohm
+R106,bottom,2.3,100R,empty,empty,100 ohm,100 ohm
+R107,top,3.6,1k,empty,empty,993.2 ohm,993.2 ohm
+R108,bottom,2.3,100k,100 kohm,2.629 kohm,100 kohm,100 kohm
+R109,top,1.3,1k,500 ohm,456.2 ohm,1 kohm,853.8 ohm
+R110,bottom,2.3,47k,1.436 kohm,1.417 kohm,47 kohm,32.07 kohm
+R111,top,3.6,10k,9.099 kohm,9.099 kohm,empty,empty
+R112,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R114,bottom,2.3,1k,1 kohm,991 ohm,empty,empty
+R115,top,3.6,2.2k,2.2 kohm,2.2 kohm,2.2 kohm,2.2 kohm
+R116,top,3.6,10R,10 ohm,10 ohm,10 ohm,10 ohm
+R117,bottom,2.3,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R118,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R119,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R120,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R121,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R122,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R123,bottom,2.3,36k,36 kohm,36 kohm,36 kohm,36 kohm
+R124,top,3.6,100k,100 kohm,100 kohm,empty,empty
+R126,bottom,2.3,100k,100 kohm,9.91 kohm,100 kohm,32.43 kohm
+R127,bottom,2.3,7.5k,3.167 kohm,3.159 kohm,3.329 kohm,3.302 kohm
+R128,bottom,2.3,4.99k,3.071 kohm,3.067 kohm,3.143 kohm,3.131 kohm
+R129,bottom,2.3,4.7M,2.352 Mohm,13.1 kohm,2.352 Mohm,13.24 kohm
+R130,top,3.6,2.7k,2.7 kohm,2.7 kohm,empty,empty
+R141,top,3.6,100R,100 ohm,100 ohm,empty,empty
+R142,bottom,2.3,100R,100 ohm,100 ohm,empty,empty
+R143,top,3.6,10k,10 kohm,10 kohm,empty,empty
+R144,bottom,2.3,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R145,bottom,2.3,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R146,top,3.2,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R147,top,3.2,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R148,top,3.2,120R,120 ohm,120 ohm,120 ohm,120 ohm
+R149,top,3.2,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R150,top,3.2,73R2,73.2 ohm,73.2 ohm,73.2 ohm,73.2 ohm
+R151,top,3.2,47R,47 ohm,47 ohm,47 ohm,47 ohm
+R152,top,3.6,499R,499 ohm,499 ohm,499 ohm,499 ohm
+R153,top,3.6,82R,82 ohm,82 ohm,82 ohm,82 ohm
+R155,top,1.1,47k,47 kohm,36.55 kohm,47 kohm,47 kohm
+R156,top,1.1,14.3k,14.3 kohm,13.33 kohm,14.3 kohm,14.3 kohm
+R157,top,1.1,100k,100 kohm,100 kohm,100 kohm,100 kohm
+R158,top,1.1,95.3k,95.3 kohm,95.3 kohm,95.3 kohm,95.3 kohm
+R159,top,1.3,3R3,3.3 ohm,3.3 ohm,3.3 ohm,3.3 ohm
+R165,top,1.3,3R3,3.3 ohm,3.3 ohm,3.3 ohm,3.3 ohm
+R166,top,1.1,2.4M,2.4 Mohm,2.4 Mohm,2.4 Mohm,2.4 Mohm

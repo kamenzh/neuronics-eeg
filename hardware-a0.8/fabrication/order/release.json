@@ -1,0 +1,37 @@
+{
+ "result": "PASS",
+ "board_sha256": "cc795d9a6389738389ecd7b0104839cd12cadcba756ae59caafa39eb8fb63e03",
+ "zip": "Neuronic-A0.8-RC3.1-brain-print-bare-board.zip",
+ "zip_sha256": "c76ffd67cea6ecd7bd49c536ffac586f8062190922e51d09be7cc5cd3492c330",
+ "size": 644586,
+ "changed_files": [
+  "neuronic_a08-B_Silkscreen.gbr",
+  "neuronic_a08-F_Silkscreen.gbr"
+ ],
+ "equal_files": [
+  "neuronic_a08-B_Cu.gbr",
+  "neuronic_a08-B_Mask.gbr",
+  "neuronic_a08-Edge_Cuts.gbr",
+  "neuronic_a08-F_Cu.gbr",
+  "neuronic_a08-F_Mask.gbr",
+  "neuronic_a08-In1_Cu.gbr",
+  "neuronic_a08-In2_Cu.gbr",
+  "neuronic_a08-NPTH.drl",
+  "neuronic_a08-PTH.drl",
+  "neuronic_a08-job.gbrjob"
+ ],
+ "files": {
+  "neuronic_a08-B_Cu.gbr": "cd663bb02983f960136cb515b79529b00cd9a43e47744a3bea6f06e2534b7f54",
+  "neuronic_a08-B_Mask.gbr": "9e660e5e2138a4acd259a770a0504f40621f80abcc6d543b08eea0b5d858b2b3",
+  "neuronic_a08-B_Silkscreen.gbr": "0354448e4821076fb6e570ec290d19c8c0de81a1044eec4fd80540da60959567",
+  "neuronic_a08-Edge_Cuts.gbr": "0f6237cf21f2769131eec0912909a6af2ad63adb64e139b937b0b4e4835e5271",
+  "neuronic_a08-F_Cu.gbr": "20e9232167125f58d272d7e20cec35ad4beeb9a176de36f48c99d13f809017f2",
+  "neuronic_a08-F_Mask.gbr": "f8071759b4594995fbca05eda2248411df5ead0e519f7a41e59e820ccc14a714",
+  "neuronic_a08-F_Silkscreen.gbr": "0d930ae76a0dbae947b30c57e98092624c2575dec4c6401ea9db3966732719a1",
+  "neuronic_a08-In1_Cu.gbr": "f5025eccfc52f2dfe7df65742ad2655ba2ac7ba969f3c031e5040aac3404b75f",
+  "neuronic_a08-In2_Cu.gbr": "29f18f45a1ebcc0ca4992c473d0c99d5efc41be0690a79b8dafeccae590bb4db",
+  "neuronic_a08-NPTH.drl": "72d9d5e8b1df8b8631aef7ceaad429f79eda8bcbebeaa7403d26fb54cd0d1742",
+  "neuronic_a08-PTH.drl": "06b0cd8e2ad56530ca681bb2302ae11c260c6b9cc5dbf2da890de1a921ee95c6",
+  "neuronic_a08-job.gbrjob": "26206b7239390bdf9c83de7c986ceaf7af2fc10a568ee139c5a70b28bc191c0d"
+ }
+}

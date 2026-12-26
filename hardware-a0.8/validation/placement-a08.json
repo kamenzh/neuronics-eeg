@@ -1,0 +1,160 @@
+{
+ "tool": "hardware-a0.8/tools/check_placement_a08.py",
+ "board": "neuronic_a08.kicad_pcb",
+ "outline_mm": [
+  94.0,
+  100.0
+ ],
+ "results": [
+  {
+   "rule": "outline",
+   "ok": true,
+   "detail": "4 edge segments, 94.00 x 100.00 mm (limit 100 x 100, target 90 x 90)"
+  },
+  {
+   "rule": "holes",
+   "ok": true,
+   "detail": "4 \u00d83.20 NPTH and asymmetric pattern: {'H4': (63.0, 146.0), 'H2': (140.0, 54.0), 'H3': (140.0, 146.0), 'H1': (61.0, 54.0)}"
+  },
+  {
+   "rule": "jacks",
+   "ok": true,
+   "detail": "8 jacks top to bottom: ['J10', 'J6', 'J5', 'J4', 'J3', 'J2', 'J1', 'J9'] = ['BIAS', '6', '5', '4', '3', '2', '1', 'REF']"
+  },
+  {
+   "rule": "jacks",
+   "ok": true,
+   "detail": "one edge (x [67.026]), pitch [11.0] mm (11.0 required)"
+  },
+  {
+   "rule": "assembly side",
+   "ok": true,
+   "detail": "38 bottom parts; unexpected sides [], bottom through-hole parts []"
+  },
+  {
+   "rule": "courtyards inside",
+   "ok": true,
+   "detail": "courtyards outside the outline or missing (jacks excepted): none"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R41: BUF_SPI_SCLK pad to U4 pin 13 2.68 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R42: BUF_SPI_MOSI pad to U4 pin 12 2.23 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R43: BUF_ADS_CS1_N pad to U4 pin 11 2.74 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R44: BUF_ADS_RESET_N pad to U5 pin 13 2.68 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R45: BUF_ADS_START pad to U5 pin 12 2.23 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R46: BUF_ADS_PWDN_N pad to U5 pin 11 2.74 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R141: BUF_ADS_CS2_N pad to U7 pin 13 2.25 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R142: BUF_HOST_DRDY2_N pad to U7 pin 4 2.81 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R95: MARK_OUT pad to U8 pin 4 2.16 mm (limit 3.0)"
+  },
+  {
+   "rule": "22 source resistors",
+   "ok": true,
+   "detail": "R70: CLK_DRV pad to U22 pin 4 3.12 mm (limit 3.2)"
+  },
+  {
+   "rule": "R54 at DOUT buffer",
+   "ok": true,
+   "detail": "R54 to U15 output across the PCB: 4.400071022154068 mm (limit 9 mm including opposite-side placement)"
+  },
+  {
+   "rule": "Y1 bypass",
+   "ok": true,
+   "detail": "Y1.4 to C70.1 centers 2.838 mm, 100 nF near Y1 VDD"
+  },
+  {
+   "rule": "REF node at INxN",
+   "ok": true,
+   "detail": "R97 REF_MOD pad to the nearest INxN pin: 2.62 mm (limit 5.0)"
+  },
+  {
+   "rule": "REF node at INxN",
+   "ok": true,
+   "detail": "C90 REF_MOD pad to the nearest INxN pin: 2.54 mm (limit 5.0)"
+  },
+  {
+   "rule": "clusters",
+   "ok": true,
+   "detail": "U9 group ['U9', 'R85', 'R87', 'C92']: largest centre spacing 6.80 mm (limit 10)"
+  },
+  {
+   "rule": "clusters",
+   "ok": true,
+   "detail": "MODULE_OK and Y1_OE pads of U10 and R101 to Y1 OE: worst U10.1 14.77 mm (limit 18)"
+  },
+  {
+   "rule": "J19 analog side",
+   "ok": true,
+   "detail": "U11 -> J19 -> INxN 39.0 mm vs direct 34.3 mm (limit 1.5x)"
+  },
+  {
+   "rule": "J19 analog side",
+   "ok": true,
+   "detail": "J19 to J18 courtyard gap 17.1 mm (limit 10)"
+  },
+  {
+   "rule": "bench test points",
+   "ok": true,
+   "detail": "CLK TP2: open edge 2.0 mm (<= 10), jack courtyards 72.7 mm (>= 5), holes 23.8 mm (>= 6)"
+  },
+  {
+   "rule": "bench test points",
+   "ok": true,
+   "detail": "DRDY TP3: open edge 2.0 mm (<= 10), jack courtyards 72.7 mm (>= 5), holes 20.5 mm (>= 6)"
+  },
+  {
+   "rule": "bench test points",
+   "ok": true,
+   "detail": "PG TP8: open edge 2.0 mm (<= 10), jack courtyards 72.7 mm (>= 5), holes 10.7 mm (>= 6)"
+  },
+  {
+   "rule": "bench test points",
+   "ok": true,
+   "detail": "AVDD TP5: open edge 2.0 mm (<= 10), jack courtyards 72.7 mm (>= 5), holes 17.2 mm (>= 6)"
+  },
+  {
+   "rule": "bench test points",
+   "ok": true,
+   "detail": "REF_BUF TP7: open edge 3.0 mm (<= 10), jack courtyards 29.6 mm (>= 5), holes 35.5 mm (>= 6)"
+  },
+  {
+   "rule": "DRC placement",
+   "ok": true,
+   "detail": "DRC: 0 violations , 0 parity errors, extra ignored none, 0 unconnected items (expected before routing)"
+  }
+ ]
+}

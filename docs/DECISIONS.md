@@ -35,7 +35,7 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | The supply part first, on both boards. `U1` only after Test A of the same board | A wrong voltage would destroy the most expensive part |
 | First the finished base, then the expansion | A fault in the design is then found on one board and not on two |
 | Dummy signals only | The boards have no isolation |
-| The build guide stays on the branch `docs/build-yours` until the first board has passed its tests | A guide that nobody has tried should not look finished |
+| Publish A0.8 RC3.1 hardware files and the build guide directly on `main` (2026-12-26) | Keeps the active PCB design, firmware, recorder and build guide in one place on `main`, while keeping prominent notices that no board has been built or measured yet (anyone building early is a tester) |
 
 ## Firmware and PC program
 
