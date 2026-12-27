@@ -1,4 +1,4 @@
-"""Bind the two carrier corrections separately from the immutable RC3.1 record."""
+"""Bind the active carrier and mechanical inputs separately from the immutable RC3.1 record."""
 
 import hashlib
 from pathlib import Path
@@ -14,9 +14,19 @@ SUPPLY = ("Separate floating HOST supply at the carrier lead only, 8.5 V with a 
 CURRENT_SHA256 = "e51151a5580db8c1dec4f18c9bd0daa60e86c585ffe1b9ac2d70644812d24c5b"
 
 
+MECHANICS = "hardware-a0.8/mechanics-a08.json"
+MECH_ARCHIVE = "hardware-a0.8/validation/release-sources/mechanics-a08.json"
+MECH_SHA256 = "63a68e06bcaab26d663bf390ee7ed08fbf76ebbda6460d082ff51fbfebd56101"
+
+
+def mechanics_match(root: Path) -> bool:
+    data = (root / MECHANICS).read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest() == MECH_SHA256
+
+
 def release_path(name):
-    """The historical interface is stored verbatim. All other paths remain as listed."""
-    return ARCHIVED if name == LIVE else name
+    """Resolve the immutable inputs, including the two files with newer working versions."""
+    return {LIVE: ARCHIVED, MECHANICS: MECH_ARCHIVE}.get(name, name)
 
 
 def instruction_matches(root: Path) -> bool:

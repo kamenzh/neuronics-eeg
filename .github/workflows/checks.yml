@@ -75,6 +75,12 @@ jobs:
           python hardware-a0.8/tools/check_consistency_a08.py
           python hardware-a0.8/tools/test_consistency_a08.py
           git diff --exit-code -- hardware-a0.8/kicad hardware-a0.8/fabrication hardware-a0.8/bom
+      - name: Verify both spacer configurations and the physical hold
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e LC_ALL=C.UTF-8 -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -w "$GITHUB_WORKSPACE" \
+            --entrypoint /usr/bin/python3 "$KICAD_IMAGE" -B hardware-a0.8/tools/test_mech_input_a08.py
 
   firmware-tests:
     name: Firmware tests (simulated board, memory checks)

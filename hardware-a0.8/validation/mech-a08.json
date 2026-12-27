@@ -126,7 +126,7 @@
   "ASSUMPTION_DEPENDENT_COMPLIANCE": 33,
   "INSUFFICIENT_EVIDENCE": 7,
   "PHYSICAL_QUALIFICATION_REQUIRED": 7,
-  "CONFIRMED_FAILURE": 2
+  "CONFIRMED_FAILURE": 1
  },
  "active_config_failures": 0,
  "comparison": {
@@ -168,6 +168,14 @@
     12.34
    ]
   }
+ },
+ "excluded_pair": {
+  "spacer": "971120324",
+  "foot": "971100354",
+  "permitted": false,
+  "drawing_reserve_mm": 0.04,
+  "geometry": "clearance",
+  "reason": "Usable engagement and seating are unverified. Use foot 971100324."
  },
  "results": [
   {
@@ -462,14 +470,7 @@
    "status": "ASSUMPTION_DEPENDENT_COMPLIANCE",
    "ok": true,
    "scope": "active_config",
-   "detail": "4.14 mm of thread engaged at least, +3.14 mm left at the bottom; usable thread depth is not printed"
-  },
-  {
-   "rule": "never pair foot 971100354 with spacer 971120324",
-   "status": "CONFIRMED_FAILURE",
-   "ok": false,
-   "scope": "cross_pairing_advisory",
-   "detail": "the stud hits the bottom of the thread by 0.86 mm"
+   "detail": "4.14 mm of thread overlap at least, +3.14 mm drawing clearance. Check usable depth on the parts."
   },
   {
    "rule": "expansion on feet 971100324",
@@ -528,11 +529,11 @@
    "detail": "The 0.64 mm square gold tail fits the socket by dimension. Contact force and wear of this pair are not published."
   },
   {
-   "rule": "Würth: thread depth and drawing date",
+   "rule": "Würth: usable thread and stud tip",
    "status": "INSUFFICIENT_EVIDENCE",
    "ok": null,
    "scope": "evidence_gap",
-   "detail": "Drawing Rev 1.0 of 2014. Usable thread depth and the stud tip are not dimensioned."
+   "detail": "Part drawings dated 2020-07-28 give thread lengths. Verify seating and stud entry before contact on the actual parts."
   },
   {
    "rule": "Sinelink 850002-05: tolerances",

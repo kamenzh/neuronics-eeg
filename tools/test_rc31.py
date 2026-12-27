@@ -134,3 +134,18 @@ def test_printed_changes_and_reordering():
     for changed in ([off, on], [on], [on.replace("5.25", "5.5"), off], [on, off.replace("L2", "L6")]):
         with pytest.raises(ValueError, match="printed row"):
             check.check_printed_rows(csv_text, changed)
+
+
+def test_mechanics_is_pinned_separately_from_release(tmp_path):
+    from interface_record_a08 import MECHANICS, MECH_ARCHIVE, mechanics_match, release_path
+
+    assert release_path(MECHANICS) == MECH_ARCHIVE
+    active = tmp_path / MECHANICS
+    active.parent.mkdir(parents=True)
+    original = (check.ROOT / MECHANICS).read_text(encoding="utf-8")
+    active.write_bytes(original.replace("\n", "\r\n").encode())
+    assert mechanics_match(tmp_path)
+    active.write_bytes((check.ROOT / MECH_ARCHIVE).read_bytes())
+    assert not mechanics_match(tmp_path)
+    active.write_text(original.replace('"tli": 7.0', '"tli": 6.0'), encoding="utf-8")
+    assert not mechanics_match(tmp_path)

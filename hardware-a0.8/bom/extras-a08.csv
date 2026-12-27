@@ -1,7 +1,7 @@
 Group,Item,Used for,Need,Spare,Maker,Order code,Also possible,Status,Note
 BOARDS,Bare board A0.8 RC3.1,"two to build, one pin gauge, two for practice",5,0,JLCPCB,,,buy,Settings are in ORDER_SPECIFICATION.md. The print on the board reads RC3
-STACK,"Spacer M3 x 12 mm, 8 mm stud, 5 mm hex","between the boards, feet of the base alone",4,1,Wurth Elektronik,971120354,,buy,Not 971120324. Its stud is 2 mm shorter
-STACK,"Foot M3 x 10 mm, 6 mm stud, 5.5 mm hex",below the expansion,4,1,Wurth Elektronik,971100324,,buy,
+STACK,"Spacer M3 x 12 mm, 8 mm stud, 5 mm hex","between the boards, feet of the base alone",4,1,Wurth Elektronik,971120354,971120324 (6 mm stud and 5.5 mm hex),buy,Use one matching set. For the shorter stud run stud6 and verify all four studs enter before the pins touch. Never force the fit.
+STACK,"Foot M3 x 10 mm, 6 mm stud, 5.5 mm hex",below the expansion,4,1,Wurth Elektronik,971100324,,buy,Use the 6 mm stud. Do not pair 971100354 with 971120324.
 STACK,"Nut M3, 5.5 mm hex, and washer, at most 7 mm wide",on top of the base,4,2,any,,,buy,
 CARRIER,ESP32-S3-Zero module,controller,1,0,Waveshare,ESP32-S3-Zero,,buy,Check it with HARNESS.md section 1 before any carrier part is bought
 CARRIER,Pad-per-hole board 50 x 80 mm,carrier board,1,1,BusBoard,PAD1,,buy,"Dry fit JH1 and both sockets before you solder, see HARNESS.md section 2"
@@ -16,7 +16,7 @@ CARRIER,"Zener diode 5.6 V 3 W, DO-41",DH2,1,1,onsemi,1N5919BRLG,any 1N5919B,buy
 CARRIER,"Capacitor 100 uF 25 V, 6.3 mm wide",CH1,1,1,Panasonic,EEU-FR1E101,"any 100 uF, 16 V or more, 6.3 mm",buy,
 CARRIER,"Capacitor 10 uF 50 V, 5 mm wide, wire leads",CH4,1,1,any,,"1 uF to 22 uF, 50 V, not wider than 5.5 mm",buy,
 CARRIER,"Capacitor 100 nF X7R, 2.54 mm pitch","CH2, CH3",2,2,KEMET,C315C104K1R5TA,"any 100 nF X7R, 2.54 mm pitch",buy,CH2 lies under the module: at most 7 mm high
-CARRIER,"USB guard, 3D print, PLA or PETG, 36 mm high",keeps a module with a USB plug out of the sockets,1,0,any,usb_guard.stl,glued from 2 mm plastic sheet,buy,The file is in hardware-a0.8/harness. A school or library printer is enough. Replaces the brass post
+CARRIER,"USB guard, 3D print, PLA or PETG, 36 mm high",keeps a module with a USB plug out of the sockets,1,0,any,usb_guard.stl,,buy,Print hardware-a0.8/harness/usb_guard.stl. Use the L6 key. Verify both directions of USB exclusion without power. No handmade substitutes.
 CARRIER,"Spacer M3 x 10 mm, brass, female both ends",feet of the carrier,4,0,Harwin,R30-1001002,any M3 x 10 mm,buy,
 CARRIER,Screw M3 x 5 mm,three feet of the carrier,3,3,any,,M3 x 6 mm,buy,
 CARRIER,"Screw M3 x 10 mm, with one nut",USB guard,2,2,any,,,buy,

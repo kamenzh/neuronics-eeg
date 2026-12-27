@@ -19,7 +19,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 HW = ROOT / "hardware-a0.8"
 sys.path.insert(0, str(HW / "tools"))
-from interface_record_a08 import instruction_matches, release_path  # noqa: E402
+from interface_record_a08 import instruction_matches, mechanics_match, release_path  # noqa: E402
 
 MANIFEST = "315d95b3f1b3caf0be698e4008ea908cdf5326bae1a1cfc686222b26fc37e3b0"
 ORDER = "c76ffd67cea6ecd7bd49c536ffac586f8062190922e51d09be7cc5cd3492c330"
@@ -47,6 +47,7 @@ def release():
     for name, value in m["source_sha256"].items():
         need(digest(ROOT / release_path(name), lf=True) == value, f"Release input changed: {name}")
     need(instruction_matches(ROOT), "Only the reviewed HOST supply and printed guard instructions may differ")
+    need(mechanics_match(ROOT), "Active mechanical inputs differ from the reviewed drawings")
     need(digest(HW / "harness/usb_guard.stl") == GUARD, "Guard geometry changed")
     order = HW / "fabrication/order/Neuronic-A0.8-RC3.1-brain-print-bare-board.zip"
     need(digest(order) == ORDER, "Order archive changed")
@@ -60,7 +61,7 @@ def release():
             need(sorted(z.namelist()) == sorted(expected), f"Wrong inventory or duplicate in {name}")
             for item, wanted in expected.items():
                 need(hashlib.sha256(z.read(item)).hexdigest() == wanted, f"Mismatch: {name}/{item}")
-    print("Release: 51 inputs, active supply and guard instructions and STL, PCB and three archives verified")
+    print("Release: 51 inputs, active mechanical, supply and USB guard records, PCB and three archives verified")
 
 
 def check_paper(rows, sections):
