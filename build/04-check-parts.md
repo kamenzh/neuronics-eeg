@@ -176,15 +176,15 @@ These parts look the same without a bag. If `C119` and `C120` are exchanged, the
 - [ ] Write the full code on each, big. One bag of each pair is the exact type.
 - [ ] Take the bags of the transistors, `D1`, `D15` and the extra `AO3401A`.
 - [ ] Write on them: `Q1 Q2`, `BAV199`, `BAT54` and `P-SWITCH AO3401A`.
-- [ ] Take the two bags of brass spacers `971120324` and `971100324`.
+- [ ] Separate the 12 mm spacers (`971120324` or `971120354`) from the 10 mm feet (`971100324`).
 - [ ] Measure each body and its stud with the caliper.
 - [ ] Keep the two types apart.
-- [ ] Write big on them: `12 mm SPACERS (971120324)` and `10 mm FEET (971100324)`.
+- [ ] Label the bags `12 mm SPACERS` and `10 mm FEET (971100324)`. Copy the actual spacer part number (`971120324` or `971120354`) onto its bag.
 
 **Look**
 
 - [ ] Sixteen bags have big writing. Read each one once more against its printed label.
-- [ ] The 12 mm spacers and 10 mm feet in these two bags both have 6 mm studs.
+- [ ] All four 12 mm spacers match. Check for 6 mm studs on `971120324` or 8 mm studs on `971120354`. The 10 mm feet must have 6 mm studs.
 
 <a id="check-parts-06"></a>
 

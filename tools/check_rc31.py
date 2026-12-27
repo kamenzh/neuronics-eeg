@@ -37,6 +37,24 @@ def digest(path, *, lf=False):
     return hashlib.sha256(data.replace(b"\r\n", b"\n") if lf else data).hexdigest()
 
 
+def check_mounting(text):
+    rows = list(csv.DictReader(io.StringIO(text)))
+
+    def part(code):
+        found = [r for r in rows if r["Order code"] == code]
+        need(len(found) == 1, f"Expected exactly one {code} row")
+        return found[0]
+
+    guard = part("usb_guard.stl")
+    need(not guard["Also possible"].strip() and "3D print" in guard["Item"]
+         and "L6 key" in guard["Note"] and "both directions" in guard["Note"], "USB exclusion changed")
+    foot, spacer = part("971100324"), part("971120354")
+    need("6 mm stud" in foot["Item"] and not foot["Also possible"].strip()
+         and "971120324 (6 mm stud" in spacer["Also possible"]
+         and not any("971100354" in r[k] for r in rows for k in ("Order code", "Also possible")),
+         "Stack mounting choices changed")
+
+
 def release():
     folder = HW / "fabrication/A0.8"
     source = folder / "manifest.json"
@@ -48,6 +66,7 @@ def release():
         need(digest(ROOT / release_path(name), lf=True) == value, f"Release input changed: {name}")
     need(instruction_matches(ROOT), "Only the reviewed HOST supply and printed guard instructions may differ")
     need(mechanics_match(ROOT), "Active mechanical inputs differ from the reviewed drawings")
+    check_mounting((HW / "bom/extras-a08.csv").read_text(encoding="utf-8-sig"))
     need(digest(HW / "harness/usb_guard.stl") == GUARD, "Guard geometry changed")
     order = HW / "fabrication/order/Neuronic-A0.8-RC3.1-brain-print-bare-board.zip"
     need(digest(order) == ORDER, "Order archive changed")
@@ -161,7 +180,8 @@ def check_guide(pages, csv_text):
          in pages["09a-test-a-setup.md"], "Test A setup must be repeated each visit")
     check_supplies(sections, needs, says)
     says("prep-06", "Plan six visits of six hours for Test A")
-    says("check-parts-05", "Never use `971100354`")
+    says("check-parts-05", "Never use `971100354`", "6 mm studs on `971120324` or 8 mm studs on `971120354`",
+         "The 10 mm feet must have 6 mm studs.")
     says("base-6.3-01", "Use a separate long socket for practice")
     for board in ("base", "expansion"):
         says(f"{board}-A2-01", "On each visit repeat this supply check with no board on the output")

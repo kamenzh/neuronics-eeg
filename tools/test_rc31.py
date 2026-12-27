@@ -174,3 +174,16 @@ def test_generated_carrier_wires_in_windows_and_linux_checkouts():
         assert carrier.solder_list_matches(copy)
         assert not carrier.solder_list_matches(copy.replace(b"bare", b"insulated", 1))
         assert not carrier.solder_list_matches(copy + b"\n")
+
+
+@pytest.mark.parametrize("old, new", [
+    ("usb_guard.stl,,", "usb_guard.stl,handmade,"),
+    ("L6 key", "optional key"),
+    ("971120324 (6 mm stud", "971120324 (8 mm stud"),
+    ("971100324,,", "971100324,971100354,"),
+])
+def test_unqualified_mounting_alternative(old, new):
+    text = (check.HW / "bom/extras-a08.csv").read_text(encoding="utf-8-sig")
+    check.check_mounting(text)
+    with pytest.raises(ValueError):
+        check.check_mounting(text.replace(old, new))
