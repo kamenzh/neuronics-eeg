@@ -28,11 +28,11 @@ Do not save anything the first time. KiCad changes files when it saves them.
 
 ## 2. Try the programs
 
-The PC program has a simulator, so you can record, watch and practise the bench tests without a board: [software](../software/README.md). The firmware can go onto a bare ESP32-S3-Zero, with nothing connected but USB: [firmware](../firmware/neuronic_s3/README.md).
+Try the [offline fault demonstration](../README.md#try-it-without-a-board) or use the [simulator](../software/README.md) to record, review and practise bench steps. To prepare a real ESP32-S3-Zero later, follow the [firmware instructions](../firmware/neuronic_s3/README.md). USB requires the bare module out of its carrier.
 
 ## 3. Build one
 
-The [build guide](../build/README.md) goes from the order of the boards to the last test. No board has been built with it yet.
+The [build guide](../build/README.md) goes from the order of the boards to the last test. Start with the [bench checklist](FIRST_BUILD.md) and [lab cards](LAB_CARDS.pdf). The guide still awaits its first physical build.
 
 ## 4. Change something
 

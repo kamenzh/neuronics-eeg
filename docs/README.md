@@ -1,6 +1,6 @@
 # Documents
 
-**The current design is A0.8.** Read the first table. Everything below it is history: it explains how the design got here, and it is not kept up to date.
+**The current design is A0.8 RC3.1.** Start with the first table. The history below it records earlier revisions and decisions.
 
 ## Now
 
@@ -11,6 +11,9 @@
 | Why is it like this? | [DECISIONS.md](DECISIONS.md) |
 | How do I open the board in KiCad, or run the programs? | [START_HERE.md](START_HERE.md) |
 | How do I build one? | [Build guide](../build/README.md) and [hardware-a0.8](../hardware-a0.8/README.md) |
+| What should I print and record? | [First-build checklist](FIRST_BUILD.md), [six lab cards](LAB_CARDS.pdf) and [measurement sheet](../build/record/record-sheet.pdf) |
+| Can I demonstrate it without a board? | [Seven synthetic challenges](../software/README.md#find-the-fault-in-a-classroom) and [public-data baseline](../ml/README.md) |
+| Which files and checks can be reproduced? | [Release and guide checks](../tools/check_rc31.py), [fault tests](../tools/test_rc31.py) and [workflow](../.github/workflows/checks.yml) |
 | Firmware: how it works, its rules, its open points | [Architecture](../firmware/neuronic_s3/docs/ARCHITECTURE.md), [specification](../firmware/neuronic_s3/docs/SPEC.md), [decisions](../firmware/neuronic_s3/docs/DECISIONS.md), [open points](../firmware/neuronic_s3/docs/OPEN_POINTS.md), [only on hardware](../firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
 | Language between module and PC | [Protocol 4](../firmware/neuronic_s3/PROTOCOL.md) |
 | How do AI assistants work in this repository? | [T3_CODE.md](T3_CODE.md), [AGENTS.md](../AGENTS.md) |
