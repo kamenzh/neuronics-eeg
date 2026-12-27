@@ -158,6 +158,11 @@ def solder_list():
     return out.getvalue().encode('utf-8')
 
 
+def solder_list_matches(data):
+    """Allow Git's Windows checkout ending while comparing every generated field."""
+    return data.replace(b'\r\n', b'\n') == solder_list()
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--write', action='store_true', required=True)

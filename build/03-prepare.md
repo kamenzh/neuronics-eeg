@@ -121,7 +121,7 @@ Test A needs instruments that few people own. You should know now if one is miss
 
 - [ ] Look which instruments you own. For the others find a place where you can use them, for example a makerspace, a club or a university.
 - [ ] Check each instrument of the list below.
-- [ ] Plan two whole days for Test A, one after the other or a few days apart.
+- [ ] Plan six visits of six hours for Test A. Allow extra visits for repeat tests or a scope without EXT TRIG.
 - [ ] Take a photo of the page in the supply manual that says "floating" or "isolated" outputs.
 
 **Look**

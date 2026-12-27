@@ -149,3 +149,28 @@ def test_mechanics_is_pinned_separately_from_release(tmp_path):
     assert not mechanics_match(tmp_path)
     active.write_text(original.replace('"tli": 7.0', '"tli": 6.0'), encoding="utf-8")
     assert not mechanics_match(tmp_path)
+
+
+@pytest.mark.parametrize("warning", [
+    "Plan six visits of six hours for Test A", "Never use `971100354`",
+    "Use a separate long socket for practice", "R86 pulls CS high",
+    "On each visit repeat this supply check with no board on the output",
+    "All four studs must enter before the pins touch",
+])
+def test_preparation_warning_removed(warning):
+    pages, worksheet = check.guide_inputs()
+    altered = {name: text.replace(warning, "") for name, text in pages.items()}
+    with pytest.raises(ValueError, match="lacks"):
+        check.check_guide(altered, worksheet)
+
+
+def test_generated_carrier_wires_in_windows_and_linux_checkouts():
+    import carrier_a08 as carrier
+
+    data = (carrier.HERE / "carrier_solder_list.csv").read_bytes()
+    assert carrier.solder_list_matches(data)
+    plain = data.replace(b"\r\n", b"\n")
+    for copy in (plain, plain.replace(b"\n", b"\r\n")):
+        assert carrier.solder_list_matches(copy)
+        assert not carrier.solder_list_matches(copy.replace(b"bare", b"insulated", 1))
+        assert not carrier.solder_list_matches(copy + b"\n")

@@ -117,6 +117,8 @@ It is the measuring chip. It takes the tiny signals of six channels and turns th
 > - Let each side cool before you start the next one.
 > - NO POWER after this step. The capacitors of `U1` are still missing.
 
+- [ ] Check the written startup review for this board. R86 pulls CS high as power rises. TI section 11.1 asks for low inputs. If the written review is missing, STOP.
+- [ ] Keep the bag closed until a qualified reviewer clears this in writing.
 - [ ] Put on the wrist strap.
 - [ ] Clip it to bare earthed metal or an ESD ground snap, never to an insulating mat.
 - [ ] Put flux on all 64 pads.
@@ -141,6 +143,7 @@ How to do it: [The chip with 64 legs, U1](techniques.md#chip-64), [film](films/c
 
 - [ ] All 64 legs have solder. No two neighbours are joined.
 - [ ] The dot is at the triangle, upper left.
+- [ ] The written R86 review allows this board to go on.
 - [ ] No bridge between any two legs. You looked twice, with light from the side.
 - [ ] The chip is straight. No leg is bent.
 

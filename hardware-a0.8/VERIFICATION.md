@@ -43,7 +43,7 @@ Every check ran in a fresh copy of that commit with an empty KiCad profile. The 
 | Do part lists, placement files and stage lists equal the schematic and the board, in both directions? | `bom_variants`, `assembly_data`, `check_consistency` | 7 of 7, 4 of 4, 23 of 23. The test finds 82 of 82 deliberate faults |
 | Do the harness tables equal the schematic? Do the buying lists equal the part lists? | `check_consistency` | Yes, part of the 23 above. It also checks that no part lies where the bench plan puts the vise |
 | Is the carrier wired as the schematic asks? Can a module with a USB plug reach a socket, in any position? | `check_carrier` | 22 of 22. The lowest pin stays 2.3 mm above its socket. It finds 11 of 11 deliberate faults |
-| Were the factory files made from this board? They are plotted again and read back by a second program | `check_fab` | 13 of 13. 12 of 12 plots equal, 51 of 51 sources equal |
+| Were the factory files made from this board? They are plotted again and read back by a second program | `check_fab` | 15 of 15. 12 of 12 plots equal, 51 of 51 release inputs equal |
 | Do the packed Gerber and drill files really form the circuit of the schematic? Read without KiCad, as a factory tests a netlist | `check_gerber_netlist` | 162 nets, 714 pads, 590 plated holes: no open, no short, no covered pad. The same if every copper edge moves 0.042 mm out or in. Its test finds 13 of 13 deliberate faults |
 | Does solder mask cover every via? | `check_cam_via_mask` | 505 vias, none closer than 0.15 mm to an opening |
 | Does a changed file, a wrong hash or a missing history get noticed? | `test_provenance` | 38 of 38 |

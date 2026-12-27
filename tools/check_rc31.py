@@ -160,6 +160,14 @@ def check_guide(pages, csv_text):
     need("On each visit repeat the table, supplies, scope and interrupter checks before Test A."
          in pages["09a-test-a-setup.md"], "Test A setup must be repeated each visit")
     check_supplies(sections, needs, says)
+    says("prep-06", "Plan six visits of six hours for Test A")
+    says("check-parts-05", "Never use `971100354`")
+    says("base-6.3-01", "Use a separate long socket for practice")
+    for board in ("base", "expansion"):
+        says(f"{board}-A2-01", "On each visit repeat this supply check with no board on the output")
+        says(f"{board}-4.1-01", "R86 pulls CS high", "Keep the bag closed until a qualified reviewer clears this in writing")
+    for step in ("expansion-6.3-03", "stack-1-02"):
+        says(step, "All four studs must enter before the pins touch")
     rows = list(csv.DictReader(io.StringIO(csv_text)))
     table = {r["Reading"]: r for r in rows}
     need(len(rows) == len(table), "Duplicate reading ID")
@@ -261,7 +269,7 @@ def anchors(document):
 
 def links():
     docs = [ROOT / p for p in ("README.md", "AGENTS.md", "docs/CONTEXT.md", "docs/STATUS.md", "docs/DECISIONS.md",
-                                "docs/FIRST_BUILD.md", "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
+                                "docs/FIRST_BUILD.md", "docs/ADC_STARTUP.md", "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
                                 "ml/README.md", "software/README.md", "firmware/neuronic_s3/README.md",
                                 "firmware/neuronic_s3/test_host/adversary/README.md")]
     docs += list((ROOT / "build").rglob("*.md")) + list(HW.glob("*.md")) + list((HW / "harness").glob("*.md"))
