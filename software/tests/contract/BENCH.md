@@ -32,7 +32,7 @@ Tests A, B and D need no firmware. Parts of C and all of E to G need it. The [fi
 - Do not go below 8.0 V. After an interruption at 7.2 V a board may stay off. That is safe, but it looks like a fault.
 - Do not raise a limit to make something work. Do not bridge `U23`. Do not short a live rail on purpose.
 - Host supply on first, EEG supply second. Off in the opposite order.
-- Before you connect a board, join the two supply leads and set the current limit. Separate them and set the voltage. Then check voltage and polarity on a 330 ohm, 0.5 W resistor. It takes only about 26 mA, so it cannot show the limit.
+- Before connecting a board, disconnect the load. Use the supply manual to set and confirm the current limit and voltage for that output. Never improvise a short. If the limit cannot be confirmed, stop. With the output off, connect a 330 ohm, 0.5 W resistor. Enable the output to check voltage and polarity. At 8.5 V it draws about 26 mA, so this check cannot establish the current limit. Disable the output and verify below 0.1 V before removing the resistor or changing connections.
 
 **Place**
 

@@ -756,7 +756,7 @@ def test_all_steps_of_the_task_are_there():
     assert [s.id for s in STEPS] == ["C3", "C4", "C5.1", "C5.2", "C6", *(f"E{n}" for n in range(3, 9)),
                                     *(f"F{n}" for n in range(1, 7)), *(f"G{n}" for n in range(1, 11))]
     for step in STEPS:
-        assert step.connect and step.probe and step.does and {3, 46, 49, 70} <= set(step.safety) <= set(SAFETY)
+        assert step.connect and step.probe and step.does and {3, 29, 30, 35, 46, 49, 70} <= set(step.safety) <= set(SAFETY)
 
 
 def test_every_limit_is_used():

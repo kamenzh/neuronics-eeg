@@ -479,6 +479,12 @@ def harness(rep, root, pins):
     data = json.loads((root / 'interface-a08.json').read_text(encoding='utf-8'))
     problems = []
     board_side = keyed([w for w in wires if w['Board pin']], 'Board pin', 'wiring table', problems)
+    supply = data['controller'].get('supply', '')
+    required_supply = ('Separate floating HOST supply at the carrier lead only, 8.5 V with a 500 mA limit.',
+                       'UH1 regulates this to 5 V at socket L1 relative to L2.', 'Never apply 8.5 V to the module.',
+                       'J11.1 is the only ground link.')
+    if any(piece not in supply for piece in required_supply):
+        problems.append('HOST supply requires separate floating 8.5 V / 500 mA at the lead, 5 V at L1')
     exclusion = data['controller']['carrier'].get('usb_exclusion', '')
     required = ('Printed USB guard', 'harness/usb_guard.stl', 'keyed socket L6',
                 'block USB insertion', 'plug must block docking', 'Remove the entire module before USB')

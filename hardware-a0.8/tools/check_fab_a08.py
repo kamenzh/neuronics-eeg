@@ -6,7 +6,7 @@ Checks:
     blob content for every unmodified tracked source (GB-004: exact 51-file set, written out below
     and never derived from the exporter; no skipped git checks); archive and inner-file hashes match.
     The original RC3.1 interface is preserved under validation/release-sources. The active
-    interface has its own Git and disk comparison and permits only the printed guard instruction.
+    interface has its own Git and disk comparison and permits only the carrier supply and printed guard corrections.
   - Release gate (Phase 2D owner decision): require fabrication_verdict == 'NO-GO', require
     Shop-notes.txt ORDER HOLD, require all remaining open gates (V-08, V-09/USB-01, V-10,
     Production-file approval, P-03/P-05/P-09 qualification, and from RC3 the F-01 supply
@@ -343,10 +343,10 @@ def main():
             git_checked += 1
             if gsha != want:
                 src_bad.append(f'{rel}: git show blob hash != manifest')
-    check(12, 'active carrier instruction is the only change from the archived interface',
+    check(12, 'only the host supply and USB guard instructions differ from the archived interface',
           (ROOT / LIVE).is_file() and (ROOT / release_path(LIVE)).is_file() and instruction_matches(ROOT)
           and git_blob_sha(LIVE) == CURRENT_SHA256,
-          'check both the archived RC3.1 interface and the active printed guard requirement')
+          'check both the archived RC3.1 interface and the active supply and guard requirements')
     srcset = set(manifest.get('source_sha256', {}))
     check(12, 'manifest binds exactly the expected source set (GB-004)', srcset == EXPECTED_SOURCES,
           f'missing {sorted(EXPECTED_SOURCES - srcset)}; unexpected {sorted(srcset - EXPECTED_SOURCES)}')
