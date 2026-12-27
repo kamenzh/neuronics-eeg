@@ -1,5 +1,7 @@
 # Build your own Neuronic
 
+Print [six bench worksheets](../docs/LAB_CARDS.pdf) and keep [the evidence checklist](../docs/FIRST_BUILD.md) with the board. The paper and web instructions have no automatic locks. Repeat the setup checks for every visit or equipment change. A failed or missing prerequisite blocks the next dependent step.
+
 > [!IMPORTANT]
 > **No board of this design has been built and tested yet. The first one is being built in January 2027. If you build now, you are a tester.**
 

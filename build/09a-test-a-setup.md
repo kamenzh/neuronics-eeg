@@ -64,8 +64,12 @@ For Test A.
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
 
 - `U1` stays in its closed bag.
-- It is too much for one day: plan two days, one for each board.
-- If you only get one day, do the base. The base may then go on with stages 2 and 3.
+- Four visits of six hours are a lower limit for Test A. Plan six visits with setup and breaks.
+- Start with the base. One visit is too short even for the base alone.
+- Confirm access hours, floating outputs, probe holders, memory, peak detect and EXT TRIG.
+- Without EXT TRIG allow time to repeat the sweeps for the other probe.
+- Stop only after a full step. Switch off and store the board. Save the record, settings and pictures.
+- On each visit repeat the table, supplies, scope and interrupter checks before Test A.
 - If the last step of the carrier page is still open, take the carrier, the host lead and a 330 ohm resistor along.
 
 | Plan | Time |
@@ -84,6 +88,8 @@ For Test A.
 
 One forgotten adapter ends the day.
 
+[Print the bench worksheets](../docs/LAB_CARDS.pdf) · [Hardware evidence and open checks](../docs/FIRST_BUILD.md)
+
 > [!WARNING]
 > - `U1` stays in its closed bag. It is not used in Test A.
 
@@ -92,6 +98,7 @@ One forgotten adapter ends the day.
 - [ ] Mark it off on your list.
 - [ ] Charge the laptop.
 - [ ] Read all steps of the three Test A pages once before you start.
+- [ ] Print sheets one and two of `LAB_CARDS.pdf` for each visit.
 
 **Look**
 
@@ -138,6 +145,8 @@ Order on the table keeps the clips from touching something.
 
 The scope is joined to mains earth. A supply that is joined to earth, too, would make a loop through the board.
 
+These steps must be done and good: [Set up the measuring table](#test-a-02).
+
 > [!WARNING]
 > - A high reading is needed, but it does not prove it. The manual must say it, too.
 
@@ -163,16 +172,16 @@ Meter: resistance, power off.
 - `supply-minus-minus`: The two supplies are not joined.
   - **Too low:** The two outputs are joined. Do not use them together. Look for a metal link or a tracking mode.
 - `supply-minus-earth-eeg`: The EEG supply floats.
-  - **Too low:** A metal link joins minus and earth at the supply. Take it off. If there is none, use another supply.
+  - **Too low:** Stop. Use a suitable isolated output. Never remove protective earth.
 - `supply-minus-earth-host`: The host supply floats.
-  - **Too low:** A metal link joins minus and earth at the supply. Take it off. If there is none, use another supply.
+  - **Too low:** Stop. Use a suitable isolated output. Never remove protective earth.
 
 </details>
 
 **If it is not right**
 
-- STOP at one reading: look for a metal bar between minus and the green socket. Take it off.
-- It stays: use another supply.
+- STOP at one low reading. Obtain two separate floating outputs with technical support.
+- Never remove protective earth. Check the manual and all three readings again.
 
 <a id="test-a-04"></a>
 
@@ -182,7 +191,7 @@ Meter: resistance, power off.
 
 Everything today depends on the times of these pulses.
 
-These steps must be done and good: [Learn the pulse source](07-test-tools.md#tool-07).
+These steps must be done and good: [Learn the pulse source](07-test-tools.md#tool-07), [Prepare the wires of the pulse source](07-test-tools.md#tool-06).
 
 > [!WARNING]
 > - Nothing but USB and the probe touches the module.
@@ -301,9 +310,12 @@ These steps must be done and good: [Try the input EXT TRIG](#test-a-04b).
 - [ ] Move the trigger point to the first division at the left.
 - [ ] Type `SCOPE 100`.
 - [ ] Watch ten pulses.
+- [ ] Read the height again.
 - [ ] Type `STOP`.
 - [ ] Do the same with probe 2, and with the trigger on probe 2.
 - [ ] Write the memory setting into the notebook (the menu setting, for example Auto).
+- [ ] Save four pictures with the settings.
+- [ ] Write their names into the notebook.
 - [ ] Take the divider off.
 
 **Look**
@@ -316,15 +328,20 @@ Scope, DC coupling.
 
 | Reading | Red (+) | Black (-) | Good from | Good to | I read |
 | --- | --- | --- | --- | --- | --- |
-| `scope-1us-tp5` | tip of probe 1 |  | 0.27 V | 0.33 V | |
-| `scope-1us-tp6` | tip of probe 2 |  | 0.27 V | 0.33 V | |
+| `scope-1us-tp5` | tip of probe 1, 1 us at 1 ms per division |  | 0.27 V | 0.33 V | |
+| `scope-100us-tp5` | tip of probe 1, 100 us at 20 ms per division |  | 0.27 V | 0.33 V | |
+| `scope-1us-tp6` | tip of probe 2, 1 us at 1 ms per division |  | 0.27 V | 0.33 V | |
+| `scope-100us-tp6` | tip of probe 2, 100 us at 20 ms per division |  | 0.27 V | 0.33 V | |
 
 <details><summary>If a reading is not good, and what each one shows</summary>
 
 - `scope-1us-tp5`: The scope sees a pulse of 1 us at 1 ms per division.
   - **Too low:** Is peak detect on? Use more memory.
   - **Too high:** Is the probe set to 10:1 in the menu of the scope?
-- `scope-1us-tp6`: The second probe sees it too.
+- `scope-100us-tp5`: The scope sees a pulse of 100 us at 20 ms per division.
+  - **Too low:** Is peak detect on? Use more memory.
+  - **Too high:** Is the probe set to 10:1 in the menu of the scope?
+- `scope-1us-tp6`, `scope-100us-tp6`: The second probe sees it too.
   - **Too low:** Is peak detect on? Use more memory.
   - **Too high:** Is the probe set to 10:1 in the menu of the scope?
 
@@ -346,7 +363,7 @@ The real off time is a little different from the number you type. Today you lear
 > [!CAUTION]
 > **Stop. First this:** No supply before the interrupter was measured without power.
 >
-> These steps must be done and good: [Measure the interrupter without power](07-test-tools.md#tool-03), [Can the scope see a short peak?](#test-a-05).
+> These steps must be done and good: [Measure the interrupter without power](07-test-tools.md#tool-03), [Build the two loads and two clip leads](07-test-tools.md#tool-05), [Measure that the supplies float](#test-a-03), [Can the scope see a short peak?](#test-a-05), [Set up the measuring table](#test-a-02).
 
 > [!IMPORTANT]
 > **Power on:** EEG 8.5 V, limit 100 mA. **Off:** EEG.
@@ -358,12 +375,21 @@ The real off time is a little different from the number you type. Today you lear
 > - Write the difference between the typed and the real time into the notebook. In the record you use the real time.
 > - Half a microsecond is too fine for the grid. Let the scope measure the width of the pulse, or use the cursors.
 
-- [ ] Join the two leads of the EEG supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Switch the EEG supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Connect the supply to PLUS IN and MINUS of the interrupter.
 - [ ] Connect the 330 ohm resistor to BOARD + and BOARD -.
 - [ ] Clip both probe grounds to the BOARD - end of the resistor.

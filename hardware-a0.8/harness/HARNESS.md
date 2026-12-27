@@ -43,7 +43,7 @@ Holes are written as column/row, counted on the part side with the module on the
 1. **Dry fit first.** Mark column 1 and row 1 on both sides of the BusBoard PAD1. Push `JH1` and both socket strips into their holes without solder. Every pin must go in by hand and the plastic must lie flat. The holes are 0.94 mm and the pins about 0.9 mm across the corners, so there is almost no play. If a pin jams, do not force it and do not drill: the copper ring would come off. Take the spare board, or stop and ask for another board type. Take the parts out again.
 2. Drill holes 24/7 and 4/3 to 3.2 mm.
 3. Fit the low parts: `RH1` to `RH12`, `DH1`, `DH2`, `CH2`, `CH3`. Then `FH1`, `CH4` and `CH1`. Measure every resistor first. The bands point to 14/3 (`DH1`) and 21/5 (`DH2`). The plus leads go to 16/3 (`CH4`) and 21/7 (`CH1`). `CH2` lies under the module and may be 7 mm high at most.
-4. Fit the regulator `UH1` upright: IN at 19/3, GND at 20/3, OUT at 21/3. The print faces `DH2`, the metal tab faces the board edge. It gets warm in use, up to about 70 °C.
+4. Fit the regulator `UH1` upright: IN at 19/3, GND at 20/3, OUT at 21/3. The print faces `DH2`, the metal tab faces the board edge. The tab can get hot. Keep wires clear and let it cool before handling.
 5. Fit `JH1` with the notch to the left and pin 1 at 10/11. Fit `JH2` at 11/7. Leave pin 2 of `JH1` without a wire.
 6. Cut the GPIO3 pin off the module. It is the sixth pin on the 5V side, counted from the USB end. Count twice.
 7. Push both socket strips onto the module pins, put them into the carrier and solder one pin at each end. Pull the module out and solder the rest.

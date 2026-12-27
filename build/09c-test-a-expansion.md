@@ -96,7 +96,10 @@ If your instruments are in another place, use the packing list at the top of [9a
 
 The limit protects the board if something is wrong.
 
-These steps must be done and good: [Measure the power section](08b-expansion-power-section.md#expansion-1.5-03), [Solder the five hooks for the probes](08b-expansion-power-section.md#expansion-A1-01).
+These steps must be done and good: [Measure the power section](08b-expansion-power-section.md#expansion-1.5-03), [Solder the five hooks for the probes](08b-expansion-power-section.md#expansion-A1-01), [Build the supply lead of the expansion](07-test-tools.md#tool-04), [Measure that the supplies float](09a-test-a-setup.md#test-a-03), [Test the interrupter on a resistor](09a-test-a-setup.md#test-a-06), [Set up the measuring table](09a-test-a-setup.md#test-a-02).
+
+> [!IMPORTANT]
+> **Resistor only.** Check the separate EEG output at 8.5 V, limit 100 mA. Keep the board disconnected for this check. Switch off and verify below 0.1 V before wiring.
 
 <img src="pictures/expansion-A2-01.webp" width="700" alt="Expansion, top side, marked: SW1_PIN, TP16">
 
@@ -107,16 +110,21 @@ These steps must be done and good: [Measure the power section](08b-expansion-pow
 > - Never join pins of `U23` with a probe or a wire.
 
 - [ ] Switch the EEG supply off.
-- [ ] Join its two leads.
-- [ ] Switch its output on.
-- [ ] Set the current limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
-- [ ] Clip a 330 ohm resistor across the output of the supply.
-- [ ] Measure across the resistor, red probe on plus: 8.5 V, no minus sign.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Turn the voltage to 0 V.
-- [ ] Switch its output off.
-- [ ] Take the resistor off.
+- [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Take the four 12 mm spacers off the base.
 - [ ] Screw them under the expansion, stud up, washer and nut on top.
 - [ ] Look under the board: nothing metallic.
@@ -1837,7 +1845,9 @@ These steps must be done and good: [Expansion: no current flows backwards, with 
 
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
-- [ ] Way A: type `q` in the pulse window. Way B: close the terminal.
+- [ ] Way A: type `q` and press Enter.
+- [ ] Way B: close the terminal.
+- [ ] Way A: type `OFF` if asked, only after both readings are below 0.1 V.
 - [ ] Take off all clips and leads.
 - [ ] Take off the loads.
 - [ ] Save the scope files on a USB stick.

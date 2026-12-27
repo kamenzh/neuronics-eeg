@@ -113,11 +113,12 @@ The factory sends a file and waits. Compare it with the ZIP in a Gerber viewer, 
 - [ ] The second layer is one whole area of copper without tracks.
 - [ ] All 16 slots are plated, 4.20 x 2.10 mm, with pads on both sides.
 - [ ] No via has an opening in the solder mask.
+- [ ] Compare the returned CAM via treatment or plug list with the mask openings. Within 0.35 mm of any pad opening, require solder-mask cover only on both faces and no ink plug. Keep the written factory disposition with that order. Resolve any exception before approving a future run.
 - [ ] 505 vias, 16 slots, 69 round plated holes and 4 unplated holes are there.
 - [ ] Nothing was added, except a note of the factory outside of the board.
 
 > [!NOTE]
-> A factory may plug all vias, although the remark says something else. Then green colour can lie on some pads. That is why you look at the pads when the boards come.
+> At incoming inspection check for ink on solderable pads under magnification, especially near U1. Photograph any suspect pads and set the board aside.
 
 ## When the boards come
 

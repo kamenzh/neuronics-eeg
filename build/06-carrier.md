@@ -536,8 +536,8 @@ Place in the drawing: `UH1`.
 **Way round:** IN 19/3, GND 20/3, OUT 21/3
 
 > [!WARNING]
-> - Turned round, the module gets 8.5 V and dies.
-> - It gets warm in use, up to about 70 °C. No wire may touch its tab.
+> - A wrong connection can destroy the module.
+> - It can get hot. Keep wires away from its tab.
 
 - [ ] Take the regulator 7805.
 - [ ] Hold it upright, the metal tab to the board edge at row 1.
@@ -1922,12 +1922,12 @@ These steps must be done and good: [Fit feet and guard](#carrier-30).
 
 **CARRIER** · `carrier-37` · about 20 min · measuring table
 
-The module dies if it gets 8.5 V instead of 5 V. So the carrier is tested with a resistor first.
+The 8.5 V input can damage the module. Check the 5 V output with a resistor before docking.
 
 > [!CAUTION]
 > **Stop. First this:** No power before all readings of the ribbon and of the carrier are GOOD.
 >
-> These steps must be done and good: [Measure the carrier: signals](#carrier-32), [Measure the carrier: neighbours at JH1](#carrier-33), [Measure the carrier: neighbours at the sockets](#carrier-34), [Measure the carrier: the supply](#carrier-35), [Check the ribbon: every wire](#cable-02), [Check the ribbon: no neighbours touch](#cable-03).
+> These steps must be done and good: [Measure the carrier: signals](#carrier-32), [Measure the carrier: neighbours at JH1](#carrier-33), [Measure the carrier: neighbours at the sockets](#carrier-34), [Measure the carrier: the supply](#carrier-35), [Check the ribbon: every wire](#cable-02), [Check the ribbon: no neighbours touch](#cable-03), [Set up the measuring table](09a-test-a-setup.md#test-a-02), [Measure that the supplies float](09a-test-a-setup.md#test-a-03).
 
 > [!IMPORTANT]
 > **Power on:** HOST 8.5 V, limit 500 mA. **Off:** HOST.
@@ -1935,20 +1935,29 @@ The module dies if it gets 8.5 V instead of 5 V. So the carrier is tested with a
 <img src="pictures/carrier-37.webp" width="700" alt="Carrier without module, the 330 ohm resistor in L1 and L2, probes on its leads, host lead to the supply.">
 
 > [!WARNING]
-> - This step needs a supply with a current limit. If yours is in another place, do it on the day of Test A. Nothing else waits for it before Test C.
+> - First complete Test A setup steps test-a-02 and test-a-03 for this visit. Then return here. Leave the module out.
 > - The resistor gets warm. Do not touch it.
 > - L1 is plus, in row 11. L2 beside it is ground.
 
+- [ ] Make sure both outputs are off and all leads are out.
 - [ ] Pull the module out.
 - [ ] Unplug the ribbon and the RUN_OK wire.
-- [ ] Push the leads of a 330 ohm resistor, 0.5 W, into the sockets L1 and L2.
-- [ ] Join the two leads of the host supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 500 mA.
-- [ ] Separate the leads.
-- [ ] Set the voltage to 8.5 V.
-- [ ] Measure it with the meter.
+- [ ] Switch the host supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 500 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
+- [ ] Set 8.5 V.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
+- [ ] Push the 330 ohm resistor into sockets L1 and L2.
 - [ ] Connect the host lead.
 - [ ] Switch the output on.
 - [ ] Take the first reading at the leads of the resistor.

@@ -8,7 +8,7 @@ Supply rails, soft start, interrupted supply (gate F-01) and reverse-voltage che
 | --- | --- |
 | Steps | 24 |
 | Time | 9 h 15 min at the measuring table. Estimated, not measured. Take more time if you need it. |
-| Before this page | [7. Tools for the tests](07-test-tools.md), [8a. Base: stages 0 and 1](08a-base-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) |
+| Before this page | [6. Carrier and cables](06-carrier.md), [7. Tools for the tests](07-test-tools.md), [8a. Base: stages 0 and 1](08a-base-power-section.md), [9a. Test A: table, supplies, pulse source and scope check](09a-test-a-setup.md) |
 
 > [!CAUTION]
 > **Stops on this page:**
@@ -92,7 +92,10 @@ If your instruments are in another place, use the packing list at the top of [9a
 
 The limit protects the board if something is wrong.
 
-These steps must be done and good: [Measure the power section](08a-base-power-section.md#base-1.5-06), [Solder a wire below SW1](08a-base-power-section.md#base-A1-02).
+These steps must be done and good: [Measure the power section](08a-base-power-section.md#base-1.5-06), [Solder a wire below SW1](08a-base-power-section.md#base-A1-02), [Make the supply lead for the EEG board](06-carrier.md#cable-01), [Measure that the supplies float](09a-test-a-setup.md#test-a-03), [Test the interrupter on a resistor](09a-test-a-setup.md#test-a-06), [Set up the measuring table](09a-test-a-setup.md#test-a-02).
+
+> [!IMPORTANT]
+> **Resistor only.** Check the separate EEG output at 8.5 V, limit 100 mA. Keep the board disconnected for this check. Switch off and verify below 0.1 V before wiring.
 
 <img src="pictures/base-A2-01.webp" width="700" alt="Base, top side, marked: J12, SW1">
 
@@ -103,16 +106,21 @@ These steps must be done and good: [Measure the power section](08a-base-power-se
 > - Never join pins of `U23` with a probe or a wire.
 
 - [ ] Switch the EEG supply off.
-- [ ] Join its two leads.
-- [ ] Switch its output on.
-- [ ] Set the current limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
-- [ ] Clip a 330 ohm resistor across the output of the supply.
-- [ ] Measure across the resistor, red probe on plus: 8.5 V, no minus sign.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Turn the voltage to 0 V.
-- [ ] Switch its output off.
-- [ ] Take the resistor off.
+- [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Stand the board on its four spacers on the mat.
 - [ ] Look under the board: nothing metallic.
 - [ ] Push the shunt onto `SW1`.
@@ -1927,7 +1935,9 @@ These steps must be done and good: [Base: no current flows backwards, with load]
 
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
-- [ ] Way A: type `q` in the pulse window. Way B: close the terminal.
+- [ ] Way A: type `q` and press Enter.
+- [ ] Way B: close the terminal.
+- [ ] Way A: type `OFF` if asked, only after both readings are below 0.1 V.
 - [ ] Take off all clips and leads.
 - [ ] Take off the loads.
 - [ ] Save the scope files on a USB stick.

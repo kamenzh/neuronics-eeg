@@ -311,6 +311,7 @@ These steps must be done and good: [Try to break the USB rule](06-carrier.md#car
 - [ ] Read the three lines with SHOT.
 - [ ] Way A: type `q` and press Enter.
 - [ ] Way B: close the terminal.
+- [ ] Way A: check that the EEG supply is off. Type `OFF` if asked.
 - [ ] Unplug the cable.
 - [ ] Write `PULSE SOURCE` on a paper flag at the module.
 
