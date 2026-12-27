@@ -12,6 +12,8 @@
 #include <string.h>
 
 #include "neu_core.h"
+#include "../../components/neuronic_core/src/internal.h"
+#include "../../components/neuronic_app/include/neu_queue.h"
 #include "../sim/sim_board.h"
 
 #define MS_TICKS      UINT64_C(80000)
@@ -1497,6 +1499,192 @@ static bool test_exact_period_boundaries(char *why, size_t cap) {
     return true;
 }
 
+/* These tests use private core interfaces to isolate decisions which are difficult
+ * to observe through the command line, including an edge that arrives during STOP. */
+#define REQUIRE(expr) do { if (!(expr)) { (void)snprintf(why, cap, "line %d: %s", __LINE__, #expr); return false; } } while (0)
+
+static bool test_spi_pattern_coverage(char *why, size_t cap) {
+    for (uint8_t channel = 0; channel < 6u; ++channel) {
+        bool seen[256] = {false};
+        for (uint32_t round = 0; round < 30u; ++round) {
+            uint8_t value = neu_test_pattern(round, channel);
+            REQUIRE(!seen[value]);
+            REQUIRE(neu_register_allowed(1u, NEU_REG_CH1SET + channel, value, NEU_BIAS_OFF));
+            seen[value] = true;
+        }
+        /* Every permitted channel setting must have been exercised on this pin. */
+        for (unsigned v = 0; v <= 255u; ++v) {
+            REQUIRE(seen[v] == neu_register_allowed(1u, NEU_REG_CH1SET + channel, (uint8_t)v, NEU_BIAS_OFF));
+        }
+    }
+    return true;
+}
+
+static bool test_confirmation_and_pair_limits(char *why, size_t cap) {
+    neu_command_t cmd;
+    for (unsigned pairs = 0; pairs <= 7; ++pairs) {
+        char line[24];
+        int len = snprintf(line, sizeof(line), "BIAS ARM %u", pairs);
+        bool valid = pairs < 4u || pairs == 6u;
+        REQUIRE(neu_command_parse(line, (size_t)len, &cmd) == (valid ? NEU_PARSE_OK : NEU_PARSE_RANGE));
+    }
+    REQUIRE(env_wake(1u, 32u));
+    uint32_t codes[32];
+    for (unsigned i = 0; i < 32u; ++i) {
+        (void)env_cmd("BIAS ARM 1", true, NULL);
+        REQUIRE(strncmp(E.reply, "OK BIAS ARM 1 CODE ", 19) == 0);
+        REQUIRE(E.core.bias == NEU_BIAS_OFF);
+        codes[i] = E.core.bias_code;
+        for (unsigned j = 0; j < i; ++j) REQUIRE(codes[i] != codes[j]);
+    }
+    return true;
+}
+
+static bool test_stream_visibility_and_unsent(char *why, size_t cap) {
+    uint8_t packet[NEU_PACKET_MAX] = {0};
+    env_init(1u, 32u);
+    env_drain(); /* startup announces itself */
+    neu_stream_t *stream = &E.stream;
+    neu_sample_t frame = {.boards = 2, .gain = 12};
+    REQUIRE(!neu_stream_put_sample(stream, &frame)); /* expansion without a base */
+    REQUIRE(neu_stream_depth(stream) == 0u && stream->depth_max == 0u);
+    frame.boards = 1u;
+    REQUIRE(neu_stream_put_sample(stream, &frame));
+    REQUIRE(stream->depth_max == 1u);
+    REQUIRE(neu_stream_read(stream, packet, sizeof(packet), 8u) == 0u);
+    REQUIRE(neu_stream_put_note(stream, NEU_PKT_LOG, 0, 0, 0, "test", 4));
+    /* Model a reader that took its sample count before the producer published
+     * the frame, but its note count afterwards. Never emit unseen frames. */
+    atomic_store(&stream->sample_in, 0u);
+    REQUIRE(neu_stream_read(stream, packet, sizeof(packet), 8u) == 0u);
+    atomic_store(&stream->sample_in, 1u);
+    /* A note immediately following a partial batch must release the batch. */
+    size_t size = neu_stream_read(stream, packet, sizeof(packet), 8u);
+    REQUIRE(size != 0u && packet[3] == NEU_PKT_DATA);
+    neu_stream_not_sent(stream, packet, NEU_PACKET_HEAD + NEU_COMMON_SIZE + 2u);
+    REQUIRE(atomic_load(&stream->unsent) == 0u);
+    neu_stream_not_sent(stream, packet, size);
+    REQUIRE(atomic_load(&stream->unsent) == 1u);
+    REQUIRE(neu_stream_read(stream, packet, sizeof(packet), 8u) != 0u && packet[3] == NEU_PKT_LOG);
+    return true;
+}
+
+static void queue_edge(neu_edge_t source, uint64_t ticks) {
+    sim_board_t *b = &E.board;
+    b->capture_fifo[b->capture_tail].source = source;
+    b->capture_fifo[b->capture_tail].ticks = ticks;
+    b->capture_tail = (b->capture_tail + 1u) % b->capture_cap;
+    b->capture_count++;
+}
+
+static bool test_fault_order_and_shutdown(char *why, size_t cap) {
+    env_init(1u, 32u);
+    uint8_t value = 0x55;
+    REQUIRE(!neu_read_registers(&E.core, 0, NEU_REG_COUNT, &value, 1u, NEU_SAMPLE_NORMAL));
+    REQUIRE(value == 0x55 && E.core.fault.code == NEU_FAULT_INTERNAL);
+    neu_pending_fault_t first = E.core.fault;
+    REQUIRE(!neu_fail(&E.core, NEU_FAULT_SPI_ERROR, 42, 900u));
+    REQUIRE(E.core.fault.code == first.code && E.core.fault.ticks == first.ticks);
+    env_init(1u, 32u);
+    E.core.acq.stopped = 1234;
+    queue_edge(NEU_EDGE_RUN_OK_FALL, 1200);
+    REQUIRE(!neu_conversions_ended(&E.core));
+    REQUIRE(E.core.fault.code == NEU_FAULT_RUN_OK_FELL && E.core.fault.ticks == 1200);
+    return true;
+}
+
+/* Keep the low-RUN_OK fault path bounded even if capture events keep arriving.
+ * Search a full ring for a better timestamp, then shut down without waiting. */
+static unsigned captures, run_ok_position;
+
+static bool busy_capture(void *ctx, neu_edge_event_t *event) {
+    (void)ctx;
+    if (++captures > NEU_EDGE_SLOTS + 1u) return false;
+    event->source = captures == run_ok_position ? NEU_EDGE_RUN_OK_FALL : NEU_EDGE_DRDY1_FALL;
+    event->ticks = captures;
+    return true;
+}
+
+static bool test_bounded_fault_capture(char *why, size_t cap) {
+    for (unsigned extra = 0u; extra < 2u; ++extra) {
+        spy_init_env(1u);
+        S.force_run_ok_low = true;
+        E.hal.capture_pop = busy_capture;
+        captures = 0;
+        run_ok_position = NEU_EDGE_SLOTS + extra;
+        REQUIRE(!neu_run_ok(&E.core));
+        REQUIRE(captures == NEU_EDGE_SLOTS);
+        if (!extra) {
+            REQUIRE(E.core.fault.code == NEU_FAULT_RUN_OK_FELL && E.core.fault.ticks == run_ok_position);
+        } else {
+            REQUIRE(E.core.fault.code == NEU_FAULT_RUN_OK_LOW);
+        }
+    }
+    return true;
+}
+
+static bool test_start_deadline(char *why, size_t cap) {
+    spy_init_env(1u);
+    S.force_run_ok_low = true;
+    E.core.state = NEU_STATE_STARTING;
+    E.core.step = NEU_STEP_WAIT_RUN_OK;
+    E.core.deadline = E.board.now_ticks + 1u;
+    neu_core_step(&E.core);
+    REQUIRE(E.board.now_ticks >= E.core.deadline);
+    REQUIRE(E.core.last_fault == NEU_FAULT_NONE);
+    E.core.deadline = E.board.now_ticks;
+    neu_core_step(&E.core);
+    REQUIRE(E.core.last_fault == NEU_FAULT_RUN_OK_TIMEOUT);
+    return true;
+}
+
+static bool test_period_and_second_edge_deadline(char *why, size_t cap) {
+    uint64_t edges[2];
+    for (int delta = -33; delta <= 33; ++delta) {
+        env_init(1u, 32u);
+        E.core.boards = 1u;
+        E.core.acq.have_edge = true;
+        queue_edge(NEU_EDGE_DRDY1_FALL, (uint64_t)(320000 + delta));
+        REQUIRE(neu_take_edges(&E.core, edges) == (delta >= -32 && delta <= 32));
+        REQUIRE(E.core.fault.code == (abs(delta) <= 32 ? NEU_FAULT_NONE : NEU_FAULT_PERIOD));
+    }
+    /* At 50 us the partner arrived, but is too far out of phase. One tick
+     * later it is missing. Both cases must reject the sample. */
+    for (unsigned late = 0u; late <= 1u; ++late) {
+        env_init(2u, 32u);
+        E.core.boards = 3u;
+        const uint64_t t = 320000u;
+        E.core.acq.have_edge = true;
+        E.core.acq.last[1] = 50u * US_TICKS;
+        queue_edge(NEU_EDGE_DRDY1_FALL, t);
+        queue_edge(NEU_EDGE_DRDY2_FALL, t + 50u * US_TICKS + late);
+        REQUIRE(!neu_take_edges(&E.core, edges));
+        REQUIRE(E.core.fault.code == (late ? NEU_FAULT_EDGE_SECOND_MISSING : NEU_FAULT_SKEW));
+    }
+    return true;
+}
+
+static bool test_paired_read_clock(char *why, size_t cap) {
+    for (unsigned later = 0; later < 2; ++later) {
+        REQUIRE(env_wake(2u, 64u));
+        /* Identity must leave the expansion capture enabled when both slots are fitted. */
+        const uint32_t second = 1u << NEU_EDGE_DRDY2_FALL;
+        E.hal.capture_arm(E.hal.ctx, second);
+        REQUIRE(neu_identify(&E.core));
+        REQUIRE((E.board.capture_armed_mask & second) != 0u);
+        E.hal.capture_disarm(E.hal.ctx, second);
+        E.board.chips[later].drdy_skew_ticks = 40;
+        (void)env_cmd("START", true, NULL);
+        neu_sample_t frame;
+        REQUIRE(neu_take_sample(&E.core, &frame));
+        REQUIRE(frame.edge[later] > frame.edge[1u - later]);
+        REQUIRE(E.core.stats.read_end_max == E.board.now_ticks - frame.edge[1u - later]);
+    }
+    return true;
+}
+
+#undef REQUIRE
+
 int main(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -1525,6 +1713,14 @@ int main(int argc, char **argv) {
     run_test("test_stats_counters_and_max_tracking", test_stats_counters_and_max_tracking);
     run_test("test_hal_spy_cs_and_run_ok_edge_cases", test_hal_spy_cs_and_run_ok_edge_cases);
     run_test("test_exact_period_boundaries", test_exact_period_boundaries);
+    run_test("test_spi_pattern_coverage", test_spi_pattern_coverage);
+    run_test("test_confirmation_and_pair_limits", test_confirmation_and_pair_limits);
+    run_test("test_stream_visibility_and_unsent", test_stream_visibility_and_unsent);
+    run_test("test_fault_order_and_shutdown", test_fault_order_and_shutdown);
+    run_test("test_start_deadline", test_start_deadline);
+    run_test("test_bounded_fault_capture", test_bounded_fault_capture);
+    run_test("test_period_and_second_edge_deadline", test_period_and_second_edge_deadline);
+    run_test("test_paired_read_clock", test_paired_read_clock);
 
     printf("adversary_tests: %u passed, %u failed\n", g_pass, g_fail);
     return g_fail != 0u ? 1 : 0;

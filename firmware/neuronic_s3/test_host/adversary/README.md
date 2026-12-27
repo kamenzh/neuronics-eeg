@@ -36,14 +36,14 @@ This suite tests the portable C firmware core (`components/neuronic_core`), the 
 
 5. **Targeted tests (`adversary_tests.c` + `test_recorder_adversary.py`)**
    - Five tests showed real mistakes when they were written, all repaired since: `STOP` after a held-up task or a dead clock ended a recording as clean (2, core), `sim_board_clear_faults()` left supply and clock dead (board model), `bench C3` without the BEGIN packet and `bench E7` with one sample crashed (PC program).
-   - Adds 17 targeted adversarial tests covering register gain/fallback contracts, command parser and line-length boundaries, stream/protocol boundaries, `SPITEST` pattern writes, `STATS` counters/maxima, HAL-level `CS`/`START`/`RUN_OK` edge cases, and exact period-limit boundaries.
+   - The native executable runs 28 targeted tests covering register gain/fallback contracts, command parser and line-length boundaries, stream/protocol boundaries, `SPITEST` pattern writes, `STATS` counters/maxima, HAL-level `CS`/`START`/`RUN_OK` edge cases, and exact period-limit boundaries.
 
 ## How to run
 
 On Windows, put the MSYS2 UCRT64 `bin` folder first in `PATH` and run from `firmware/neuronic_s3/test_host/adversary/`:
 
 ```powershell
-# CI set (under 2 minutes)
+# Pull request suite
 mingw32-make ci
 
 # Nightly set (>1,000,000 random steps, 24h endurance, e2e, 350-mutant check)
@@ -69,3 +69,29 @@ python mutate.py --seed 20261224 --count 350 --jobs 4
 - Real ESP32-S3 peripherals: GPIO preload glitch-freedom, MCPWM capture glitch filters and timing resolution, SPI mode-1/mode-0 half-clock sampling margins, Wi-Fi RF interference, NVS/flash blocking, watchdog timing, and USB Serial/JTAG mechanical lockout.
 - Multi-threaded lock-free race conditions in `neu_stream_t` under weak memory ordering on dual-core Xtensa (e.g. `stream.c:107` concurrent note/sample interleaving).
 - Real safety on a person or animal: the boards have no galvanic isolation and remain bench-only regardless of software test results.
+
+## Checking the mutations that survive
+
+`make ci` keeps the sample in `build/mutations-sample.json`. `make nightly` writes `build/mutations-full.json`. The fixed-seed CI sample allows at most 2 undetected changes out of 35 selected. The full run allows at most 12 out of 350. Review those statements for observable differences. Some changes are equivalent over the valid input range. A mutant that fails to compile gives no information about detection.
+
+To replay the survivors after changing **only the tests**, keep the same core, count, seed and Python version.
+
+```sh
+python mutate.py --count 350 --seed 20261224 --jobs 4 --survivors-from build/mutations-full.json
+```
+
+### Local reference run, 27 December 2026
+
+On Linux with GCC 15 and seed `20261224`, the full run selected 350 changes in the seven portable core sources. Of these, 35 failed to compile. The suite detected 307 of the 315 that compiled (97.5%). The eight remaining changes were reviewed against the current code.
+
+| Mutation IDs | Why the tests saw no change |
+| --- | --- |
+| 22 | The lead-off byte is overwritten before its first use. |
+| 144 | A packet with only the DATA header also fails the count or total-length check. |
+| 223, 321 | Choosing the other operand on a tie returns the same value. |
+| 233 | The later allowed-pair check still rejects `BIAS ARM 7`. |
+| 277 | A zero return has already ended the loop. |
+| 307 | The additional low bit is already set by `NEU_EDGE_DRDY1_FALL`. |
+| 326 | For the fixed rate of 250, both candidate shifts produce a zero high byte. |
+
+These observations apply to these source files, rate and constants. Review the actual JSON again after a core change. The run also covered 1.1 million randomized steps and four six-hour simulated intervals. This is software evidence only. The timing, power and radio checks in [HARDWARE_ONLY.md](../../docs/HARDWARE_ONLY.md) remain open.
