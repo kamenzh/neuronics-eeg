@@ -12,7 +12,7 @@
       "tli_tol": 0.2,
       "hex_af": 5.0,
       "part": "W\u00fcrth 971120354, M3, 12 mm, 8 mm stud, brass, SW 5.0",
-      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m: lengths above 6 mm \u00b10.20"
+      "source": "[DS] https://www.we-online.com/components/products/datasheet/971120354.pdf Rev 001.003, 2020-07-28, DIN ISO 2768-1m"
     },
     "foot": {
       "mpn": "971100324",
@@ -20,11 +20,11 @@
       "tol": 0.2,
       "stud_length": 6.0,
       "stud_tol": 0.1,
-      "tli": 5.0,
+      "tli": 6.0,
       "tli_tol": 0.1,
       "hex_af": 5.5,
       "part": "W\u00fcrth 971100324, M3, 10 mm, 6 mm stud, brass, SW 5.5",
-      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m: 10 mm \u00b10.20, 6 and 5 mm \u00b10.10"
+      "source": "[DS] https://www.we-online.com/components/products/datasheet/971100324.pdf Rev 001.004, 2020-07-28, DIN ISO 2768-1m"
     },
     "fallback_standoff": {
       "mpn": "971120324",
@@ -32,18 +32,18 @@
       "tol": 0.2,
       "stud_length": 6.0,
       "stud_tol": 0.1,
-      "tli": 6.0,
-      "tli_tol": 0.1,
+      "tli": 7.0,
+      "tli_tol": 0.2,
       "hex_af": 5.5,
-      "part": "W\u00fcrth 971120324, 6 mm stud. Only if 971120354 cannot be bought.",
-      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m"
+      "part": "W\u00fcrth 971120324, M3, 12 mm, 6 mm stud, brass, SW 5.5. Check stud entry before contact, unpowered.",
+      "source": "[DS] https://www.we-online.com/components/products/datasheet/971120324.pdf Rev 001.003, 2020-07-28, DIN ISO 2768-1m"
     },
     "wrong_foot": {
       "mpn": "971100354",
       "stud_length": 8.0,
       "stud_tol": 0.2,
-      "note": "Never with 971120324: the stud reaches the bottom of the thread before the board is clamped.",
-      "source": "[DS] W\u00fcrth 971xxxxx4 Rev 1.0 (2014-10-01), DIN ISO 2768-1m"
+      "note": "Excluded with 971120324. Usable engagement, end shape and seating are unverified even if the drawing leaves nominal clearance.",
+      "source": "[DS] https://www.we-online.com/components/products/datasheet/971100354.pdf Rev 001.003, 2020-07-28, DIN ISO 2768-1m"
     },
     "stud": {
       "diameter": 3.0,

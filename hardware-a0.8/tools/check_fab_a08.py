@@ -41,7 +41,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from interface_record_a08 import CURRENT_SHA256, LIVE, instruction_matches, release_path
+from interface_record_a08 import (CURRENT_SHA256, LIVE, MECHANICS, MECH_SHA256,
+                                  instruction_matches, mechanics_match, release_path)
 
 A08 = Path(__file__).resolve().parents[1]
 ROOT = A08.parent
@@ -347,6 +348,9 @@ def main():
           (ROOT / LIVE).is_file() and (ROOT / release_path(LIVE)).is_file() and instruction_matches(ROOT)
           and git_blob_sha(LIVE) == CURRENT_SHA256,
           'check both the archived RC3.1 interface and the active supply and guard requirements')
+    check(12, 'active mechanical inputs match the reviewed spacer drawings',
+          (ROOT / MECHANICS).is_file() and mechanics_match(ROOT) and git_blob_sha(MECHANICS) == MECH_SHA256,
+          'check both the archived RC3.1 mechanical inputs and the updated thread data')
     srcset = set(manifest.get('source_sha256', {}))
     check(12, 'manifest binds exactly the expected source set (GB-004)', srcset == EXPECTED_SOURCES,
           f'missing {sorted(EXPECTED_SOURCES - srcset)}; unexpected {sorted(srcset - EXPECTED_SOURCES)}')

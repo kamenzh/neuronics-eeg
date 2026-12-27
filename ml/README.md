@@ -55,4 +55,16 @@ Here are the command counts, including all vetoes in the no-command column.
 
 The spatial comparison was added after the initial baseline result was seen. Its score is exploratory. The task is a two-hand subset with an added pre-cue class, so these numbers do not reproduce the original four-class competition score. Fixation and expectation can differ from free rest. Each short window has a single decision, and the same person contributes many related trials. The rate cannot predict continuous use. False pre-cue counts for the spatial model ranged from 0 to 35 per person in 7.68 minutes each.
 
+## Does one participant change the conclusion?
+
+The [aggregate file](results.json) reports paired differences for the exploratory spatial model minus the spectral model. On the same 1,296 task windows, the spatial model produced **53 more correct commands and 54 more wrong commands**. It abstained less. The reported gain in correct responses alone would be misleading.
+
+| Difference | Mean | Range after omitting one person | Paired resampling, central 95% |
+| --- | ---: | ---: | ---: |
+| Correct commands, percentage points | +4.09 | +2.34 to +5.38 | −0.39 to +9.26 |
+| Wrong commands, percentage points | +4.17 | +1.48 to +5.12 | 0.00 to +10.26 |
+| False commands per pre-cue minute | −0.25 | −0.37 to +0.03 | −0.93 to +0.30 |
+
+The false-command rate fell for four people, rose for four and tied for one. Dropping just one participant can reverse the average direction. Each omission recomputes the summary of the remaining pairs, without refitting. Each of 10,000 bootstrap draws samples nine whole participant pairs with replacement (seed 1299) and averages their within-person differences. The endpoints are the 2.5th and 97.5th percentiles. With only nine people, these are descriptive sensitivity checks. They do not measure performance on new users or continuous idle time. No thresholds, features or splits changed. The single-pair command omits this calculation.
+
 For the next comparison, freeze the protocol first and use a separate evaluation set with sustained rest, natural distractors and independently marked events. Measure per-session false activations, latency, missed commands and stability under a fixed decision cadence. Keep the present results as the reference. No acquisition from a person or animal is part of this workflow.

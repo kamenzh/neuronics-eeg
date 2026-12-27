@@ -129,5 +129,55 @@
       7.0,
       35.0
     ]
+  },
+  "spatial_minus_spectral": {
+    "correct_command_pp": {
+      "mean_delta": 4.089506172839506,
+      "participants_lower_equal_higher": [
+        2,
+        1,
+        6
+      ],
+      "omit_one_range": [
+        2.34375,
+        5.381944444444445
+      ],
+      "bootstrap_percentile_95": [
+        -0.385802469136,
+        9.259259259259
+      ]
+    },
+    "wrong_command_pp": {
+      "mean_delta": 4.166666666666667,
+      "participants_lower_equal_higher": [
+        2,
+        1,
+        6
+      ],
+      "omit_one_range": [
+        1.4756944444444442,
+        5.121527777777778
+      ],
+      "bootstrap_percentile_95": [
+        0.0,
+        10.262345679012
+      ]
+    },
+    "false_per_proxy_minute": {
+      "mean_delta": -0.24594907407407401,
+      "participants_lower_equal_higher": [
+        4,
+        1,
+        4
+      ],
+      "omit_one_range": [
+        -0.37434895833333326,
+        0.03255208333333337
+      ],
+      "bootstrap_percentile_95": [
+        -0.925925925926,
+        0.303819444444
+      ]
+    }
   }
 }

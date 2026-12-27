@@ -174,7 +174,7 @@ These steps must be done and good: [Prepare both boards for the stack](#stack-1-
 <img src="pictures/stack-1-02-3.webp" width="410" alt="The base above the expansion, four studs in the holes. Then the stack in the hand, an eraser under J18 of the expansion. Four places for the caliper., picture 3 of 3">
 
 > [!WARNING]
-> - The studs guide very little: 0.24 mm in the worst case. Lower it straight and look at every pin.
+> - With 6 mm studs the calculated lead can be just 0.24 mm. A flat tip can take all of that away. Lift away if you cannot see every pin. Never force it.
 > - Do not press the stack against the table: the lower board bends and its capacitors can crack.
 > - Cut the eraser 5 mm wide, not wider than the socket. `U17` sits only 1.5 mm beside `J19` on the underside and is higher than the joints.
 > - Stop if one place feels hard. A pin may be bent.
@@ -183,7 +183,7 @@ These steps must be done and good: [Prepare both boards for the stack](#stack-1-
 - [ ] Put the expansion on the table, top side up, on its feet.
 - [ ] Hold the base above it, top side up.
 - [ ] Lower the base straight down.
-- [ ] Stop when the four studs are in the holes.
+- [ ] All four studs must enter before the pins touch. If any pin touches first, STOP.
 - [ ] Look along both rows.
 - [ ] Check every pin over its hole.
 - [ ] Lift the whole stack with both hands.

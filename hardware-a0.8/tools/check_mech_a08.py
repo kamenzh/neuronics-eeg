@@ -162,6 +162,22 @@ def resolve_config(st, config, meas_u, guardbanded, resolution=DEFAULT_MEAS_RES_
                 meas_U=parse_meas_u(meas_u), resolution=parse_meas_resolution(resolution), guardbanded=guardbanded)
 
 
+def thread_reserve(depth, tolerance, foot, min_board):
+    """Minimum drawing clearance. Does not account for the thread runout or stud tip."""
+    dims = (depth, tolerance, foot['stud_length'], foot['stud_tol'], min_board)
+    if any(isinstance(v, bool) or not math.isfinite(v) or v < 0 for v in dims):
+        raise ValueError('Invalid thread dimension or tolerance')
+    return depth - tolerance - (foot['stud_length'] + foot['stud_tol'] - min_board)
+
+
+def excluded_pair(spacer, foot, min_board):
+    reserve = thread_reserve(spacer['tli'], spacer['tli_tol'], foot, min_board)
+    state = 'interference' if reserve < -EPS else 'clearance' if reserve > EPS else 'zero'
+    return dict(spacer=spacer['mpn'], foot=foot['mpn'], permitted=False,
+                drawing_reserve_mm=round(reserve, 6), geometry=state,
+                reason='Usable engagement and seating are unverified. Use foot 971100324.')
+
+
 def _normalize_argv(argv):
     """Attach negative or special values (-inf, -1e-6) to their flag before argparse sees them as options."""
     out, i = [], 0
@@ -194,7 +210,9 @@ def main(argv=None):
     a08 = args.project_dir.resolve()
     out_path = (args.out or (a08 / 'validation/mech-a08.json')).resolve()
     if out_path.suffix.lower() != '.json' or out_path in {
-        (a08 / name).resolve() for name in ('design-a08.json', 'parts-a08.json', 'mechanics-a08.json', 'interface-a08.json')
+        (a08 / name).resolve() for name in ('design-a08.json', 'parts-a08.json', 'mechanics-a08.json', 'interface-a08.json',
+                                             'validation/release-sources/mechanics-a08.json',
+                                             'validation/release-sources/interface-a08.json')
     } or (args.mechanics and out_path == args.mechanics.resolve()):
         raise ValueError('Specify a separate JSON report file')
     if out_path.exists():
@@ -450,13 +468,15 @@ def main(argv=None):
     exposed = cfg['stud'][0] - cfg['stud'][1] - t_max - st['washer_h'] - st['nut_h']
     emit('stud through board, washer and nut', ASSUMED if exposed > EPS else FAILED, f'{exposed:.2f} mm of stud left above the nut in the worst case')
     foot = st['foot']
-    left = cfg['tli'][0] - cfg['tli'][1] - (foot['stud_length'] + foot['stud_tol'] - t_min)
+    left = thread_reserve(*cfg['tli'], foot, t_min)
     engage = foot['stud_length'] - foot['stud_tol'] - t_max
-    emit(f'foot {foot["mpn"]} in spacer {cfg["spacer"]}', ASSUMED if left > EPS else FAILED,
-         f'{engage:.2f} mm of thread engaged at least, {left:+.2f} mm left at the bottom; usable thread depth is not printed')
+    emit(f'foot {foot["mpn"]} in spacer {cfg["spacer"]}', ASSUMED if left > EPS and engage > EPS else FAILED,
+         f'{engage:.2f} mm of thread overlap at least, {left:+.2f} mm drawing clearance. Check usable depth on the parts.')
+    # The excluded pairing is a policy decision independent of the clearance calculation.
     wf, fb = st['wrong_foot'], st['fallback_standoff']
-    clash = fb['tli'] - fb['tli_tol'] - (wf['stud_length'] + wf['stud_tol'] - t_min)
-    emit(f'never pair foot {wf["mpn"]} with spacer {fb["mpn"]}', FAILED, f'the stud hits the bottom of the thread by {-clash:.2f} mm', scope='cross_pairing_advisory')
+    advisory = excluded_pair(fb, wf, t_min)
+    if (cfg['spacer'], cfg['foot']) == ('971120324', '971100354'):
+        emit('excluded foot and spacer combination', FAILED, 'Use 971100324 as the foot with 971120324.')
 
     # 10. Height above the table. A base used alone stands on four spacers, not on the 10 mm feet.
     for title, slot, height in ((f'expansion on feet {foot["mpn"]}', 'SLOT2', foot['length'] - foot['tol']),
@@ -483,7 +503,7 @@ def main(argv=None):
         ('Samtec: hand-solder limits', 'The catalogue marks -D parts lead-free solderable with an LCP body. No iron temperature or time is published.'),
         ('Samtec: first contact depth', 'The depth at which a pin first touches is not published. Never mate or unmate with power.'),
         ('Samtec: SSQ tail into SSQ socket', 'The 0.64 mm square gold tail fits the socket by dimension. Contact force and wear of this pair are not published.'),
-        ('Würth: thread depth and drawing date', 'Drawing Rev 1.0 of 2014. Usable thread depth and the stud tip are not dimensioned.'),
+        ('Würth: usable thread and stud tip', 'Part drawings dated 2020-07-28 give thread lengths. Verify seating and stud entry before contact on the actual parts.'),
         ('Sinelink 850002-05: tolerances', 'Rev A0 has no date and no general tolerance. The housing height 6.70 mm is assumed.'),
         ('JLCPCB: delivered bow and unplated holes', 'The bow is only limited by IPC-6012 (0.75 %). Check delivered flatness and the 3.20 mm holes.'),
     ):
@@ -518,7 +538,7 @@ def main(argv=None):
                        opening_budget=round(low, 3), closing_budget=round(high, 3), pcb=[round(t_min, 3), round(t_max, 3)], smallest_finished_hole=round(d_min, 3),
                        sideways_room_per_pin=round(free, 3), bow_H3_H4=round(bow_span, 3), bow_diagonal=round(bow_diag, 3), stud_capture=round(capture, 3)),
         heights_above_table_mm=heights, verification_gates=gates, summary_by_state=counts, active_config_failures=len(fails),
-        comparison=comparison, results=results, poses=poses, heights=rows)
+        comparison=comparison, excluded_pair=advisory, results=results, poses=poses, heights=rows)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
 
@@ -530,6 +550,8 @@ def main(argv=None):
     for r in results:
         if r['status'] == FAILED:
             print(f'  FAIL [{r["scope"]}] {r["rule"]} | {r["detail"]}')
+    print(f'  EXCLUDED: foot {advisory["foot"]} with spacer {advisory["spacer"]}. '
+          f'Drawing reserve {advisory["drawing_reserve_mm"]:+.3f} mm ({advisory["geometry"]}). {advisory["reason"]}')
     print('  Exit legend: 0 nothing open; 1 active failure; 2 no active failure, held by open evidence and physical gates')
     return exit_code
 

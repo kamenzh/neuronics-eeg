@@ -64,7 +64,7 @@ For Test A.
 | Also | charger of the laptop<br>manual of the bench supply, page "outputs"<br>something to drink, for another table |
 
 - `U1` stays in its closed bag.
-- Four visits of six hours are a lower limit for Test A. Plan six visits with setup and breaks.
+- Plan six visits of six hours for Test A and more if needed. Repeat setup and the board output check on each visit. Leave time to switch off and save the record.
 - Start with the base. One visit is too short even for the base alone.
 - Confirm access hours, floating outputs, probe holders, memory, peak detect and EXT TRIG.
 - Without EXT TRIG allow time to repeat the sweeps for the other probe.

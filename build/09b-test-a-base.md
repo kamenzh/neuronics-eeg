@@ -100,6 +100,7 @@ These steps must be done and good: [Measure the power section](08a-base-power-se
 <img src="pictures/base-A2-01.webp" width="700" alt="Base, top side, marked: J12, SW1">
 
 > [!WARNING]
+> - On each visit repeat this supply check with no board on the output. With power off, set up again for the next step. Before more sweeps repeat the interrupter check and take t0 again for the right load.
 > - The interrupter is NOT in the lead yet.
 > - Do not raise the limit later to make something work.
 > - In all tests: never go below 8.0 V, except where a line tells you to go down slowly. After a short break at a lower voltage a board can stay off.
@@ -875,7 +876,9 @@ These steps must be done and good: [Base: take the probe off C119](#base-A4-04).
 > - Without `EXT TRIG`: put probe 1 on the pulse line for this step, and back on `TP5` when the supply is off at the end.
 > - Look at both settings at the end: with 0.5 V per division you cannot see a peak.
 
-- [ ] Look: probe 2 is on `R157`.
+- [ ] Make sure the probe is off `C119`.
+- [ ] Put probe 1 on `TP5` and probe 2 on `R157`.
+- [ ] Check the ground clips at `TP1`.
 - [ ] Set 0.5 V per division for both probes, trigger mode AUTO, both zero lines at the bottom edge.
 - [ ] Stop infinite persistence.
 - [ ] Trigger on the pulse, falling edge, level 1.5 V, mode NORMAL.
@@ -1233,7 +1236,9 @@ These steps must be done and good: [Base: all sweeps at 9.0 V, without load](#ba
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Clip the load `5 V`, 330 ohm, from `TP5` to `TP1`.
 - [ ] Clip the load `3.3 V`, 680 ohm, from `TP6` to `TP1`.
-- [ ] Put probe 2 on `R157`.
+- [ ] Make sure the probe is off `C119`.
+- [ ] Put probe 1 on `TP5` and probe 2 on `R157`.
+- [ ] Check the ground clips at `TP1`.
 - [ ] Set 0.5 V per division for both probes, trigger mode AUTO, both zero lines at the bottom edge.
 - [ ] Stop infinite persistence.
 - [ ] Trigger on the pulse, falling edge, level 1.5 V, mode NORMAL.

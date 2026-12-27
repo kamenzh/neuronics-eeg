@@ -233,6 +233,41 @@ def benchmark(folder: Path, subjects, download=False) -> dict:
             "exploratory_csp": {"results": spatial_results, "pooled": metrics(spatial_results)}}
 
 
+def paired_sensitivity(spectral, spatial):
+    """Paired differences across whole people. Never resample individual windows."""
+    if len(spectral) != len(spatial) or len(spectral) < 2:
+        raise ValueError("Need at least two complete participant pairs")
+    other = {r["pair"]: r for r in spatial}
+    names = [r["pair"] for r in spectral]
+    if len(set(names)) != len(names) or set(names) != set(other):
+        raise ValueError("Duplicate or unmatched participants")
+
+    def rates(row):
+        m = np.asarray(row["confusion"])
+        if (m.shape != (3, 3) or m.dtype.kind not in "iu" or np.any(m < 0)
+                or m.sum(axis=1).tolist() != [288, 72, 72]):
+            raise ValueError("Expected the complete held-out day for each participant")
+        return [100 * (m[1, 1] + m[2, 2]) / 144,
+                100 * (m[1, 2] + m[2, 1]) / 144,
+                m[0, 1:].sum() / (288 * WINDOW / FS / 60)]
+
+    delta = np.array([rates(other[name]) for name in names]) - np.array([rates(r) for r in spectral])
+    count = len(delta)
+    leave_out = (delta.sum(axis=0) - delta) / (count - 1)
+    draws = np.random.default_rng(1299).integers(count, size=(10000, count))
+    distribution = delta[draws].mean(axis=1)
+    result = {}
+    for i, key in enumerate(("correct_command_pp", "wrong_command_pp", "false_per_proxy_minute")):
+        result[key] = {
+            "mean_delta": float(delta[:, i].mean()),
+            "participants_lower_equal_higher": [int((delta[:, i] < 0).sum()), int((delta[:, i] == 0).sum()),
+                                                 int((delta[:, i] > 0).sum())],
+            "omit_one_range": [float(leave_out[:, i].min()), float(leave_out[:, i].max())],
+            "bootstrap_percentile_95": np.percentile(distribution[:, i], [2.5, 97.5]).round(12).tolist(),
+        }
+    return result
+
+
 def aggregate(result):
     """Report dispersion across people without saving any subject-specific model."""
     def describe(section):
@@ -242,8 +277,12 @@ def aggregate(result):
                 "idle_false_counts_min_median_max": np.percentile(false, [0, 50, 100]).tolist()}
 
     info = {key: result[key] for key in ("source", "input", "rows_and_columns", "decision_seconds_after_cue")}
-    return {**info, "pairs": len(result["results"]), "spectral": describe(result),
-            "exploratory_csp": describe(result["exploratory_csp"])}
+    summary = {**info, "pairs": len(result["results"]), "spectral": describe(result),
+               "exploratory_csp": describe(result["exploratory_csp"])}
+    if len(result["results"]) > 1:
+        summary["spatial_minus_spectral"] = paired_sensitivity(
+            result["results"], result["exploratory_csp"]["results"])
+    return summary
 
 
 if __name__ == "__main__":

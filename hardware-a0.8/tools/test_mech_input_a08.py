@@ -27,7 +27,7 @@ sys.path.insert(0, str(TOOL_DIR))
 import check_mech_a08 as mech_mod  # noqa: E402
 
 RC3_COUNTS = {'GUARANTEED_COMPLIANCE': 10, 'ASSUMPTION_DEPENDENT_COMPLIANCE': 33, 'INSUFFICIENT_EVIDENCE': 7,
-              'PHYSICAL_QUALIFICATION_REQUIRED': 7, 'CONFIRMED_FAILURE': 2}
+              'PHYSICAL_QUALIFICATION_REQUIRED': 7, 'CONFIRMED_FAILURE': 1}
 WINDOW = (11.4066, 12.3936)       # tails .394 in, body .335 in, board 1.6 mm, Samtec range 0.145 to 0.250 in, one socket up to 0.3 mm high
 
 
@@ -115,6 +115,17 @@ def run_unit_tests(st):
         _rejects(lambda: mech_mod.accept_window(11.0, 12.0, 0.0, 1), 'guardbanded must be bool')
         _rejects(lambda: mech_mod.resolve_config(st, 'baseline', 0.0, True), 'RC2 mode name')
     checks.append(('empty windows rejected', empty))
+
+    def threads():
+        fallback, other = st['fallback_standoff'], st['wrong_foot']
+        t_min = st['pcb_t'] - st['pcb_tol']
+        _assert(st['foot']['tli'] == 6 and fallback['tli'] == 7, 'part-specific internal lengths')
+        for length, state, expected in ((7, 'clearance', .04), (6.96, 'zero', 0), (6, 'interference', -.96)):
+            pair = mech_mod.excluded_pair(dict(fallback, tli=length), other, t_min)
+            _assert(pair['geometry'] == state and pair['drawing_reserve_mm'] == expected, pair)
+            _assert(pair['permitted'] is False, 'positive clearance must not authorize the pair')
+        _rejects(lambda: mech_mod.excluded_pair(dict(fallback, tli=float('nan')), other, t_min), 'nonfinite Tli')
+    checks.append(('separate clearance sign and part exclusion', threads))
 
     for _, fn in checks:
         fn()
@@ -230,6 +241,17 @@ def run_cli_tests(project):
 
         def options():
             out = tmp / 'opt.json'
+            p = _run(project, out, ['--config', 'stud6'])
+            d = json.loads(out.read_text(encoding='utf-8'))
+            _assert(p.returncode == d['exit_code'] == 2 and not d['active_config_failures'], d['overall_verdict'])
+            _assert(d['config']['spacer'] == '971120324' and d['config']['foot'] == '971100324', d['config'])
+            _assert(d['summary_by_state'] == dict(RC3_COUNTS, ASSUMPTION_DEPENDENT_COMPLIANCE=32,
+                                                  CONFIRMED_FAILURE=2), d['summary_by_state'])
+            _assert(d['config']['accept_reading_mm'] == [11.46, 12.34], d['config'])
+            _assert(d['excluded_pair']['geometry'] == 'clearance' and not d['excluded_pair']['permitted'], d['excluded_pair'])
+            by_rule = {r['rule']: r for r in d['results']}
+            _assert('+2.14 mm' in by_rule['foot 971100324 in spacer 971120324']['detail'], 'wrong internal depth')
+            _assert(by_rule['sensitivity: studs with a 0.3 mm blunt tip']['status'] == 'CONFIRMED_FAILURE', 'blunt tip')
             p = _run(project, out, ['--config', 'stud6', '--meas-U', '0', '--meas-res', '0.1'])
             d = json.loads(out.read_text(encoding='utf-8'))
             _assert(p.returncode == 2 and d['config']['spacer'] == '971120324' and d['config']['accept_reading_mm'] == [11.5, 12.3], (p.returncode, d['config']))
@@ -239,6 +261,17 @@ def run_cli_tests(project):
             bad = [r['rule'] for r in d['results'] if r['status'] == 'CONFIRMED_FAILURE' and r['scope'] == 'active_config']
             _assert(p.returncode == 1 and bad == ['tool at H1', 'tool at H4'], (p.returncode, bad))
             return 'fallback spacer accepted, nut driver rejected'
+
+        def excluded():
+            copy = tmp / 'excluded'
+            _project_copy(project, copy)
+            _stack(('foot', 'mpn'), '971100354')(copy)
+            out = copy / 'report.json'
+            p = _run(copy, out, ['--config', 'stud6'])
+            d = json.loads(out.read_text(encoding='utf-8'))
+            _assert(p.returncode == 1 and any(r['rule'] == 'excluded foot and spacer combination' and
+                    r['status'] == 'CONFIRMED_FAILURE' for r in d['results']), 'excluded active foot')
+            return 'rejected an excluded foot even with clearance'
 
         def fault(case):
             name, rule, change = case
@@ -265,7 +298,7 @@ def run_cli_tests(project):
             return f'input rejected: {name}'
 
         with ThreadPoolExecutor(max_workers=6) as pool:
-            jobs = [pool.submit(options)] + [pool.submit(fault, x) for x in FAULTS] + [pool.submit(bad_input, x) for x in BAD_INPUT]
+            jobs = [pool.submit(options), pool.submit(excluded)] + [pool.submit(fault, x) for x in FAULTS] + [pool.submit(bad_input, x) for x in BAD_INPUT]
             done += [j.result() for j in jobs]
     return done
 

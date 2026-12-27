@@ -19,7 +19,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 HW = ROOT / "hardware-a0.8"
 sys.path.insert(0, str(HW / "tools"))
-from interface_record_a08 import instruction_matches, release_path  # noqa: E402
+from interface_record_a08 import instruction_matches, mechanics_match, release_path  # noqa: E402
 
 MANIFEST = "315d95b3f1b3caf0be698e4008ea908cdf5326bae1a1cfc686222b26fc37e3b0"
 ORDER = "c76ffd67cea6ecd7bd49c536ffac586f8062190922e51d09be7cc5cd3492c330"
@@ -37,6 +37,24 @@ def digest(path, *, lf=False):
     return hashlib.sha256(data.replace(b"\r\n", b"\n") if lf else data).hexdigest()
 
 
+def check_mounting(text):
+    rows = list(csv.DictReader(io.StringIO(text)))
+
+    def part(code):
+        found = [r for r in rows if r["Order code"] == code]
+        need(len(found) == 1, f"Expected exactly one {code} row")
+        return found[0]
+
+    guard = part("usb_guard.stl")
+    need(not guard["Also possible"].strip() and "3D print" in guard["Item"]
+         and "L6 key" in guard["Note"] and "both directions" in guard["Note"], "USB exclusion changed")
+    foot, spacer = part("971100324"), part("971120354")
+    need("6 mm stud" in foot["Item"] and not foot["Also possible"].strip()
+         and "971120324 (6 mm stud" in spacer["Also possible"]
+         and not any("971100354" in r[k] for r in rows for k in ("Order code", "Also possible")),
+         "Stack mounting choices changed")
+
+
 def release():
     folder = HW / "fabrication/A0.8"
     source = folder / "manifest.json"
@@ -47,6 +65,8 @@ def release():
     for name, value in m["source_sha256"].items():
         need(digest(ROOT / release_path(name), lf=True) == value, f"Release input changed: {name}")
     need(instruction_matches(ROOT), "Only the reviewed HOST supply and printed guard instructions may differ")
+    need(mechanics_match(ROOT), "Active mechanical inputs differ from the reviewed drawings")
+    check_mounting((HW / "bom/extras-a08.csv").read_text(encoding="utf-8-sig"))
     need(digest(HW / "harness/usb_guard.stl") == GUARD, "Guard geometry changed")
     order = HW / "fabrication/order/Neuronic-A0.8-RC3.1-brain-print-bare-board.zip"
     need(digest(order) == ORDER, "Order archive changed")
@@ -60,7 +80,7 @@ def release():
             need(sorted(z.namelist()) == sorted(expected), f"Wrong inventory or duplicate in {name}")
             for item, wanted in expected.items():
                 need(hashlib.sha256(z.read(item)).hexdigest() == wanted, f"Mismatch: {name}/{item}")
-    print("Release: 51 inputs, active supply and guard instructions and STL, PCB and three archives verified")
+    print("Release: 51 inputs, active mechanical, supply and USB guard records, PCB and three archives verified")
 
 
 def check_paper(rows, sections):
@@ -159,6 +179,15 @@ def check_guide(pages, csv_text):
     need("On each visit repeat the table, supplies, scope and interrupter checks before Test A."
          in pages["09a-test-a-setup.md"], "Test A setup must be repeated each visit")
     check_supplies(sections, needs, says)
+    says("prep-06", "Plan six visits of six hours for Test A")
+    says("check-parts-05", "Never use `971100354`", "6 mm studs on `971120324` or 8 mm studs on `971120354`",
+         "The 10 mm feet must have 6 mm studs.")
+    says("base-6.3-01", "Use a separate long socket for practice")
+    for board in ("base", "expansion"):
+        says(f"{board}-A2-01", "On each visit repeat this supply check with no board on the output")
+        says(f"{board}-4.1-01", "R86 pulls CS high", "Keep the bag closed until a qualified reviewer clears this in writing")
+    for step in ("expansion-6.3-03", "stack-1-02"):
+        says(step, "All four studs must enter before the pins touch")
     rows = list(csv.DictReader(io.StringIO(csv_text)))
     table = {r["Reading"]: r for r in rows}
     need(len(rows) == len(table), "Duplicate reading ID")
@@ -260,7 +289,7 @@ def anchors(document):
 
 def links():
     docs = [ROOT / p for p in ("README.md", "AGENTS.md", "docs/CONTEXT.md", "docs/STATUS.md", "docs/DECISIONS.md",
-                                "docs/FIRST_BUILD.md", "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
+                                "docs/FIRST_BUILD.md", "docs/ADC_STARTUP.md", "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
                                 "ml/README.md", "software/README.md", "firmware/neuronic_s3/README.md",
                                 "firmware/neuronic_s3/test_host/adversary/README.md")]
     docs += list((ROOT / "build").rglob("*.md")) + list(HW.glob("*.md")) + list((HW / "harness").glob("*.md"))

@@ -251,7 +251,7 @@ def saved(rep):
     """The saved tables and the guard file against this source."""
     text = lambda h: f'{h[0]}/{h[1]}'
     bad = []
-    if (c.HERE / 'carrier_solder_list.csv').read_bytes() != c.solder_list():
+    if not c.solder_list_matches((c.HERE / 'carrier_solder_list.csv').read_bytes()):
         bad.append('carrier_solder_list.csv differs from carrier_a08.py')
     ends = {'JH1': ('JH1.1', 'JH1.14'), 'XH-L': ('L1', 'L9'), 'XH-R': ('R1', 'R9'), 'UH1': ('UH1.IN', 'UH1.GND', 'UH1.OUT')}
     drill = {'GUARD': ('guard screw', 'foot 4'), 'TIE': ('cable tie',), 'FEET': ('foot 1', 'foot 2', 'foot 3', 'foot 4')}

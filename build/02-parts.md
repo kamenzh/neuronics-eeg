@@ -174,8 +174,8 @@ The bare boards are on the page [Order the boards](01-boards.md).
 
 | Part number | Maker | What | Where it goes | Needed | Buy | Critical | Why | Accepted replacement |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `971120324` | Wurth Elektronik | Spacer M3 x 12 mm with a 6 mm stud | between the two boards, feet of the base alone | 4 | 5 | yes | 12 mm: the length of the sockets needs exactly this distance. | 971120354, the same with an 8 mm stud: the type of the design |
-| `971100324` | Wurth Elektronik | Spacer M3 x 10 mm with a 6 mm stud | feet of the expansion and of the stack | 4 | 5 | yes | M3 x 10 mm with 6 mm stud max. Never use an 8 mm stud (971100354) with spacer 971120324: the stud bottoms out before the board is clamped. | Only 6 mm stud max (never 971100354 on 971120324) |
+| `971120324` | Wurth Elektronik | Spacer M3 x 12 mm with a 6 mm stud | between the two boards, feet of the base alone | 4 | 5 | yes | 12 mm: the length of the sockets needs exactly this distance. | 971120354 with 8 mm stud is the design default for the spacer only. Verify fit for either type. |
+| `971100324` | Wurth Elektronik | Spacer M3 x 10 mm with a 6 mm stud | feet of the expansion and of the stack | 4 | 5 | yes | M3 x 10 mm with 6 mm stud max. Never use an 8 mm stud (971100354) with spacer 971120324: usable thread clearance is unverified. | Only 6 mm stud max (never 971100354 on 971120324) |
 | Nut M3, 5.5 mm wide, with washer at most 7 mm wide | any |  | on top of the base | 4 | 6 | no |  |  |
 
 </details>

@@ -18,7 +18,7 @@ The review records of the design are not part of this repository. Where this pag
 | Commit of the design files, in the private history of the project, not in this repository | `f78166cf7318118612fbeea0a00af4b35e11620e` |
 | Each of the 51 source files | [manifest](fabrication/A0.8/manifest.json) |
 
-**Carrier instructions, 2026-12-27.** One release input has a newer working copy. The [original interface](validation/release-sources/interface-a08.json) retains the hash in the 51-file manifest. The [active interface](interface-a08.json) corrects the HOST lead setting (8.5 V at 500 mA, regulated to 5 V for the module) and USB exclusion. Use the printed guard and keyed L6 socket in [HARNESS](harness/HARNESS.md). Check both directions of exclusion on the real unpowered assembly. `check_fab_a08.py` verifies both files against disk and Git. The routed board and all three archives are unchanged. The manifest records the original release gates at the time of export.
+**Working inputs, 2026-12-27.** Two release inputs have newer working copies. The [original mechanical inputs](validation/release-sources/mechanics-a08.json) remain available beside the [current model](mechanics-a08.json). The [original interface](validation/release-sources/interface-a08.json) retains the hash in the 51-file manifest. The [active interface](interface-a08.json) corrects the HOST lead setting (8.5 V at 500 mA, regulated to 5 V for the module) and USB exclusion. Use the printed guard and keyed L6 socket in [HARNESS](harness/HARNESS.md). Check both directions of exclusion on the real unpowered assembly. `check_fab_a08.py` checks the archived and current versions against disk and Git. The routed board and all three archives are unchanged. The manifest records the original release gates at the time of export.
 
 The board file has CRLF line ends. Its exact bytes count, so Git must not convert it. `.gitattributes` takes care of that.
 
@@ -37,19 +37,23 @@ Every check ran in a fresh copy of that commit with an empty KiCad profile. The 
 | Is the copper as planned? Ground plane without tracks, supply widths, clock and input paths | `check_routing` | 77 of 77 |
 | Can the factory make it? Compared with the published limits of JLCPCB | `check_jlc` | 31 of 31 |
 | Is the protected input copper of A0.7 still there? | `check_candidate` | 447 of 447 objects. 146 of 146 old files unchanged |
-| Does the stack fit? | `check_mech` | **HOLD**, see below. Its test: 43 of 43 |
+| Does the stack fit? | `check_mech` | **HOLD**, see below. Its test: 45 of 45 |
 | Do the supply monitors work at the calculated limits? | `check_release_model` | All required margins positive. The smallest is 1.6 mV |
 | Can a voltage on the contacts feed a board without power? | `check_contact_faults` | Highest rail 0.213 V, limit 0.25 V |
 | Do part lists, placement files and stage lists equal the schematic and the board, in both directions? | `bom_variants`, `assembly_data`, `check_consistency` | 7 of 7, 4 of 4, 23 of 23. The test finds 82 of 82 deliberate faults |
 | Do the harness tables equal the schematic? Do the buying lists equal the part lists? | `check_consistency` | Yes, part of the 23 above. It also checks that no part lies where the bench plan puts the vise |
 | Is the carrier wired as the schematic asks? Can a module with a USB plug reach a socket, in any position? | `check_carrier` | 22 of 22. The lowest pin stays 2.3 mm above its socket. It finds 11 of 11 deliberate faults |
-| Were the factory files made from this board? They are plotted again and read back by a second program | `check_fab` | 13 of 13. 12 of 12 plots equal, 51 of 51 sources equal |
+| Were the factory files made from this board? They are plotted again and read back by a second program | `check_fab` | 15 of 15. 12 of 12 plots equal, 51 of 51 release inputs equal |
 | Do the packed Gerber and drill files really form the circuit of the schematic? Read without KiCad, as a factory tests a netlist | `check_gerber_netlist` | 162 nets, 714 pads, 590 plated holes: no open, no short, no covered pad. The same if every copper edge moves 0.042 mm out or in. Its test finds 13 of 13 deliberate faults |
 | Does solder mask cover every via? | `check_cam_via_mask` | 505 vias, none closer than 0.15 mm to an opening |
 | Does a changed file, a wrong hash or a missing history get noticed? | `test_provenance` | 38 of 38 |
 | Do the pages say the same as the files? | `check_pages` | No difference. Its test finds 19 of 19 deliberate faults |
 
-**The mechanical check ends with HOLD, not with PASS.** Nothing fails with the chosen parts, but 7 items lack data from the makers and 7 need real parts. It also names two things that do fail: a board that is bowed to the limit of the factory standard, and the foot `971100354` on the spacer `971120324`. So choose flat boards, measure the gap, and use the spacer and the foot of the [extras list](bom/extras-a08.csv). The old gap limits left out that a socket may stand 0.30 mm off the board. The check now includes this.
+**HOLD for both spacer options.** Seven items lack evidence and seven require real parts. Neither configuration has a confirmed failure with the specified foot. Board bow and a blunt tip remain important failure cases. Keep boards flat and verify the actual fit. The model includes up to 0.30 mm of socket stand-off.
+
+Use only the 10 mm foot [971100324](https://www.we-online.com/components/products/datasheet/971100324.pdf) with a 6 mm stud. The 12 mm spacer takes an 8 mm stud ([971120354](https://www.we-online.com/components/products/datasheet/971120354.pdf), default) or a 6 mm stud ([971120324](https://www.we-online.com/components/products/datasheet/971120324.pdf), `--config stud6`). Their minimum estimated stud leads are 2.143 and 0.243 mm respectively. A hypothetical 0.30 mm ineffective tip can erase the shorter lead. Confirm **all four studs enter before the pins make contact**. Stop if alignment is uncertain. Never pull the boards together with nuts.
+
+The drawings list internal thread lengths of 8 mm for 971120354, 7 mm for 971120324 and 6 mm for 971100324. Usable depths remain unverified. The excluded [971100354](https://www.we-online.com/components/products/datasheet/971100354.pdf) foot on 971120324 has only 0.04 mm calculated reserve before thread runout and seating allowances. This is too little to qualify it and does not prove bottoming. The [test](tools/test_mech_input_a08.py) checks the sign separately from the exclusion. Use `--out` with separate filenames when comparing configurations. Check seating and gap on the actual parts under [V-08 to V-10](../docs/FIRST_BUILD.md).
 
 **Silent rules.** By default KiCad does not report 4 of its schematic rules and 7 of its board rules. They were switched on once in a copy. Result: 9 tracks end up to 0.112 mm beside the centre of a 0.60 mm via, still inside its copper. The footprint names of `D19` to `D22` do not match KiCad's name filter. Nothing else came up.
 
@@ -120,7 +124,7 @@ Every check must end with exit 0, except `check_mech`: exit 2 means HOLD, exit 1
 
 Their results in the table come from the history of the design. The public copy cannot repeat them.
 
-`check_consistency_a08` runs here without the buying lists of the design, because they are not published. It checks everything else: 22 of 22 here instead of 23 of 23, and its test finds 75 of 75 faults instead of 82 of 82.
+`check_consistency_a08` runs here without the buying lists of the design, because they are not published. The current public run passes 22 of 22 comparisons and detects 85 of 85 planted faults. The figures in the table for the original design include private buying lists and an earlier test suite.
 
 `validation/neuronic_a08.net.xml` is not in the repository. No check above needs it. `check_a08_netlist` exports it again from the schematic.
 
