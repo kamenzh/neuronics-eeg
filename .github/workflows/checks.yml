@@ -15,6 +15,67 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  public-evidence:
+    name: Release files, assembly instructions and offline analysis tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: ml/requirements.txt
+      - run: python -m pip install -r ml/requirements.txt
+      - run: python tools/check_rc31.py
+      - run: python hardware-a0.8/tools/assembly_data_a08.py --check
+      - run: python -m pytest -q tools/test_rc31.py ml/test_baseline.py
+
+  hardware:
+    name: KiCad 10.0.7, netlist, both BOMs and planted faults
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      KICAD_IMAGE: kicad/kicad:10.0.7@sha256:3224d1bf143185ecc1bd3a1082a36f37f0f4e59d707983a16515a845e3737fc6
+    steps:
+      # Validation reports are rewritten only in this throwaway runner checkout.
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Prepare the KiCad command line
+        run: |
+          python -m pip install PyMuPDF==2.2
+          docker pull "$KICAD_IMAGE"
+          mkdir "$RUNNER_TEMP/cad"
+          cat > "$RUNNER_TEMP/kicad-cli" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -eu
+          exec docker run --rm --network none --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e LC_ALL=C.UTF-8 \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -v "$TMPDIR:$TMPDIR" \
+            -w "$PWD" --entrypoint kicad-cli "$KICAD_IMAGE" "$@"
+          SCRIPT
+          chmod +x "$RUNNER_TEMP/kicad-cli"
+          echo "TMPDIR=$RUNNER_TEMP/cad" >> "$GITHUB_ENV"
+          echo "KICAD_CLI=$RUNNER_TEMP/kicad-cli" >> "$GITHUB_ENV"
+      - name: Check the saved design and regenerate the BOM in memory
+        run: |
+          "$KICAD_CLI" version
+          python tools/check_rc31.py --pdf
+          python hardware-a0.8/tools/check_erc_a08.py
+          python hardware-a0.8/tools/check_drc_a08.py
+          python hardware-a0.8/tools/check_a08_netlist.py
+          python hardware-a0.8/tools/test_netlist_a08.py
+          python hardware-a0.8/tools/bom_variants_a08.py --check
+          python hardware-a0.8/tools/check_consistency_a08.py
+          python hardware-a0.8/tools/test_consistency_a08.py
+          git diff --exit-code -- hardware-a0.8/kicad hardware-a0.8/fabrication hardware-a0.8/bom
+
   firmware-tests:
     name: Firmware tests (simulated board, memory checks)
     runs-on: ubuntu-latest
