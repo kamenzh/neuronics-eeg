@@ -101,3 +101,36 @@ def test_published_metrics_are_consistent():
         assert r["correct_command_rate"] == pytest.approx((m[1, 1] + m[2, 2]) / 1296)
         assert r["correct_command_rate"] + r["wrong_command_rate"] + r["abstention_rate"] == pytest.approx(1)
         assert r["false_commands_per_idle_proxy_minute"] == pytest.approx(m[0, 1:].sum() / 69.12)
+
+
+def test_paired_sensitivity_keeps_people_together():
+    def case(name, left, idle):
+        return {"pair": name, "confusion": [[288 - idle, idle, 0], [72 - left, left, 0], [72, 0, 0]]}
+
+    first = [case("a", 0, 0), case("b", 36, 8)]
+    second = [case("b", 36, 0), case("a", 72, 0)]
+    comparison = b.paired_sensitivity(first, second)
+    assert comparison == b.paired_sensitivity(first, second[::-1])
+    correct = comparison["correct_command_pp"]
+    assert correct["mean_delta"] == 25
+    assert correct["participants_lower_equal_higher"] == [0, 1, 1]
+    assert correct["omit_one_range"] == correct["bootstrap_percentile_95"] == [0, 50]
+    assert comparison["false_per_proxy_minute"]["mean_delta"] == pytest.approx(-4 / 7.68)
+    assert comparison["wrong_command_pp"]["omit_one_range"] == [0, 0]
+    for broken in ([], second[:1], second[:1] * 2, [second[0], case("c", 1, 3)],
+                   [second[0], case("a", 73, 0)]):
+        with pytest.raises(ValueError):
+            b.paired_sensitivity(first, broken)
+
+
+def test_published_paired_differences():
+    saved = json.loads((b.HERE / "results.json").read_text())
+    first, second = saved["spectral"], saved["exploratory_csp"]
+    for column, metric, scale in (("correct_command_pp", "correct_command_rate", 100),
+                                  ("wrong_command_pp", "wrong_command_rate", 100),
+                                  ("false_per_proxy_minute", "false_commands_per_idle_proxy_minute", 1)):
+        stats = saved["spatial_minus_spectral"][column]
+        assert sum(stats["participants_lower_equal_higher"]) == 9
+        assert stats["mean_delta"] == pytest.approx(scale * (second[metric] - first[metric]))
+        lo, hi = stats["omit_one_range"]
+        assert lo <= stats["mean_delta"] <= hi
