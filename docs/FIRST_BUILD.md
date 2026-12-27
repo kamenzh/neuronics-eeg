@@ -68,3 +68,19 @@ Report the gain, sample rate, filter and bandwidth, usable duration, source impe
 | Expansion 6 | | | | |
 
 The [card generator](../tools/build_lab_cards.py) uses ReportLab. Run `python tools/build_lab_cards.py` from the repository root to regenerate the blank PDF.
+
+## Print a private report
+
+Use the [recorder environment](../software/README.md) from the repository root. Replace the sample paths with the actual board folder and the finalized boot folder. Use a new output file outside this checkout for each report.
+
+```powershell
+$visit = "$HOME\Neuronic-lab\visit-01"
+python tools/review_bench.py --bench "$visit\report.json" --out "$visit\bench.html"
+python tools/review_bench.py --epoch "$visit\boot-folder" --out "$visit\epoch.html"
+```
+
+Open the HTML locally and print from the browser. The [report tool](../tools/review_bench.py) reads one input per file. Preserve the source JSON, raw capture, conditions and original images with it. Confirm the board, firmware and visit match before comparing two files. No identity match or hardware approval is inferred. The report can contain private identifiers.
+
+- **Bench report.** Uses the recorder's own verdict rules, lists steps still pending and flags unconfirmed shutdown, stale results and previous attempts. The source of a reading and its limit remain visible. Review the original report for detailed history and any health or raw-data references.
+- **Epoch report.** Checks table hashes and reads the full epoch. Capture-level CRC counters, if available, cover the whole parent capture. They cannot assign a cause to an individual gap. The report withholds spectra on gaps, quality issues, invalid status or clipping. Use the existing [dashboard](../software/README.md#inspect-a-capture-or-export-it) to locate faults and replay the bytes when a table or summary disagrees.
+- **Spectral estimates.** Mean removal and a Hann taper are applied separately to each complete nonoverlapping 500-sample block. The one-sided power density is averaged over blocks before integrating 1–40 Hz and 49–51 Hz, including edge bins. The final partial block contributes to checks only. Results use signed codes for synthetic data or nominal microvolts for a recorded ADC stream. Signal, drift and interference all contribute. The procedure does not substitute for Test G1.

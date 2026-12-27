@@ -187,3 +187,4 @@ jobs:
         working-directory: software
       - run: python run_tests.py
         working-directory: software
+      - run: python -m pytest -q tools/test_review_bench.py
