@@ -1,118 +1,115 @@
 # Neuronic
 
-**An open EEG amplifier with 12 channels that you can solder by hand.**
+**An open, hand-soldered EEG amplifier design for six or twelve channels.**
 
 [![checks](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml/badge.svg)](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml)
 
+[Try the simulator](#try-it-without-a-board) · [A0.8 RC3.1 hardware](hardware-a0.8/README.md) · [Build guide](build/README.md) · [First-build checklist](docs/FIRST_BUILD.md) · [Status](docs/STATUS.md)
+
 > [!IMPORTANT]
-> **No board of this design has been built and tested yet.** The first one is being built in January 2027. Everything here was checked on a computer only.
+> **No physical A0.8 board has passed testing yet.** The first build is planned for January 2027. The checks so far cover files, calculations, simulated devices and public research data.
 
 > [!CAUTION]
-> **Electrodes stay off people and animals.** The boards have no isolation, and nobody has reviewed the safety of the complete system. All tests use a dummy source made of resistors.
+> **Bench use with dummy sources only. Keep electrodes off people and animals.** The system shares ground and provides no galvanic isolation. Fault, leakage and whole-system safety reviews remain open. Remove the entire module from its carrier before connecting USB.
 
-![Two stacked green boards with jacks for electrodes along one edge](docs/images/stack.webp)
+![Render of the two stacked boards with jacks along one edge](docs/images/stack.webp)
 
-*A picture calculated from the board file, not a photo.*
+*Render from the saved PCB design.*
 
 ## What it is
 
-- **Two equal boards, one on top of the other.** Each has a Texas Instruments `ADS1299-6`: six channels, 24 bits. One board alone records 6 channels, the stack records 12.
-- **Made for hand soldering.** 94 x 100 mm, four layers, most parts in size 0805. 219 parts on the upper board, 148 on the lower one.
-- **Wireless.** An `ESP32-S3-Zero` reads both chips 250 times per second and sends every sample over Wi-Fi to a PC.
-- **Nothing gets lost in silence.** Every sample has a number and a time stamp made by hardware. A lost clock edge, a wrong status word or a weak supply ends the recording with a reason; samples dropped over Wi-Fi or a full queue are counted as explicit gaps. The firmware never repeats or guesses a sample.
-- **Free.** Hardware, firmware and PC program are here, under the MIT license.
+- **One PCB assembled two ways.** The upper board is the six-channel base. A second board underneath adds six more channels. Each carries a Texas Instruments `ADS1299-6` with 24-bit converters.
+- **Hand assembly.** Each 94 × 100 mm board has four layers. Most passives are 0805. The base has 219 fitted parts and the expansion 148.
+- **Wireless acquisition.** The `ESP32-S3-Zero` firmware reads each channel at 250 samples per second and sends the stream to a PC over Wi-Fi.
+- **Traceable recordings.** The PC saves the raw stream, time stamps, counters and configuration. It reports gaps, status faults and near-rail signals separately. A recording can contain every packet and still fail the signal checks.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    E["12 channels<br>+ REF + BIAS"] --> P["Protection<br>and filters"]
+    E["Dummy inputs<br>+ REF + BIAS"] --> P["Protection<br>and filters"]
     P --> A1["Base<br>ADS1299-6"]
     P --> A2["Expansion<br>ADS1299-6"]
     A1 -->|"ribbon cable, SPI"| M["ESP32-S3-Zero<br>on its carrier"]
     A2 --> A1
     M -->|"Wi-Fi"| C["PC program<br>record, show, test"]
     S1["EEG supply<br>8 to 9 V"] --> A1
-    S2["Controller supply<br>8.5 V"] --> M
+    S2["HOST supply<br>8.5 V"] --> R["Carrier regulator<br>5 V output"]
+    R --> M
 ```
 
-The amplifier and the radio have separate supplies. The ribbon cable carries the ground and the signals between them. While the module is docked, a printed guard keeps the USB plug away. [More about the design](docs/CONTEXT.md)
+The two supply outputs must float. Their grounds meet through the ribbon. The HOST lead feeds the **carrier** at 8.5 V. Its regulator supplies 5 V at the module socket. Never apply 8.5 V to the module itself. The printed USB guard must pass the [physical checks in both directions](hardware-a0.8/harness/HARNESS.md) before docking. [Design overview](docs/CONTEXT.md)
 
-## Try it now, without a board
+## Try it without a board
 
-The PC program comes with a pretended device. You need Windows and Python 3.11 or newer.
+With Git and Python 3.11 or newer installed, run these commands in Windows PowerShell. The demonstration uses synthetic data and runs offline after installation.
 
 ```powershell
 git clone https://github.com/kamenzh/neuronics-eeg
-cd neuronics-eeg\software
+Set-Location neuronics-eeg\software
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$lab = Join-Path $env:TEMP ("neuronic-demo-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe -m neuronic_recorder demo --out "$lab"
+Invoke-Item (Join-Path $lab "index.html")
+```
+
+Try the seven cases. Two show the same 64 ms gap. Use the CRC count to decide whether a packet was lost or corrupted. Then look for the case where every packet arrived but a power-good bit went low.
+
+For the live view, start the simulator in the same folder and leave it running.
+
+```powershell
 .\.venv\Scripts\python.exe -m neuronic_recorder simulator
 ```
 
-Leave this window open. In a second window, in the same folder:
+Open another PowerShell window in `neuronics-eeg\software` and run the live viewer.
 
 ```powershell
 .\.venv\Scripts\python.exe -m neuronic_recorder live --tcp 127.0.0.1
 ```
 
-A window with 12 lines opens after about 12 seconds.
+Allow about 12 seconds for the display to start. Close it to stop recording. Press Ctrl+C in the simulator window when finished.
 
-![Live view with 12 lines, marked as bench only and synthetic](docs/images/live-view-simulated.png)
+![Live view with 12 simulated lines marked bench only and synthetic](docs/images/live-view-simulated.png)
 
-*Invented data from the simulator, not a measurement.*
+[Recorder commands, replay, dashboard and verified TSV export](software/README.md)
 
-[All commands of the PC program](software/README.md)
+## Build and test
 
-## Build your own
+Start with the [assembly guide](build/README.md), [reading sheet](build/record/record-sheet.pdf) and [six printable lab cards](docs/LAB_CARDS.pdf). The guide has 453 build steps, 29 troubleshooting entries, 438 readings and 21 short films. One reading covers 12 individual carrier resistors, giving 449 worksheet rows.
 
-The **[A0.8 RC3.1 design files](hardware-a0.8/README.md)** and the **[step-by-step build guide](build/README.md)** (453 build steps, 29 troubleshooting entries, 436 checked readings, pictures and 21 short films) are on `main`. The guide explains how to order the boards, solder, program and test them, and what each reading must be.
+Allow roughly 120 hours before repeat visits and repairs. You need soldering and hot-air tools, a printed USB guard, two floating current-limited supplies and a two-channel 100 MHz scope with peak detect and infinite persistence. [Plan the lab visits and evidence](docs/FIRST_BUILD.md).
 
-No board of this design has been built and tested yet, so if you build before the first board passes its tests, you are a tester. You need about 120 hours, a hot air tool, a 3D-printed USB guard, and for the tests two floating current-limited bench supplies and a 100 MHz two-channel oscilloscope with peak detect and infinite persistence.
+**Keep U1 out of each board until its own Test A4 passes.** Finish all the remaining prerequisites in the guide, including Test B for the base. Prove the six-channel base with a dummy source before completing the stack. Preserve the first failure, correction and retest together.
 
-## What was checked
+## What has been checked
 
-| Part | Checked | Not checked |
+| Area | Evidence available | Still open |
 | --- | --- | --- |
-| Board | Design rules, connections, footprints, factory files, worst case of the supply protection | Anything on a real board: noise, currents, heat, fit |
-| Firmware | Against a separate model of the board: faults at any moment, 24 simulated hours (local nightly set), 350 planted mistakes (local), emulator sessions | [What only the board can show](firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
-| PC program | Against a simulated device, with the limits of the bench plan | A real recording |
+| [PCB and harness](hardware-a0.8/VERIFICATION.md) | KiCad electrical and design rules, netlist, both BOMs, archive checks and protection models | Physical fit, power transients, current, heat and both USB exclusion tests |
+| [Firmware](firmware/neuronic_s3/README.md) | Host models, fault injection, simulated clock wraps and ESP32-S3 emulation | [Hardware timing, resets, memory and radio recovery](firmware/neuronic_s3/docs/HARDWARE_ONLY.md) |
+| [Recorder](software/README.md) | Synthetic streams, offline replay, fault reports and checks against the bench plan | Actual samples, bias, hum and repeatable noise measurements |
+| [Analysis](ml/README.md) | A six-channel baseline on a public dataset with separate training and evaluation sessions | Too many unintended commands for control. No recordings from this instrument |
 
-GitHub runs the fast set of the firmware and PC program tests on every pull request (unit tests, fault tests, emulator sessions, 2 simulated hours across 32-bit timer wraps, 200k random steps, and 35 sampled planted mistakes); the full 24-hour and 350-mutant nightly set runs locally.
+The [pull request checks](.github/workflows/checks.yml) cover the release files, assembly limits and prerequisites, KiCad, firmware, PC software and analysis tests. The larger [local firmware test suite](firmware/neuronic_s3/test_host/adversary/README.md) includes 24 simulated hours and 350 code changes used to test fault detection.
 
-## Where to find what
+## Project map
 
-| Folder | Content |
+| Folder | Contents |
 | --- | --- |
-| [hardware-a0.8](hardware-a0.8/README.md) | **Current board A0.8 RC3.1:** KiCad 10 schematic and routed PCB, Gerber/drill order ZIP, BOM, harness, assembly and bench plans |
-| [build](build/README.md) | Step-by-step public build guide, parts CSVs, printable reading sheet, pictures and 21 short films |
-| [firmware/neuronic_s3](firmware/neuronic_s3/README.md) | Firmware of the module, for this design |
-| [firmware/bench_pulser](firmware/bench_pulser/README.md) | A tool for one bench test: it interrupts the supply for an exact time |
-| [software](software/README.md) | PC program: recorder, live view, guided bench tests, simulator |
-| [docs](docs/README.md) | Status, design, decisions, and the reports of all earlier boards |
-| [hardware](hardware/README.md), [hardware-a0.6](hardware-a0.6), [hardware-a0.7](hardware-a0.7) | **Older boards. Do not build them.** A0.7 has a known fault |
-| [experiments](experiments/README.md), [ml](ml/README.md) | Plans for later, no results yet |
+| [hardware-a0.8](hardware-a0.8/README.md) | Current KiCad schematic and routed PCB, fabrication files, BOMs, harness, assembly and bench plans |
+| [build](build/README.md) | Illustrated instructions, lists of parts, printable readings and troubleshooting |
+| [firmware/neuronic_s3](firmware/neuronic_s3/README.md) | Acquisition firmware for A0.8 |
+| [firmware/bench_pulser](firmware/bench_pulser/README.md) | Separate pulse-source firmware for testing the supply interrupter |
+| [software](software/README.md) | Recorder, simulator, guided tests, offline review and export |
+| [experiments](experiments/README.md), [ml](ml/README.md), [data](data/README.md) | Experiment sequence, baseline results and privacy rules |
+| [docs](docs/README.md) | Current decisions, evidence and earlier reviews |
+| [hardware](hardware/README.md), [hardware-a0.6](hardware-a0.6), [hardware-a0.7](hardware-a0.7) | Historical designs. Do not build these revisions |
 
-## What comes next
+## Help and credits
 
-- [x] Design of the stackable board A0.8, checked by independent reviews
-- [x] Firmware and PC program, tested with a simulated board
-- [x] Publish A0.8 RC3.1 hardware files and public build guide on `main`
-- [ ] Build the first two boards and test them step by step
-- [ ] Measure noise, hum and the BIAS circuit with a dummy source
-- [ ] Safety review of the complete system. Before that, no recording of a person
-- [ ] First EEG: eyes open and closed. Then simple brain-computer interfaces
+For a fault, [open an issue](https://github.com/kamenzh/neuronics-eeg/issues) with the revision, step, reading, units and expected limits. Remove credentials, identifying details and private recordings from any example.
 
-[Status in detail](docs/STATUS.md)
+Neuronic is an engineering project by [kamenzh](https://github.com/kamenzh) at a school in Bulgaria. AI assistants helped with the design, software and [reviews](docs/README.md). The instrument has no medical qualification.
 
-## Help
-
-Questions, faults and ideas: open an [issue](https://github.com/kamenzh/neuronics-eeg/issues). For a reading that is wrong, write the name of the step, the reading and its limits. Never post a recording of a person.
-
-## About
-
-Neuronic is a school project from Bulgaria by [kamenzh](https://github.com/kamenzh). AI assistants helped with the design, the programs and the reviews. Their reports are in [docs](docs/README.md), also the ones that found mistakes.
-
-This is an engineering project, not a medical device. EEG does not read thoughts.
-
-[MIT license](LICENSE). Symbols and footprints from the KiCad libraries keep their own terms, see the notices in the hardware folders.
+Original work is available under the [MIT license](LICENSE). KiCad symbols and footprints retain their own [asset notices](hardware/licenses/).

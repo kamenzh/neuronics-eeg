@@ -614,6 +614,8 @@ How to do it: [Part with wires or pins through the board](techniques.md#through-
 
 These 36 pins go through the expansion later. They must stand exactly straight.
 
+[Print the bench worksheets](../docs/LAB_CARDS.pdf) · [Hardware evidence and open checks](../docs/FIRST_BUILD.md)
+
 These steps must be done and good: [Measure stage 5](#base-5.3-03).
 
 <img src="pictures/base-6.3-01.webp" width="700" alt="Base, bottom side, marked: J18, J19">
@@ -624,7 +626,9 @@ These steps must be done and good: [Measure stage 5](#base-5.3-03).
 | `J18` | 1 | SSQ-112 | `SSQ-112-03-G-D` |
 
 > [!WARNING]
-> - A socket cannot be repaired. Work slowly.
+> - Use a separate long socket for practice before working on the final pair.
+> - Try the joints on a practice board first. Keep solder off the ends of the pins.
+> - Keep the results on sheet three of `LAB_CARDS.pdf`.
 > - No legs here: they are longer than the sockets, and the sockets would fall out.
 > - NEVER cut these pins.
 > - About 350 °C and 3 s for each pin. Ground pins sit on wide copper and need the full 3 s to flow cleanly.
@@ -638,7 +642,8 @@ These steps must be done and good: [Measure stage 5](#base-5.3-03).
 - [ ] Solder one pin at each end of `J19`.
 - [ ] Look from the side: both bodies lie flat.
 - [ ] Slide the GAUGE board over all 36 pins, without force.
-- [ ] Bend single pins gently until it glides.
+- [ ] If it sticks, stop.
+- [ ] Check the pins and both rows again. Never force the gauge.
 - [ ] Take the gauge off.
 - [ ] Solder the other pins.
 - [ ] Change from one end to the other.
@@ -649,6 +654,7 @@ How to do it: [Long sockets of the base](techniques.md#sockets-long), [film](fil
 
 **Look**
 
+- [ ] The practice joints are good and the ends are clean.
 - [ ] The gauge glides over all 36 pins by its own weight or with two fingers.
 - [ ] The outer 6 mm of every pin is clean and gold.
 

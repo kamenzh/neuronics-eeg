@@ -47,7 +47,8 @@ PROBLEMS = {
     "FIREWALL": ("This computer is in the right network, but the connection is blocked or nobody answers.",
                  "First check the address. Then allow Python in the Windows firewall for private networks, and switch a VPN off. "
                  "In a school network ask if devices may talk to each other (\"client isolation\"), or use the module's own "
-                 "network. If nothing helps, switch the host supply off and on."),
+                 "network. For a docked restart, EEG supply off, then host off. Check TP5 and TP6 below 0.1 V. "
+                 "Only after the setup checks, switch the host on first and EEG second."),
     "NOBODY LISTENS": ("The address answers, but not on this port.",
                        "Is it the address of the module? Is the A0.8 firmware on it? Wait 10 s after switching on. "
                        "The port is 5299."),
@@ -60,7 +61,8 @@ PROBLEMS = {
                 "A0.8 firmware on the module? Then switch the module off and on. If it stays silent, flash it again."),
     "COMMAND REFUSED": ("The module works, but it did not take a command in its present state.",
                         "Close every other window with this program, wait 15 s and run the same line again. If it stays: "
-                        "EEG supply off, host supply off, wait 5 s, then on again in the opposite order."),
+                        "EEG supply off, host supply off. Check TP5 and TP6 below 0.1 V before any restart. "
+                        "Review the setup, then host supply on, EEG supply on."),
     "BOARD NOT ANSWERING": ("The module works, but the EEG board does not.",
                             "Read the fault below and look at the places it names."),
 }
@@ -144,6 +146,9 @@ def serial_ports() -> list[str]:
 
 def run(connect, port: str | None, host: str | None, wake: bool = False, say=print, ports=serial_ports) -> bool:
     """All checks one after another. True if nothing is wrong."""
+    if wake and port:
+        say("WAKE requires Wi-Fi. USB must be unplugged before docking the unpowered module.")
+        return False
     try:
         transport = connect()
     except OSError as error:
@@ -220,11 +225,14 @@ def _device(device: Device, wake: bool, say, wireless: bool) -> bool:
         say("This fault is stored until the next start. If you have repaired it already, run doctor with --wake.")
         return False
     if not wake:
-        say("OK: no fault is stored. To test the EEG board too, dock the module and run doctor with --wake.")
+        say("OK: no fault is stored. The EEG board test comes after the guide checks. Unplug USB before "
+            "docking with both supplies off. Use doctor with --wake over Wi-Fi.")
         return True
     if old:
         say(f"Note: fault {old} is stored from before. The new start now shows whether it is still there.")
-    device.sleep()  # it may still be on, for example after a window was closed. WAKE is only possible from OFF
+    # A previous window may have disappeared while recording.
+    if not _confirmed_off(device, say):
+        return False
     say("Starting the EEG board:")
     mark = device.mark()
     try:
@@ -234,14 +242,23 @@ def _device(device: Device, wake: bool, say, wireless: bool) -> bool:
         say(str(fault))
         return False
     finally:
-        try:
-            device.sleep()
-        except DeviceError:
-            pass
+        off = _confirmed_off(device, say)
+    if not off:
+        return False
     found = max((state["boards"] for _, state in device.since(mark, p.STATE)), default=0)
     say("OK: the EEG board answers and has passed its start. Found: "
         + ("base and expansion." if found == 3 else "the base alone. If an expansion is fitted, its ADC does not answer."))
     return True
+
+
+def _confirmed_off(device, say) -> bool:
+    try:
+        device.sleep()
+        return True
+    except (DeviceError, OSError) as error:
+        say(f"SLEEP was not confirmed ({error}). Switch the EEG supply off now, then the host supply. "
+            "Wait for TP5 and TP6 below 0.1 V. Review the failure before reconnecting.")
+        return False
 
 
 def faults_text(code: int | None = None) -> str:

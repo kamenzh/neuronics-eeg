@@ -61,6 +61,16 @@ def _run_parallel(tasks: list[tuple[str, list[str], float]], max_workers: int = 
     return ok
 
 
+def mutation_task(name: str, count: int, limit: int, timeout: float):
+    """Retain the actual changed statements, including surviving cases on a passing run."""
+    report = BUILD_DIR / f"mutations-{name}.json"
+    report.unlink(missing_ok=True)
+    label = f"mutate {name} ({count} mutants, seed 20261224)"
+    args = [sys.executable, "mutate.py", "--seed", "20261224", "--count", str(count), "--jobs", "4",
+            "--max-survivors", str(limit), "--json-out", str(report)]
+    return label, args, timeout
+
+
 def run_ci() -> int:
     t0 = time.monotonic()
     print("=== Neuronic A0.8 adversary: CI set ===", flush=True)
@@ -87,8 +97,7 @@ def run_ci() -> int:
 
     # 3. Quick mutation smoke check across all 7 files (35 mutants, 4 workers)
     ok &= _run_parallel([
-        ("mutate sample (35 mutants, seed 20261224)",
-         [sys.executable, "mutate.py", "--seed", "20261224", "--count", "35", "--jobs", "4", "--max-survivors", "5"], 120.0),
+        mutation_task("sample", 35, 2, 240.0),
     ], max_workers=1)
 
     dt = time.monotonic() - t0
@@ -128,8 +137,7 @@ def run_nightly() -> int:
 
     # 5. Full 350-mutant mutation check across all 7 core files (4 workers)
     ok &= _run_parallel([
-        ("mutate full (350 mutants, seed 20261224)",
-         [sys.executable, "mutate.py", "--seed", "20261224", "--count", "350", "--jobs", "4", "--max-survivors", "31"], 900.0),
+        mutation_task("full", 350, 12, 1200.0),
     ], max_workers=1)
 
     dt = time.monotonic() - t0

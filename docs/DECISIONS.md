@@ -9,8 +9,8 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | Two equal boards with one `ADS1299-6` each, 12 channels together (December 2026) | A fault is found on one small board and costs one chip, not two. The base works alone with 6 channels |
 | Everything can be soldered by hand: parts in 0805 and larger where possible, few in 0603, chips with legs | The owner builds it with an iron and hot air. The one exception is the oscillator `Y1` with four pads under its body |
 | `ESP32-S3-Zero` as the module, on a carrier of its own | Small, cheap, with Wi-Fi, and it has enough pins with real headers. The carrier can be repaired without touching the boards |
-| The module has its own floating supply. A regulator on the carrier makes 5 V from 8.5 V | The bursts of the radio stay away from the analog supply. Both supplies are set to 8.5 V, so exchanged plugs do no harm |
-| A printed guard keeps USB away while the module is docked | Else the ground of a PC could reach the electrodes. A guard made by hand is not allowed (`HARNESS.md` and `check_carrier_a08.py` rely on 0.6 mm play; 2 mm more room can let a plug in) |
+| The carrier has its own floating input at 8.5 V, limit 500 mA. `UH1` supplies 5 V to the module | Radio bursts have their own supply path. The current limits differ between HOST, one EEG board and the stack. Label leads and check polarity. Never exchange leads or apply 8.5 V to the module |
+| Use the printed USB guard and L6 key | The geometry in [HARNESS](../hardware-a0.8/harness/HARNESS.md) and `check_carrier_a08.py` relies on 0.6 mm play. Verify exclusion in both directions on the unpowered assembly. A post or hand-shaped substitute cannot establish this |
 | 250 samples per second, gain 12, SPI at 1 MHz in mode 1 | Enough for EEG, and the clock line has a safe reserve. No faster speed is released |
 
 ## The circuit, RC3 and RC3.1
@@ -35,6 +35,9 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | The supply part first, on both boards. `U1` only after Test A of the same board | A wrong voltage would destroy the most expensive part |
 | First the finished base, then the expansion | A fault in the design is then found on one board and not on two |
 | Dummy signals only | The boards have no isolation |
+| Recheck both outputs each visit and after changes | The supply manual and all three resistance checks are required. A separate 330 ohm load tests polarity and voltage. At 8.5 V it draws about 26 mA, far below even the single-board limit. Verify the limit as specified by the supply maker |
+| Preserve the original interface file with the fabrication record | The [archived input](../hardware-a0.8/validation/release-sources/interface-a08.json) identifies the released files. The [active instructions](../hardware-a0.8/interface-a08.json) correct the HOST voltage and printed guard. A [comparison](../hardware-a0.8/tools/interface_record_a08.py) checks that only these two instructions changed |
+| Save evidence before a retest | Both boards require their own A4 measurements and calibrated scope proof. Corrected peak plus remaining error must stay at or below +0.25 V in the reverse-voltage tests. An unknown error leaves the result open |
 | Publish A0.8 RC3.1 hardware files and the build guide directly on `main` (2026-12-26) | Keeps the active PCB design, firmware, recorder and build guide in one place on `main`, while keeping prominent notices that no board has been built or measured yet (anyone building early is a tester) |
 
 ## Firmware and PC program
@@ -43,7 +46,10 @@ Accepted choices and their reasons. [Status](STATUS.md) lists what is open. "Cal
 | --- | --- |
 | A0.8 firmware for the ESP32-S3-Zero with ESP-IDF 5.5.7 and protocol 4 (2026-12-24) | One sample needs one exact edge of each chip, stamped by hardware. Anything else ends the recording, and nothing is repeated or guessed. The core has no ESP code, so the same code runs in the tests against a separate model of the board. 250 samples per second is the only rate. All decisions with their reasons: [firmware](../firmware/neuronic_s3/docs/DECISIONS.md), [specification](../firmware/neuronic_s3/docs/SPEC.md) |
 | The PC program writes the raw bytes first and decodes them after that | A mistake in the decoder can be repaired later, a lost byte cannot |
-| Readings of bench tests are judged by the program, with the limits of the bench plan | The same limit for everybody, and a report for each board |
+| Match the recorder's frozen plan to the [active bench plan](../hardware-a0.8/BENCH.md) | The tests bind both files and the report to the same revision. Failures, missing prerequisites and unconfirmed shutdowns stop a batch |
+| Check each status word independently of the firmware | A low power-good bit, wrong slot or prefix, or near-rail signal can invalidate an otherwise complete stream. Preserve the raw codes, status, marker and loss counts |
+| Require a successful reference for G2, G3 and G10 | Compare against the exact G1 attempt, board IDs, visit, settings, firmware and bench plan. A retest invalidates old comparisons. Simulation stays separate from measurements |
+| Evaluate on entire held-out sessions | A random window split can leak session effects. Report false commands and abstention as well as forced-choice accuracy, and distinguish pre-cue windows from continuous idle |
 
 ## This repository
 

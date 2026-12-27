@@ -65,11 +65,28 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("replay", help="make the decoded files again from the raw bytes")
     command.add_argument("folder", type=Path, help="folder of a recording session, or its raw.bin")
     command.add_argument("--out", type=Path, help="new folder for the result")
+    for name, description in (
+        ("demo", "build an offline synthetic fault challenge"),
+        ("dashboard", "review a decoded epoch in a portable HTML page"),
+        ("export", "write and verify lossless bench TSV tables"),
+        ("verify-export", "compare every exported row with one decoded epoch"),
+    ):
+        command = commands.add_parser(name, help=description, description=description)
+        if name != "demo":
+            command.add_argument("folder", type=Path, help="one boot... folder containing recording.json")
+        if name == "dashboard":
+            command.add_argument("--compare", type=Path, help="second boot... folder for side-by-side review")
+            command.add_argument("--start-index", type=int, default=0, help="first sample number of the 8 s window")
+        command.add_argument("--out", type=Path, required=True,
+                             help="existing export to verify" if name == "verify-export" else "new output directory")
     command = commands.add_parser("bench", help="guided bench tests C3 to G10 with a report")
     command.add_argument("steps", nargs="*", metavar="STEP", help="for example C3 or G1. Without a step: the list")
     command.add_argument("--board", help="name of the board, for example \"base 1\"")
     command.add_argument("--setup", choices=("base", "stack"), help="for G: the base alone or the stack")
     command.add_argument("--tcp", metavar="ADDRESS", default=HOME, help=f"address of the module ({HOME} if left out)")
+    command.add_argument("--base-id", help="physical base label, defaults to --board for base-only tests")
+    command.add_argument("--expansion-id", help="physical expansion label for a stack")
+    command.add_argument("--new-visit", action="store_true", help="refresh conditions after a setup change")
     command.add_argument("--again", action="store_true", help="begin the step from the start")
     command.add_argument("--out", type=Path, help="folder for the reports (data/bench if left out)")
     command = commands.add_parser("doctor", help="find out what is wrong and what to do")
@@ -197,11 +214,19 @@ def _record(args, connect) -> int:
     finally:
         if view:
             view.close()
+        previous = sys.exc_info()[1]
         try:
             device.sleep()
-        except (DeviceError, SaveError):
-            pass
-        device.close()
+        except (DeviceError, OSError, SaveError) as error:
+            warning = ("SLEEP was not confirmed. Switch the EEG supply off now, then the host supply. "
+                       "Check TP5 and TP6 below 0.1 V and review the failure before reconnecting.")
+            if previous is None:
+                if isinstance(error, SaveError):
+                    raise SaveError(f"{warning} {error}") from error
+                raise DeviceError(f"{warning} {error}") from error
+            print(warning, file=sys.stderr)  # keep the original failure and exit code
+        finally:
+            device.close()
         if view and view.left_out:
             print(f"The window left out {view.left_out} blocks because it was too slow. The files have them.")
     return 0
@@ -271,6 +296,27 @@ def _replay(args) -> int:
     return 0
 
 
+def _offline(args) -> int:
+    from .offline import Epoch, export, verify_export
+
+    out = old_cli._checked_out_dir(args.out)
+    if args.action == "demo":
+        from .demo import demo
+
+        demo(out)
+        print(f"SYNTHETIC challenge verified. Open {out / 'index.html'}")
+    elif args.action == "dashboard":
+        from .dashboard import dashboard
+
+        dashboard([Epoch(path) for path in (args.folder, args.compare) if path], out, args.start_index)
+        print(f"Private offline review. Open {out / 'index.html'}")
+    else:
+        epoch = Epoch(args.folder)
+        (export if args.action == "export" else verify_export)(epoch, out)
+        print(f"{epoch.info['verdict']}. Verified {epoch.info['samples_stored']} TSV rows and supporting tables in {out}")
+    return 0
+
+
 def _folder_name(board: str) -> str:
     """Windows allows neither these signs nor names like CON or a dot at the end."""
     return "board_" + (re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", board).strip(" .") or "_")
@@ -304,9 +350,15 @@ def _bench(args) -> int:
     if len(set(setups.values())) > 1:
         raise ValueError("Do the steps of the base and of the stack one after another, not in one call.")
     folder = old_cli._checked_out_dir(args.out or REPO_ROOT / "data" / "bench") / _folder_name(args.board)
-    bench = Bench(folder, args.board.strip(), setups[wanted[0]], _connector(args), input)
+    bench = Bench(folder, args.board.strip(), setups[wanted[0]], _connector(args), input,
+                  base_id=args.base_id, expansion_id=args.expansion_id, new_visit=args.new_visit)
     try:
-        verdicts = {name: bench.run(steps[name], args.again) for name in wanted}
+        verdicts = {}
+        for name in wanted:
+            verdicts[name] = bench.run(steps[name], args.again)
+            if verdicts[name] != "PASS":
+                print(f"Stopped after {name}. Review the report before starting another step.")
+                break
     finally:
         bench.close()
     print("\n".join(f"{name}: {verdict}" for name, verdict in verdicts.items()))
@@ -336,7 +388,10 @@ def _wifi(args) -> int:
 
 
 def _send(args, connect=None) -> int:
-    if args.text.upper().startswith("WIFI JOIN"):
+    words = args.text.upper().split()
+    if args.port and words[:1] == ["WAKE"]:
+        raise ValueError("WAKE requires Wi-Fi. Unplug USB before docking with both supplies off.")
+    if words[:2] == ["WIFI", "JOIN"]:
         raise ValueError("Use `wifi join`. It asks for the password without showing it.")
     device = Device(connect or _need(args))
     try:
@@ -374,6 +429,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     print(p.BENCH_ONLY)
     try:
+        if args.action in ("demo", "dashboard", "export", "verify-export"):
+            return _offline(args)
         if args.action in ("record", "live", *OLD_CONTROL):
             connect, problem = _open(args)
             if problem == "old":
@@ -385,6 +442,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.action in OLD_CONTROL:
                 args.text = " ".join([args.action, getattr(args, "mode", "")]).strip().upper()
                 return _send(args, connect)
+            if args.port and not args.synthetic:
+                connect().close()
+                raise ValueError("Use --synthetic on USB with the module removed. Real board recordings require --tcp.")
             return _record(args, connect)
         return {"replay": _replay, "bench": _bench, "doctor": _doctor, "wifi": _wifi, "send": _send,
                 "simulator": _simulator}[args.action](args)

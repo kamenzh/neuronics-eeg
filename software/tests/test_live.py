@@ -107,3 +107,16 @@ def closes_at_once(blocks):
 
 def test_window_lives_in_its_own_process():
     assert live.multiprocessing is multiprocessing and LiveView.__init__.__defaults__ == (live._window,)
+
+
+def test_live_status_flags_survive_the_window_and_reset_on_new_epoch():
+    picture = Picture()
+    status = np.array([[0xC00006, 0xC0000B], [0xC00005, 0xC00007], [0xC00007, 0xC0000A]])
+    picture.add((*block([0, 1, 2]), status, 2.0))
+    assert picture.alerts == [1, 2] and picture.flagged == 2
+    for reason in ("GPIO2 power-good low", "wrong slot", "near ADC rail"):
+        assert reason in picture.warning
+    picture.add(block(range(3, 1500)))
+    assert not picture.alerts and "2 flagged samples" in picture.warning
+    picture.add((*block([7, 8], key=(1, 1, 2), synthetic=True), np.full((2, 2), p.SYN), 1e5))
+    assert not picture.warning and picture.missing == 7

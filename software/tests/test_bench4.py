@@ -31,6 +31,8 @@ GOOD = [  # question -> reading, first match counts
     (r"clock edge to CS high", "3.4"), (r"same chip", "2.5"), (r"between CS1", "1.2"), (r"DRDY edge", "4"),
     (r"R20 pad 1, the left", "2.52"), (r"height of the step", "-0.19"), (r"Overshoot", "4"), (r"quiet with", "2.1"),
     (r"back at half", "1.5"), (r"Room temp", "21"), (r"Instruments", "meter, 0.5 %"), (r"EEG supply \(Enter", "8.5 V, 100 mA"),
+    (r"Remaining positive uncertainty", "0.01"),
+    (r"Serial or physical label of the base", "B01"), (r"Serial or physical label of the expansion", "E01"),
     (r"at 10 and at 40", "no"), (r"\[yes / no", "yes"), (r"press Enter", ""),
 ]
 
@@ -51,7 +53,7 @@ class Person:
             assert self.sim.state == 0, "the board must sleep while the probes move"
             self.probes, self.pictures = placed.groups(), []
         wanted = None
-        if pair := re.search("Largest value of (.+) minus (.+), in V", question):
+        if pair := re.search("Largest corrected signed value of (.+) minus (.+), in V", question):
             wanted = pair.groups()
             assert self.probes == wanted, question
         elif signal := re.search("time from the fall of TP8 to the .+ at (TP[0-9]+)", question):
@@ -152,6 +154,18 @@ def test_noise_steps_that_need_g1(world, setup):
     assert "step G1" in checks(bench, f"G10 ({setup})")[-1]["note"]
     for step in ("G1", "G2", "G3", "G10"):
         assert bench.run(STEP[step]) == PASS, problems(bench, f"{step} ({setup})")
+    first = bench.state["steps"][f"G1 ({setup})"]["attempt_id"]
+    for name in ("G2", "G3", "G10"):
+        result = bench.state["steps"][f"{name} ({setup})"]
+        assert all(part["data"]["g1_attempt_id"] == first for part in result["parts"].values())
+    assert bench.run(STEP["G1"]) == PASS
+    assert bench.state["steps"][f"G1 ({setup})"]["attempt_id"] != first
+    for name in ("G2", "G3", "G10"):
+        result = bench.state["steps"][f"{name} ({setup})"]
+        assert step_verdict(result) == INVALID and "G1" in result["stale"]
+    assert bench.run(STEP["G10"]) == PASS
+    latest = bench.state["steps"][f"G10 ({setup})"]
+    assert latest["old_attempts"] and not latest.get("stale")
     parts = bench.state["steps"][f"G3 ({setup})"]["parts"]
     assert list(parts) == ["Wi-Fi off", "Wi-Fi idle", "Wi-Fi continuous", "Wi-Fi burst"]
     for part in parts.values():
@@ -195,7 +209,7 @@ def test_e4_begins_only_with_the_right_voltage(world):
                                          (r"supply to 9.0 V", "")])
     assert bench.run(STEP["E4"]) == NOT_DONE
     parts = bench.state["steps"]["E4"]["parts"]
-    assert [part["verdict"] for part in parts.values()] == [PASS] * 3 + [NOT_DONE] * 3
+    assert [part["verdict"] for part in parts.values()] == [PASS] * 3 + [NOT_DONE]
     assert sum("Not right yet. It must be 8.0 to 8.1 V" in text for text in person.said) == 2
     assert len(parts["C4.1 registers at 9.0 V"]["checks"]) == 1  # no test at an unknown voltage
 
@@ -458,7 +472,7 @@ def test_a_board_fault_is_a_fail_with_its_explanation(world):
 
 
 def test_wrong_cause_of_the_stop_fails(world):
-    bench, person, sim = world()
+    bench, person, sim = world(folder="separate-base")
     person.make_fault = lambda: sim.fault(44, 1, stuck=True)
     assert bench.run(STEP["C6"]) == FAIL
     assert [c["value"] for c in checks(bench, "C6") if c["verdict"] == FAIL] == [44]
@@ -662,7 +676,7 @@ def test_a_probe_that_makes_false_clocks_is_named(world):
     assert bench.run(STEP["E6"]) == INVALID
     assert not any("same chip" in question for question in person.asked)  # it is said at once, not after all readings
     assert "fault 44" in checks(bench, "E6")[-1]["note"] and "TP17" in checks(bench, "E6")[-1]["note"]
-    bench, person, sim = world()
+    bench, person, sim = world(folder="separate-base")
     person.make_fault = lambda: sim.fault(44, 1, stuck=True)
     bench.run(STEP["C6"])
     assert "TP18" in next(c["note"] for c in checks(bench, "C6") if c["value"] == 44)
@@ -742,7 +756,7 @@ def test_all_steps_of_the_task_are_there():
     assert [s.id for s in STEPS] == ["C3", "C4", "C5.1", "C5.2", "C6", *(f"E{n}" for n in range(3, 9)),
                                     *(f"F{n}" for n in range(1, 7)), *(f"G{n}" for n in range(1, 11))]
     for step in STEPS:
-        assert step.connect and step.probe and step.does and {3, 46, 49, 70} <= set(step.safety) <= set(SAFETY)
+        assert step.connect and step.probe and step.does and {3, 29, 30, 35, 46, 49, 70} <= set(step.safety) <= set(SAFETY)
 
 
 def test_every_limit_is_used():
@@ -775,3 +789,117 @@ def test_worst_verdict_counts():
     part = {"verdict": PASS, "git": "a", "dirty": False, "build": "release"}
     assert step_verdict({"all_parts": ["1", "2"], "parts": {"1": part}}) == NOT_DONE
     assert noise.START_CUT_S == 2
+
+
+def test_failed_reference_cannot_pass_even_with_only_five_percent_increase(world, monkeypatch):
+    bench, person, sim = world()
+    from neuronic_recorder import noise
+    numbers = iter((2., 2.1))
+    monkeypatch.setattr(noise, "noise_uv", lambda x: np.full(6, next(numbers)))
+    assert bench.run(STEP["G1"]) == FAIL
+    assert bench.run(STEP["G10"]) == INVALID
+    assert next(numbers) == 2.1  # stopped before exciting the circuit
+    assert "step G1" in checks(bench, "G10 (base)")[-1]["note"]
+
+
+def test_baseline_requires_same_context_firmware_and_channel_count(world):
+    from neuronic_recorder.bench import Unusable
+
+    bench, _, _ = world()
+    assert bench.run(STEP["G1"]) == PASS
+    result = bench.state["steps"]["G1 (base)"]
+    part = result["parts"]["noise"]
+    assert part["raw"]["end_byte_exclusive"] > part["raw"]["start_byte"]
+    assert (bench.folder / part["raw"]["file"]).is_file()
+    assert part["context"]["serials"] == {"base": "base | 1"}
+    assert bench.base_noise().shape == (6,)
+    corruptions = [
+        (part, "git", "other"), (part, "build", "other"), (part, "dirty", not part["dirty"]),
+        (part, "synthetic", True), (part, "firmware", "other"), (part, "verdict", NOT_DONE),
+        (result, "attempt_id", "other"), (bench.state, "bench_plan_sha256", "other"),
+        (bench.state["serials"], "base", "B99"), (bench.state["conditions"], "instruments", "another scope"),
+        (bench.state, "visit_id", "visit2"),
+    ]
+    for bad in ([0.] * 6, [-1.] * 6, [.5] * 5, [.5] * 12, [float("nan")] * 6, [float("inf")] * 6,
+                [.5, True, 1, 1, 1, 1], ["0.5"] * 6, [2.] * 6, None):
+        corruptions.append((part["data"], "noise_uv", bad))
+    for obj, key, bad in corruptions:
+        old, obj[key] = obj[key], bad
+        with pytest.raises(Unusable, match="G1"):
+            bench.base_noise()
+        obj[key] = old
+    assert bench.base_noise().shape == (6,)
+    bench.new_visit = True
+    assert bench.run(STEP["G10"]) == INVALID
+    assert bench.state["visit_id"] != part["context"]["visit_id"]
+
+
+def test_board_alias_or_plan_change_never_overwrites_a_report(tmp_path):
+    from neuronic_recorder.app import _folder_name
+
+    assert _folder_name("A/B") == _folder_name("A:B")
+    folder = tmp_path / _folder_name("A/B")
+    a = Bench(folder, "A/B", "stack", None, base_id="B1", expansion_id="E1")
+    a.save()
+    path = folder / "report.json"
+    old = path.read_bytes()
+    with pytest.raises(ValueError):
+        Bench(folder, "A:B", "stack", None)
+    with pytest.raises(ValueError):
+        Bench(folder, "A/B", "base", None)
+    with pytest.raises(ValueError):
+        Bench(folder, "A/B", "stack", None, expansion_id="E2")
+    assert path.read_bytes() == old
+    a.state["bench_plan_sha256"] = "old plan"
+    a.save()
+    with pytest.raises(ValueError, match="plan"):
+        Bench(folder, "A/B", "stack", None)
+
+
+@pytest.mark.parametrize("peak,error,expected", [("0.24", "0.02", FAIL), ("0.24", "0.01", PASS),
+                                                 ("0.20", "", NOT_DONE), ("-0.1", "0.02", PASS)])
+def test_corrected_peak_plus_error_and_probe_move(world, peak, error, expected):
+    bench, person, _ = world(answers=[("TP5 minus", peak), ("Remaining positive uncertainty", error)])
+    assert bench.run(STEP["C5.2"]) == expected
+    part = next(iter(bench.state["steps"]["C5.2"]["parts"].values()))
+    assert part["data"]["corrected_peak_v"] == float(peak)
+    assert part["data"]["uncertainty_v"] == (float(error) if error else None)
+    assert all("TP5 and TP6 are both below 0.1 V" in q for q in person.asked if "Probe 1 on" in q or "Take the probes off" in q)
+
+
+def test_failed_power_good_stops_noise_even_with_valid_packet_crc(world, monkeypatch):
+    from neuronic_recorder import sim4
+    good = sim4.p.encode_data
+
+    def bad(boards, mode, gain, bias, index, t1, t2, status, codes):
+        status = status.copy()
+        status[index == 660, 0] = 0xC00005
+        return good(boards, mode, gain, bias, index, t1, t2, status, codes)
+
+    monkeypatch.setattr(sim4.p, "encode_data", bad)
+    bench, _, _ = world()
+    assert bench.run(STEP["G1"]) == FAIL
+    assert any("GPIO2" in c["note"] and c["verdict"] == FAIL for c in checks(bench, "G1 (base)"))
+    assert bench.run(STEP["G10"]) == INVALID
+
+
+def test_e7_preserves_health_without_turning_missing_fields_into_zero(world):
+    bench, _, _ = world("stack")
+    bench.need_connection()
+    bench.capture_health()
+    assert bench.data["health"]["flash_writes_refused"] == 0
+    assert bench.data["health"]["heap_lowest"] is None
+    assert bench.data["health_review"] == "incomplete"
+
+
+def test_unconfirmed_shutdown_invalidates_otherwise_good_step(world, monkeypatch):
+    bench, person, _ = world()
+    bench.need_connection()
+    def failed_sleep():
+        raise device_module.NoAnswer("missing sleep reply")
+    monkeypatch.setattr(bench.device, "sleep", failed_sleep)
+    step = dataclasses.replace(STEP["C3"], parts=(("sample", lambda b: b._check("mock", PASS, 1)),))
+    assert bench.run(step) == INVALID
+    assert bench.state["steps"]["C3"]["shutdown_unconfirmed"]
+    assert "Shutdown was not acknowledged" in (bench.folder / "report.md").read_text()
+    assert any("SLEEP was not confirmed" in text for text in person.said)

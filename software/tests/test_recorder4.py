@@ -84,7 +84,8 @@ def test_7_1_raw_file_keeps_rubbish_and_damaged_packets(tmp_path):
 def test_7_2_new_folder_for_each_boot_session_and_epoch(tmp_path):
     keys = [(1, 1, 0), (1, 1, 1), (1, 2, 0), (2, 1, 0)]
     c = capture(tmp_path, *(chunk for n, key in enumerate(keys) for chunk in
-                            (begin(3 * n, key), data([0, 1], key=key, seq=3 * n + 1), end(3 * n + 2, key, good=2))))
+                            (begin(3 * n, key), data([0, 1], key=key, seq=3 * n + 1, codes=np.arange(24).reshape(2, 12)),
+                             end(3 * n + 2, key, good=2))))
     assert folders(c) == ["boot00000001_session1_epoch0", "boot00000001_session1_epoch1",
                           "boot00000001_session2_epoch0", "boot00000002_session1_epoch0"]
     for name in folders(c):
@@ -342,3 +343,57 @@ def test_busy_reply_is_not_part_of_the_row(tmp_path):
     busy = p.encode(p.REPLY, 0, K, b"ERR ? BUSY")
     c = capture(tmp_path, busy, p.encode(p.REPLY, 500, K, b"OK HELLO"), busy, p.encode(p.REPLY, 501, K, b"OK STATS"))
     assert not events(c, "PACKETS_LOST") and not events(c, "SEQ_BACK")
+
+
+@pytest.mark.parametrize("base, other, good, low", [
+    (0xC00007, 0xC0000B, True, 0), (0xC00006, 0xC0000A, True, 0),
+    (0xC00005, 0xC0000B, False, 1), (0xC00004, 0xC0000A, False, 1),
+    (0xC00007, 0xC00009, False, 1), (0xC00006, 0xC00008, False, 1),
+    (0xC00005, 0xC00008, False, 2), (0xC0000B, 0xC0000B, False, 0),
+])
+def test_power_good_is_independent_of_marker_and_delivery(tmp_path, base, other, good, low):
+    c = capture(tmp_path, begin(0), data([0], seq=1, status=[base, other]), end(2, good=1))
+    info = read(c, NAME)
+    summary = json.loads((c.folder / "summary.json").read_text())["recordings"][0]
+    for item in (info, summary):
+        assert item["transport_complete"] is True
+        assert item["signal_usable"] is good
+        assert item["status_error_words"]["power_good_low"] == low
+        assert ("bad_status" in item["quality_issues"]) != good
+    assert int(read(c, NAME, "samples.csv")[0]["status_base"], 16) == base
+    issues = read(c, NAME, "issues.csv")
+    assert sum(int(row["power_good_low"]) for row in issues) == low
+    assert all(int(row["index"]) == 0 for row in issues)
+    if not good:
+        assert info["verdict"].startswith("INVALID SIGNAL")
+
+
+def test_saturation_is_retained_and_marked(tmp_path):
+    codes = np.zeros((1, 12), dtype=np.int32)
+    codes[0, 8] = -2**23
+    c = capture(tmp_path, begin(0), data([0], seq=1, codes=codes), end(2, good=1))
+    info = read(c, NAME)
+    assert not info["signal_usable"] and info["samples_near_rail"] == 1
+    row, = read(c, NAME, "issues.csv")
+    assert row["board"] == "expansion" and int(row["near_rail_mask"]) == 4
+    assert int(read(c, NAME, "samples.csv")[0]["code_ch9"]) == -2**23
+
+
+@pytest.mark.parametrize("defect,stream", [
+    ("no_begin", [data([0], seq=1), end(2, good=1)]),
+    ("no_samples", [begin(0), end(1)]),
+    ("repeated_frames", [begin(0), data([0, 1], seq=1), end(2, good=2)]),
+    ("fault_end", [begin(0), data([0], seq=1), end(2, good=1, cause=44)]),
+    ("device_loss", [begin(0), data([0], seq=1), end(2, good=1, lost=1)]),
+    ("inconsistent_counts", [begin(0), data([0], seq=1), end(2)]),
+    ("bad_sequence", [begin(1), data([0], seq=1), end(2, good=1)]),
+    ("rejected_packets", [begin(0), begin(1), data([0], seq=2), end(3, good=1)]),
+    ("setting_mismatch", [begin(0), data([0], seq=1, gain=24), end(2, good=1)]),
+    ("timestamps_not_increasing", [begin(0), data([0], seq=1), data([1], seq=2, t0=0), end(3, good=2)]),
+])
+def test_review_faults_never_look_clean(tmp_path, defect, stream):
+    c = capture(tmp_path, *stream)
+    info = read(c, NAME)
+    assert defect in info["quality_issues"]
+    assert not info["signal_usable"] and not info["verdict"].startswith("COMPLETE")
+    assert replay(c.folder, say=lambda text: None)[1] == []

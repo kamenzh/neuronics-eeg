@@ -1,6 +1,6 @@
 # Bench plan for A0.8 RC3.1
 
-**ORDER HOLD / NO-GO. This is a plan only. No test has been done, and every powered step needs its own approval. Dummy sources only. Electrodes stay off people and animals: the boards have no isolation.**
+**This is a plan only. No board of this design has been built and tested yet. Do a powered step only after all steps before it have passed. Dummy sources only. Electrodes stay off people and animals: the boards have no isolation.**
 
 Expected values are calculated. [ASSEMBLY.md](ASSEMBLY.md) says how to build and where every test point is. [HARNESS.md](harness/HARNESS.md) covers the controller, both supplies and the USB rule.
 
@@ -18,7 +18,7 @@ Expected values are calculated. [ASSEMBLY.md](ASSEMBLY.md) says how to build and
 
 `U1` is soldered to a board only after that same board has passed Test A. The result does not carry over to the other board. If you change a part of the power section later, start again at Test A.
 
-Tests A, B and D need no firmware. Parts of C and all of E to G need it. No firmware exists yet, and writing it is not part of this phase. Test D still has to wait: the sockets of the expansion are soldered only after the base has passed Test C. So without firmware the work stops after part C2 of the base.
+Tests A, B and D need no firmware. Parts of C and all of E to G need it. The [firmware](../firmware/neuronic_s3/README.md) has never run on real hardware. Test D still has to wait: the sockets of the expansion are soldered only after the base has passed Test C. So without firmware the work stops after part C2 of the base.
 
 ## 2. Rules for every test
 
@@ -32,7 +32,7 @@ Tests A, B and D need no firmware. Parts of C and all of E to G need it. No firm
 - Do not go below 8.0 V. After an interruption at 7.2 V a board may stay off. That is safe, but it looks like a fault.
 - Do not raise a limit to make something work. Do not bridge `U23`. Do not short a live rail on purpose.
 - Host supply on first, EEG supply second. Off in the opposite order.
-- Before you connect a board, join the two supply leads and set the current limit. Separate them and set the voltage. Then check voltage and polarity on a 330 ohm, 0.5 W resistor. It takes only about 26 mA, so it cannot show the limit.
+- Before connecting a board, disconnect the load. Use the supply manual to set and confirm the current limit and voltage for that output. Never improvise a short. If the limit cannot be confirmed, stop. With the output off, connect a 330 ohm, 0.5 W resistor. Enable the output to check voltage and polarity. At 8.5 V it draws about 26 mA, so this check cannot establish the current limit. Disable the output and verify below 0.1 V before removing the resistor or changing connections.
 
 **Place**
 
@@ -173,7 +173,7 @@ Record `TP5` minus `TP6` as well. It must never be below -2.1 V, the operating l
 
 ### A4. Interruptions: gate F-01
 
-**Why.** If the supply disappears for a moment and returns, the regulators can overshoot and destroy `U1`. This happens if `U23` starts again before `C119` is empty. `R166` keeps the voltage on `C119` low, and `C120` keeps `U23` off long enough to empty it. That is simulated, not measured. TI gives no limits for the times inside `U23`. See the [power record](../docs/reviews/a0.8-rc3.1/POWER.md).
+**Why.** If the supply disappears for a moment and returns, the regulators can overshoot and destroy `U1`. This happens if `U23` starts again before `C119` is empty. `R166` keeps the voltage on `C119` low, and `C120` keeps `U23` off long enough to empty it. That is simulated, not measured. TI gives no limits for the times inside `U23`.
 
 **Limits, including measuring error: `TP5` never above 5.25 V, `TP6` never above 3.60 V.**
 
@@ -396,7 +396,7 @@ If the overshoot is above 10 %, fit `R20` = 150 kohm and repeat from G6. If it r
 
 ## Later: rules for the recorder
 
-These are requirements for later firmware. Nothing here is written yet.
+These are requirements for the firmware. The [firmware](../firmware/neuronic_s3/README.md) was written for them and has never run on real hardware.
 
 1. Safe outputs first, `IF_EN` last. Watch the falling edges of both DRDY lines and of `RUN_OK` separately.
 2. Every sample pair needs exactly one new DRDY edge per chip, at most 1.5 us apart, and two separate reads. Missing edge: stop after 50 us, never accept.

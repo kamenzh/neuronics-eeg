@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Neuronic · Signal review</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:light;--ink:#172e32;--muted:#51656a;--line:#d6dfdd;--paper:#f2f5f2;--teal:#086859;--coral:#a33c23;--mono:Consolas,"Liberation Mono",monospace}
+body{margin:0;color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif;background:var(--paper)}
+[hidden]{display:none!important}h1,h2,p{margin:0}button,select{font:inherit;font-weight:600;min-height:38px;border:1px solid #bac9c6;border-radius:7px;background:white;color:var(--ink);padding:6px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal);background:#f3fbf9}button.primary{color:white;border-color:var(--teal);background:var(--teal)}
+button.primary:hover{background:#064c42}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #dc8e21;outline-offset:3px}
+main,.topin{width:min(1360px,94%);margin:auto}header{background:#123438;color:#fff}
+.topin,.brand,.tools,.lead,.choice,.identity,.metrics,.sub,.question,.eyebrow,.scrub,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.topin{min-height:56px;justify-content:space-between;padding:8px 0}.brand{font-weight:650;font-size:20px;letter-spacing:-.7px}.brand svg{width:37px;height:29px}
+.policy{color:#d8e6e2;font-size:13px}.eyebrow,.tag,.caption,.kicker{font-weight:700;font-size:11px;letter-spacing:1.55px;text-transform:uppercase}
+.eyebrow{color:var(--teal)}.lead{justify-content:space-between;align-items:flex-end;margin:21px 0 16px}
+h1{font-size:clamp(28px,3vw,39px);line-height:1.18;letter-spacing:-1.4px;margin:4px 0 5px}
+.lead p,.sub,footer,.hint,details{color:var(--muted)}.lead p{font-size:14px}.tools{gap:9px}
+label{font-weight:600;font-size:13px}label select{margin-left:6px;font-size:14px}
+.choice{padding:10px 12px;background:#e4ece8;border-radius:10px;margin-bottom:14px;gap:9px}
+.choice .hint{margin-left:auto;font:13px var(--mono)}.choice select{max-width:100%}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(465px,100%),1fr));gap:16px}
+article{min-width:0;background:#fff;border:1px solid #cedbd7;border-radius:13px;overflow:hidden;padding:15px 18px 14px;box-shadow:0 2px 3px #25413908}
+.identity,.sub{justify-content:space-between;gap:6px}.identity h2{font-size:20px;letter-spacing:-.5px;font-weight:650}
+.tag{color:#73450a;background:#fff2cf;padding:4px 8px;letter-spacing:.9px;border-radius:5px}.tag.device{color:#064a5b;background:#e0f0f3}
+.sub{font-size:12px;margin:4px 0 12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.metric{min-width:0}.metric small{display:block;color:var(--muted);font-size:12px}.metric b{font:600 19px/1.3 var(--mono);letter-spacing:-.5px}.hot{color:var(--coral)}
+canvas{display:block;width:100%;height:166px;background:#f7faf9;border-radius:6px;cursor:crosshair;touch-action:pan-y}.readout{font:12px/1.6 var(--mono);min-height:39px;margin:6px 0;overflow-wrap:anywhere;white-space:pre-line}
+.analysis{display:grid;grid-template-columns:minmax(122px,auto) 1fr;gap:14px;align-items:center;padding-top:10px;border-top:1px solid var(--line)}
+.analysis canvas{height:80px;cursor:default}.analysis strong{display:block;font:600 17px/1.4 var(--mono)}.analysis small,.caption{color:var(--muted)}
+.status{font-size:13px;color:var(--teal);border-left:3px solid currentColor;padding:7px 10px;margin-top:12px;background:#eef7f3;overflow-wrap:anywhere}
+.status.warn{color:#8e361f;background:#fff2ed}.status.waiting{background:#f1f3f5;color:#404e57}
+.scrub{gap:10px;padding:11px 2px}.scrub input{flex:1;min-width:90px;accent-color:var(--teal)}.scrub output{font:13px var(--mono);min-width:76px;text-align:right}
+.question{border:1px solid #b9d1c9;border-left:4px solid var(--teal);border-radius:8px;background:#fff;padding:12px 16px;justify-content:space-between}
+.question div{flex:1;min-width:220px}.question strong{font-size:16px;line-height:1.3}.question p{font-size:14px;margin-top:3px}.question .score{font:13px var(--mono)}
+details{font-size:13px;margin:14px 0}summary{cursor:pointer;font-weight:600}details p{max-width:96ch;margin-top:7px}
+footer{justify-content:space-between;border-top:1px solid var(--line);font-size:12px;padding:12px 0 24px}
+@media(max-width:700px){.topin,.lead{gap:6px}.lead{margin-top:15px}.brand{font-size:18px}.policy{font-size:12px}.choice .hint{display:none}.choice{align-items:flex-start}.tools{gap:6px}label select{margin-left:2px}.choice select{max-width:200px}article{padding:13px}
+.metrics{gap:5px}.metric b{font-size:16px}.metric small{font-size:11px}.identity h2{font-size:17px}.readout{font-size:11px}.analysis{gap:7px}.question{padding:10px}.scrub{gap:5px}h1{font-size:30px}}
+@media(min-width:1008px) and (max-height:850px){
+.topin{min-height:44px;padding:4px 0}.lead{margin:10px 0}.lead p{font-size:13px}h1{font-size:30px;margin:2px 0}
+.choice{padding:6px 12px;margin-bottom:10px}button,select{min-height:34px;padding:4px 10px}
+article{padding:10px 14px}.identity h2{font-size:18px}.sub{margin:2px 0 6px}
+.metrics{padding:6px 0}.signal{height:clamp(115px,17vh,144px)}.readout{margin:3px 0;line-height:1.35;min-height:33px}
+.analysis{padding-top:6px}.analysis canvas{height:65px}.status{margin-top:7px;padding:5px 8px;font-size:12px}
+.scrub{padding:6px 2px}.question{padding:9px 14px}.question p{font-size:13px;margin:0}
+}
+@media print{body{background:#fff}header{color:var(--ink);background:#fff}.policy{color:var(--ink)}button,select,.choice,.tools,.scrub{display:none}article,.question{break-inside:avoid}.analysis canvas{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="topin"><div class="brand">
+<svg viewBox="0 0 44 32" fill="none" aria-hidden="true"><path d="M1 17H9L14 7L20 27L27 3L33 17H43" stroke="#81e1bd" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Neuronic</div>
+<span class="policy">Bench only &nbsp; / &nbsp; No electrodes on people or animals</span></div></header>
+<main>
+<section class="lead">
+<div><div class="eyebrow" id="origin">Offline review · Protocol 4</div><h1 id="heading">Signal review</h1><p id="subtitle">Each panel shows one recording epoch. Data stays in this file.</p></div>
+<div class="tools"><label>Channel <select id="channel"></select></label><label>Window <select id="zoom"><option value="2000">8 s</option><option value="500" selected>2 s</option><option value="125">0.5 s</option></select></label></div>
+</section>
+<section class="choice" id="choice" hidden>
+<label>Case <select id="case"></select></label>
+<button id="mystery" class="primary">Choose a mystery</button>
+<span class="hint">250 S/s &nbsp; · &nbsp; 12 channels &nbsp; · &nbsp; 8 s</span>
+</section>
+<section id="cards" aria-label="Signals"></section>
+<div class="scrub"><label for="cursor">Sample</label><input id="cursor" type="range" min="0" max="1999" value="999" step="1"><output for="cursor" id="pos"></output><button id="jump" hidden>Next flag</button></div>
+<div id="quiz" class="question" hidden><div aria-live="polite"><strong id="answer"></strong><p id="reason"></p></div>
+<select id="guess" aria-label="Choose the fault you found"></select><button id="reveal" class="primary">Reveal answer</button><span class="score" id="score"></span></div>
+<details><summary>How to read this page</summary>
+<p>Choose a channel and a time window. Drag the sample slider or use the arrow keys to inspect an index. Point at the plot to read the original signed count, status and exact device ticks. A shaded band marks a gap or a flagged sample. Lines break at missing indices. Values outside the display scale are pinned to its edge. The table keeps the original count.</p>
+<p>The horizontal scale is the nominal index divided by 250. One index spans 4 ms. Device timestamps are integers at 80 ticks per microsecond. The vertical scale uses the nominal 4.5 V reference and recorded gain. Compare each axis before comparing heights. The trace is centered on the window median.</p>
+<p>The spectrum and AC RMS use the longest contiguous stretch without missing samples, status or rail flags in the embedded eight seconds. At least one second is required. The spectrum is the amplitude of the demeaned Hann-windowed FFT from 1 to 60 Hz with coherent-gain correction. Bin spacing depends on stretch length. This is a descriptive view. It cannot certify noise, timing or the bench plan.</p>
+<p>Counts above the plot cover the whole recording. Delivery refers to packet and sample continuity. Look at the verdict and the original files before using any segment. A clean software screen cannot qualify a board.</p>
+<p id="demotext" hidden>All challenges use invented data. The reference and transport cases use real protocol SIM packets. Slot, power and rail faults were inserted only into a decoded copy. The baseline case exercises the report reader against fictional noise values. Use results.json for the exact source of each case.</p>
+</details>
+<footer><span>Neuronic A0.8 &nbsp; / &nbsp; Offline review</span><span id="privacy">Private signal data embedded · Keep this file local</span></footer>
+<noscript>Enable local JavaScript to inspect the signals. No network is needed.</noscript>
+</main>
+<template id="card">
+<article>
+<div class="identity"><h2></h2><span class="tag"></span></div>
+<div class="sub"><span class="source"></span><span class="settings"></span></div>
+<div class="metrics"></div>
+<canvas class="signal" role="img"></canvas><div class="readout"></div>
+<div class="analysis"><div><span class="caption">Peak · AC RMS</span><strong class="hz"></strong><small class="rms"></small></div><canvas class="freq" role="img" aria-label="Amplitude spectrum from 1 to 60 hertz"></canvas></div>
+<div class="status"></div>
+</article>
+</template>
+<script id="data" type="application/json">__SESSION__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {panels,challenge,sps}=JSON.parse($("data").textContent);
+const colors=["#096958","#245d99"];
+let choice=1,blind=false,focus=panels[0].first+999,shown=[],cursor=focus,tries=0,right=0,flagIndex=0;
+const pretty=n=>n.toLocaleString("en-US");
+const fixed=n=>n.toFixed(Math.abs(n)<10?2:1);
+const cap=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const interval=span=>span[0]===span[1]?"#"+span[0]:"#"+span[0]+"–"+span[1];
+const option=(select,text,value)=>select.add(new Option(text,String(value)));
+const source=panels[0],end=source.last;
+$("cursor").min=source.first;
+$("cursor").max=end;
+for(let i=0;i<Math.max(...panels.map(p=>p.channels));i++)option($("channel"),"CH"+(i+1),i);
+$("channel").value=challenge?"9":"0";
+if(challenge){
+  $("heading").textContent="Find the fault";
+  $("origin").textContent="Synthetic exercise · 7 cases";
+  $("subtitle").textContent="Compare a known triangle with a second recording. Find what changed and decide whether to trust it.";
+  $("privacy").textContent="Synthetic data only · No hardware connected";
+  $("choice").hidden=$("quiz").hidden=$("demotext").hidden=false;
+  option($("case"),"Hidden case",-1);
+  $("case").options[0].disabled=true;
+  option($("guess"),"Pick an answer…",-1);
+  panels.forEach((p,i)=>{option($("case"),String(i+1).padStart(2,"0")+" / "+p.title,i);option($("guess"),p.title,i)});
+}
+function canvas(c){
+  const w=c.clientWidth,h=c.clientHeight,r=Math.min(devicePixelRatio||1,2);
+  c.width=Math.round(w*r);c.height=Math.round(h*r);
+  const ctx=c.getContext("2d");ctx.scale(r,r);
+  ctx.font="11px Consolas, monospace";ctx.lineWidth=1;ctx.fillStyle="#48616a";
+  return {ctx,w,h};
+}
+function line(ctx,x1,y1,x2,y2,color){
+  ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+}
+function limits(){
+  const n=+$("zoom").value;
+  const a=cap(focus-Math.floor(n/2),source.first,end-n+1);
+  return [a,a+n-1];
+}
+function drawTrace(v,ch,color){
+  const {p,trace}=v,{ctx,w,h}=canvas(trace),left=47,top=13,bottom=h-23,mid=(top+bottom)/2;
+  const [a,b]=limits(),x=i=>left+(i-a)/(b-a)*(w-left-10);
+  const samples=p.rows.filter(r=>r[0]>=a&&r[0]<=b);
+  const vals=samples.map(r=>r[3][ch]*p.scale).sort((a,b)=>a-b);
+  const median=vals[Math.floor(vals.length/2)]||0;
+  const deviations=vals.map(x=>Math.abs(x-median)).sort((a,b)=>a-b);
+  const span=deviations[Math.floor(deviations.length*.98)]||1;
+  const order=10**Math.floor(Math.log10(span));
+  const scale=([1,2,5,10,20].find(d=>d*order>=span*1.04)||20)*order;
+  const y=value=>mid-cap((value-median)/scale,-1,1)*(mid-top);
+  v.bounds=[a,b];v.left=left;
+  ctx.fillStyle="#52656b";
+  [top,mid,bottom].forEach((level,i)=>{
+    line(ctx,left,level,w-9,level,i===1?"#c3d6cf":"#dce7e1");
+    ctx.textAlign="right";
+    ctx.fillText(i===1?"µV":(i===0?"+":"−")+Number(scale.toPrecision(3)),left-6,level+4,left-8);
+  });
+  for(let i=0;i<=4;i++){
+    const j=a+Math.round((b-a)*i/4),z=x(j);
+    line(ctx,z,top,z,bottom,"#e0e9e5");
+    ctx.textAlign=i===0?"left":i===4?"right":"center";
+    ctx.fillText((j/sps).toFixed(2)+" s",z,h-6);
+  }
+  for(const s of p.spans){
+    if(s[1]<a||s[0]>b)continue;
+    ctx.fillStyle="#f8c3ad";
+    const l=x(Math.max(s[0],a)),r=x(Math.min(s[1]+1,b));
+    ctx.fillRect(l,top,Math.max(3,r-l),bottom-top);
+  }
+  if(ch<p.channels&&samples.length){
+    ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.55;
+    let last=null;
+    for(const row of samples){
+      const u=x(row[0]),v=y(row[3][ch]*p.scale);
+      if(last===null||row[0]!==last+1){ctx.moveTo(u,v);ctx.fillStyle=color;ctx.fillRect(u-1,v-1,2,2)}
+      else ctx.lineTo(u,v);
+      last=row[0];
+    }
+    ctx.stroke();
+  }else{
+    ctx.fillStyle="#7d3623";ctx.textAlign="center";
+    ctx.fillText(ch>=p.channels?"Channel absent on this board":"No samples in this interval",w/2,mid-6);
+  }
+  if(cursor>=a&&cursor<=b){
+    ctx.lineWidth=1;line(ctx,x(cursor),top,x(cursor),bottom,"#965024");
+    const row=v.byId.get(cursor);
+    if(row&&ch<p.channels){
+      ctx.beginPath();ctx.fillStyle="#b44922";ctx.arc(x(cursor),y(row[3][ch]*p.scale),3.6,0,Math.PI*2);ctx.fill();
+    }
+  }
+  trace.setAttribute("aria-label","CH"+(ch+1)+" waveform from sample "+a+" to "+b+", centered at "+fixed(median)+" microvolts");
+}
+function drawSpectrum(v,ch,color){
+  const c=v.el.querySelector(".freq"),{ctx,w,h}=canvas(c),s=v.p.spectrum;
+  const hz=v.el.querySelector(".hz"),rms=v.el.querySelector(".rms");
+  if(!s||ch>=v.p.channels){
+    hz.textContent="Unavailable";rms.textContent="No usable interval";return;
+  }
+  const amps=s.amp[ch],max=Math.max(...amps),peak=s.freq[amps.indexOf(max)];
+  hz.textContent=max?fixed(peak)+" Hz":"No AC peak";
+  rms.textContent=fixed(s.rms[ch])+" µV RMS";
+  const x=f=>9+f*(w-38)/60,y=a=>h-22-a/Math.max(.0000001,max)*(h-43);
+  ctx.fillStyle="#51656a";ctx.textAlign="left";
+  ctx.fillText("#"+s.first+"–"+s.last+"  ·  "+fixed(max)+" µV peak",8,13,w-13);
+  for(const f of [0,20,40,60]){
+    line(ctx,x(f),20,x(f),h-22,"#dce7e1");
+    ctx.textAlign=f===0?"left":"center";ctx.fillText(String(f)+(f===60?" Hz":""),x(f),h-7);
+  }
+  ctx.beginPath();ctx.moveTo(x(0),y(0));
+  s.freq.forEach((f,i)=>ctx.lineTo(x(f),y(amps[i])));ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+}
+function updateCursor(n,recenter){
+  cursor=cap(Math.round(n),source.first,end);if(recenter)focus=cursor;
+  $("cursor").value=cursor;$("pos").textContent="#"+cursor;
+  const ch=+$("channel").value;
+  shown.forEach((v,i)=>{
+    const {p,el}=v,board=Math.floor(ch/6);
+    drawTrace(v,ch,colors[i]);
+    const row=v.byId.get(cursor),flags=p.spans.filter(s=>s[0]<=cursor&&s[1]>=cursor);
+    let readout="No received sample at #"+cursor;
+    if(ch>=p.channels)readout="CH"+(ch+1)+" is absent from this epoch";
+    else if(row)readout="#"+cursor+"   "+pretty(row[3][ch])+" counts   "+fixed(row[3][ch]*p.scale)+" µV   "+(board?"EXP":"BASE")+
+      " 0x"+row[2][board]+"\n"+row[1][board]+" ticks";
+    if(flags.length)readout+=(row?"   ":"\n")+(blind&&i?"Flagged interval":flags.map(s=>s[2]).join(" / "));
+    el.querySelector(".readout").textContent=readout;
+  })
+}
+function addCard(p,i){
+  const el=$("card").content.firstElementChild.cloneNode(true),q=s=>el.querySelector(s);
+  el.querySelector("h2").textContent=challenge?(i===0?"01 / Reference":blind?"02 / Mystery":"02 / "+p.title):"Recording "+(i+1);
+  q(".tag").textContent=p.synthetic?"Synthetic":"Device stream";
+  if(!p.synthetic)q(".tag").classList.add("device");
+  q(".source").textContent=blind&&i?"Inspect the waveform and counters":challenge?p.source:p.id;
+  q(".settings").textContent=p.channels+" ch  ·  "+p.mode+"  ·  gain "+p.gain;
+  const metrics=[["Stored",p.stored],["Missing",p.missing],["Bad status",p.badStatus],["Near rail",p.rail]];
+  for(let j=0;j<metrics.length;j++){
+    const [label,num]=metrics[j],cell=document.createElement("div"),k=document.createElement("small"),v=document.createElement("b");
+    cell.className="metric";k.textContent=label;v.textContent=pretty(num);
+    if(num&&j)v.className="hot";cell.append(k,v);q(".metrics").append(cell);
+  }
+  const bar=q(".status"),total=p.spans.length;
+  const counters=(p.delivery?"Delivery complete":"Delivery incomplete")+" · "+p.lost+" lost packet"+(p.lost===1?"":"s")+
+      (challenge?" · "+p.crc+" CRC error"+(p.crc===1?"":"s"):"");
+  let summary=p.problems.length?(p.problems.map(t=>t.replaceAll("_"," ")).join(", ")):
+      p.synthetic?"Simulated stream only":"No recorded flags. Bench verification pending.";
+  if(total)summary=(challenge?"":summary+" · ")+p.spans.slice(0,3).map(s=>s[2]+" "+interval(s)).join(" / ")+(total>3?" + "+(total-3)+" more":"");
+  if(blind&&i){
+    bar.classList.add("waiting");
+    summary=p.kind==="baseline"?"G1 = 2.00 µV RMS (failed) · G10 candidate = 2.10 µV RMS":"Identify the fault or choose the intact signal.";
+  }else if(p.problems.length)bar.classList.add("warn");
+  bar.textContent=counters+" · "+summary;
+  if(!challenge){
+    const details=document.createElement("details"),title=document.createElement("summary"),text=document.createElement("p");
+    title.textContent="Recorder verdict";text.textContent=p.verdict;details.append(title,text);el.append(details);
+  }
+  $("cards").append(el);
+  const trace=q(".signal"),view={el,p,trace,byId:new Map(p.rows.map(r=>[r[0],r]))};
+  const inspect=e=>{
+    const rect=trace.getBoundingClientRect(),[a,b]=view.bounds;
+    updateCursor(a+cap((e.clientX-rect.left-view.left)/(rect.width-view.left-10),0,1)*(b-a),false);
+  };
+  trace.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")inspect(e)});
+  trace.addEventListener("pointerdown",inspect);
+  return view;
+}
+function redraw(){
+  shown.forEach((v,i)=>drawSpectrum(v,+$("channel").value,colors[i]));
+  updateCursor(cursor,false);
+}
+function display(){
+  $("cards").replaceChildren();
+  const active=challenge?[source,panels[choice]]:panels;
+  shown=active.map(addCard);flagIndex=0;
+  $("jump").hidden=!active.some(p=>p.spans.length);
+  if(challenge){
+    $("case").value=blind?"-1":String(choice);
+    $("answer").textContent=blind?"What happened to the second recording?":panels[choice].title;
+    $("reason").textContent=blind?"Use the stored counts, status words and gap positions. You can also reveal without guessing.":panels[choice].explanation;
+    $("reveal").hidden=$("guess").hidden=!blind;
+    $("guess").value="-1";
+    $("score").textContent=tries?right+" / "+tries+" correct":"";
+  }
+  redraw();
+}
+function pick(n,hidden=false){
+  choice=n;blind=hidden;
+  const s=panels[n].spans[0];
+  cursor=focus=s?Math.floor((s[0]+s[1])/2):source.first+999;
+  $("channel").value=panels[n].kind==="rail"?"8":panels[n].kind==="power"?"0":"9";
+  display();
+}
+$("channel").onchange=redraw;
+$("zoom").onchange=()=>updateCursor(cursor,true);
+$("cursor").oninput=e=>updateCursor(+e.target.value,true);
+$("jump").onclick=()=>{
+  const flags=shown.flatMap(v=>v.p.spans).sort((a,b)=>a[0]-b[0]),s=flags[flagIndex++%flags.length];
+  updateCursor((Math.max(source.first,s[0])+Math.min(end,s[1]))/2,true);
+};
+$("case").onchange=e=>pick(+e.target.value);
+$("mystery").onclick=()=>pick(Math.floor(Math.random()*panels.length),true);
+$("reveal").onclick=()=>{
+  const guess=+$("guess").value;blind=false;
+  if(guess>=0){tries++;right+=Number(guess===choice)}
+  display();
+  if(guess>=0)$("answer").textContent=(guess===choice?"Correct · ":"Answer · ")+panels[choice].title;
+};
+window.addEventListener("resize",redraw);
+if(challenge)pick(1);else {cursor=focus=source.rows.length?source.rows[Math.floor(source.rows.length/2)][0]:focus;display()}
+</script>
+</body>
+</html>

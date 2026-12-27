@@ -138,6 +138,7 @@ The supply does not reach the regulators. The list below goes from harmless and 
 <img src="pictures/trouble-dead.webp" width="700" alt="Base, top side, marked: SW1, J12, TP20, D10, F1, U23">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - With `U1` on the board never touch `SW1` pin 2 with a probe. Measure at `TP20` instead.
 
 - [ ] Read the supply: is the output on, 8.5 V?
@@ -233,6 +234,7 @@ When the supply goes off, the output of a regulator can stay higher than its inp
 <img src="pictures/stack-E8-01-3.webp" width="410" alt="Base, top side, marked: D19, D20, D21, D22, C20, C22, C42, picture 3 of 3">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - In Test C5, E8 and F3 the command begins from the start, in E8 with the 20 starts. Put the probes where the program says.
 > - The limit is 0.25 V with the error of the scope.
 > - Do not go on with a higher value: it can damage `U1`, `U2` or `U3`.
@@ -241,15 +243,17 @@ When the supply goes off, the output of a regulator can stay higher than its inp
 - [ ] For `C20`: is probe 1 on `TP5` and probe 2 on its LOWER pad?
 - [ ] For `C22`: is probe 1 on `TP6` and probe 2 on its LOWER pad?
 - [ ] For `C42`: is probe 1 on its LEFT pad and probe 2 on `TP5`?
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put both probes on `TP5`.
-- [ ] Write down their difference.
+- [ ] Write down their difference with power only as in the open test step.
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put the probes back on the two points of your step.
-- [ ] Switch the EEG supply on again if you are in Test A5.
+- [ ] Return to the open step of Test A5 for power if you are in Test A5.
 - [ ] Do the same measurement again, in Test C5, E8 and F3 with the same command.
 - [ ] Read only where both lines are in the picture.
-- [ ] Subtract the difference you wrote down.
+- [ ] Subtract the difference you wrote down. Add the remaining error to the result once.
 - [ ] Switch the EEG supply off.
 - [ ] Switch the host supply off, if it is on.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
@@ -306,6 +310,7 @@ One of the watchers sees a wrong voltage or is mounted wrongly. The list below g
 <img src="pictures/trouble-pg.webp" width="700" alt="Base, top side, marked: TP8, TP5, TP6, U9">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - The board is right to stay off. Do not bridge a watcher.
 
 - [ ] Switch the EEG supply on.
@@ -372,6 +377,7 @@ The clock runs only when everything else is good. The list below goes from harml
 <img src="pictures/trouble-clock.webp" width="700" alt="Base, top side, marked: TP2, Y1, U10">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - `Y1` stands 260 °C for at most 10 s. Heat it again only once, with flux.
 
 - [ ] Is `TP9` high? Without it no clock is right.
@@ -405,6 +411,7 @@ The 5 V must be right before the module goes in. The list below goes from harmle
 <img src="pictures/trouble-hostfive.webp" width="700" alt="Carrier from above with fuse, diode, regulator and the points L1 and L2.">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - Never dock the module to try it out.
 > - Only 4.75 to 5.25 V is good.
 
@@ -467,6 +474,7 @@ How to do it: [Putting a program onto the module](techniques.md#flash), [film](f
 The list below goes from harmless and likely to rare. Stop at the first cause that fits.
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - Unplug USB before you bring the module back.
 
 - [ ] Is the host supply on?
@@ -493,6 +501,9 @@ The list below goes from harmless and likely to rare. Stop at the first cause th
 **MODULE** · `trouble-answer`
 
 Only one window can talk to the module at a time.
+
+> [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 
 - [ ] Is the laptop in the network of the module?
 - [ ] Close all other windows of the program.
@@ -521,6 +532,7 @@ Only one window can talk to the module at a time.
 <img src="pictures/trouble-runok.webp" width="700" alt="Base, top side, marked: TP10, TP8, TP9">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - The wire belongs on `TP10`, never on `SW1`. `SW1` would destroy the module.
 > - Touch the wire only with both supplies off.
 
@@ -617,6 +629,7 @@ The data line makes a mistake. A probe on the clock can cause it by itself. The 
 <img src="pictures/trouble-bits.webp" width="700" alt="Base, top side, marked: R153, J11, U24">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - One wrong bit means stop. Do not go on with noise tests.
 > - Do not change the speed.
 
@@ -653,6 +666,7 @@ A clock pulse was lost or added, or a wire is loose. The list below goes from ha
 <img src="pictures/trouble-edges.webp" width="700" alt="Base, top side, marked: TP2, TP3, R153">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - Do not use a recording with this fault. The program marks it.
 
 - [ ] Take every probe off the clock lines.
@@ -838,6 +852,9 @@ Some values look the same and do another thing.
 
 Either its 5 V breaks down, or the program has a mistake. The board switches itself off. That is safe.
 
+> [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
+
 - [ ] Write down what you did last.
 - [ ] Do [Open the window for commands](03-prepare.md#module-08) first.
 - [ ] Type `python -m neuronic_recorder doctor --tcp 192.168.4.1`.
@@ -899,6 +916,7 @@ The program of the module makes these pauses. A bad solder joint cannot make the
 <img src="pictures/trouble-pauses-2.webp" width="700" alt="Base, top side, marked: TP17, TP3, picture 2 of 2">
 
 > [!WARNING]
+> - Power only in the open test step with its own limits. Never start a supply from this page.
 > - `CS1` is at `RH5`, `CS2` at `RH11`: touch the end that points to the module.
 > - Do not use a recording that you made with a probe on the clock.
 

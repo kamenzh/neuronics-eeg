@@ -109,6 +109,13 @@ def run(bench: Bench, step: str, parts: int | None = None) -> None:
 def test_a_good_board_passes(world, setup, step):
     bench, _ = world(setup, 100)
     run(bench, step)
+    if step == "E7":
+        parts = bench.state["steps"]["E7"]["parts"]
+        assert len(parts) == 2
+        for part in parts.values():
+            assert part["data"]["health"]["flash_writes_refused"] == 0
+            assert part["data"]["health"]["heap"] is None
+            assert part["data"]["health_review"] == "incomplete"
 
 
 @pytest.mark.parametrize("setup", ["base", "stack"])

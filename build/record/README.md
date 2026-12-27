@@ -2,7 +2,7 @@
 
 [All pages](../README.md)
 
-447 readings (436 unique IDs; `carrier-rh` has 12 rows), in the order of the steps. Write every one down, also the good ones.
+449 readings (438 unique IDs; `carrier-rh` has 12 rows), in the order of the steps. Write every one down, also the good ones.
 
 | File | Use |
 | --- | --- |
@@ -20,7 +20,7 @@
 | [Carrier and cables](../06-carrier.md) | 116 |
 | [Base: stages 0 and 1](../08a-base-power-section.md) | 29 |
 | [Expansion: stages 0 and 1](../08b-expansion-power-section.md) | 27 |
-| [Test A: table, supplies, pulse source and scope check](../09a-test-a-setup.md) | 9 |
+| [Test A: table, supplies, pulse source and scope check](../09a-test-a-setup.md) | 11 |
 | [Base: Test A](../09b-test-a-base.md) | 52 |
 | [Expansion: Test A, hooks off and reflash](../09c-test-a-expansion.md) | 76 |
 | [Base: stage 3 (top)](../10b-base-stage-3.md) | 10 |

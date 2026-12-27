@@ -44,7 +44,7 @@ build/long_run$(EXE): long_run.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDR
 build/e2e_server$(EXE): e2e_server.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) $(APP)/src/link.c $(APP)/include/neu_link.h Makefile | build
 	$(CC) $(WARN) -O2 -I$(CORE)/include -I$(APP)/include e2e_server.c $(SIM_SRCS) $(CORE_SRCS) $(APP)/src/link.c -o $@ $(NETLIBS) -lm
 
-build/adversary_tests$(EXE): adversary_tests.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) Makefile | build
+build/adversary_tests$(EXE): adversary_tests.c $(CORE_SRCS) $(CORE_HDRS) $(SIM_SRCS) $(SIM_HDRS) $(APP)/include/neu_queue.h Makefile | build
 	$(CC) $(WARN) -O2 -I$(CORE)/include adversary_tests.c $(SIM_SRCS) $(CORE_SRCS) -o $@ -lm
 
 build:

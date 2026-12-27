@@ -102,7 +102,10 @@ These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#
 
 Upright you reach both sides. You need the underside for the stop test.
 
-These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#base-3.7-03).
+These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#base-3.7-03), [Set up the measuring table](09a-test-a-setup.md#test-a-02), [Measure that the supplies float](09a-test-a-setup.md#test-a-03).
+
+> [!IMPORTANT]
+> **Resistor only.** Check the separate EEG output at 8.5 V, limit 100 mA. Keep the board disconnected for this check. Switch off and verify below 0.1 V before wiring.
 
 <img src="pictures/base-B1-01.webp" width="700" alt="Base, top side, marked: J17, J12, SW1, TP1">
 
@@ -115,16 +118,23 @@ These steps must be done and good: [Measure stages 2 and 3](10b-base-stage-3.md#
 - [ ] Let the jaws hold at most 3.5 mm of the board.
 - [ ] Clip the ground of the probes to `TP1`.
 - [ ] Push the shunt onto `SW1`.
-- [ ] Join the two leads of the supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Switch the EEG supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
-- [ ] Clip a 330 ohm resistor across the output of the supply.
-- [ ] Measure across the resistor, red probe on plus: 8.5 V, no minus sign.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
-- [ ] Take the resistor off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Push the EEG lead into `J12`.
+- [ ] Plug its red plug into EEG plus and its black plug into EEG minus.
 
 **Look**
 
@@ -270,7 +280,9 @@ These steps must be done and good: [Solder the bridge on R107](#base-B3-01).
 > - Stop at once if one value is outside.
 > - Power stays on for ten minutes at most. Is that too short? Switch off, wait a minute, go on.
 
+- [ ] Check the EEG supply is off and below 0.1 V.
 - [ ] Push the EEG lead into `J12`.
+- [ ] Check the red plug is in EEG plus and the black plug in EEG minus.
 - [ ] Switch the EEG supply on, 8.5 V.
 - [ ] Put probe 1 on `TP2`.
 - [ ] Let the scope measure the frequency. Or set 500 ns per division: ten waves are 9.8 divisions long.

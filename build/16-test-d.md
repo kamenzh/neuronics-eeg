@@ -149,7 +149,10 @@ Meter: resistance, power off.
 
 Upright you reach both sides without moving a board that has power. This board has no connector for a supply of its own.
 
-These steps must be done and good: [Measure the expansion cold, with the test plug](#expansion-D1-01).
+These steps must be done and good: [Measure the expansion cold, with the test plug](#expansion-D1-01), [Set up the measuring table](09a-test-a-setup.md#test-a-02), [Measure that the supplies float](09a-test-a-setup.md#test-a-03).
+
+> [!IMPORTANT]
+> **Resistor only.** Check the separate EEG output at 8.5 V, limit 100 mA. Keep the board disconnected for this check. Switch off and verify below 0.1 V before wiring.
 
 <img src="pictures/expansion-D2-01.webp" width="700" alt="Expansion, top side, marked: J17, SW1, TP16">
 
@@ -164,20 +167,28 @@ These steps must be done and good: [Measure the expansion cold, with the test pl
 - [ ] Let the jaws hold at most 3.5 mm of the board.
 - [ ] Look: the test plug is still in `J18`.
 - [ ] Check again that the EEG supply floats.
-- [ ] Join the two leads of the supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Switch the EEG supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
-- [ ] Measure it on a 330 ohm resistor.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Clip the red clip of the expansion lead to the pin in `SW1`.
 - [ ] Clip the black clip to `TP16`.
 - [ ] Push the plugs into the supply: red plus, black minus.
 
 **Look**
 
-- [ ] The meter shows 8.5 V with the right sign.
+- [ ] The reading on the separate resistor was +8.5 V. The output is now off.
 - [ ] The board does not move when you touch it.
 - [ ] The clips sit firmly.
 

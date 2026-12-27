@@ -116,6 +116,7 @@
 | reference | An exact voltage. Other voltages are compared with it. |
 | register | A small store in a chip for one setting. |
 | regulator | A chip that makes a steady voltage from a higher one. |
+| remaining error | How far the result can still be wrong after the zero check. If this is unknown, stop. |
 | resistance | How strongly something holds back the current. |
 | resistor | A part with a fixed resistance. |
 | ribbon | A flat cable with 14 wires. |
@@ -127,6 +128,7 @@
 | scope | Short for oscilloscope. It draws a voltage over time. |
 | short | Two points are joined that must not be joined. |
 | shunt | The small cap that joins two pins. |
+| signed peak | The highest value with its plus or minus sign. Keep that sign in the record. |
 | simulator | A program that acts like the board. It is for practice only. |
 | sine | A smooth, round wave. |
 | single shot | Trigger mode SINGLE: the scope waits for one event, draws one picture, and stops. |

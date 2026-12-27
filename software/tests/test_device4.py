@@ -60,12 +60,70 @@ def test_synthetic_source_needs_no_board(tmp_path):
     assert code == 0 and recording["synthetic"] and not any("WAKE" in (c or "") for c in commands)
 
 
+def line_fault_on(monkeypatch, sim, fault, matches):
+    """Apply the simulator's actual line fault only to the packets under test."""
+    transmit = sim._transmit
+
+    def send(kind, key, body, flags):
+        if not matches(kind, body):
+            return transmit(kind, key, body, flags)
+        sim.faults.add(fault)
+        try:
+            transmit(kind, key, body, flags)
+        finally:
+            sim.faults.remove(fault)
+
+    monkeypatch.setattr(sim, "_transmit", send)
+
+
+@pytest.mark.parametrize("lost", [1, 3])
+def test_lost_hello_reply_before_recording(tmp_path, monkeypatch, capsys, lost):
+    replies = 0
+
+    def lose_hello(kind, body):
+        nonlocal replies
+        if kind != p.REPLY or body != b"OK HELLO":
+            return False
+        replies += 1
+        # doctor.listen sends a protocol probe before host.jsonl starts.
+        # Lose that OK too, so it cannot satisfy a later recording request.
+        return replies <= 1 + lost
+
+    monkeypatch.setattr(device_module, "ANSWER_S", 1.0)
+    sim = Simulator(speed=10)
+    monkeypatch.setattr(sim._chance, "random", lambda: 0.0)  # drop every selected reply
+    line_fault_on(monkeypatch, sim, "drop", lose_hello)
+    with sim:
+        code, folder, recordings = record(tmp_path, sim, "--synthetic", duration="1")
+    commands = [json.loads(row).get("text") for row in (folder / "host.jsonl").read_text().splitlines()]
+    assert replies - 1 == commands.count("HELLO") == min(lost + 1, 3)
+    if lost == 3:
+        assert code == 2 and "did not answer HELLO" in capsys.readouterr().err
+        assert not recordings and not any("START" in (c or "") for c in commands)
+        assert "SLEEP" in commands
+    else:
+        assert code == 0 and len(recordings) == 1
+        assert commands.count("SIM START 2") == 1
+        assert check_values(folder) == recordings[0]["samples_stored"] >= 250
+
+
 @pytest.mark.parametrize("fault", ["drop", "crc", "gap", "flood", "mix", "cut"])
 def test_faults_of_the_line_never_change_a_value(tmp_path, monkeypatch, fault):
     monkeypatch.setattr(device_module, "RETRY_S", 0.05)
-    with Simulator(speed=40, faults=[fault]) as sim:
+    # Periodic STATS used to advance the random sequence during HELLO. Losing all
+    # three replies prevented this test from exercising a single sample.
+    scoped = fault in {"drop", "crc", "cut"}
+    sim = Simulator(speed=40, faults=[] if scoped else [fault])
+    if scoped:
+        line_fault_on(monkeypatch, sim, fault, lambda kind, body: kind == p.DATA)
+    with sim:
         code, folder, recordings = record(tmp_path, sim, "--synthetic", duration="8")
+    assert len(recordings) == 1, f"{fault} never reached the sample test (exit {code})"
     recording, = recordings
+    if fault in {"drop", "crc"}:
+        summary = json.loads((folder / "summary.json").read_text())
+        assert (summary["crc_errors"] > 0) == (fault == "crc")
+        assert code == 0 and recording["end"] and not recording["transport_complete"]
     stored = check_values(folder)
     assert stored == recording["samples_stored"] > 500
     if fault == "flood":

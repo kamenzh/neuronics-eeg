@@ -105,7 +105,7 @@ def test_simulator_and_record_as_two_real_programs(tmp_path):
 
 
 def own_files():
-    names = [*(SOFTWARE / "neuronic_recorder").glob("*.py"), *(SOFTWARE / "tests").rglob("*.py"),
+    names = [*(SOFTWARE / "neuronic_recorder").glob("*.py"), *(SOFTWARE / "neuronic_recorder").glob("*.html"), *(SOFTWARE / "tests").rglob("*.py"),
              *(SOFTWARE / "tests" / "contract").glob("*"), *SOFTWARE.glob("*.md"), *SOFTWARE.glob("*.py")]
     return {path: path.read_text(encoding="utf-8") for path in names}
 
@@ -127,3 +127,46 @@ def test_readme_shows_only_commands_that_exist():
         words = [a or b for a, b in re.findall(r'"([^"]*)"|(\S+)', line.split("#")[0])]
         parser.parse_args(words)  # exits if a command or option is wrong
     assert "has never been built" in text and "No electrodes on people or animals" in text
+
+
+@pytest.mark.parametrize("first", ["FAIL", "NOT DONE", "INVALID", "SIMULATED"])
+def test_failed_step_does_not_prompt_for_the_next_step(tmp_path, monkeypatch, first):
+    from neuronic_recorder.bench import Bench
+
+    calls = []
+    def pretend(bench, step, again):
+        calls.append(step.id)
+        return first
+
+    monkeypatch.setattr(Bench, "run", pretend)
+    assert app.main(["bench", "C3", "C4", "--board", "B", "--out", str(tmp_path)]) == 1
+    assert calls == ["C3"]
+
+
+@pytest.mark.parametrize("previous", [True, False])
+def test_capture_shutdown_failure_is_visible_even_on_another_error(tmp_path, monkeypatch, capsys, previous):
+    from types import SimpleNamespace
+    closed = []
+
+    class SilentDevice:
+        def __init__(self, *args, **kwargs):
+            self.capture = SimpleNamespace(folder=tmp_path)
+
+        def sleep(self):
+            raise app.NoAnswer("no reply")
+
+        def close(self):
+            closed.append(True)
+
+    def perform(*args):
+        if previous:
+            raise app.SaveError("disk is full")
+
+    monkeypatch.setattr(app, "Device", SilentDevice)
+    monkeypatch.setattr(app, "_recording", perform)
+    monkeypatch.setattr(app, "_open", lambda args: (None, None))
+    assert app.main(["record", "--tcp", "localhost", "--out", str(tmp_path)]) == (3 if previous else 2)
+    err = capsys.readouterr().err
+    assert "SLEEP was not confirmed" in err and "EEG supply off now" in err
+    assert ("disk is full" in err) == previous
+    assert closed == [True]

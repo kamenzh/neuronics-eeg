@@ -1,0 +1,2 @@
+# Keep offsets and cross-reference tables intact in generated worksheets on Windows.
+*.pdf binary

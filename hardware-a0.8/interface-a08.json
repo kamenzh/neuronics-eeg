@@ -19,7 +19,7 @@
     "schematic": "https://files.waveshare.com/wiki/ESP32-S3-Zero/ESP32-S3-Zero-Sch.pdf",
     "gpio_basis": "Waveshare schematic and Espressif ESP32-S3 IO MUX and strap tables. Verify against the owned module.",
     "pin_numbering": "S3-Zero PCB GPIO labels",
-    "supply": "Own floating 5.0 V bench supply on the carrier, 500 mA limit. Never the EEG supply at J12, and never joined at the supplies: J11.1 is the only ground link. The module 3V3 pin feeds J11.11 through the ribbon.",
+    "supply": "Separate floating HOST supply at the carrier lead only, 8.5 V with a 500 mA limit. UH1 regulates this to 5 V at socket L1 relative to L2. Never apply 8.5 V to the module. Never the EEG supply at J12, and never joined at the supplies: J11.1 is the only ground link. The module 3V3 pin feeds J11.11 through the ribbon.",
     "host_rules": [
       "IF_EN GPIO12 low. CS1 GPIO7 and CS2 GPIO13 preloaded high, SCLK/MOSI/RESET/START/PWDN low. GPIO1, GPIO2, GPIO6 and GPIO8 input with pulldowns.",
       "Arm RUN_OK and both DRDY capture paths before asserting IF_EN. Wait up to 1 s for stable RUN_OK, then follow the common wake/reset/config sequence in the bench contract. Keep START low until both ADCs are verified.",
@@ -42,7 +42,7 @@
       "series_resistors": "RH1 to RH12, one in every signal",
       "ribbon": "Assmann H3CCH-1406G, 14-way, 152 mm, never longer than 175 mm",
       "run_ok_wire": "TP10 to JH2, one 200 mm female-to-female wire tied to the ribbon",
-      "usb_exclusion": "25 mm brass post and blocked GPIO3 socket hole",
+      "usb_exclusion": "Printed USB guard (harness/usb_guard.stl) and keyed socket L6. Docking must block USB insertion. An inserted USB plug must block docking. Remove the entire module before USB.",
       "documents": "hardware-a0.8/harness/HARNESS.md"
     },
     "unused_gpio": "GPIO0, 3, 45, 46 straps. GPIO14, 15, 16 bare pads beside the antenna. GPIO19, 20 USB. GPIO21 LED. GPIO43, 44 UART."

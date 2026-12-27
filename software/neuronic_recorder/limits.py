@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 # SHA-256 of BENCH.md with LF line ends. The report names it, so it is clear which plan was used.
-BENCH_SHA256 = "8ef49b4e9c875bac3786bcbaa7efd3bde0709a76c4fb30fa5753b803c7c8595e"
+BENCH_SHA256 = "a694173cc673c4e7eacaa837042b144675c238b9183f97dcccc69abe315e0e7a"
 _WORDS = {"no": 0.0, "three": 3.0, "ten": 10.0}
 
 
@@ -154,6 +154,7 @@ LIMITS = {
 # Words before a sentence that is only a part of a table or a list in the plan
 SAFETY_INTRO = {
     29: "EEG supply for one board | for the stack: ",
+    30: "HOST lead at the carrier input only. Never apply 8.5 V directly to the module. ",
     61: "Stop at once, EEG supply first, then host supply, if ",
     65: "Stop at once if ",
     121: "The two 100 kohm resistors of the divider: ",
@@ -163,9 +164,12 @@ SAFETY_INTRO = {
 SAFETY = {
     3: "Electrodes stay off people and animals: the boards have no isolation.",
     29: "8.0 to 9.0 V, normally 8.5 V, limit **100 mA** | the same, limit **200 mA**",
+    30: "8.5 V, limit 500 mA. The regulator on the carrier makes 5 V",
     32: "Do not go below 8.0 V.",
     33: "Do not raise a limit to make something work.",
     34: "Host supply on first, EEG supply second. Off in the opposite order.",
+    35: "Use the supply manual to set and confirm the current limit and voltage for that output. "
+        "Never improvise a short. If the limit cannot be confirmed, stop.",
     39: "A single board stands on its four 12 mm spacers on an insulating mat.",
     41: "Never clamp a stack. Never reach between its boards with a probe. "
         "On the expansion of a stack use only the points at the edges.",

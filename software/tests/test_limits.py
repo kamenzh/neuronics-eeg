@@ -48,3 +48,8 @@ def test_edges_of_limits():
     assert not LIMITS["vref"].holds(4.4549) and not LIMITS["vref"].holds(4.5451)
     assert not LIMITS["vcap1"].holds(1.1) and LIMITS["vcap1"].holds(1.101)  # "above 1.1 V"
     assert LIMITS["spi_wrong_bits"].holds(0) and not LIMITS["spi_wrong_bits"].holds(1)
+
+
+def test_the_active_contract_matches_the_published_bench_plan():
+    actual = Path(__file__).resolve().parents[2] / "hardware-a0.8" / "BENCH.md"
+    assert actual.read_text(encoding="utf-8") == TEXT

@@ -704,7 +704,7 @@ The carrier was moved and handled since its last check. A moment now protects th
 > [!CAUTION]
 > **Stop. First this:** No power before all readings of the ribbon and of the carrier are GOOD.
 >
-> These steps must be done and good: [Get everything ready for Test C](#base-C1-07).
+> These steps must be done and good: [Get everything ready for Test C](#base-C1-07), [Set up the measuring table](09a-test-a-setup.md#test-a-02), [Measure that the supplies float](09a-test-a-setup.md#test-a-03).
 
 > [!IMPORTANT]
 > **Power on:** HOST 8.5 V, limit 500 mA. **Off:** HOST.
@@ -716,20 +716,29 @@ The carrier was moved and handled since its last check. A moment now protects th
 
 - [ ] Make sure that the module, the ribbon and the RUN_OK wire are out.
 - [ ] Check again that both supplies float.
-- [ ] Push the 330 ohm resistor into L1 and L2.
-- [ ] Join the two leads of the host supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 500 mA.
-- [ ] Separate the leads.
-- [ ] Set the voltage to 8.5 V.
-- [ ] Measure it with the meter.
+- [ ] Switch the host supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 500 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
+- [ ] Set 8.5 V.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
+- [ ] Push the 330 ohm resistor into L1 and L2.
 - [ ] Connect the host lead.
 - [ ] Switch the host supply on.
 - [ ] Take the reading.
 - [ ] Switch it off.
 - [ ] Wait until L1 is below 0.1 V.
 - [ ] Take the resistor out.
+- [ ] Unplug the host lead.
 
 **Readings**
 
@@ -766,7 +775,10 @@ Meter: voltage, DC.
 
 This is the table for all tests of today.
 
-These steps must be done and good: [Check the 5 V of the carrier once more](#base-C1-08).
+These steps must be done and good: [Check the 5 V of the carrier once more](#base-C1-08), [Set up the measuring table](09a-test-a-setup.md#test-a-02), [Measure that the supplies float](09a-test-a-setup.md#test-a-03).
+
+> [!IMPORTANT]
+> **Resistor only.** Check the separate EEG output at 8.5 V, limit 100 mA. Keep the board disconnected for this check. Switch off and verify below 0.1 V before wiring.
 
 <img src="pictures/base-C1-09.webp" width="700" alt="The complete table for Test C: base on spacers with the wire in J18, carrier with docked module, ribbon, RUN_OK wire, dummy source, both supplies.">
 
@@ -785,17 +797,25 @@ These steps must be done and good: [Check the 5 V of the carrier once more](#bas
 - [ ] Clip its `TP5` wire to `TP5`.
 - [ ] Look: is the wire in holes 5 and 8 of `J18`?
 - [ ] Push the shunt onto `SW1`.
-- [ ] Join the two leads of the EEG supply.
-- [ ] Switch its output on.
-- [ ] Set the limit to 100 mA.
-- [ ] Separate the leads.
+- [ ] Switch the EEG supply off.
+- [ ] Check for less than 0.1 V at the output.
+- [ ] Unplug all leads from this output.
+- [ ] Set the limit to 100 mA by the supply manual.
+- [ ] Check the limit as the manual says.
+- [ ] Stop if you cannot check it. Never join plus to minus.
 - [ ] Set 8.5 V.
-- [ ] Clip a 330 ohm resistor across the output of the supply.
-- [ ] Measure across the resistor, red probe on plus: 8.5 V, no minus sign.
+- [ ] Check the output is off and below 0.1 V.
+- [ ] Clip 330 ohm, 0.5 W across this output only.
+- [ ] Switch only this output on.
+- [ ] Measure on the resistor, red on plus: +8.5 V. Sign and voltage only.
+- [ ] Wrong reading: switch off at once (STOP).
 - [ ] Switch the output off.
-- [ ] Take the resistor off.
+- [ ] Check below 0.1 V across the resistor.
+- [ ] Take the resistor off when cool.
 - [ ] Push the EEG lead into `J12`.
-- [ ] Connect the host lead. The host supply is still set: 8.5 V, limit 500 mA.
+- [ ] Plug its red plug into EEG plus and its black plug into EEG minus.
+- [ ] Check the host supply. It must still be off, 8.5 V, limit 500 mA.
+- [ ] Connect the host lead to the carrier and host output, red to plus and black to minus.
 - [ ] Leave both outputs off.
 
 **Look**
@@ -1048,11 +1068,15 @@ Now the expensive chip works for the first time.
 > - Do not solder wires there.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Use your board or stack label in place of the example.
+- [ ] Keep the same label for this set of boards.
+- [ ] A new day starts a new visit. If the tools or settings changed today, add `--new-visit` once to the first command.
 - [ ] Put the meter on `C24`, the plus end.
 - [ ] Type `python -m neuronic_recorder bench C3 --board "base 1"`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Check the name of the board and the room and tool settings in the report.
 - [ ] Read the last line.
 
 **Look**
@@ -1069,8 +1093,8 @@ Now the expensive chip works for the first time.
 - Wrong number or no answer: supplies off. Look at the legs of `U1` and at the ribbon.
 - `RUN_OK_TIMEOUT`: the wire in `J18`, the RUN_OK wire, or the EEG supply.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-C4-01"></a>
 
@@ -1108,8 +1132,8 @@ These steps must be done and good: [The first start of U1](#base-C3-02).
 
 - One error: stop. The program names `R153` and `R144`. Look at their joints and at the ribbon.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-C5-01"></a>
 
@@ -1145,8 +1169,8 @@ These steps must be done and good: [The data line under stress](#base-C4-01).
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-C5-02"></a>
 
@@ -1155,6 +1179,8 @@ These steps must be done and good: [The data line under stress](#base-C4-01).
 **BASE** · `base-C5-02` · about 25 min · measuring table
 
 With `U1` running the supplies fall in another way than in Test A.
+
+[Print the bench worksheets](../docs/LAB_CARDS.pdf) · [Hardware evidence and open checks](../docs/FIRST_BUILD.md)
 
 These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 
@@ -1166,6 +1192,11 @@ These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 <img src="pictures/base-C5-02-3.webp" width="410" alt="Base, top side, marked: TP5, TP6, C20, C22, C42, picture 3 of 3">
 
 > [!WARNING]
+> - For each pair write the highest signed difference after you subtract the zero reading.
+> - Enter that peak and the remaining error in volts as two numbers.
+> - Add the error to the peak. Above +0.25 V or error unknown: STOP.
+> - Leave the host on for this test. Before each probe move switch the EEG supply off.
+> - Check `TP5` and `TP6` below 0.1 V before you move either probe.
 > - The ground clip of a probe goes to `TP1` only, never to a supply or signal pin. There it makes a short.
 > - Two hands are not enough. Use holders for the probes, or ask a second person.
 > - "Arm the scope" means: press SINGLE. From then on it waits for the fall.
@@ -1177,11 +1208,15 @@ These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 - [ ] Set the slide switch on both probes to 10x.
 - [ ] Set both scope channels to 10:1 and DC coupling.
 - [ ] Set 2 V per division for both probes, both zero lines at the bottom edge, trigger mode AUTO.
-- [ ] Put both ground clips on `TP1`.
 - [ ] Let the scope subtract: probe 1 minus probe 2.
 - [ ] Set 0.2 V per division for the difference, its zero in the middle.
+- [ ] Read the next lines first.
+- [ ] Move probes only when the program asks for it.
+- [ ] Switch the EEG supply off.
+- [ ] Wait until `TP5` and `TP6` are below 0.1 V.
+- [ ] Put both ground clips on `TP1`.
 - [ ] Put both probes on `TP5`.
-- [ ] Write down the difference (subtract it from every result).
+- [ ] With power as in the program write down the difference.
 - [ ] Switch the EEG supply off.
 - [ ] Wait until `TP5` and `TP6` are below 0.1 V.
 - [ ] Put probe 2 on `C20`, lower pad.
@@ -1195,18 +1230,19 @@ These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
 - [ ] Hide the line of the difference.
+- [ ] Keep the peaks and the error on sheet four of `LAB_CARDS.pdf`.
 - [ ] Read the last line.
 
 **Look**
 
 - [ ] The last line says `PASS`.
-- [ ] No difference is above +0.25 V: `TP5` to `C20`, `TP6` to `C22`, `C42` to `TP5`.
+- [ ] No peak plus its error is above +0.25 V: `TP5` to `C20`, `TP6` to `C22`, `C42` to `TP5`.
 
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-C6-01"></a>
 
@@ -1215,6 +1251,8 @@ These steps must be done and good: [Twenty starts of the base](#base-C5-01).
 **BASE** · `base-C6-01` · about 30 min · measuring table
 
 If a supply fails, the recording must end at once and say so.
+
+[Print the bench worksheets](../docs/LAB_CARDS.pdf) · [Hardware evidence and open checks](../docs/FIRST_BUILD.md)
 
 These steps must be done and good: [Switching off while it runs](#base-C5-02).
 
@@ -1244,6 +1282,8 @@ These steps must be done and good: [Switching off while it runs](#base-C5-02).
 - [ ] Answer its questions one after the other.
 - [ ] Take the resistor off.
 - [ ] Take both probes off.
+- [ ] Keep the pictures. This test does not measure RUN_OK to IF_EN.
+- [ ] Mark the extra test at `RH1` and `RH10` on sheet five of `LAB_CARDS.pdf` as still open.
 - [ ] Read the last line.
 
 **Look**
@@ -1258,8 +1298,8 @@ These steps must be done and good: [Switching off while it runs](#base-C5-02).
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 ## Test G: noise, hum and BIAS of the base
 
@@ -1269,7 +1309,7 @@ These steps must be done and good: [Switching off while it runs](#base-C5-02).
 
 **BASE** · `base-G1-01` · about 10 min · measuring table
 
-This number is the quality of your instrument. All other noise tests compare with it.
+This is the noise with the G1 setup. G2, G3 and G10 compare with it.
 
 These steps must be done and good: [Stop while it records](#base-C6-01).
 
@@ -1281,6 +1321,9 @@ These steps must be done and good: [Stop while it records](#base-C6-01).
 > - A new day? Then do the steps with the 5 V of the carrier and "Connect everything" again first.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Use your board or stack label in place of the example.
+- [ ] Keep the same label for this set of boards.
+- [ ] A new day starts a new visit. If the tools or settings changed today, add `--new-visit` once to the first command.
 - [ ] Unplug the charger of the laptop. It runs on its battery now.
 - [ ] Look: no probe of the scope is on the board.
 - [ ] Check: divider and 1 uF on S, 10 kohm in every lead.
@@ -1302,8 +1345,8 @@ These steps must be done and good: [Stop while it records](#base-C6-01).
 - One channel is noisy: its lead or its jack. Exchange two leads and look if the noise moves.
 - All channels are noisy: is the box closed and joined with `TP1`? Is the laptop on its battery?
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G2-01"></a>
 
@@ -1322,6 +1365,8 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 > - It asks for 6 channels, one after the other. Only one resistor is changed at a time.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Check the report first. You need a passed G1 for these boards, this visit, these settings and this program.
+- [ ] If that G1 is missing, stop here.
 - [ ] Have one 200 kohm resistor ready.
 - [ ] Leave the charger of the laptop unplugged.
 - [ ] Type `python -m neuronic_recorder bench G2 --board "base 1" --setup base`.
@@ -1354,9 +1399,10 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 
 **If it is not right**
 
+- No good G1 for this visit: generator off, EEG off, host off. Wait for `TP5` and `TP6` below 0.1 V. Start from the G1 setup. Repeat the tests that use G1.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G3-01"></a>
 
@@ -1365,6 +1411,8 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 **BASE** · `base-G3-01` · about 20 min · measuring table
 
 The radio sits 20 cm from the inputs. This shows what it does.
+
+[Print the bench worksheets](../docs/LAB_CARDS.pdf) · [Hardware evidence and open checks](../docs/FIRST_BUILD.md)
 
 These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 
@@ -1375,12 +1423,16 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 > - The program switches the radio off for 10 s again and again. If Windows leaves the network, join it again by hand. The program waits up to 5 minutes.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Check the report first. You need a passed G1 for these boards, this visit, these settings and this program.
+- [ ] If that G1 is missing, stop here.
 - [ ] Switch off "Connect automatically" for the other networks in Windows.
 - [ ] Make sure that 5 GB of the disk are free.
 - [ ] Type `python -m neuronic_recorder bench G3 --board "base 1" --setup base`.
 - [ ] Read what it wants connected.
 - [ ] Compare it with the table.
 - [ ] Answer its questions one after the other.
+- [ ] Keep the time until Wi-Fi comes back.
+- [ ] Mark open tests on sheet six of `LAB_CARDS.pdf`.
 - [ ] Read the last line.
 
 **Look**
@@ -1390,9 +1442,10 @@ These steps must be done and good: [Noise with quiet inputs](#base-G1-01).
 
 **If it is not right**
 
+- No good G1 for this visit: generator off, EEG off, host off. Wait for `TP5` and `TP6` below 0.1 V. Start from the G1 setup. Repeat the tests that use G1.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G5-01"></a>
 
@@ -1466,8 +1519,8 @@ These steps must be done and good: [Change the dummy source for BIAS](#base-G5-0
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G6-01"></a>
 
@@ -1522,8 +1575,8 @@ These steps must be done and good: [BIAS on, at rest](#base-G5-02).
 
 - Overshoot above 10 %: fit `R20` = 150 kohm and repeat from G6. Ask in a [GitHub issue](https://github.com/kamenzh/neuronics-eeg/issues) first.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G7-01"></a>
 
@@ -1610,8 +1663,8 @@ These steps must be done and good: [Change the dummy source for bad contacts](#b
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G8-01"></a>
 
@@ -1674,8 +1727,8 @@ These steps must be done and good: [BIAS under stress](#base-G7-02).
 **If it is not right**
 
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G9-01"></a>
 
@@ -1723,8 +1776,8 @@ These steps must be done and good: [BIAS comes back after a push](#base-G8-01).
 
 - `shows no clear 50 Hz`: the generator is off or set to another wave.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-G10-01"></a>
 
@@ -1744,6 +1797,8 @@ These steps must be done and good: [50 Hz with and without BIAS](#base-G9-01).
 > - The 100 pF stays on S. Both 100 kohm and the 1 uF stay off.
 > - Any fault or anything warm: EEG supply off first, then the host supply.
 
+- [ ] Check the report first. You need a passed G1 for these boards, this visit, these settings and this program.
+- [ ] If that G1 is missing, stop here.
 - [ ] Switch the output of the generator off.
 - [ ] Switch the EEG supply off.
 - [ ] Switch the host supply off.
@@ -1772,9 +1827,10 @@ These steps must be done and good: [50 Hz with and without BIAS](#base-G9-01).
 
 **If it is not right**
 
+- No good G1 for this visit: generator off, EEG off, host off. Wait for `TP5` and `TP6` below 0.1 V. Start from the G1 setup. Repeat the tests that use G1.
 - `FAIL`: write it down, find the cause, then start the whole step again. The page [When something is wrong](when-something-is-wrong.md) helps.
-- `NOT DONE`: a reading is missing. Type the same command again, it goes on where you stopped.
-- `INVALID`: samples were missing or something was not connected. Do it again.
+- `NOT DONE`: stop and check the report. Repeat the command only after a safe restart. Add `--again` to repeat all parts.
+- `INVALID`: stop. Find the cause before you repeat the step. If the program cannot show that the board is off, stop and check the supplies.
 
 <a id="base-end-01"></a>
 

@@ -8,6 +8,7 @@
         boot1234ABCD_session7_epoch0/       one folder per recording, never joined
             samples.csv             raw codes. samples_SYNTHETIC.csv, samples_INVALID.csv if that is what they are
             gaps.csv                what is missing
+            issues.csv              samples with suspect status or near an ADC rail
             stats.csv               counters of the device
             recording.json          configuration, HELLO, END, verdict
 
@@ -18,10 +19,13 @@ makes the same files again, byte for byte.
 from __future__ import annotations
 
 from datetime import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
 import time
+
+import numpy as np
 
 from . import proto4 as p
 from .faults import FAULTS
@@ -55,6 +59,20 @@ def _without_secret(kind: int, fields: dict) -> dict:
     return fields
 
 
+class _Table:
+    """Hash the exact CSV bytes as they are written, without rereading a long capture on the receive thread."""
+
+    def __init__(self, path: Path) -> None:
+        self._file = path.open("xb")
+        self.flush, self.close = self._file.flush, self._file.close
+        self.digest = hashlib.sha256()
+
+    def write(self, text: str) -> None:
+        raw = text.encode("utf-8")
+        self._file.write(raw)
+        self.digest.update(raw)
+
+
 class Recording:
     """The files of one combination of boot_id, session and epoch."""
 
@@ -64,18 +82,25 @@ class Recording:
         name = "boot{:08X}_session{}_epoch{}".format(*packet.key)
         self.path = folder / (name + ("_SYNTHETIC" if self.synthetic else ""))
         self.path.mkdir()
-        self._samples = _text(self.path / self._samples_name(False))
-        self._gaps = _text(self.path / "gaps.csv")
+        self._samples = _Table(self.path / self._samples_name(False))
+        self._gaps = _Table(self.path / "gaps.csv")
         self._gaps.write("kind,first,last,count\n")
-        self._stats = _text(self.path / "stats.csv")
+        self._stats = _Table(self.path / "stats.csv")
         self._stats_header = False
-        self.handles = (self._samples, self._gaps, self._stats)
+        self._issues = _Table(self.path / "issues.csv")
+        self._issues.write("index,board,status,prefix_error,slot_error,power_good_low,near_rail_mask\n")
+        self.handles = (self._samples, self._gaps, self._stats, self._issues)
         self.setting: tuple[int, int, int, int] | None = None
         self.begin: dict | None = None
         self.end: dict | None = None
         self.configs: list[dict] = []
         self.stored = self.missing = self.packets_lost = self.rejected = self.status_errors = 0
         self.repeated = {"base": 0, "expansion": 0}
+        self.near_rail = 0
+        self.sequence_errors = 0
+        self._last_ticks = None
+        self.time_errors = 0
+        self.status_counts = {"prefix": 0, "slot": 0, "power_good_low": 0}
         self.last_index = -1
         self._last_codes = None
         self.closed = False
@@ -105,6 +130,12 @@ class Recording:
         index = data.index.tolist()
         if any(b <= a for a, b in zip([self.last_index] + index, index)):
             raise ValueError("sample numbers go back or repeat")
+        times = [data.t1] if data.t2 is None else [data.t1, data.t2]
+        for board, ticks in enumerate(times):
+            self.time_errors += int(np.count_nonzero(ticks[1:] <= ticks[:-1]))
+            if self._last_ticks is not None and ticks[0] <= self._last_ticks[board]:
+                self.time_errors += 1
+        self._last_ticks = [ticks[-1] for ticks in times]
         before = None if self._last_codes is None else (self.last_index, self._last_codes)
         for name, count in zip(self.repeated, p.repeated_frames(data, before).tolist()):
             self.repeated[name] += count
@@ -121,10 +152,19 @@ class Recording:
         columns += data.status.T.tolist() + data.codes.T.tolist()
         self._samples.write("".join([self._row % row for row in zip(*columns)]))
         self.stored += len(index)
-        if not self.synthetic:
-            slots = data.status >> 2 & 3
-            bad = (data.status >> 20 != 0xC) | (slots != ([1] if data.boards == 1 else [1, 2]))
-            self.status_errors += int(bad.any(axis=1).sum())
+        faults = p.status_faults(data.status, synthetic=self.synthetic)
+        self.status_errors += int(faults.any(axis=1).sum())
+        clipped = (np.abs(data.codes) >= 2**23 - 16).reshape(len(index), -1, 6)
+        self.near_rail += int(clipped.any(axis=(1, 2)).sum())
+        for row, board in np.argwhere((faults != 0) | clipped.any(axis=2)):
+            flag = int(faults[row, board])
+            mask = sum(1 << int(ch) for ch in np.flatnonzero(clipped[row, board]))
+            details = [int(bool(flag & bit)) for bit in (p.BAD_PREFIX, p.BAD_SLOT, p.LOW_POWER)]
+            for key, value in zip(self.status_counts, details):
+                self.status_counts[key] += value
+            slot = "base" if board == 0 else "expansion"
+            self._issues.write(f"{index[row]},{slot},{data.status[row, board]:06X},"
+                               f"{details[0]},{details[1]},{details[2]},{mask}\n")
         return first_gap
 
     def add_stats(self, fields: dict) -> None:
@@ -147,18 +187,49 @@ class Recording:
             (self.path / self._samples_name(False)).rename(self.path / name)
         _json_file(self.path / "recording.json", self.describe(hello))
 
+    def quality(self) -> dict:
+        """Transport, embedded faults and suitability for an uninterrupted bench analysis are distinct."""
+        mismatch = bool(self.begin and self.setting and (
+            self.begin["sps"] != p.SPS or
+            tuple(self.begin[k] for k in ("boards", "mode", "gain", "bias")) != self.setting))
+        bad_counts = bool(self.end and (not p.end_consistent(self.end)
+                          or self.stored > self.end["samples_good"] - self.end["samples_lost"]
+                          or self.last_index >= self.end["samples_good"]))
+        delivery = {"no_begin": not self.begin, "no_end": not self.end, "no_samples": self.stored == 0,
+                    "bad_sequence": bool(self.sequence_errors), "inconsistent_counts": bad_counts,
+                    "sample_gaps": bool(self.missing), "lost_packets": bool(self.packets_lost),
+                    "rejected_packets": bool(self.rejected), "device_loss": bool(self.end and self.end.get("samples_lost"))}
+        issues = {**delivery, "setting_mismatch": mismatch, "timestamps_not_increasing": bool(self.time_errors),
+                  "invalidated": bool(self.end and self.end["flags"] & 1),
+                  "fault_end": bool(self.end and self.end["cause"]), "bad_status": bool(self.status_errors),
+                  "near_rail": bool(self.near_rail), "repeated_frames": any(self.repeated.values())}
+        reasons = [name for name, bad in issues.items() if bad]
+        return {"transport_complete": not any(delivery.values()),
+                "signal_usable": not reasons and not self.synthetic,
+                "quality_issues": reasons, "synthetic": self.synthetic,
+                "time_errors": self.time_errors, "sequence_errors": self.sequence_errors,
+                "samples_near_rail": self.near_rail, "status_error_words": dict(self.status_counts)}
+
     def verdict(self) -> str:
         if self.end and self.end["flags"] & 1:
             text = "INVALID: the start of the fault is not known. Throw away the whole recording"
+        elif self.status_errors or self.near_rail:
+            text = "INVALID SIGNAL: see issues.csv"
         elif not self.end:
             text = "INCOMPLETE: there is no END packet"
-        elif self.missing or self.packets_lost or self.rejected:
-            text = "WITH GAPS: see gaps.csv"
+        elif not self.begin or not self.stored:
+            text = "INCOMPLETE: missing BEGIN or samples"
+        elif self.missing or self.packets_lost or self.rejected or self.end["samples_lost"]:
+            text = "WITH GAPS: see gaps.csv, END and events.jsonl"
+        elif issues := self.quality()["quality_issues"]:
+            text = "REVIEW REQUIRED: " + ", ".join(issues)
         else:
             text = "COMPLETE"
         repeated = sum(self.repeated.values())
         if self.status_errors:
             text += f". {self.status_errors} samples have a wrong status word, do not use this recording"
+        if self.near_rail:
+            text += f". {self.near_rail} samples near an ADC rail"
         if repeated:
             text += f". {repeated} repeated frames, see recording.json"
         if self.end and self.end["cause"]:
@@ -171,9 +242,12 @@ class Recording:
         return {
             "notice": p.BENCH_ONLY,
             "verdict": self.verdict(),
-            "synthetic": self.synthetic,
+            "tables_sha256": dict(zip(
+                (self._samples_name(bool(self.end and self.end["flags"] & 1)), "gaps.csv", "stats.csv", "issues.csv"),
+                (table.digest.hexdigest() for table in self.handles))),
+            **self.quality(),
             "all_invalid": bool(self.end and self.end["flags"] & 1),
-            "complete": self.end is not None,
+            "complete": self.end is not None,  # legacy field, END received only
             "boot_id": f"{self.key[0]:08X}", "session": self.key[1], "epoch": self.key[2],
             "debug_build": self.debug_build,
             "boards": boards,
@@ -241,7 +315,7 @@ class Decoder:
         _json_file(self.folder / "summary.json", {
             "notice": p.BENCH_ONLY, **self.count,
             "bytes_without_packet": self._reader.skipped, "crc_errors": self._reader.crc_errors,
-            "recordings": [{"folder": r.path.name, "verdict": r.verdict(), "samples_stored": r.stored,
+            "recordings": [{"folder": r.path.name, "verdict": r.verdict(), **r.quality(), "samples_stored": r.stored,
                             "samples_missing": r.missing, "repeated_frames": r.repeated} for r in self.recordings.values()],
         })
 
@@ -301,6 +375,8 @@ class Decoder:
             content = p.decode(packet)
             if packet.kind in (p.DATA, p.BEGIN, p.END):
                 recording = self._recording(packet)
+            if packet.kind == p.BEGIN and (recording.begin or recording.stored):
+                raise ValueError("duplicate or late BEGIN")
             self._lost_in(recording, packet, lost)
             lost = 0
             if packet.kind == p.DATA:
@@ -353,6 +429,8 @@ class Decoder:
             return 0
         lost = (packet.seq - self._last_seq - 1) & p.NONE32
         if lost >= 1 << 31:
+            if (r := self.recordings.get(packet.key)) is not None and not r.closed:
+                r.sequence_errors += 1
             self._event(packet, "SEQ_BACK", {"before": self._last_seq})
             return 0
         self._last_seq = packet.seq

@@ -43,7 +43,7 @@ Holes are written as column/row, counted on the part side with the module on the
 1. **Dry fit first.** Mark column 1 and row 1 on both sides of the BusBoard PAD1. Push `JH1` and both socket strips into their holes without solder. Every pin must go in by hand and the plastic must lie flat. The holes are 0.94 mm and the pins about 0.9 mm across the corners, so there is almost no play. If a pin jams, do not force it and do not drill: the copper ring would come off. Take the spare board, or stop and ask for another board type. Take the parts out again.
 2. Drill holes 24/7 and 4/3 to 3.2 mm.
 3. Fit the low parts: `RH1` to `RH12`, `DH1`, `DH2`, `CH2`, `CH3`. Then `FH1`, `CH4` and `CH1`. Measure every resistor first. The bands point to 14/3 (`DH1`) and 21/5 (`DH2`). The plus leads go to 16/3 (`CH4`) and 21/7 (`CH1`). `CH2` lies under the module and may be 7 mm high at most.
-4. Fit the regulator `UH1` upright: IN at 19/3, GND at 20/3, OUT at 21/3. The print faces `DH2`, the metal tab faces the board edge. It gets warm in use, up to about 70 °C.
+4. Fit the regulator `UH1` upright: IN at 19/3, GND at 20/3, OUT at 21/3. The print faces `DH2`, the metal tab faces the board edge. The tab can get hot. Keep wires clear and let it cool before handling.
 5. Fit `JH1` with the notch to the left and pin 1 at 10/11. Fit `JH2` at 11/7. Leave pin 2 of `JH1` without a wire.
 6. Cut the GPIO3 pin off the module. It is the sixth pin on the 5V side, counted from the USB end. Count twice.
 7. Push both socket strips onto the module pins, put them into the carrier and solder one pin at each end. Pull the module out and solder the rest.
@@ -81,16 +81,16 @@ Plug the ribbon in first, then the RUN_OK wire. With the ribbon in place `JH2` i
 - Check this in the supply manual and with a meter. More than 1 Mohm between the two minus terminals, and from each to mains earth, is needed but does not prove isolation. The manual must say that the outputs are isolated.
 - The controller never shares the EEG supply.
 
-**Exchanged leads do no harm.** Both leads end in the same 4 mm plugs, so you could exchange them. Therefore both outputs are set to the same 8.5 V. If you exchange them, both boards still get the right voltage. Only the current limits are exchanged: the controller may restart when Wi-Fi sends, and the EEG board loses its tighter limit. Put the leads right before you go on.
+**If leads were swapped, stop.** Disable EEG first and HOST second. Even at equal voltage the current limits differ. The EEG board could receive up to the HOST limit. Verify the labels, polarity, settings and condition of both circuits with the outputs off before reconnecting. Never test a reversal deliberately.
 
-**Too much voltage on the host lead.** The regulator `UH1` stands up to 35 V at its input and the capacitor before it 50 V. So even a bench supply turned up to 30 V does not reach the module. `UH1` then gets hot and switches itself off. Plus and minus exchanged: `DH1` blocks. `FH1` and `DH2` are only backups for a broken regulator. Do not rely on them.
+**8.5 V belongs only at the HOST lead of the carrier.** The [solder list](carrier_solder_list.csv) routes that input through `FH1` and `DH1` to `UH1`. Its output feeds socket L1. The [ST L7805C data sheet, table 10](https://www.st.com/resource/en/datasheet/l78.pdf#page=13) specifies the regulated output under stated input and load conditions. A 5 V setting at the carrier input gives insufficient headroom. The [Waveshare module documentation](https://docs.waveshare.com/ESP32-S3-Zero) specifies the module pad separately. Never apply 8.5 V directly to the module. A component's absolute maximum rating or thermal shutdown does not establish that the assembly will survive an incorrect setting. Stop after any supply error and investigate with power removed.
 
 Do the following check after building the carrier, and after every repair on it. **First parts A and B of section 5 must have passed.** Ribbon and RUN_OK wire are unplugged.
 
-1. Pull the module out. Push the leads of a 330 ohm, 0.5 W resistor into the sockets L1 and L2. It is the load for this check, and it empties `CH1` afterwards.
-2. Set the host output to 8.5 V with a limit of 500 mA, measure it, then connect the lead.
-3. Measure socket L1 against L2. It must read 4.75 to 5.25 V. If not, switch off and look for the mistake.
-4. Switch off and wait until L1 reads below 0.1 V. Take the resistor out and unplug the host lead. Then go on with part C of section 5.
+1. With both outputs off and the carrier disconnected, remove the module. Select the HOST output. Follow the supply manual to set and verify the 500 mA current limit and 8.5 V setpoint. Stop if the method or reading is unclear. Never improvise a short across the terminals.
+2. With the output off, attach a 330 ohm, 0.5 W resistor across the supply output. Enable only that output. Verify 8.5 V and the polarity with a meter. The resistor draws about 26 mA and cannot verify the limit. Disable the output and check below 0.1 V before removing the resistor.
+3. Put that resistor in L1 and L2. Connect the HOST lead with the output off. Enable HOST. Measure L1 against L2. It must read 4.75 to 5.25 V. If it does not, switch off immediately and keep the module out.
+4. Switch off and wait until L1 reads below 0.1 V. Take the resistor out and unplug the HOST lead. Then go on with part C of section 5.
 
 ## 5. Checks without power
 

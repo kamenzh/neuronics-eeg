@@ -435,7 +435,18 @@ int main(int argc, char **argv) {
                         }
                         if (neu_core_line(&core, line_buf.text, line_buf.length, false, &app)) {
                             const char *ok = "OK APP";
-                            if (app.kind == NEU_CMD_WIFI_MODE) {
+                            if (app.kind == NEU_CMD_WIFI_STATUS) {
+                                /* Like connection.c, emit APP before the named reply. There is no
+                                 * ESP heap or task stack here. Leave those counters unavailable. */
+                                static const char status[] =
+                                    "{\"wifi\":{\"mode\":\"normal\"},\"health\":{\"flash_writes_refused\":0}}";
+                                size_t bytes = neu_stream_app_packet(&stream, NEU_PKT_APP, status,
+                                                                    sizeof(status) - 1u, pkt, sizeof(pkt));
+                                if (bytes > 0u && !send_all(client, pkt, bytes)) {
+                                    neu_stream_not_sent(&stream, pkt, bytes);
+                                }
+                                ok = "OK WIFI STATUS";
+                            } else if (app.kind == NEU_CMD_WIFI_MODE) {
                                 ok = "OK WIFI MODE";
                                 end_pattern();
                                 neu_pattern_begin(&pattern, app.wifi, app.number, board.now_ticks);

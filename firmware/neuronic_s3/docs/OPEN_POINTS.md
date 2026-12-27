@@ -15,7 +15,7 @@
 
 | Point | Sources | Chosen |
 | --- | --- | --- |
-| USB guard | `interface-a08.json` names a brass post, `HARNESS.md` a printed guard | No effect on the firmware. The JSON should be corrected |
+| USB guard | The interface and harness specify the printed guard and L6 key | Documentation reconciled. Demonstrate both directions on the unpowered carrier using the actual module and USB plug |
 | Skew 1.5 us | BENCH E5 includes the error of the time stamp, SPEC A3 does not say it | BENCH, 118 ticks |
 | Inputs while the ADC powers up | TI section 11.1 wants all inputs low, the board holds CS high | CS high, as SPEC P3 and BENCH C3 say. BENCH lists it as open |
 

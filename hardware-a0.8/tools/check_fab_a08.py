@@ -5,6 +5,8 @@ Checks:
   - Check 12: manifest.json LF-normalised source SHA-256 matches disk (LF-folded) and `git show`
     blob content for every unmodified tracked source (GB-004: exact 51-file set, written out below
     and never derived from the exporter; no skipped git checks); archive and inner-file hashes match.
+    The original RC3.1 interface is preserved under validation/release-sources. The active
+    interface has its own Git and disk comparison and permits only the carrier supply and printed guard corrections.
   - Release gate (Phase 2D owner decision): require fabrication_verdict == 'NO-GO', require
     Shop-notes.txt ORDER HOLD, require all remaining open gates (V-08, V-09/USB-01, V-10,
     Production-file approval, P-03/P-05/P-09 qualification, and from RC3 the F-01 supply
@@ -39,12 +41,14 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from interface_record_a08 import CURRENT_SHA256, LIVE, instruction_matches, release_path
+
 A08 = Path(__file__).resolve().parents[1]
 ROOT = A08.parent
 PCB = A08 / 'kicad' / 'neuronic_a08.kicad_pcb'
 FAB = A08 / 'fabrication' / 'A0.8'
 OUT = A08 / 'validation' / 'fab-a08.json'
-CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe' if os.name == 'nt' else 'kicad-cli')
 CAM_PY = os.environ.get('A08_CAM_PY', sys.executable)
 LAYERS = ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts']
 EXPECTED_CAM = {f'neuronic_a08-{l.replace(".", "_")}.gbr' for l in LAYERS} | {
@@ -326,6 +330,7 @@ def main():
     for rel, want in manifest.get('source_sha256', {}).items():
         if rel not in EXPECTED_SOURCES:
             continue
+        rel = release_path(rel)
         p = ROOT / rel
         if not p.exists():
             src_bad.append(f'{rel}: missing')
@@ -338,6 +343,10 @@ def main():
             git_checked += 1
             if gsha != want:
                 src_bad.append(f'{rel}: git show blob hash != manifest')
+    check(12, 'only the host supply and USB guard instructions differ from the archived interface',
+          (ROOT / LIVE).is_file() and (ROOT / release_path(LIVE)).is_file() and instruction_matches(ROOT)
+          and git_blob_sha(LIVE) == CURRENT_SHA256,
+          'check both the archived RC3.1 interface and the active supply and guard requirements')
     srcset = set(manifest.get('source_sha256', {}))
     check(12, 'manifest binds exactly the expected source set (GB-004)', srcset == EXPECTED_SOURCES,
           f'missing {sorted(EXPECTED_SOURCES - srcset)}; unexpected {sorted(srcset - EXPECTED_SOURCES)}')

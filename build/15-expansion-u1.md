@@ -577,7 +577,7 @@ The sockets must find their exact place on the pins of the base. So only four jo
 | `J18` | 1 | SSQ-112 | `SSQ-112-01-G-D` |
 
 > [!WARNING]
-> - A socket cannot be repaired. Work slowly.
+> - Practise on a separate short socket first.
 > - Only four joints now, not more.
 
 - [ ] Take the sockets SSQ-112-01-G-D and SSQ-106-01-G-D. They have SHORT pins.

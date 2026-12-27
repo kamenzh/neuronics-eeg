@@ -26,6 +26,7 @@ import io
 import json
 import math
 import re
+import os
 import subprocess
 import sys
 import tempfile
@@ -34,7 +35,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-CLI = 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe'
+CLI = os.environ.get('KICAD_CLI', 'C:/Program Files/KiCad/10.0/bin/kicad-cli.exe' if os.name == 'nt' else 'kicad-cli')
 SLOTS = ('SLOT1', 'SLOT2', 'SOLO')
 # Written out here, not read from any file under test.
 EXPECTED_FITTED = {'SLOT1': 219, 'SLOT2': 148, 'SOLO': 219}
@@ -478,6 +479,19 @@ def harness(rep, root, pins):
     data = json.loads((root / 'interface-a08.json').read_text(encoding='utf-8'))
     problems = []
     board_side = keyed([w for w in wires if w['Board pin']], 'Board pin', 'wiring table', problems)
+    supply = data['controller'].get('supply', '')
+    required_supply = ('Separate floating HOST supply at the carrier lead only, 8.5 V with a 500 mA limit.',
+                       'UH1 regulates this to 5 V at socket L1 relative to L2.', 'Never apply 8.5 V to the module.',
+                       'J11.1 is the only ground link.')
+    if any(piece not in supply for piece in required_supply):
+        problems.append('HOST supply requires separate floating 8.5 V / 500 mA at the lead, 5 V at L1')
+    exclusion = data['controller']['carrier'].get('usb_exclusion', '')
+    required = ('Printed USB guard', 'harness/usb_guard.stl', 'keyed socket L6',
+                'block USB insertion', 'plug must block docking', 'Remove the entire module before USB')
+    if 'brass post' in exclusion.lower() or any(piece not in exclusion for piece in required):
+        problems.append('USB exclusion requires the printed guard, L6 key and both directions of exclusion')
+    if not (root / 'harness/usb_guard.stl').is_file():
+        problems.append('the printable USB guard is missing')
     run_ok = data['controller']['fault_input']
     want = {f'J11.{j["pin"]}': (j['net'], j['gpio'], j['direction']) for j in data['j11']}
     want['TP10'] = ('HOST_RUN_OK', run_ok['gpio'], run_ok['direction'])
