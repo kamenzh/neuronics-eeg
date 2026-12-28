@@ -28,6 +28,7 @@ Use the source for the specific question. Stop and reconcile any discrepancy bef
 | Which part belongs where? | [design-a08.json](../hardware-a0.8/design-a08.json) and [parts-a08.json](../hardware-a0.8/parts-a08.json). The part lists are made from them |
 | Which pin of the module does what? | [interface-a08.json](../hardware-a0.8/interface-a08.json) and the [wiring table](../hardware-a0.8/harness/wiring_table.csv) |
 | Which supports and thread limits apply? | [Active model](../hardware-a0.8/mechanics-a08.json) and [both configurations](../hardware-a0.8/VERIFICATION.md). Original release inputs remain in [release-sources](../hardware-a0.8/validation/release-sources/) |
+| How are hardware and software tied to a visit? | [Build identity and private register](VALIDATION.md) bind the release to a commit, hardware archives and firmware files. The [first-build report](BUILD_REPORT.md) records physical findings and retests |
 | Where is the open CS startup question? | [ADC review](ADC_STARTUP.md) before either U1 bag is opened |
 | How can I print results? | [Offline report](FIRST_BUILD.md#print-a-private-report) for a single recording epoch or bench record. The original measurements remain authoritative |
 | In which order do I solder? | [ASSEMBLY.md](../hardware-a0.8/ASSEMBLY.md) |

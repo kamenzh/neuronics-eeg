@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import html
 import json
 from itertools import islice
@@ -21,11 +22,15 @@ def esc(value):
 
 def table(headers, rows):
     heads = "".join(f"<th>{esc(h)}</th>" for h in headers)
-    body = "".join("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in row) + "</tr>" for row in rows)
-    return f"<div><table><thead><tr>{heads}</tr></thead><tbody>{body}</tbody></table></div>"
+    labels = [f' data-label="{esc(h)}"' if len(headers) > 2 else "" for h in headers]
+    body = "".join("<tr>" + "".join(f"<td{attr}>{esc(v)}</td>" for attr, v in zip(labels, row, strict=True))
+                   + "</tr>" for row in rows)
+    kind = ' class="wide"' if len(headers) > 2 else ""
+    return f"<div><table{kind}><thead><tr>{heads}</tr></thead><tbody>{body}</tbody></table></div>"
 
 
 def page(title, note, content, digest):
+    source = f"Input JSON SHA-256 · {esc(digest)}<br>" if digest else ""
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -38,12 +43,19 @@ div{{overflow:auto}}table{{border-collapse:collapse;width:100%;font-size:.92em}}
 vertical-align:top;padding:7px;border-bottom:1px solid #bacfcd}}th{{background:#daeeee}}
 tr:nth-child(even){{background:#f0f7f5}} footer{{margin-top:22px;font-size:.85em}}
 figure{{margin:10px 0;break-inside:avoid}}svg{{width:100%;height:auto}}
+@media screen and (max-width:680px){{
+body{{padding:14px}}.wide,.wide tbody{{display:block}}.wide thead{{position:absolute;clip-path:inset(100%);width:1px}}
+.wide tr{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid #78aaa6}}
+.wide td{{font-variant-numeric:tabular-nums;padding:6px 9px}}.wide td::before{{display:block;content:attr(data-label);
+font-size:.87em;color:#3c626a}}.wide td:first-child,.wide td:nth-child(4):nth-last-child(5){{grid-column:1/-1;
+background:#daeeee;font-weight:bold}}.wide td:first-child::before,.wide td:nth-child(4):nth-last-child(5)::before{{
+display:inline;margin-right:.65em}}figure{{overflow-x:auto}}svg{{min-width:630px}}}}
 @media print{{body{{padding:0;font:10pt/1.25 Arial}}th,td{{padding:4px}}div{{overflow:visible}}
 tr,h2,h3{{break-inside:avoid}}h2,h3{{break-after:avoid}}}}
 </style>
 <body><b>NEURONIC / PRIVATE BENCH REVIEW</b><h1>{esc(title)}</h1>
 <aside>{esc(note)} Dummy loads only. This summary cannot authorize a build or a powered test.</aside>
-{content}<footer>Input JSON SHA-256 · {esc(digest)}<br>Keep the original report, raw data, setup record and captures together.
+{content}<footer>{source}Keep the original report, raw data, setup record and captures together.
 No overall hardware verdict is assigned here.</footer></body></html>"""
 
 
@@ -131,6 +143,72 @@ def spectra_plot(psd, unit):
             + "</svg></figure>")
 
 
+class Timing:
+    """Summarize DRDY ticks in one pass. Never form a period across a gap."""
+
+    def __init__(self, boards):
+        self.periods = {b: Counter() for b in boards}
+        self.previous = None
+        self.max_skew = None
+        self.gapped = False
+
+    def add(self, sample):
+        if len(sample.ticks) == 2:
+            skew = abs(sample.ticks[0] - sample.ticks[1])
+            self.max_skew = max(self.max_skew or 0, skew)
+        if self.previous is None:
+            self.gapped = sample.index != 0
+        elif sample.index == self.previous.index + 1:
+            for hist, now, then in zip(self.periods.values(), sample.ticks, self.previous.ticks):
+                hist[now - then] += 1
+        else:
+            self.gapped = True
+        self.previous = sample
+
+    @staticmethod
+    def stats(hist):
+        # Keep integer differences even when the absolute ticks exceed float precision.
+        total = hist.total()
+        ordered = sorted(hist)
+
+        def at(index):
+            for value in ordered:
+                index -= hist[value]
+                if index < 0:
+                    return value
+
+        factor = p.TICKS_PER_US
+        middle = (at((total - 1) // 2) + at(total // 2)) / (2 * factor)
+        low, high = ordered[0] / factor, ordered[-1] / factor
+        return low, middle, high, max(middle - low, high - middle)
+
+    def concerns(self):
+        if self.gapped:
+            yield "Missing sample indices"
+        for name, hist in self.periods.items():
+            if not hist:
+                yield f"No adjacent samples for {name}"
+                continue
+            _, middle, _, worst = self.stats(hist)
+            if abs(middle - float(bench.LIMITS["period"].low) * 1000) > bench.PERIOD_US:
+                yield f"{name} median period outside recorder tolerance"
+            if worst >= float(bench.LIMITS["short_period"].high) / 2:
+                yield f"{name} period variation outside recorder tolerance"
+        if self.max_skew is not None and not bench.LIMITS["skew"].holds(
+                self.max_skew / p.TICKS_PER_US + bench.TIME_STAMP_US):
+            yield "Board skew including timestamp uncertainty exceeds the bench limit"
+
+    def html(self):
+        rows = [(name, hist.total(), *(f"{v:.5f}" for v in self.stats(hist)))
+                for name, hist in self.periods.items() if hist]
+        view = "<h2>DRDY timing</h2>" + table(
+            ["Board", "Adjacent pairs", "Min µs", "Median µs", "Max µs", "Worst from median µs"], rows)
+        if self.max_skew is not None:
+            view += (f"<p>Peak absolute skew {self.max_skew / p.TICKS_PER_US:.4f} µs"
+                     f" plus {bench.TIME_STAMP_US} µs timestamp uncertainty.</p>")
+        return view + "".join(f"<p>Review · {esc(issue)}</p>" for issue in self.concerns())
+
+
 def recording(folder: Path):
     folder = folder.resolve()
     epoch = Epoch(folder)
@@ -141,6 +219,10 @@ def recording(folder: Path):
     require(all(type(m[k]) is int and m[k] >= 0 for k in counters), "Malformed epoch counters.")
     content = f"<p>Recorder verdict · {esc(m['verdict'])} · gain {esc(m['gain'])} · {p.SPS} Hz</p>"
     content += table(["Counter", "Total"], [(k.replace("_", " "), m[k]) for k in counters])
+    content += f"<p>Mode · {esc(m['mode'])} · BIAS · {esc(m['bias'])} · session {esc(m['session'])} · epoch {esc(m['epoch'])}</p>"
+    hello = m.get("hello") or {}
+    content += (f"<p>Firmware · {esc(hello.get('firmware'))} · revision {esc(hello.get('git'))} · "
+                f"build {esc(hello.get('build'))} · dirty {esc(hello.get('dirty'))}</p>")
     summary = folder.parent / "summary.json"
     if summary.is_file():
         capture = json.loads(summary.read_text(encoding="utf-8"))
@@ -165,7 +247,9 @@ def recording(folder: Path):
     count, previous, power, batch = 0, None, None, []
     unit = "codes" if synthetic else "nominal µV"
     scale = 1.0 if synthetic else m["uv_per_code"]
+    timing = Timing(epoch.boards)
     for row in epoch.samples():
+        timing.add(row)
         if previous is not None and row.index != previous + 1:
             blocked = True
         previous = row.index
@@ -185,9 +269,11 @@ def recording(folder: Path):
         blocked = True
     epoch.check_hashes()
     require(sha256(folder / "recording.json") == epoch.doc_hash, "Recording changed during review.")
+    content += timing.html()
+    blocked |= any(timing.concerns())
     if blocked or not count:
         content += "<h2>Spectrum withheld</h2><p>" + esc(", ".join(m["quality_issues"]) or
-                    ("Check transport, counters and status." if blocked else "Need a full two-second block.")) + "</p>"
+                    ("Check transport, timing, counters and status." if blocked else "Need a full two-second block.")) + "</p>"
     else:
         psd = power / count
         content += f"<h2>{count} complete two-second blocks · {len(batch)} trailing samples excluded</h2>"

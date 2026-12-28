@@ -152,12 +152,20 @@ jobs:
         run: |
           . "$IDF_PATH/export.sh"
           python tools/qemu_session.py --build build/qemu
+      - name: Bind release binaries to the RC3.1 sources and bench plan
+        if: matrix.variant == 'release'
+        working-directory: .
+        run: |
+          . "$IDF_PATH/export.sh"
+          python tools/build_manifest.py make firmware/neuronic_s3/build/release
+          python tools/build_manifest.py check firmware/neuronic_s3/build/release
       - name: Keep the files for the module
         if: matrix.variant == 'release'
         uses: actions/upload-artifact@v4
         with:
           name: neuronic-s3-never-tested-on-hardware
           path: |
+            firmware/neuronic_s3/build/release/rc31-build.json
             firmware/neuronic_s3/build/release/flash_args
             firmware/neuronic_s3/build/release/neuronic_s3.bin
             firmware/neuronic_s3/build/release/neuronic_s3.elf
@@ -187,4 +195,4 @@ jobs:
         working-directory: software
       - run: python run_tests.py
         working-directory: software
-      - run: python -m pytest -q tools/test_review_bench.py
+      - run: python -m pytest -q tools/test_review_bench.py tools/test_compare_runs.py tools/test_first_build.py
