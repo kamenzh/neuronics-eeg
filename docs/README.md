@@ -7,6 +7,7 @@
 | Question | Document |
 | --- | --- |
 | What works, what is open? | [STATUS.md](STATUS.md) |
+| How do I rehearse and document the first build? | [Validation dashboard](VALIDATION.md) · [Report template](BUILD_REPORT.md) |
 | How is the instrument built, and which file is right when two disagree? | [CONTEXT.md](CONTEXT.md) |
 | Why is it like this? | [DECISIONS.md](DECISIONS.md) |
 | How do I open the board in KiCad, or run the programs? | [START_HERE.md](START_HERE.md) |

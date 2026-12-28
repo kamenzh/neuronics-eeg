@@ -289,7 +289,8 @@ def anchors(document):
 
 def links():
     docs = [ROOT / p for p in ("README.md", "AGENTS.md", "docs/CONTEXT.md", "docs/STATUS.md", "docs/DECISIONS.md",
-                                "docs/FIRST_BUILD.md", "docs/ADC_STARTUP.md", "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
+                                "docs/FIRST_BUILD.md", "docs/ADC_STARTUP.md", "docs/VALIDATION.md", "docs/BUILD_REPORT.md",
+                                "docs/README.md", "docs/START_HERE.md", "experiments/README.md", "data/README.md",
                                 "ml/README.md", "software/README.md", "firmware/neuronic_s3/README.md",
                                 "firmware/neuronic_s3/test_host/adversary/README.md")]
     docs += list((ROOT / "build").rglob("*.md")) + list(HW.glob("*.md")) + list((HW / "harness").glob("*.md"))

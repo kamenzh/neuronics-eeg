@@ -1,6 +1,8 @@
 # Status
 
-Updated 27 December 2026. **A0.8 RC3.1 uses an ESP32-S3-Zero and two six-channel boards. No physical results have been recorded for this design.** The planned first build starts with the six-channel base. Use dummy sources only. [Design](CONTEXT.md) · [Decisions](DECISIONS.md) · [Evidence checklist](FIRST_BUILD.md)
+Updated 28 December 2026. **A0.8 RC3.1 uses an ESP32-S3-Zero and two six-channel boards. No physical results have been recorded for this design.** The planned first build starts with the six-channel base. Use dummy sources only. [Design](CONTEXT.md) · [Decisions](DECISIONS.md) · [Evidence checklist](FIRST_BUILD.md)
+
+[First hardware validation](VALIDATION.md) tracks base and expansion results separately. The [build report](BUILD_REPORT.md) is blank. The offline rehearsal covers six and twelve synthetic channels, a lost packet and excessive skew. No exercise counts as a physical result.
 
 ## Available evidence
 
@@ -17,7 +19,7 @@ The [mechanical regression](../hardware-a0.8/tools/test_mech_input_a08.py) passe
 
 ### Reproduce the checks
 
-From the repository root, `python tools/check_rc31.py` checks the 51 original release inputs, PCB and archive hashes, the current supply, guard and mechanical inputs, local links, worksheet consistency and required steps. With PyMuPDF installed, add `--pdf` to compare the printed tables with the CSV and check the six cards. With pytest, run `python -m pytest -q tools/test_rc31.py` to challenge those checks with altered inputs. In the recorder environment run `python -m pytest -q tools/test_review_bench.py` for the [offline reports](FIRST_BUILD.md#print-a-private-report).
+From the repository root, `python tools/check_rc31.py` checks the 51 original release inputs, PCB and archive hashes, the current supply, guard and mechanical inputs, local links, worksheet consistency and required steps. With PyMuPDF installed, add `--pdf` to compare the printed tables with the CSV and check the six cards. With pytest, run `python -m pytest -q tools/test_rc31.py` to challenge those checks with altered inputs. In the recorder environment run `python -m pytest -q tools/test_review_bench.py tools/test_compare_runs.py tools/test_first_build.py` for [offline reports](FIRST_BUILD.md#print-a-private-report), timing, replay, the register, startup paths and release checks.
 
 The [pull request workflow](../.github/workflows/checks.yml) also runs the KiCad checks in a disposable checkout, regenerates the BOMs in memory, exercises the firmware, tests the PC program on Windows and Linux and runs the offline analysis tests. The larger local firmware run and the [public dataset experiment](../ml/README.md#reproduce-the-run) are separate. The dataset, actual recordings and bench evidence stay outside the repository.
 
@@ -26,7 +28,7 @@ The [pull request workflow](../.github/workflows/checks.yml) also runs the KiCad
 | Point | What closes it |
 | --- | --- |
 | **F-01** A short interruption of the supply must never push the 5 V rail above its limit. Calculated only | Bench Test A4 on each board, before its `ADS1299-6` is soldered |
-| **ADC startup** R86 holds CS high while DVDD rises | [Written decision](ADC_STARTUP.md) for the actual circuit before opening either ADC bag |
+| **ADC startup** R86 and a board-ID input can follow rising DVDD | [Written decision](ADC_STARTUP.md) for the actual circuit before opening either ADC bag |
 | **V-08** Long sockets between the boards: fit and hand soldering | Practice on separate stock, dry fit without force, then verify all 36 contacts in each of five mating cycles |
 | **V-09** USB exclusion | Test on unpowered parts. Docking must block USB and a plug must block docking |
 | **V-10** Height of the stack | Check flatness, lift, screw bottoming and a gap of 11.46 to 12.34 mm at each connector-side position with the assumed 0.05 mm expanded uncertainty and 0.01 mm resolution. Recalculate for other instruments |

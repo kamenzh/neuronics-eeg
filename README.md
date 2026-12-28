@@ -4,7 +4,7 @@
 
 [![checks](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml/badge.svg)](https://github.com/kamenzh/neuronics-eeg/actions/workflows/checks.yml)
 
-[Try the simulator](#try-it-without-a-board) · [A0.8 RC3.1 hardware](hardware-a0.8/README.md) · [Build guide](build/README.md) · [First-build checklist](docs/FIRST_BUILD.md) · [Status](docs/STATUS.md)
+[Try the simulator](#try-it-without-a-board) · [A0.8 RC3.1 hardware](hardware-a0.8/README.md) · [Build guide](build/README.md) · [First-build checklist](docs/FIRST_BUILD.md) · [Validation dashboard](docs/VALIDATION.md) · [Status](docs/STATUS.md)
 
 > [!IMPORTANT]
 > **No physical A0.8 board has passed testing yet.** The first build is planned for January 2027. The checks so far cover files, calculations, simulated devices and public research data.
